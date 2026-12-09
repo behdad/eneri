@@ -1067,3 +1067,14 @@ button.avatar { cursor: pointer; padding: 0; font: inherit; font-size: 1.4rem; }
 @keyframes cloud-pulse { 50% { opacity: .4; } }
 .pm-item > span:nth-child(2) { display: flex; flex-direction: column; }
 .pm-sub { font-weight: 400; font-size: .75rem; color: var(--muted); }
+
+/* ---- Phone comfort ---- */
+/* No double-tap zoom on things you tap quickly; no long-press selection. */
+button, a, .choice, .tile, .k, .gtile, .pair, .l[role=button], .dslot, .avatar-pick, .tool, .flash { touch-action: manipulation; }
+.choice, .tile, .k, .gtile, .pair, .tool, .flash, .avatar-pick, .bubble, .keyboard, .tiles, .find, .dots-word { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* Notches and home bars when installed as an app. */
+#app { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); padding-bottom: max(3rem, env(safe-area-inset-bottom)); padding-top: max(1rem, env(safe-area-inset-top)); }
+@media (max-width: 520px) {
+  #app { padding-left: max(.6rem, env(safe-area-inset-left)); padding-right: max(.6rem, env(safe-area-inset-right)); padding-top: max(.6rem, env(safe-area-inset-top)); }
+}
+.feedback { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }

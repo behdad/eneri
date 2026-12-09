@@ -37,6 +37,9 @@ export function ding() {
 }
 
 export function bonk() {
+  if (store.current()?.settings?.sound !== false) {
+    try { navigator.vibrate?.(40); } catch { /* ignore */ }
+  }
   const a = audio(); if (!a) return;
   tone(a, { freq: 220, to: 140, type: 'triangle', dur: 0.22, vol: 0.18 });
 }

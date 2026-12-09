@@ -8,7 +8,7 @@ import * as store from './store.js?v=54ce783302';
 import { PERSIAN_KEYS } from './keyboard.js?v=65460bbff9';
 import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
 import { mountTrace } from './trace.js?v=84807ece19';
-import * as sound from './sound.js?v=8a52db5302';
+import * as sound from './sound.js?v=33164f9e04';
 import { DIGITS, toFa } from './digits.js?v=c1a4ce7a81';
 
 // ---- What a profile can be shown -------------------------------------------
