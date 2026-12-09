@@ -7,7 +7,7 @@ import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=e9388ef1a7
 import * as store from './store.js?v=6d9de9130d';
 import { PERSIAN_KEYS } from './keyboard.js?v=65460bbff9';
 import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
-import { mountTrace } from './trace.js?v=1db26aad30';
+import { mountTrace } from './trace.js?v=e6d1af1ae8';
 
 // ---- What a profile can be shown -------------------------------------------
 
@@ -653,7 +653,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     stage.innerHTML = `
       <h2 class="q">Trace ${fa(e.text)}</h2>
       ${w ? promptHTML(w, st) : ''}
-      <p class="hint">Persian is written right to left. Add the dots last.</p>
+      <p class="hint">Start at the <b style="color:#4f9a5b">green dot</b>: Persian is written right to left. Add the dots last.</p>
       <div class="trace-host"></div>`;
     mountTrace($('.trace-host', stage), e.text, {
       guide: e.guide,

@@ -70,6 +70,46 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
   drawGlyph(octx, '#000', strokeW * 2.2);
   const near = octx.getImageData(0, 0, W, H).data;
 
+  // Where to start: the pen starts at the top right of the letter's main
+  // body (Persian is written right to left).  Find the largest connected
+  // piece of ink on a coarse grid (so dots are ignored), then its most
+  // top-right cell (maximising x - y).
+  let start = null;
+  {
+    const cell = Math.max(2, Math.round(strokeW / 3));
+    const gw = Math.ceil(W / cell), gh = Math.ceil(H / cell);
+    const ink = new Uint8Array(gw * gh);
+    for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) {
+      if (glyph[(y * W + x) * 4 + 3] > 128) ink[Math.floor(y / cell) * gw + Math.floor(x / cell)] = 1;
+    }
+    const seen = new Int32Array(gw * gh).fill(-1);
+    let best = null;
+    for (let i = 0; i < ink.length; i++) {
+      if (!ink[i] || seen[i] >= 0) continue;
+      const comp = [], stack = [i];
+      seen[i] = i;
+      while (stack.length) {
+        const k = stack.pop(); comp.push(k);
+        const cx = k % gw, cy = (k / gw) | 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+          const nx = cx + dx, ny = cy + dy;
+          if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue;
+          const n = ny * gw + nx;
+          if (ink[n] && seen[n] < 0) { seen[n] = i; stack.push(n); }
+        }
+      }
+      if (!best || comp.length > best.length) best = comp;
+    }
+    if (best) {
+      let pick = best[0], score = -Infinity;
+      for (const k of best) {
+        const sc = (k % gw) - ((k / gw) | 0);
+        if (sc > score) { score = sc; pick = k; }
+      }
+      start = [((pick % gw) + 0.5) * cell, (((pick / gw) | 0) + 0.5) * cell];
+    }
+  }
+
   const strokes = [];
   let cur = null;
 
@@ -82,6 +122,12 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
     ctx.beginPath(); ctx.moveTo(W * 0.04, y); ctx.lineTo(W * 0.96, y); ctx.stroke();
     ctx.setLineDash([]);
     if (guide || feedback) drawGlyph(ctx, feedback === 'good' ? '#cde5d1' : '#f4dede');
+    if (guide && start && !strokes.length && !feedback) {
+      ctx.fillStyle = '#4f9a5b';
+      ctx.beginPath(); ctx.arc(start[0], start[1], strokeW * 0.55, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(start[0], start[1], strokeW * 0.2, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.lineWidth = strokeW;
