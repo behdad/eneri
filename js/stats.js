@@ -1,7 +1,7 @@
 // Progress: letters, words, sentences, streaks and the last two weeks.
 
 import { UNITS } from './data/letters.js?v=029b3437cf';
-import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=2606c92b40';
+import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=85e00fa87c';
 import { esc } from './util.js?v=e9388ef1a7';
 import * as store from './store.js?v=e230123d9b';
 import { BADGES } from './badges.js?v=a2e06e7ca6';

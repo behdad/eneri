@@ -655,7 +655,7 @@ correcting the word's Pinglish.
 - سارا سیب دارد. (Sara has an apple.)
 - من نان دارم. (I have bread.)
 - ما سیب و نان داریم. (We have apples and bread.)
-- ما دوست داریم. (We are friends.)
+- ما دوستیم. (We are friends.)
 
 ### اردک (The duck), after lesson 11
 
