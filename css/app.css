@@ -1097,3 +1097,4 @@ button, a, .choice, .tile, .k, .gtile, .pair, .l[role=button], .dslot, .avatar-p
 .flair-anchored.out { opacity: 0; transition: opacity .45s; }
 .mascot.happy { animation: cat-happy .9s cubic-bezier(.2, 1.4, .4, 1); }
 @keyframes cat-happy { 0% { transform: none; } 30% { transform: translateY(-26px) rotate(-6deg) scale(1.06); } 60% { transform: translateY(0) rotate(3deg); } 100% { transform: none; } }
+.profile .pstreak { margin-top: -.25rem; color: var(--accent-dark); font-weight: 700; }

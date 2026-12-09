@@ -282,7 +282,7 @@ function renderProfiles() {
       ${installHTML()}
       <p class="lead">Learn to read and write Persian, one letter at a time.<br><span class="fa" lang="fa">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
       <div class="profile-list">
-        ${ps.map(p => `<button class="profile" data-id="${p.id}"><span class="avatar big">${p.avatar}</span><span>${esc(p.name)}</span><small>${p.unitsDone} / ${UNITS.length} lessons${store.liveStreak(p) ? ` · 🔥 ${store.liveStreak(p)}` : ''}</small></button>`).join('')}
+        ${ps.map(p => `<button class="profile" data-id="${p.id}"><span class="avatar big">${p.avatar}</span><span>${esc(p.name)}</span><small>${p.unitsDone} / ${UNITS.length} lessons</small>${store.liveStreak(p) ? `<small class="pstreak">🔥 ${store.liveStreak(p)} day${store.liveStreak(p) === 1 ? '' : 's'}</small>` : ''}</button>`).join('')}
         <a class="profile add" href="#/new"><span class="avatar big">＋</span><span>New player</span></a>
       </div>
       ${ps.length > 1 ? boardHTML(ps) : ''}
