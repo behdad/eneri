@@ -2,9 +2,9 @@
 // Self-graded: "Again" puts the card back a few places, "Got it" retires it
 // for this session.  Both update the word's strength.
 
-import { UNITS, LETTERS } from './data/letters.js?v=f2bef00d23';
-import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=88008761fc';
-import { forms, wordHTML } from './persian.js?v=0a3ae88285';
+import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=029b3437cf';
+import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=8c14b363b3';
+import { forms, wordHTML } from './persian.js?v=03776c05a0';
 import { esc, shuffle, $, $$ } from './util.js?v=e9388ef1a7';
 import * as store from './store.js?v=8b1f7137d6';
 
@@ -53,6 +53,7 @@ export function renderCards(root, p) {
       return `
         <div class="fa big" lang="fa">${esc(c.l)} <span class="small-name">${esc(info.name)}</span></div>
         <div class="pg">${esc(info.pg)} · says <b>${esc(info.sound)}</b></div>
+        ${reverse && SOUND_GROUPS.some(g => g.includes(c.l)) ? `<div class="hint">Same sound: ${SOUND_GROUPS.find(g => g.includes(c.l)).map(x => `<span class="fa" lang="fa">${esc(x)}</span>`).join(' ')}</div>` : ''}
         <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(f[x])}</span><small>${x}</small></div>`).join('')}</div>`;
     }
     const w = c.w;

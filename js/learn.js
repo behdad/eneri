@@ -1,11 +1,11 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
-import { UNITS, LETTERS } from './data/letters.js?v=f2bef00d23';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters } from './content.js?v=88008761fc';
-import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf } from './persian.js?v=0a3ae88285';
+import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters } from './content.js?v=8c14b363b3';
+import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf } from './persian.js?v=03776c05a0';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=e9388ef1a7';
 import * as store from './store.js?v=8b1f7137d6';
-import { PERSIAN_KEYS } from './keyboard.js?v=a5a33754a8';
+import { PERSIAN_KEYS } from './keyboard.js?v=96d9b3c144';
 import { CATEGORIES } from './data/categories.js?v=0a26dff5c0';
 import { mountTrace } from './trace.js?v=556e08ffb3';
 
@@ -79,13 +79,13 @@ export function buildLesson(profile, unit) {
   // Letter-shape recognition.
   for (let i = 0; i < 2; i++) {
     const l = pick(newL.filter(x => LETTERS[x].join !== 'U') .length ? newL.filter(x => LETTERS[x].join !== 'U') : newL);
-    ex.push(formExercise(l, known));
+    ex.push({ ...formExercise(l, known), core: true });
   }
 
   // Find the letter inside words.
   for (const w of sample(focusOrPool.filter(w => hasLetter(w, newL) && w.letters.length > 1), 2)) {
     const inWord = newL.filter(l => w.letters.some(x => [...x][0] === l));
-    ex.push({ type: 'find', word: w.fa, target: [pick(inWord)] });
+    ex.push({ type: 'find', word: w.fa, target: [pick(inWord)], core: true });
   }
 
   const promptable = focusOrPool.filter(w => canPrompt(w, st));
@@ -121,14 +121,14 @@ export function buildLesson(profile, unit) {
   if (rd) ex.push(rd);
 
   const sh = shapeExercise(newL, focusOrPool);
-  if (sh) ex.push(sh);
+  if (sh) ex.push({ ...sh, core: true });
   const so = soundExercise(newL, focusOrPool);
-  if (so) ex.push(so);
+  if (so) ex.push({ ...so, core: true });
   const od = oddExercise(pool);
   if (od) ex.push(od);
 
   // Writing: trace the new letter, then (later) a short word with it.
-  ex.push({ type: 'trace', text: pick(newL.filter(l => LETTERS[l].join !== 'U')) ?? newL[0], guide: true });
+  ex.push({ type: 'trace', text: pick(newL.filter(l => LETTERS[l].join !== 'U')) ?? newL[0], guide: true, core: true });
   const shortW = pick(focusOrPool.filter(w => w.letters.length >= 2 && w.letters.length <= 4));
   if (shortW) ex.push({ type: 'trace', text: shortW.fa, word: shortW.fa, guide: true });
 
@@ -137,12 +137,18 @@ export function buildLesson(profile, unit) {
 
 const LESSON_LENGTH = 12;
 
-// Keep at most n exercises: one of each type first, then the rest in order.
+// Keep at most n exercises: the ones that teach the new letter (`core`)
+// first, then one of each other type, then the rest; order is preserved.
 function capVariety(list, n) {
   if (list.length <= n) return list;
-  const seen = new Set(), firsts = [], rest = [];
-  for (const e of list) (seen.has(e.type) ? rest : firsts).push(e), seen.add(e.type);
-  const keep = new Set([...firsts, ...rest].slice(0, n));
+  const core = list.filter(e => e.core);
+  const seen = new Set(core.map(e => e.type)), firsts = [], rest = [];
+  for (const e of list) {
+    if (e.core) continue;
+    (seen.has(e.type) ? rest : firsts).push(e);
+    seen.add(e.type);
+  }
+  const keep = new Set([...core, ...firsts, ...rest].slice(0, n));
   return list.filter(e => keep.has(e));
 }
 
@@ -241,8 +247,10 @@ function soundExercise(letters, pool) {
 }
 
 // "Odd one out": two words share a category, one doesn't.
+// Words that also fit another category (شیر milk/lion, ماهی fish as food…).
+const ODD_AMBIGUOUS = new Set(['شیر', 'ماهی', 'مرغ', 'جوجه', 'تخم', 'کره', 'عینک', 'چتر', 'کیف']);
 function oddExercise(pool) {
-  const have = new Set(pool.map(w => w.fa));
+  const have = new Set(pool.filter(w => !ODD_AMBIGUOUS.has(w.fa)).map(w => w.fa));
   const cats = CATEGORIES.map(c => ({ c, ws: c.words.filter(f => have.has(f)) })).filter(x => x.ws.length >= 2);
   if (cats.length < 2) return null;
   const [a, b] = sample(cats, 2);

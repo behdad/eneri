@@ -1,16 +1,16 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=8b1f7137d6';
-import { UNITS, LETTERS } from './data/letters.js?v=f2bef00d23';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shownLetters } from './content.js?v=88008761fc';
-import { wordHTML, forms } from './persian.js?v=0a3ae88285';
+import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shownLetters } from './content.js?v=8c14b363b3';
+import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=556e08ffb3';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=0204e39514';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=3593ed3c03';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=e1eabbd7b8';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=8c478d65f7';
-import { renderGroups, groupsStatus } from './games/groups.js?v=7460bfc791';
-import { renderCards } from './cards.js?v=0a1900eda9';
+import { renderDots, dotsStatus } from './games/dots.js?v=1cab3c5c05';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=269ee1f834';
+import { renderGroups, groupsStatus } from './games/groups.js?v=151b39f602';
+import { renderCards } from './cards.js?v=7b0537d996';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];
