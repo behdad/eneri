@@ -57,6 +57,21 @@ English and Pinglish by default.
   the player learns. A setting switches to the ISIRI layout, with locked
   keys dimmed.
 
+- **Mascot:** a mischievous black cat batting a red dot (a نقطه), in
+  `icons/cat.svg`. It's also the app icon, and it appears in the header, on
+  the welcome screen and on the lesson-complete screen.
+- **Alphabet model:** each letter has a joining type (`D` dual, `R`
+  right-only, `U` none), which determines which contextual forms exist.
+  آ is `isolatedOnly`: it only starts a word or follows a non-joiner, so
+  only its isolated form is shown. Letters whose sound depends on position
+  carry a `where` table (start / middle / end):
+  - ا: a short-vowel carrier at the start, always *aa* in the middle or at
+    the end;
+  - و: *v* at the start; *v / oo / o* elsewhere; silent in خوا;
+  - ی: *y* at the start, *i* or *y* elsewhere;
+  - ه: *h*, except a final ه after a letter, which is usually just *e*;
+  - ع: a vowel carrier at the start, a catch elsewhere.
+
 ## Structure
 
 ```
@@ -182,7 +197,6 @@ automatically.
   Nastaliq.
 - Real illustrations for words without an emoji (انار، توت، تاب، داس…).
 - A head-to-head share code: the same puzzle for both players.
-- A mascot (a hoopoe? a pomegranate?).
 
 ## Content review
 

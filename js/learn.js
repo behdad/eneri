@@ -1,11 +1,11 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
-import { UNITS, LETTERS } from './data/letters.js?v=a7798f0ae3';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters } from './content.js?v=7fe6414e1c';
-import { wordHTML, forms, position, splitLetters, ZWJ } from './persian.js?v=7cd9663f6f';
+import { UNITS, LETTERS } from './data/letters.js?v=0955e218b3';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters } from './content.js?v=9bbb451179';
+import { wordHTML, forms, position, splitLetters, ZWJ } from './persian.js?v=82ac33be52';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=e9388ef1a7';
 import * as store from './store.js?v=8b1f7137d6';
-import { PERSIAN_KEYS } from './keyboard.js?v=c14567929d';
+import { PERSIAN_KEYS } from './keyboard.js?v=017d0c2455';
 import { mountTrace } from './trace.js?v=556e08ffb3';
 
 // ---- What a profile can be shown -------------------------------------------
@@ -23,6 +23,15 @@ export function promptHTML(w, st, { hidePg = false, hideEmoji = false } = {}) {
   if (!w.emoji && !lines.length) lines.push(`<div class="en">${esc(w.en)}</div>`);
   h += lines.join('') + '</div>';
   return h;
+}
+
+// Where a letter's sound depends on its place in the word.
+export function whereHTML(info) {
+  if (!info.where) return '';
+  const rows = [['start', 'At the start'], ['middle', 'In the middle'], ['end', 'At the end']]
+    .filter(([k]) => info.where[k])
+    .map(([k, label]) => `<div><dt>${label}</dt><dd>${faRuns(info.where[k])}</dd></div>`).join('');
+  return `<dl class="where">${rows}</dl>`;
 }
 
 // Escape English text, wrapping any Persian runs so bidi stays sane.
@@ -336,6 +345,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
             <div class="intro-big">${fa(l)}</div>
             <div class="intro-name">${fa(info.name)} <span class="pg">${esc(info.pg)}</span></div>
             <div class="intro-sound">says <b>${esc(info.sound)}</b></div>
+            ${whereHTML(info)}
             <div class="intro-forms">
               ${['final', 'medial', 'initial', 'isolated'].filter(p => f[p]).map(p => `<div><span class="fa form">${esc(f[p])}</span><small>${p}</small></div>`).join('')}
             </div>

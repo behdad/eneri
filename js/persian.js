@@ -1,7 +1,7 @@
 // Persian text helpers: normalization, letter splitting, joining-aware
 // rendering of individual letters inside a word, and dotless skeletons.
 
-import { LETTERS } from './data/letters.js?v=a7798f0ae3';
+import { LETTERS } from './data/letters.js?v=0955e218b3';
 
 export const ZWJ = '‍';
 export const ZWNJ = '‌';
@@ -88,6 +88,7 @@ export function wordHTML(letters, opts = {}) {
 
 // The contextual forms of a letter, as display strings.
 export function forms(letter) {
+  if (LETTERS[base(letter)]?.isolatedOnly) return { isolated: letter };
   const t = joinType(letter);
   if (t === 'D') {
     return { isolated: letter, initial: letter + ZWJ, medial: ZWJ + letter + ZWJ, final: ZWJ + letter };

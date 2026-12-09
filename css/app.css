@@ -70,7 +70,8 @@ button, input, select { font: inherit; color: inherit; }
 
 .brand, .brand-fa { text-decoration: none; color: var(--accent); line-height: 1; }
 .brand:hover, .brand-fa:hover { color: var(--accent-dark); }
-.brand { font-family: 'Anton', sans-serif; font-size: 2rem; letter-spacing: .02em; }
+.brand { display: inline-flex; align-items: center; gap: .35rem; font-family: 'Anton', sans-serif; font-size: 2rem; letter-spacing: .02em; }
+.brand-cat { width: 2.6rem; height: 2.6rem; margin: -.4rem 0; }
 .brand-fa { font-family: 'Lalezar', var(--vazir); font-size: 2rem; }
 .top > :first-child { justify-self: start; }
 .top .brand-fa { justify-self: end; }
@@ -648,3 +649,20 @@ section:first-child h2 { margin-top: 0; }
   cursor: crosshair;
 }
 .letter-detail .write-btn { margin-top: .5rem; }
+
+/* Sound by position */
+.where { display: grid; gap: .25rem; margin: .6rem auto 0; max-width: 30rem; text-align: start; direction: ltr; font-size: .88rem; }
+.where > div { display: grid; grid-template-columns: 6.5rem 1fr; gap: .5rem; }
+.where dt { color: var(--muted); font-weight: 700; }
+.where dd { margin: 0; }
+.where .fa { font-size: 1.2em; color: var(--accent); line-height: 1.4; }
+
+/* Mascot */
+.mascot { display: block; margin: 0 auto .4rem; width: 160px; height: auto; }
+.done-screen .mascot { width: 140px; }
+.mascot.bounce { animation: catpop .7s ease-out; }
+@keyframes catpop {
+  0% { transform: translateY(20px) scale(.6) rotate(-8deg); opacity: 0; }
+  60% { transform: translateY(-6px) scale(1.05) rotate(4deg); opacity: 1; }
+  100% { transform: none; }
+}

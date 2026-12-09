@@ -1,14 +1,14 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=8b1f7137d6';
-import { UNITS, LETTERS } from './data/letters.js?v=a7798f0ae3';
-import { WORD_LIST, knownLetters, wordsUpTo } from './content.js?v=7fe6414e1c';
-import { wordHTML, forms } from './persian.js?v=7cd9663f6f';
+import { UNITS, LETTERS } from './data/letters.js?v=0955e218b3';
+import { WORD_LIST, knownLetters, wordsUpTo } from './content.js?v=9bbb451179';
+import { wordHTML, forms } from './persian.js?v=82ac33be52';
 import { mountTrace } from './trace.js?v=556e08ffb3';
-import { buildLesson, buildPractice, runLesson } from './learn.js?v=7a82d15f61';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=2118bc1a87';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=30cd1921e4';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=0b1def61b7';
+import { renderDots, dotsStatus } from './games/dots.js?v=ac09c80d67';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=d06a6f047b';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];
@@ -50,7 +50,7 @@ function header(p, { back } = {}) {
   const streak = p ? store.liveStreak(p) : 0;
   return `
     <header class="top">
-      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back">←</a>` : `<a class="brand" href="#/">Eneri</a>`}
+      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back">←</a>` : `<a class="brand" href="#/"><img class="brand-cat" src="icons/cat.svg" alt="">Eneri</a>`}
       ${p ? `<div class="stats">
         <span class="stat" title="Day streak">🔥 ${streak}</span>
         <span class="stat" title="Experience">✨ ${p.xp}</span>
@@ -68,6 +68,7 @@ function renderProfiles() {
   app.innerHTML = `
     ${header(null)}
     <main class="card center">
+      <img class="mascot" src="icons/cat.svg" alt="A mischievous black cat batting a red dot" width="160" height="160">
       <h1 class="title">Who’s playing?</h1>
       <p class="lead">Learn to read and write Persian, one letter at a time.<br><span class="fa" lang="fa">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
       <div class="profile-list">
@@ -179,7 +180,7 @@ function renderLesson(p, unit) {
       }
       root.innerHTML = `
         <div class="done-screen">
-          <div class="confetti" aria-hidden="true">${'🎉✨⭐'.repeat(3)}</div>
+          <img class="mascot bounce" src="icons/cat.svg" alt="" width="140" height="140">
           <h1 class="title">${unit === 'practice' ? 'Practice done!' : 'Lesson complete!'}</h1>
           ${unlocked ? `<p class="lead">You learned ${unlocked.map(l => fa(l, 'big-inline')).join(' ')}</p>` : ''}
           <p class="stats-line"><span>✨ +${xp} XP</span><span>✅ ${correct}</span><span>🔁 ${mistakes}</span><span>🔥 ${store.liveStreak(store.current())}</span></p>
@@ -235,9 +236,10 @@ function letterDetail(p, l, known) {
         <div>
           <div class="intro-name">${fa(info.name)} <span class="pg">${esc(info.pg)}</span></div>
           <div class="intro-sound">says <b>${esc(info.sound)}</b></div>
-          ${info.join === 'R' ? '<div class="hint">Never joins the letter after it.</div>' : ''}
+          ${info.isolatedOnly ? '<div class="hint">Only at the start of a word (or after a letter that doesn’t join).</div>' : info.join === 'R' ? '<div class="hint">Never joins the letter after it.</div>' : ''}
         </div>
       </div>
+      ${whereHTML(info)}
       <div class="intro-forms">
         ${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(f[x])}</span><small>${x}</small></div>`).join('')}
       </div>

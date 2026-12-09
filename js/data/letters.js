@@ -6,8 +6,11 @@
 //       'U' = non-joining.
 
 export const LETTERS = {
-  'آ': { name: 'آ', pg: 'aa', sound: 'aa', join: 'R' },
-  'ا': { name: 'اَلِف', pg: 'alef', sound: 'aa · a · e · o', join: 'R' },
+  // آ only starts a word (or follows a non-joining letter), so it is only
+  // ever seen in its isolated form.
+  'آ': { name: 'آ', pg: 'aa', sound: 'aa', join: 'R', isolatedOnly: true },
+  'ا': { name: 'اَلِف', pg: 'alef', sound: 'aa', join: 'R',
+    where: { start: 'carries a short vowel: a, e or o (اَنار anaar, اِمروز emrooz, اُردک ordak)', middle: 'aa (بابا baabaa)', end: 'aa (پا paa)' } },
   'ب': { name: 'بِ', pg: 'be', sound: 'b', join: 'D' },
   'پ': { name: 'پِ', pg: 'pe', sound: 'p', join: 'D' },
   'ت': { name: 'تِ', pg: 'te', sound: 't', join: 'D' },
@@ -27,7 +30,8 @@ export const LETTERS = {
   'ض': { name: 'ضاد', pg: 'zaad', sound: 'z', join: 'D' },
   'ط': { name: 'طا', pg: 'taa', sound: 't', join: 'D' },
   'ظ': { name: 'ظا', pg: 'zaa', sound: 'z', join: 'D' },
-  'ع': { name: 'عِین', pg: 'eyn', sound: "' (a catch in the voice)", join: 'D' },
+  'ع': { name: 'عِین', pg: 'eyn', sound: "' (a catch in the voice)", join: 'D',
+    where: { start: 'carries a vowel, like ا (عسل asal)', middle: "a catch in the voice (ساعت saa'at)", end: "a catch, often barely heard (شمع sham')" } },
   'غ': { name: 'غِین', pg: 'gheyn', sound: 'gh', join: 'D' },
   'ف': { name: 'فِ', pg: 'fe', sound: 'f', join: 'D' },
   'ق': { name: 'قاف', pg: 'ghaaf', sound: 'gh', join: 'D' },
@@ -36,9 +40,12 @@ export const LETTERS = {
   'ل': { name: 'لام', pg: 'laam', sound: 'l', join: 'D' },
   'م': { name: 'میم', pg: 'mim', sound: 'm', join: 'D' },
   'ن': { name: 'نون', pg: 'noon', sound: 'n', join: 'D' },
-  'و': { name: 'واو', pg: 'vaav', sound: 'v · oo · o', join: 'R' },
-  'ه': { name: 'هِ', pg: 'he', sound: 'h · e', join: 'D' },
-  'ی': { name: 'یِ', pg: 'ye', sound: 'y · i', join: 'D' },
+  'و': { name: 'واو', pg: 'vaav', sound: 'v · oo · o', join: 'R',
+    where: { start: 'v (ورزش varzesh)', middle: 'v, oo or o (گاو gaav, دوست doost, دو do); silent in خوا (خواب khaab)', end: 'oo, o or v (او oo, تو to, گاو gaav)' } },
+  'ه': { name: 'هِ', pg: 'he', sound: 'h · e', join: 'D',
+    where: { start: 'h (هفت haft)', middle: 'h (هندوانه hendevaane)', end: 'usually just the vowel e (خانه khaane); h after a long vowel (ماه maah, کوه kooh)' } },
+  'ی': { name: 'یِ', pg: 'ye', sound: 'y · i', join: 'D',
+    where: { start: 'y (یک yek)', middle: 'i or y (سیب sib, میمون meymoon)', end: 'i, or y after a vowel (سینی sini, چای chaay)' } },
   'ء': { name: 'هَمزه', pg: 'hamze', sound: "'", join: 'U' },
   'ئ': { name: 'هَمزه روی یِ', pg: 'hamze', sound: "'", join: 'D' },
   'أ': { name: 'هَمزه روی اَلِف', pg: 'hamze', sound: "'", join: 'R' },
