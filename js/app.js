@@ -8,11 +8,11 @@ import { mountTrace } from './trace.js?v=1db26aad30';
 import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=f3bb56574d';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
 import { renderDots, dotsStatus } from './games/dots.js?v=9086f76047';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=afaf90871c';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=a95a85448d';
 import { renderGroups, groupsStatus } from './games/groups.js?v=7321d4db48';
 import { renderCards } from './cards.js?v=2a03bd04e4';
 import { renderRead } from './read.js?v=6ce0e83826';
-import { renderStats } from './stats.js?v=592801c81d';
+import { renderStats } from './stats.js?v=38e417b24c';
 import { renderWords } from './words.js?v=0e4d480448';
 
 const app = document.getElementById('app');
@@ -39,6 +39,7 @@ function route() {
     case 'practice': return renderLesson(p, 'practice');
     case 'letters': return renderLetters(p, arg);
     case 'dots': return mountGame(p, renderDots);
+    case 'word':
     case 'vazhe': return mountGame(p, renderWordle);
     case 'groups': return mountGame(p, renderGroups);
     case 'progress': return mountGame(p, renderStats);
@@ -162,7 +163,7 @@ function renderHome(p) {
         <h2>Today’s puzzles</h2>
         <div class="games">
           ${gameCard('#/dots', 'Dots', 'نقطه', 'Put the dots back on the words.', dots)}
-          ${gameCard('#/vazhe', 'Vazhe', 'واژه', 'Guess the word in six tries.', vazhe)}
+          ${gameCard('#/word', 'Word', 'واژه', 'Guess the word in six tries.', vazhe)}
           ${gameCard('#/groups', 'Groups', 'دسته‌ها', 'Sort sixteen words into four groups.', groups)}
         </div>
       </section>

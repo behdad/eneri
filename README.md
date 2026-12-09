@@ -2,7 +2,7 @@
 
 Learn to read and write Persian, one letter at a time. It combines short
 Duolingo-style lessons that follow the classic first-grade book with
-NYT-style daily puzzles (**Dots** and **Vazhe**).
+NYT-style daily puzzles (**Dots**, **Word** and **Groups**).
 
 It's a static site with no build step and no server. Progress is saved in
 the browser.

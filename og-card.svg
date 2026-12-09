@@ -87,7 +87,7 @@
   <text x="106" y="290" fill="#c84e4e" font-family="Anton, sans-serif" font-size="128">Eneri</text>
   <text x="596" y="285" fill="#c84e4e" font-family="Lalezar, sans-serif" font-size="92" text-anchor="start" direction="rtl">اِنِری</text>
   <text x="110" y="372" fill="#333" font-family="PT Sans, Noto Sans, sans-serif" font-size="30" font-weight="700">One letter at a time</text>
-  <text x="110" y="418" fill="#555" font-family="PT Sans, Noto Sans, sans-serif" font-size="25">Lessons · Dots · Vazhe · Groups · Flashcards</text>
+  <text x="110" y="418" fill="#555" font-family="PT Sans, Noto Sans, sans-serif" font-size="25">Lessons · Dots · Word · Groups · Flashcards</text>
   <line x1="110" y1="473" x2="596" y2="473" stroke="#eddede" stroke-width="2"/>
   <text x="110" y="518" fill="#8e3a4a" font-family="PT Sans, Noto Sans, sans-serif" font-size="25">behdad.org/eneri</text>
 </svg>

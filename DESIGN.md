@@ -81,7 +81,7 @@ js/app.js             router (location.hash) and screens: profiles, home,
                       letters, settings, lesson wrapper
 js/learn.js           lesson builder and exercise renderers
 js/games/dots.js      daily Dots game
-js/games/wordle.js    daily word game ("Vazhe")
+js/games/wordle.js    daily word game ("Word"; the route #/vazhe still works)
 js/keyboard.js        on-screen and physical Persian keyboard
 js/persian.js         normalize, splitLetters, joining-aware wordHTML,
                       contextual forms, dot families
@@ -110,7 +110,7 @@ can't serve a stale mix. The service worker is registered as
 host.
 
 **Testing:** `npm test` checks the content. For the UI, a Playwright
-click-through of the profile, lesson, Dots, Vazhe, letters and settings
+click-through of the profile, lesson, Dots, Word, letters and settings
 screens at phone and desktop widths has been enough so far.
 
 ## Learn (the Duolingo side)
@@ -179,7 +179,7 @@ get different puzzles.
   ڡ ٯ ں), each with a picture hint. Tap a letter to choose its dots,
   choosing only among letters the player knows, then press Check. The
   share grid is one circle per word: 🟢 first try, 🟡 second, 🟠 more.
-- **Vazhe (واژه):** a Wordle-style game. Guess the word in 6 tries; the
+- **Word (واژه):** a Wordle-style game. Guess the word in 6 tries; the
   word length varies from 2 to 5 letters. Tiles show isolated letters, and
   each row also shows the joined word. The feedback adds a fourth colour,
   🟦 **"right sound, wrong letter"** (س/ص/ث, ز/ذ/ض/ظ, ت/ط, ه/ح, ق/غ), which
@@ -238,7 +238,7 @@ A second source, studied for ideas:
 
 The marks are shown in lessons, flashcards and letter examples while the
 player is below lesson 15, then faded out. Settings → Vowel marks can make
-them always or never. They're never shown in Dots, Vazhe, spelling or
+them always or never. They're never shown in Dots, Word, spelling or
 tracing, which work on the bare letters.
 
 ## Ideas not built yet (from the brainstorm)

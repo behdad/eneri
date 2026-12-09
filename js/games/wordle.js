@@ -1,4 +1,4 @@
-// Vazhe (واژه): a daily Wordle-style game in Persian.
+// Word (واژه): a daily Wordle-style game in Persian.
 // Feedback adds a fourth colour: “right sound, wrong letter”.
 
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=e911284ada';
@@ -61,7 +61,7 @@ const SQUARE = { correct: '🟩', present: '🟨', sound: '🟦', absent: '⬜' 
 export function renderWordle(root, p) {
   const ans = dayState(p)?.answer ?? answerFor(p);
   if (!ans) {
-    root.innerHTML = `<h1 class="title">Vazhe <span class="fa" lang="fa">واژه</span></h1><p class="lead">Learn a few more letters to unlock this game.</p><a class="btn primary" href="#/">Back to lessons</a>`;
+    root.innerHTML = `<h1 class="title">Word <span class="fa" lang="fa">واژه</span></h1><p class="lead">Learn a few more letters to unlock this game.</p><a class="btn primary" href="#/">Back to lessons</a>`;
     return;
   }
   const w = WORD_BY_FA[ans];
@@ -75,7 +75,7 @@ export function renderWordle(root, p) {
   const save = () => store.update(q => { (q.daily[store.today()] ??= {}).vazhe = state; });
 
   root.innerHTML = `
-    <h1 class="title">Vazhe <span class="fa" lang="fa">واژه</span></h1>
+    <h1 class="title">Word <span class="fa" lang="fa">واژه</span></h1>
     <details class="howto" ${state.guesses.length ? '' : 'open'}>
       <summary>How to play</summary>
       <ol>
@@ -167,7 +167,7 @@ export function renderWordle(root, p) {
       </div>
       <p class="hint">Share copies your emoji score (no spoilers) to paste into a chat.</p>`;
     $('.share', end).onclick = async () => {
-      const head = `Eneri Vazhe ${store.today()} ${state.won ? state.guesses.length : 'X'}/${TRIES}${state.hint ? ' 💡' : ''}`;
+      const head = `Eneri Word ${store.today()} ${state.won ? state.guesses.length : 'X'}/${TRIES}${state.hint ? ' 💡' : ''}`;
       const r = await shareText(`${head}\n${grid}`);
       if (r === 'copied') toast('Copied! Paste it in a chat to compare');
     };

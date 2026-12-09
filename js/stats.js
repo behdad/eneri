@@ -46,5 +46,5 @@ export function renderStats(root, p) {
         <span class="cal-games">${d.games.map(g => ({ dots: '•', vazhe: '▪', groups: '◆' }[g])).join('')}</span>
       </div>`).join('')}
     </div>
-    <p class="hint">✓ = practised that day. • Dots, ▪ Vazhe, ◆ Groups solved. Every 7-day streak earns a freeze (up to 2), which saves your streak if you miss one day.</p>`;
+    <p class="hint">✓ = practised that day. • Dots, ▪ Word, ◆ Groups solved. Every 7-day streak earns a freeze (up to 2), which saves your streak if you miss one day.</p>`;
 }
