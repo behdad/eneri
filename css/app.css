@@ -801,3 +801,13 @@ section:first-child h2 { margin-top: 0; }
 .cc-go { font-size: 1.8rem; }
 .lead.center { text-align: center; }
 .recap { margin-top: 0; }
+
+/* ---- Read ---- */
+.read-list { display: grid; gap: .6rem; max-width: 640px; margin: 0 auto; }
+.read-item { border: 1px solid var(--accent-border); border-radius: var(--radius); background: #fff; }
+.read-item.done { background: var(--good-bg); border-color: #cfe6d2; }
+.read-sent { width: 100%; background: none; border: 0; padding: .4rem 1rem; cursor: pointer; text-align: right; }
+.read-sent .fa { font-size: clamp(1.5rem, 5.5vw, 2rem); line-height: 1.9; }
+.read-reveal { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: 0 1rem .7rem; }
+.read-reveal .emoji { font-size: 2rem; }
+.read-reveal .en { flex: 1; font-weight: 700; }

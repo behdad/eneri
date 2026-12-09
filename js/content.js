@@ -68,3 +68,12 @@ export function wordsUpTo(unit) {
 export function letterInfo(l) {
   return LETTERS[l];
 }
+
+// Add vowel marks to a sentence word by word, where the word is known.
+export function shownSentence(text, on) {
+  if (!on) return text;
+  return text.replace(/[\u0600-\u06FF]+/g, t => {
+    const w = WORD_BY_FA[t];
+    return w?.voc ?? t;
+  });
+}

@@ -160,6 +160,11 @@ weakest first:
 - both update the word's strength;
 - keys: Space flips, 1 is Again, 2 is Got it.
 
+**Read** (`js/read.js`) lists every sentence the player can already read,
+easiest first, with vowel marks where each word's marks are known. Tap a
+sentence to reveal its picture and English, then mark it read (the list is
+saved per profile).
+
 Picture exercises only use words that have an emoji. Each emoji belongs
 to exactly one word (`npm test` checks this), so a picture always has one
 right answer.

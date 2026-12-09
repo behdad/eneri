@@ -2,15 +2,16 @@
 
 import * as store from './store.js?v=8b1f7137d6';
 import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=8c14b363b3';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=ed5758108a';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=556e08ffb3';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=08e74a8da7';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=1227a9fcf0';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=3d1cc2a8a8';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=2830a24391';
-import { renderGroups, groupsStatus } from './games/groups.js?v=76ff108638';
-import { renderCards } from './cards.js?v=46e0080f57';
+import { renderDots, dotsStatus } from './games/dots.js?v=15cc5e02ba';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=51b880d380';
+import { renderGroups, groupsStatus } from './games/groups.js?v=92a45e3a85';
+import { renderCards } from './cards.js?v=b96e829bc4';
+import { renderRead } from './read.js?v=93b14b7611';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];
@@ -37,6 +38,10 @@ function route() {
     case 'dots': return mountGame(p, renderDots);
     case 'vazhe': return mountGame(p, renderWordle);
     case 'groups': return mountGame(p, renderGroups);
+    case 'read': {
+      if (p.unitsDone === 0) return go('#/');
+      return mountGame(p, renderRead);
+    }
     case 'cards': {
       if (p.unitsDone === 0) return go('#/');
       app.innerHTML = `${header(p, { back: '#/' })}<main class="card game-card"></main>`;
@@ -161,7 +166,7 @@ function renderHome(p) {
         <div class="section-head">
           <h2>Learn</h2>
           <div class="row">
-            ${p.unitsDone > 0 ? '<a class="btn" href="#/practice">Practice</a><a class="btn" href="#/cards">Flashcards</a>' : ''}
+            ${p.unitsDone > 0 ? '<a class="btn" href="#/practice">Practice</a><a class="btn" href="#/cards">Flashcards</a><a class="btn" href="#/read">Read</a>' : ''}
             <a class="btn" href="#/letters">Letters</a>
           </div>
         </div>

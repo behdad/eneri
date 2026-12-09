@@ -1,7 +1,7 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
 import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=029b3437cf';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters } from './content.js?v=8c14b363b3';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=ed5758108a';
 import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf } from './persian.js?v=03776c05a0';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=e9388ef1a7';
 import * as store from './store.js?v=8b1f7137d6';
@@ -498,17 +498,17 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       case 'read': {
         stage.innerHTML = `
           <h2 class="q">Read the sentence. Which picture shows it?</h2>
-          <div class="sentence">${fa(e.sentence)}</div>
+          <div class="sentence">${fa(shownSentence(e.sentence, V))}</div>
           <div class="choices pics">${choiceButtons(e.choices, c => `<span class="emoji">${WORD_BY_FA[c].emoji}</span>`)}</div>`;
         wireChoices(e, e.choices, c => c === e.word, WORD_BY_FA[e.word].emoji);
         return;
       }
       case 'blank': {
-        const shown = e.sentence.replace(e.word, '＿＿＿');
+        const blanked = shownSentence(e.sentence.replace(e.word, '＿＿＿'), V);
         stage.innerHTML = `
           <h2 class="q">Fill in the blank</h2>
           ${promptHTML(w, { ...st, pinglish: false })}
-          <div class="sentence">${fa(shown)}</div>
+          <div class="sentence">${fa(blanked)}</div>
           ${st.english ? `<p class="hint">${esc(e.en)}</p>` : ''}
           <div class="choices words">${choiceButtons(e.choices, c => faW(c))}</div>`;
         wireChoices(e, e.choices, c => c === e.word, faW(e.word));
