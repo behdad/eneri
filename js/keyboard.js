@@ -75,7 +75,7 @@ export function mountKeyboard(root, { known, layout = 'alpha', onKey, onBackspac
       b.disabled = locked;
       div.append(b);
     }
-    if (ri === rows.length - 1 && onBackspace) div.append(button('back', '⌫', onBackspace, 'wide', 'Delete'));
+    if (ri === rows.length - 1 && onBackspace) div.append(button('back', '⌦', onBackspace, 'wide', 'Delete'));
     root.append(div);
   });
   active = { root, known, onKey, onBackspace, onEnter };

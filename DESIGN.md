@@ -7,9 +7,9 @@ lives in that browser's localStorage.
 
 ## Who it's for
 
-| | Niece (10) | Marketa |
+| | Irene (10, the niece; *Eneri* is her name backwards) | Marketa |
 |---|---|---|
-| Speaks Persian | yes | learning |
+| Speaks Persian | yes (and fluent English) | learning |
 | Reads the script | no | learning |
 | Main job | match letters to words she already knows | letters *and* vocabulary |
 | Supports shown | picture + Persian | picture + Persian + English + Pinglish |
@@ -83,6 +83,14 @@ test/content.mjs      content checks (npm test)
 
 There's no build step. ES modules load directly, but they need HTTP, not
 `file://`, so run `npm run serve` (python http.server on :8642).
+
+**Deploy:** push to `main` on github.com/behdad/eneri, then run
+`ssh behdad 'cd d/eneri && git pull --ff-only'`.
+
+**Testing:** `npm test` checks the content. For the UI, a Playwright
+click-through of the profile, lesson, Dots, Vazhe, letters and settings
+screens at phone and desktop widths has been enough so far. Playwright is
+also installed in `~/gdocs-me-up/node_modules`.
 
 ## Learn (the Duolingo side)
 

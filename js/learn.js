@@ -386,7 +386,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       <div class="build-out big-word"><span class="fa" lang="fa" dir="rtl"></span><span class="caret"></span></div>
       <div class="slots" dir="rtl">${w.letters.map(() => '<span class="slot"></span>').join('')}</div>
       <div class="tiles" dir="rtl">${e.tiles.map((t, i) => `<button class="tile" data-i="${i}">${fa(t)}</button>`).join('')}</div>
-      <div class="row"><button class="btn back">⌫ Undo</button></div>`;
+      <div class="row"><button class="btn back">Undo ⌦</button></div>`;
     const out = $('.build-out .fa', stage);
     const slots = $$('.slot', stage);
     const tiles = $$('.tile', stage);
