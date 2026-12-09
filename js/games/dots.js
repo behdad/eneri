@@ -160,12 +160,13 @@ export function renderDots(root, p) {
         }).join('')}
       </div>
       <div class="row center">
-        <button class="btn primary share">Share</button>
+        <button class="btn primary share">Share result 📋</button>
         <a class="btn" href="#/">Home</a>
-      </div>`;
+      </div>
+      <p class="hint">Share copies your emoji score (no spoilers) to paste into a chat.</p>`;
     $('.share', root).onclick = async () => {
       const r = await shareText(`Eneri Dots ${store.today()}\n${grid}`);
-      if (r === 'copied') toast('Copied to clipboard');
+      if (r === 'copied') toast('Copied! Paste it in a chat to compare');
     };
   }
 

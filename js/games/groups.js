@@ -200,12 +200,13 @@ export function renderGroups(root, p) {
     end.innerHTML = `
       <p class="result">${state.won ? (state.mistakes ? 'Solved!' : 'Perfect!') : 'Here are the groups.'}</p>
       <div class="row center">
-        <button class="btn primary share">Share</button>
+        <button class="btn primary share">Share result 📋</button>
         <a class="btn" href="#/">Home</a>
-      </div>`;
+      </div>
+      <p class="hint">Share copies your emoji score (no spoilers) to paste into a chat.</p>`;
     $('.share', end).onclick = async () => {
       const r = await shareText(`Eneri Groups ${store.today()}\n${grid}`);
-      if (r === 'copied') toast('Copied to clipboard');
+      if (r === 'copied') toast('Copied! Paste it in a chat to compare');
     };
   }
 

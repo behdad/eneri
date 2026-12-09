@@ -51,8 +51,8 @@ export function renderCards(root, p) {
       const info = LETTERS[c.l];
       const f = forms(c.l);
       return `
-        <div class="fa big" lang="fa">${esc(c.l)} <span class="small-name">${esc(info.name)}</span></div>
-        <div class="pg">${esc(info.pg)} · says <b>${esc(info.sound)}</b></div>
+        <div class="fa huge" lang="fa">${esc(c.l)}</div>
+        <div class="lname">name: <span class="fa" lang="fa">${esc(info.name)}</span> <i class="pg">${esc(info.pg)}</i> · says <b>${esc(info.sound)}</b></div>
         ${reverse && SOUND_GROUPS.some(g => g.includes(c.l)) ? `<div class="hint">Same sound: ${SOUND_GROUPS.find(g => g.includes(c.l)).map(x => `<span class="fa" lang="fa">${esc(x)}</span>`).join(' ')}</div>` : ''}
         <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(f[x])}</span><small>${x}</small></div>`).join('')}</div>`;
     }

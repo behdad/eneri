@@ -162,13 +162,14 @@ export function renderWordle(root, p) {
     end.innerHTML = `
       <p class="result">${state.won ? pick(['آفرین!', 'Brilliant!', 'عالی!', 'Well done!']) : 'The word was'} <span class="fa big-inline" lang="fa">${esc(w.fa)}</span></p>
       <div class="row center">
-        <button class="btn primary share">Share</button>
+        <button class="btn primary share">Share result 📋</button>
         <a class="btn" href="#/">Home</a>
-      </div>`;
+      </div>
+      <p class="hint">Share copies your emoji score (no spoilers) to paste into a chat.</p>`;
     $('.share', end).onclick = async () => {
       const head = `Eneri Vazhe ${store.today()} ${state.won ? state.guesses.length : 'X'}/${TRIES}${state.hint ? ' 💡' : ''}`;
       const r = await shareText(`${head}\n${grid}`);
-      if (r === 'copied') toast('Copied to clipboard');
+      if (r === 'copied') toast('Copied! Paste it in a chat to compare');
     };
     $('.kb', root).innerHTML = '';
   }

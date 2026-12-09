@@ -7,10 +7,10 @@ import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=556e08ffb3';
 import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=3593ed3c03';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=1cab3c5c05';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=269ee1f834';
-import { renderGroups, groupsStatus } from './games/groups.js?v=151b39f602';
-import { renderCards } from './cards.js?v=6c91c9d28b';
+import { renderDots, dotsStatus } from './games/dots.js?v=1523ae13ed';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=4bd7cb7d36';
+import { renderGroups, groupsStatus } from './games/groups.js?v=76ff108638';
+import { renderCards } from './cards.js?v=46e0080f57';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];
