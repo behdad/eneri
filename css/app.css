@@ -952,3 +952,15 @@ img.pic { height: 1em; width: auto; vertical-align: -.12em; display: inline-bloc
 .oword .fa { font-size: 1.8rem; line-height: 1.6; }
 .wtile { min-width: 0; padding: 0 .8rem; height: auto; min-height: 3.4rem; }
 .wtile .fa { font-size: 1.6rem; line-height: 1.6; }
+
+/* Word explorer */
+.wgroup .example[data-fa] { cursor: pointer; }
+.wgroup .example[data-fa]:hover { box-shadow: 0 0 0 2px var(--accent-border); }
+.word-detail { flex-basis: 100%; margin: .3rem 0 .8rem; padding: .8rem 1rem 1rem; border-radius: var(--radius); background: #fff; border: 2px solid var(--accent-border); text-align: center; }
+.wd-word { display: flex; justify-content: center; align-items: center; gap: .8rem; }
+.wd-word .fa { font-size: 3.4rem; line-height: 1.6; }
+.wd-word .emoji { font-size: 2.6rem; }
+.wd-letters { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin: .6rem 0 .2rem; }
+.wd-letter { display: flex; flex-direction: column; align-items: center; min-width: 3rem; padding: .1rem .4rem .3rem; border-radius: var(--radius); background: var(--accent-surface); border: 1px solid var(--accent-border); text-decoration: none; color: var(--ink); }
+.wd-letter .fa { font-size: 1.8rem; line-height: 1.5; }
+.wd-letter small { color: var(--accent-dark); font-size: .72rem; }

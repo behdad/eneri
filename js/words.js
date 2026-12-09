@@ -1,9 +1,11 @@
 // Words: a searchable list of every word the player can read, by category.
 
 import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
-import { wordsUpTo, vowelsOn, shown } from './content.js?v=85e00fa87c';
-import { normalize } from './persian.js?v=03776c05a0';
-import { esc, $ } from './util.js?v=e9388ef1a7';
+import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=85e00fa87c';
+import { normalize, wordHTML } from './persian.js?v=03776c05a0';
+import { LETTERS } from './data/letters.js?v=029b3437cf';
+import { mountTrace } from './trace.js?v=bb6e6f815c';
+import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
 
 export function renderWords(root, p) {
   const V = vowelsOn(p);
@@ -32,7 +34,7 @@ export function renderWords(root, p) {
       const { c, words } = groups.get(k);
       return `<section class="wgroup">
         <h3>${c ? `${c.emoji} ${esc(c.en)} <span class="fa" lang="fa">${esc(c.fa)}</span>` : `📚 Other words <span class="fa" lang="fa">باقی کلمات</span>`}</h3>
-        <div class="examples">${words.map(w => `<div class="example">
+        <div class="examples">${words.map(w => `<div class="example" role="button" tabindex="0" data-fa="${esc(w.fa)}">
           <span class="fa" lang="fa">${esc(shown(w, V))}</span>
           ${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
           <span class="en">${esc(w.en)}</span>
@@ -43,4 +45,36 @@ export function renderWords(root, p) {
   }
   $('.search', root).oninput = e => render(e.target.value);
   render('');
+
+  // Tap a word: show it big, letter by letter, with a writing pad.
+  box.addEventListener('click', e => {
+    const ex = e.target.closest('.example[data-fa]');
+    if (ex) openWord(ex);
+  });
+  box.addEventListener('keydown', e => {
+    const ex = e.target.closest('.example[data-fa]');
+    if (ex && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openWord(ex); }
+  });
+
+  function openWord(ex) {
+    $$('.word-detail', root).forEach(d => d.remove());
+    const w = pool.find(x => x.fa === ex.dataset.fa);
+    const letters = w.letters.map(l => [...l][0]);
+    const panel = document.createElement('div');
+    panel.className = 'word-detail';
+    panel.innerHTML = `
+      <div class="wd-word"><span class="fa" lang="fa" dir="rtl">${wordHTML(shownLetters(w, V))}</span>${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}</div>
+      <div class="wd-meaning"><b>${esc(w.en)}</b> · <i class="pg">${esc(w.pg)}</i></div>
+      <div class="wd-letters" dir="rtl">${letters.map(l => `<a class="wd-letter" href="#/letters/${encodeURIComponent(l)}"><span class="fa" lang="fa">${esc(l)}</span><small>${esc(LETTERS[l]?.pg ?? '')}</small></a>`).join('')}</div>
+      <p class="hint">${letters.length} letters, read right to left. Tap a letter to see all its shapes.</p>
+      <div class="row center"><button class="btn write">✍️ Write it</button><button class="btn close">Close</button></div>
+      <div class="trace-host"></div>`;
+    ex.after(panel);
+    panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    panel.querySelector('.close').onclick = () => panel.remove();
+    panel.querySelector('.write').onclick = e2 => {
+      e2.target.hidden = true;
+      mountTrace(panel.querySelector('.trace-host'), w.fa, { onResult: ok => toast(ok ? 'آفرین! Well written' : 'Try to follow the shape') });
+    };
+  }
 }

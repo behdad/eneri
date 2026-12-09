@@ -13,7 +13,7 @@ import { renderGroups, groupsStatus } from './games/groups.js?v=9c8a1c56f0';
 import { renderCards } from './cards.js?v=88297d6630';
 import { renderRead } from './read.js?v=2b47759952';
 import { renderStats } from './stats.js?v=cf915dcca1';
-import { renderWords } from './words.js?v=b1b87a077f';
+import { renderWords } from './words.js?v=396475c7c4';
 import { digitsExercises } from './digits.js?v=c1a4ce7a81';
 import * as drive from './drive.js?v=f5f8d43c2f';
 import { award, BADGES } from './badges.js?v=a2e06e7ca6';
@@ -488,7 +488,10 @@ function letterDetail(p, l, known) {
           ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''}
           ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}
         </div>`).join('')}</div>
-      <button class="btn write-btn">✍️ Practice writing</button>
+      <div class="row center">
+        <button class="btn write-btn">✍️ Practice writing</button>
+        <a class="btn" href="#/lesson/${UNITS.findIndex(u => u.letters.includes(l))}">📘 Its lesson</a>
+      </div>
       <div class="trace-host"></div>` : '<p class="hint">You’ll learn this letter later.</p>'}
     </section>`;
 }
