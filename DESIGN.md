@@ -150,6 +150,32 @@ each type that applies (`capVariety`).
   📊 Progress;
 - the lesson path.
 
+**Navigation:**
+- the bare address (no `#`) and the title both open "Who's playing?";
+- tapping your avatar opens a menu to switch player, add a player, see the
+  Google Drive status, or open Settings;
+- a ☁️ next to the avatar shows the sync state (✓ synced, pulsing while
+  syncing, ! if it needs attention);
+- leaving a lesson half-way (✕, or the Android back gesture) asks first.
+
+**Settings**, from top to bottom:
+- **Player:** name and avatar, which can be any emoji;
+- **Learning:** what's shown with each word, vowel marks, letter style,
+  keyboard, progress;
+- **App:** sound, and the theme (Automatic follows the device; Light or
+  Dark override it via `html.dark`);
+- then Backup (Google Drive and files), Install and Players.
+
+**Phone polish:**
+- no double-tap zoom or long-press selection on tappable things;
+- safe-area insets;
+- a buzz on wrong answers (Android, with Sound on);
+- badge pop-ups wait until no question is on screen;
+- the Word game fits a 360×800 screen;
+- how-to boxes open only until a game has been finished once;
+- the Start button sticks to the bottom on long lesson intros;
+- every exercise fits at 360×800 (checked by script).
+
 **Lesson stars:** a finished lesson earns ⭐⭐⭐ for no mistakes, ⭐⭐ for up
 to 2, and ⭐ otherwise. The stars are shown under the lesson on the path,
 and replaying keeps the best.
@@ -185,7 +211,9 @@ weakest first:
 ۰–۹: count things, digit ↔ 0–9, and number word ↔ digit once its letters are
 known.
 
-**Read** (`js/read.js`) lists every sentence the player can already read,
+**Read** (`js/read.js`) has a **Stories** tab (16 short graded stories in
+`js/data/stories.js`, each unlocking when its letters are known) and a
+**Sentences** tab. The Sentences tab lists every sentence the player can already read,
 easiest first, with vowel marks where each word's marks are known. Tap a
 sentence to reveal its picture and English, then mark it read (the list is
 saved per profile).
