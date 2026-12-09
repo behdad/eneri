@@ -31,7 +31,7 @@ export function renderWords(root, p) {
     box.innerHTML = order.filter(k => groups.has(k)).map(k => {
       const { c, words } = groups.get(k);
       return `<section class="wgroup">
-        <h3>${c ? `${c.emoji} ${esc(c.en)} <span class="fa" lang="fa">${esc(c.fa)}</span>` : 'Other words'}</h3>
+        <h3>${c ? `${c.emoji} ${esc(c.en)} <span class="fa" lang="fa">${esc(c.fa)}</span>` : `📚 Other words <span class="fa" lang="fa">باقی کلمات</span>`}</h3>
         <div class="examples">${words.map(w => `<div class="example">
           <span class="fa" lang="fa">${esc(shown(w, V))}</span>
           ${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}

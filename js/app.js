@@ -13,7 +13,7 @@ import { renderGroups, groupsStatus } from './games/groups.js?v=d2c398e58d';
 import { renderCards } from './cards.js?v=2e163db76d';
 import { renderRead } from './read.js?v=9291c74fe6';
 import { renderStats } from './stats.js?v=4078c6c7bb';
-import { renderWords } from './words.js?v=0dc930c9b8';
+import { renderWords } from './words.js?v=b66af54674';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];
