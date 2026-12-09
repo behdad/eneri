@@ -36,7 +36,7 @@ function candidateGroups(p) {
 
 // Pick 4 groups and 4 words each, so that every word belongs to exactly one
 // of the chosen groups.
-function makePuzzle(p) {
+export function makePuzzle(p) {
   if (p.unitsDone === 0) return null;
   const all = candidateGroups(p);
   const rand = rng(`${store.today()}|groups|${p.unitsDone}`);

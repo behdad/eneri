@@ -9,7 +9,7 @@ import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML } from '
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
 import { renderDots, dotsStatus } from './games/dots.js?v=9ef02c3eb7';
 import { renderWordle, wordleStatus } from './games/wordle.js?v=d623f04d6e';
-import { renderGroups, groupsStatus } from './games/groups.js?v=be1d511a51';
+import { renderGroups, groupsStatus } from './games/groups.js?v=102db71adb';
 import { renderCards } from './cards.js?v=f6b9a56a4e';
 import { renderRead } from './read.js?v=2e546e0762';
 import { renderStats } from './stats.js?v=012893eaa7';
@@ -21,7 +21,7 @@ import { celebrate as flair } from './flair.js?v=8982a32d39';
 import * as sound from './sound.js?v=8a52db5302';
 
 const app = document.getElementById('app');
-const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀', '🦕', '🤖'];
+const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
 
 let cleanup = null;
 
