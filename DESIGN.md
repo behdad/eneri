@@ -319,7 +319,14 @@ player is below lesson 15, then faded out. Settings → Vowel marks can make
 them always or never. They're never shown in Dots, Word, spelling or
 tracing, which work on the bare letters.
 
-## Ideas not built yet (from the brainstorm)
+## Ideas not built yet
+
+- **Per-player Drive sync.** Behdad's instinct is that separate players
+  should sync separately, each with their own Google account. Today it's per
+  device (see above). Revisit if two people share a device with different
+  accounts.
+
+### From the brainstorm
 
 - **Hive** (like Spelling Bee) built from the 7 most recently learned
   letters.
