@@ -5,14 +5,15 @@ import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=ed5758108a';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=1db26aad30';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=4f33384135';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=fa42332b6e';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=ed17f77298';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=24a6586ce0';
-import { renderGroups, groupsStatus } from './games/groups.js?v=87afed9354';
+import { renderDots, dotsStatus } from './games/dots.js?v=15af1d5d20';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=f7b844c154';
+import { renderGroups, groupsStatus } from './games/groups.js?v=d2c398e58d';
 import { renderCards } from './cards.js?v=2e163db76d';
 import { renderRead } from './read.js?v=9291c74fe6';
 import { renderStats } from './stats.js?v=4078c6c7bb';
+import { renderWords } from './words.js?v=0dc930c9b8';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];
@@ -40,6 +41,7 @@ function route() {
     case 'vazhe': return mountGame(p, renderWordle);
     case 'groups': return mountGame(p, renderGroups);
     case 'progress': return mountGame(p, renderStats);
+    case 'words': return mountGame(p, renderWords);
     case 'read': {
       if (p.unitsDone === 0) return go('#/');
       return mountGame(p, renderRead);
@@ -168,7 +170,7 @@ function renderHome(p) {
         <div class="section-head">
           <h2>Learn</h2>
           <div class="row">
-            ${p.unitsDone > 0 ? '<a class="btn" href="#/practice">Practice</a><a class="btn" href="#/cards">Flashcards</a><a class="btn" href="#/read">Read</a>' : ''}
+            ${p.unitsDone > 0 ? '<a class="btn" href="#/practice">Practice</a><a class="btn" href="#/cards">Flashcards</a><a class="btn" href="#/read">Read</a><a class="btn" href="#/words">Words</a>' : ''}
             <a class="btn" href="#/letters">Letters</a>
             <a class="btn" href="#/progress">Progress</a>
           </div>

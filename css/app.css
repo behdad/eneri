@@ -825,3 +825,12 @@ a.stat { color: var(--ink); text-decoration: none; }
 .cal-dot { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; border: 2px solid var(--accent-border); font-weight: 700; color: #fff; }
 .cal-day.on .cal-dot { background: var(--good); border-color: var(--good); }
 .cal-games { min-height: 1.1em; color: var(--accent); letter-spacing: .1em; font-size: .9rem; }
+
+.fb-cat { width: 56px; height: 56px; margin: -1.6rem 0 -.4rem; animation: catpop .5s ease-out; }
+.feedback .fb-text { flex: 1; }
+
+/* ---- Words ---- */
+.search { width: 100%; max-width: 420px; padding: .6rem .9rem; border: 1px solid var(--accent-border); border-radius: 999px; margin-bottom: 1rem; }
+.wgroup h3 { font-family: 'PT Sans', sans-serif; color: var(--accent-dark); margin: 1rem 0 .4rem; }
+.wgroup h3 .fa { font-size: 1.1em; }
+.wgroup .examples { justify-content: center; }

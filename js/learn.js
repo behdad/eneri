@@ -6,7 +6,7 @@ import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf } from './persi
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=e9388ef1a7';
 import * as store from './store.js?v=6d9de9130d';
 import { PERSIAN_KEYS } from './keyboard.js?v=96d9b3c144';
-import { CATEGORIES } from './data/categories.js?v=0a26dff5c0';
+import { CATEGORIES } from './data/categories.js?v=db0109bf9a';
 import { mountTrace } from './trace.js?v=1db26aad30';
 
 // ---- What a profile can be shown -------------------------------------------
@@ -343,7 +343,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
         <div class="bar"><div class="fill"></div></div>
       </div>
       <div class="stage"></div>
-      <div class="feedback" hidden></div>
+      <div class="feedback" hidden role="status" aria-live="polite"></div>
     </div>`;
   const stage = $('.stage', root);
   const fb = $('.feedback', root);
@@ -382,6 +382,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     }
     const extra = sentenceLine + (w ? `<div class="fb-word">${faW(w.fa)} ${w.emoji ?? ''} ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''} ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>` : '');
     fb.innerHTML = `
+      ${ok ? '<img class="fb-cat" src="icons/cat.svg?v=2e337168e5" alt="" width="56" height="56">' : ''}
       <div class="fb-text">
         <strong>${ok ? pick(['Nice!', 'Great!', 'آفرین!', 'Correct!', 'عالی!']) : 'Not quite'}</strong>
         ${!ok && shownAnswer ? `<div>Answer: ${shownAnswer}</div>` : ''}
