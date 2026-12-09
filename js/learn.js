@@ -121,6 +121,8 @@ export function buildLesson(profile, unit) {
   if (sent) ex.push(sent);
   const rd = readExercise(unit, pool);
   if (rd) ex.push(rd);
+  const or = orderExercise(unit);
+  if (or) ex.push(or);
 
   const sh = shapeExercise(newL, focusOrPool);
   if (sh) ex.push({ ...sh, core: true });
@@ -197,6 +199,8 @@ export function buildPractice(profile) {
   }
   const rd = readExercise(unit, pool, true);
   if (rd) ex.push(rd);
+  const or = orderExercise(unit, true);
+  if (or) ex.push(or);
   for (const e of [shapeExercise([...known], pool), soundExercise([...known], pool), oddExercise(pool), spellExercise(pool, known, null, st), unit >= 9 ? fontExercise(pool) : null]) if (e) ex.push(e);
   const tw = pick(pool.filter(w => w.letters.length >= 2 && w.letters.length <= 4));
   if (tw) ex.push({ type: 'trace', text: tw.fa, word: tw.fa, guide: true });
@@ -282,6 +286,19 @@ function fontExercise(pool) {
   if (d.length < 2) return null;
   const fonts = shuffle(['ff-vazir', 'ff-lalezar', 'ff-vazir']);
   return { type: 'font', word: w.fa, choices: shuffle([w, ...d].map(x => x.fa)), fonts };
+}
+
+// "Put the words in order": rebuild a sentence (3–6 words) from shuffled
+// word tiles, given its English meaning.
+function orderExercise(unit, any = false) {
+  const cands = SENTENCE_LIST.filter(s => s.unit <= unit && (any || s.unit >= unit - 4))
+    .map(s => ({ s, words: s.fa.replace(/[.؟!،]/g, '').trim().split(/\s+/) }))
+    .filter(x => x.words.length >= 3 && x.words.length <= 6 && new Set(x.words).size === x.words.length);
+  const c = pick(cands);
+  if (!c) return null;
+  let tiles = shuffle(c.words);
+  if (tiles.join(' ') === c.words.join(' ')) tiles = [...tiles.slice(1), tiles[0]];
+  return { type: 'order', sentence: c.s.fa, en: c.s.en, words: c.words, tiles, word: WORD_BY_FA[c.s.blank] ? c.s.blank : null };
 }
 
 // "Odd one out": two words share a category, one doesn't.
@@ -553,6 +570,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
         return;
       }
       case 'build': return renderBuild(e, w);
+      case 'order': return renderOrder(e);
       case 'trace': return renderTrace(e, w);
       case 'pairs': return renderPairs(e);
       case 'read': {
@@ -708,6 +726,34 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
         answer(e, false, null);
       },
     });
+  }
+
+  function renderOrder(e) {
+    const used = [];
+    stage.innerHTML = `
+      <h2 class="q">Put the words in order</h2>
+      <div class="prompt"><div class="en big-en">“${esc(e.en)}”</div></div>
+      <div class="order-out" dir="rtl"></div>
+      <div class="tiles order-tiles" dir="rtl">${e.tiles.map((t, i) => `<button class="tile wtile" data-i="${i}">${faW(t)}</button>`).join('')}</div>
+      <div class="row"><button class="btn back">Undo ⌦</button></div>`;
+    const out = $('.order-out', stage);
+    const tiles = $$('.wtile', stage);
+    function paint() {
+      out.innerHTML = used.map(i => `<span class="oword">${faW(e.tiles[i])}</span>`).join('') || '<span class="hint" dir="ltr">Tap the words, right to left.</span>';
+      tiles.forEach((t, i) => { t.disabled = used.includes(i); });
+    }
+    tiles.forEach(t => t.onclick = () => {
+      if (!fb.hidden || used.includes(+t.dataset.i)) return;
+      used.push(+t.dataset.i);
+      paint();
+      if (used.length === e.tiles.length) {
+        const ok = used.map(i => e.tiles[i]).join(' ') === e.words.join(' ');
+        out.classList.add(ok ? 'right' : 'wrong');
+        answer(e, ok, fa(e.sentence));
+      }
+    });
+    $('.back', stage).onclick = () => { if (fb.hidden) { used.pop(); paint(); } };
+    paint();
   }
 
   function renderPairs(e) {

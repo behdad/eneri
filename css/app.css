@@ -943,3 +943,12 @@ img.pic { height: 1em; width: auto; vertical-align: -.12em; display: inline-bloc
 .digit-row .big-digit { font-size: 2.4rem; color: var(--accent); }
 .digit-row small { color: var(--muted); }
 .count-things { font-size: 2.4rem; letter-spacing: .3rem; max-width: 22rem; line-height: 1.4; }
+
+/* Word order */
+.big-en { font-size: 1.25rem; font-style: italic; }
+.order-out { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; min-height: 4rem; width: 100%; max-width: 520px; padding: .5rem; border-bottom: 3px solid var(--accent-border); }
+.order-out.right { border-color: var(--good); }
+.order-out.wrong { border-color: var(--bad); }
+.oword .fa { font-size: 1.8rem; line-height: 1.6; }
+.wtile { min-width: 0; padding: 0 .8rem; height: auto; min-height: 3.4rem; }
+.wtile .fa { font-size: 1.6rem; line-height: 1.6; }

@@ -135,6 +135,7 @@ silent exercises in shuffled order:
 | `sound` | picks how a highlighted و (*v / oo / o*), final ه (*e / h*) or final ی (*i / y*) sounds in this word; the answer comes from the Pinglish |
 | `odd` | picks the odd one out of three words, two of which share a category (a mini Groups; from the textbook's "two of three" game) |
 | `spell` | picks the right spelling among same-sounding ones (صابون vs سابون), built by swapping letters within a sound group |
+| `order` | rebuilds a 3–6 word sentence from shuffled word tiles, given its English |
 | `trace` | traces the new letter, or a short word, over a faint guide (finger or mouse); forgiving pixel-based scoring, never repeated if failed |
 
 A lesson has at most 12 exercises after the intro, keeping at least one of
@@ -159,6 +160,10 @@ weakest first:
 - "Again" puts the card back a few places, and "Got it" retires it;
 - both update the word's strength;
 - keys: Space flips, 1 is Again, 2 is Got it.
+
+**Numbers** (`js/digits.js`, toolbox → 🔢): a drill on the Persian digits
+۰–۹: count things, digit ↔ 0–9, and number word ↔ digit once its letters are
+known.
 
 **Read** (`js/read.js`) lists every sentence the player can already read,
 easiest first, with vowel marks where each word's marks are known. Tap a
