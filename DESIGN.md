@@ -254,6 +254,13 @@ automatically.
 
 ## Google Drive sync (`js/drive.js`)
 
+**Sync is per device.** Connecting Google Drive on a device syncs *all
+players on that device* into that Google account's hidden Eneri file.
+Another device connected to the same account gets all of them. (Linking
+each player to a different Google account on one device was considered
+and left out, because it means several sign-ins and token renewals on one
+device.)
+
 Optional, and it runs entirely in the browser:
 - **Sign-in:** Google Identity Services issues a token for the
   `drive.appdata` scope only.

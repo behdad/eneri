@@ -90,8 +90,8 @@ document.addEventListener('click', e => {
     <a role="menuitem" class="pm-item" href="#/new"><span class="pm-avatar">＋</span><span>New player</span></a>
     <hr>
     <a role="menuitem" class="pm-item" href="#/settings"><span class="pm-avatar">☁️</span><span>${drive.connected()
-      ? `Google Drive<small class="pm-sub">${esc(driveStatusText(drive.getStatus()).replace('✓ ', '').replace('Synced with Google Drive', 'Synced').replace(/\.$/, ''))}</small>`
-      : 'Back up to Google Drive'}</span></a>
+      ? `Google Drive<small class="pm-sub">All players · ${esc(driveStatusText(drive.getStatus()).replace('✓ ', '').replace('Synced with Google Drive', 'synced').replace(/\.$/, ''))}</small>`
+      : `Back up to Google Drive<small class="pm-sub">All players on this device</small>`}</span></a>
     <a role="menuitem" class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>Settings</span></a>`;
   btn.after(menu);
   btn.setAttribute('aria-expanded', 'true');
@@ -163,13 +163,18 @@ function driveStatusText(st) {
   }
 }
 
+function playerNames() {
+  return store.profiles().map(q => `${q.avatar} ${esc(q.name)}`).join(', ');
+}
+
 function driveSettingsHTML() {
   if (!drive.connected()) {
-    return `<p class="hint">Sign in with Google to keep everyone’s progress in your Google Drive and use it on all your devices. Eneri only gets a private, hidden folder of its own: it can’t see your other files. <a href="privacy.html">Privacy</a></p>
+    return `<p class="hint"><b>Sync all players on this device</b> (${playerNames()}) with your Google Drive, and use them on your other devices too: connect the same Google account there and tap <b>Restore from Google Drive</b>. Eneri only gets a private, hidden folder of its own: it can’t see your other files. <a href="privacy.html">Privacy</a></p>
       <div class="row"><button class="btn primary drive-connect">🔗 Connect Google Drive</button></div>`;
   }
   const st = drive.getStatus();
-  return `<p class="hint drive-status">${driveStatusText(st)}</p>
+  return `<p class="hint">Syncing <b>all players on this device</b>: ${playerNames()}.</p>
+    <p class="hint drive-status">${driveStatusText(st)}</p>
     <div class="row">
       ${st.state === 'expired' ? '<button class="btn primary drive-connect">Reconnect</button>' : '<button class="btn drive-sync">⟳ Sync now</button>'}
       <button class="btn drive-off">Disconnect</button>
@@ -272,7 +277,7 @@ function renderProfiles() {
       ${ps.length > 1 ? boardHTML(ps) : ''}
       ${drive.connected()
         ? `<p class="hint drive-status">${driveStatusText(drive.getStatus())}</p>`
-        : `<p class="hint">Played on another device? <button class="btn small drive-connect">🔗 Restore from Google Drive</button></p>`}
+        : `<p class="hint">Played on another device? <button class="btn small drive-connect">🔗 Restore from Google Drive</button><br><small>Brings back every player saved in that Google account.</small></p>`}
       <p class="hint"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Progress stays on this device unless you connect Google Drive.</p>
     </main>`;
   $$('.profile[data-id]', app).forEach(b => b.onclick = () => { store.select(b.dataset.id); go('#/'); });
