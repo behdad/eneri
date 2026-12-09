@@ -150,9 +150,10 @@ export function dotSlots(letters, known) {
     const pos = position(letters, i);
     const fam = familyFor(b, pos === 'final' || pos === 'isolated');
     if (!fam) return null;
-    let members = fam.members.filter(m => m === b || !known || known.has(m));
-    const skelIsLetter = fam.members[0] === fam.skel;
-    const options = skelIsLetter ? members : [fam.skel, ...members];
+    // The bare skeleton is always the starting (no dots) option, whether or
+    // not it is itself a letter the player knows.
+    const rest = fam.members.filter(m => m !== fam.skel && (m === b || !known || known.has(m)));
+    const options = [fam.skel, ...rest];
     if (options.length < 2) return null;
     return { skel: fam.skel, options, answer: b };
   });

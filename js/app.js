@@ -49,12 +49,13 @@ function header(p, { back } = {}) {
   const streak = p ? store.liveStreak(p) : 0;
   return `
     <header class="top">
-      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back">←</a>` : `<a class="brand" href="#/"><span class="brand-en">Eneri</span> <span class="brand-fa" lang="fa">اِنِری</span></a>`}
+      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back">←</a>` : `<a class="brand" href="#/">Eneri</a>`}
       ${p ? `<div class="stats">
         <span class="stat" title="Day streak">🔥 ${streak}</span>
         <span class="stat" title="Experience">✨ ${p.xp}</span>
         <a class="avatar" href="#/settings" aria-label="Settings for ${esc(p.name)}">${p.avatar}</a>
-      </div>` : ''}
+      </div>` : '<div class="stats"></div>'}
+      <a class="brand-fa" href="#/" lang="fa" dir="rtl">اِنِری</a>
     </header>`;
 }
 

@@ -441,7 +441,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
           store.update(p => store.recordAnswer(p, b.dataset.fa, true));
           matched++;
           sel = null;
-          if (matched === words.length) answer({ ...e, word: null }, !wrong, null);
+          if (matched === words.length) answer(e, !wrong, null);
         } else {
           wrong = true;
           const a = sel;

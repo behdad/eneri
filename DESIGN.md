@@ -40,7 +40,7 @@ English and Pinglish by default.
 
   Both Persian fonts cover the dotless code points the Dots game uses
   (U+066E ٮ, U+066F ٯ, U+06A1 ڡ, U+06BA ں).
-- **Look:** the same tokens as `~/bu/style.css` (accent `#c84e4e`, page
+- **Look:** the same tokens as behdad.org's `style.css` (accent `#c84e4e`, page
   `#fef7f7`, white card, soft shadow). They're copied into `css/app.css`,
   not linked, so the app stays self-contained.
 - **Curriculum:** the order of the 1362 first-grade book *فارسی اول
@@ -51,7 +51,7 @@ English and Pinglish by default.
   player has unlocked. A word's lesson is **computed** from its letters
   (`js/content.js`), never tagged by hand, and `npm test` checks this.
 - **Keyboard:** the `PERSIAN_KEYS` table is ported from
-  `~/bu/editor/index.html` (ISIRI 2901), so a physical keyboard types
+  [behdad.org/editor](https://behdad.org/editor/) (ISIRI 2901), so a physical keyboard types
   Persian without installing anything. The on-screen keys default to
   **alphabet order with locked letters hidden**, so the keyboard grows as
   the player learns. A setting switches to the ISIRI layout, with locked
@@ -84,13 +84,11 @@ test/content.mjs      content checks (npm test)
 There's no build step. ES modules load directly, but they need HTTP, not
 `file://`, so run `npm run serve` (python http.server on :8642).
 
-**Deploy:** push to `main` on github.com/behdad/eneri, then run
-`ssh behdad 'cd d/eneri && git pull --ff-only'`.
+**Deploy:** push to `main`, then pull on the web host.
 
 **Testing:** `npm test` checks the content. For the UI, a Playwright
 click-through of the profile, lesson, Dots, Vazhe, letters and settings
-screens at phone and desktop widths has been enough so far. Playwright is
-also installed in `~/gdocs-me-up/node_modules`.
+screens at phone and desktop widths has been enough so far.
 
 ## Learn (the Duolingo side)
 

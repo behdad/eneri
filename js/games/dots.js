@@ -1,7 +1,7 @@
 // Dots (نقطه): put the dots back on dotless words.  Daily, 5 words.
 
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js';
-import { dotSlots, wordHTML } from '../persian.js';
+import { dotSlots, wordHTML, connects, ZWJ } from '../persian.js';
 import { promptHTML } from '../learn.js';
 import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js';
 import * as store from '../store.js';
@@ -14,7 +14,8 @@ function puzzle(p) {
   const pool = wordsUpTo(p.unitsDone - 1)
     .filter(w => w.letters.length >= 2)
     .map(w => ({ w, slots: dotSlots(w.letters, known) }))
-    .filter(x => x.slots.some(Boolean));
+    // At least one letter must need dots, so pressing Check alone never wins.
+    .filter(x => x.slots.some(sl => sl && sl.options[0] !== sl.answer));
   if (!pool.length) return null;
   const rand = rng(`${store.today()}|dots|${p.unitsDone}`);
   // Prefer words with pictures, then fill up with the rest.
@@ -92,8 +93,12 @@ export function renderDots(root, p) {
     });
     const picker = $('.picker', root);
     if (selected >= 0 && slots[selected]) {
-      picker.innerHTML = slots[selected].options.map((o, k) =>
-        `<button class="tile ${k === choice[selected] ? 'on' : ''}" data-k="${k}">${'<span class="fa" lang="fa">' + esc(o) + '</span>'}</button>`).join('');
+      // Show each choice in the same joined form it takes in the word.
+      const i = selected;
+      const r = i > 0 && connects(letters[i - 1], letters[i]) ? ZWJ : '';
+      const l = i < letters.length - 1 && connects(letters[i], letters[i + 1]) ? ZWJ : '';
+      picker.innerHTML = slots[i].options.map((o, k) =>
+        `<button class="tile ${k === choice[i] ? 'on' : ''}" data-k="${k}"><span class="fa" lang="fa">${r}${esc(o)}${l}</span></button>`).join('');
       $$('.tile', picker).forEach(b => b.onclick = () => {
         choice[selected] = +b.dataset.k;
         // Move on to the next slot to keep the flow quick.

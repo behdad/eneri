@@ -12,7 +12,7 @@ npm run serve      # http://localhost:8642
 npm test           # content checks
 ```
 
-To deploy, push to `main`, then run `ssh behdad 'cd d/eneri && git pull'`.
+To deploy, push to `main`, then pull on the web host.
 
 See [DESIGN.md](DESIGN.md) for the design and how to continue, and
 [CONTENT-REVIEW.md](CONTENT-REVIEW.md) for words and spellings that need a
