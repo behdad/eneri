@@ -47,6 +47,23 @@ for (const c of CATEGORIES) {
   }
 }
 
+// Notes and sound tables: Persian in a unit's note, and the descriptive
+// text of each letter's \`where\` table, may only use letters known by then.
+// (Example words in \`where\` are filtered at display time instead.)
+const unitOf = {};
+UNITS.forEach((u, i) => u.letters.forEach(l => { unitOf[l] = i; }));
+UNITS.forEach((u, i) => {
+  for (const l of lettersOf(u.note)) {
+    if (!(unitOf[l] <= i)) fail(`unit ${i + 1} note uses ${l}, taught in unit ${unitOf[l] + 1}`);
+  }
+});
+for (const [l, info] of Object.entries(LETTERS)) {
+  for (const [k, [text, examples]] of Object.entries(info.where ?? {})) {
+    for (const x of lettersOf(text)) if (!(unitOf[x] <= unitOf[l])) fail(`${l} where.${k} text uses ${x}`);
+    for (const [f, pg] of examples) if (!pg || !lettersOf(f).length) fail(`${l} where.${k}: bad example ${f}`);
+  }
+}
+
 // Every lesson has something to read.
 UNITS.forEach((u, i) => {
   const ws = WORD_LIST.filter(w => w.unit === i);

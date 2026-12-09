@@ -2,8 +2,8 @@
 // hidden groups: by meaning (animals, food…) or by letters (starts with ب…).
 
 import { CATEGORIES } from '../data/categories.js?v=0a26dff5c0';
-import { LETTERS } from '../data/letters.js?v=0955e218b3';
-import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=34eb07cdef';
+import { LETTERS } from '../data/letters.js?v=f2bef00d23';
+import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=3efee6c897';
 import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js?v=e9388ef1a7';
 import * as store from '../store.js?v=8b1f7137d6';
 

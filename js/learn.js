@@ -1,11 +1,11 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
-import { UNITS, LETTERS } from './data/letters.js?v=0955e218b3';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters } from './content.js?v=34eb07cdef';
-import { wordHTML, forms, position, splitLetters, ZWJ } from './persian.js?v=82ac33be52';
+import { UNITS, LETTERS } from './data/letters.js?v=f2bef00d23';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters } from './content.js?v=3efee6c897';
+import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf } from './persian.js?v=67a3b34262';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=e9388ef1a7';
 import * as store from './store.js?v=8b1f7137d6';
-import { PERSIAN_KEYS } from './keyboard.js?v=017d0c2455';
+import { PERSIAN_KEYS } from './keyboard.js?v=a5a33754a8';
 import { mountTrace } from './trace.js?v=556e08ffb3';
 
 // ---- What a profile can be shown -------------------------------------------
@@ -25,12 +25,18 @@ export function promptHTML(w, st, { hidePg = false, hideEmoji = false } = {}) {
   return h;
 }
 
-// Where a letter's sound depends on its place in the word.
-export function whereHTML(info) {
+// Where a letter's sound depends on its place in the word.  Example words
+// are shown only when all their letters are in `known`.
+export function whereHTML(info, known) {
   if (!info.where) return '';
   const rows = [['start', 'At the start'], ['middle', 'In the middle'], ['end', 'At the end']]
     .filter(([k]) => info.where[k])
-    .map(([k, label]) => `<div><dt>${label}</dt><dd>${faRuns(info.where[k])}</dd></div>`).join('');
+    .map(([k, label]) => {
+      const [text, examples] = info.where[k];
+      const ex = examples.filter(([f]) => lettersOf(f).every(l => known.has(l)));
+      const exHTML = ex.length ? ` (${ex.map(([f, pg]) => `${fa(f)} <i class="pg">${esc(pg)}</i>`).join(', ')})` : '';
+      return `<div><dt>${label}</dt><dd>${faRuns(text)}${exHTML}</dd></div>`;
+    }).join('');
   return `<dl class="where">${rows}</dl>`;
 }
 
@@ -381,7 +387,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
             <div class="intro-big">${fa(l)}</div>
             <div class="intro-name">${fa(info.name)} <span class="pg">${esc(info.pg)}</span></div>
             <div class="intro-sound">says <b>${esc(info.sound)}</b></div>
-            ${whereHTML(info)}
+            ${whereHTML(info, knownLetters(e.unit + 1))}
             <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>
               ${['final', 'medial', 'initial', 'isolated'].filter(p => f[p]).map(p => `<div><span class="fa form">${esc(f[p])}</span><small>${p}</small></div>`).join('')}
             </div>

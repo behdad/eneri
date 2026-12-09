@@ -1,11 +1,16 @@
-// Offline support: serve app files from cache, refresh them in the background.
-const CACHE = 'eneri-v2';
-const CORE = [
-  './', 'index.html', 'css/app.css?v=72bae1109e', 'manifest.webmanifest', 'icons/icon.svg?v=63fb7ded09',
-  'js/app.js', 'js/learn.js', 'js/content.js', 'js/persian.js', 'js/store.js',
-  'js/keyboard.js', 'js/util.js', 'js/games/dots.js', 'js/games/wordle.js',
-  'js/data/letters.js', 'js/data/words.js', 'js/data/sentences.js',
-];
+// Offline support.
+//
+// App files are fetched network-first, so a new deploy shows up right away.
+// Every successful response is cached under its exact (versioned) URL, and
+// older versions of the same file are dropped, so offline loads get a
+// consistent set: the versions from the last online visit.
+//
+// Every app URL carries ?v=<content hash> (scripts/bust.mjs), so the exact
+// match is what we want; matching while ignoring the query is only a last
+// resort.
+
+const CACHE = 'eneri-v3';
+const CORE = ['./', 'index.html'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -17,26 +22,41 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
-// App files: network first (so a new deploy shows up right away), falling
-// back to the cache when offline.  Fonts: cache first, refreshed in the
-// background.
+async function dropOlderVersions(cache, url) {
+  const path = new URL(url).pathname;
+  for (const req of await cache.keys()) {
+    const u = new URL(req.url);
+    if (u.pathname === path && req.url !== url) await cache.delete(req);
+  }
+}
+
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   const isFont = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (url.origin !== location.origin && !isFont) return;
+
   e.respondWith(caches.open(CACHE).then(async cache => {
     if (isFont) {
+      // Fonts never change at a given URL: cache first.
       const cached = await cache.match(e.request);
-      const fresh = fetch(e.request).then(res => { cache.put(e.request, res.clone()); return res; }).catch(() => cached);
-      return cached || fresh;
+      if (cached) return cached;
+      const res = await fetch(e.request);
+      if (res.ok || res.type === 'opaque') cache.put(e.request, res.clone());
+      return res;
     }
     try {
       const res = await fetch(e.request, { cache: 'no-cache' });
-      if (res.ok) cache.put(e.request, res.clone());
+      if (res.ok) {
+        await cache.put(e.request, res.clone());
+        e.waitUntil(dropOlderVersions(cache, e.request.url));
+      }
       return res;
     } catch {
-      return (await cache.match(e.request, { ignoreSearch: true })) || Response.error();
+      return (await cache.match(e.request))
+        || (await cache.match(e.request, { ignoreSearch: true }))
+        || (e.request.mode === 'navigate' && await cache.match('index.html'))
+        || Response.error();
     }
   }));
 });

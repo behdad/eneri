@@ -1,15 +1,15 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=8b1f7137d6';
-import { UNITS, LETTERS } from './data/letters.js?v=0955e218b3';
-import { WORD_LIST, knownLetters, wordsUpTo } from './content.js?v=34eb07cdef';
-import { wordHTML, forms } from './persian.js?v=82ac33be52';
+import { UNITS, LETTERS } from './data/letters.js?v=f2bef00d23';
+import { WORD_LIST, knownLetters, wordsUpTo } from './content.js?v=3efee6c897';
+import { wordHTML, forms } from './persian.js?v=67a3b34262';
 import { mountTrace } from './trace.js?v=556e08ffb3';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=296033a48b';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=93033c41d5';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=9c200cc153';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=9e52b40133';
-import { renderGroups, groupsStatus } from './games/groups.js?v=d22d74c7f8';
+import { renderDots, dotsStatus } from './games/dots.js?v=b822a1310e';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=d13b04e024';
+import { renderGroups, groupsStatus } from './games/groups.js?v=9001ced35b';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];
@@ -242,7 +242,7 @@ function letterDetail(p, l, known) {
           ${info.isolatedOnly ? '<div class="hint">Only at the start of a word (or after a letter that doesn’t join).</div>' : info.join === 'R' ? '<div class="hint">Never joins the letter after it.</div>' : ''}
         </div>
       </div>
-      ${whereHTML(info)}
+      ${whereHTML(info, known)}
       <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>
         ${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(f[x])}</span><small>${x}</small></div>`).join('')}
       </div>
@@ -344,6 +344,6 @@ function renderSettings(p) {
 // ---- Boot ----------------------------------------------------------------------------------
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/^(localhost|127\.)/.test(location.hostname)) {
-  navigator.serviceWorker.register('sw.js?v=c7e6ed4d7c').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=79f74aecdf').catch(() => {});
 }
 route();
