@@ -130,6 +130,11 @@ silent exercises in shuffled order:
 | `build` | spells the word from letter tiles, with the joined word shown live (physical keys work too) |
 | `pairs` | matches 3–4 words to their pictures |
 | `blank` | fills the gap in a short book-style sentence |
+| `read` | reads a whole sentence and picks the picture that matches it |
+| `trace` | traces the new letter, or a short word, over a faint guide (finger or mouse); forgiving pixel-based scoring, never repeated if failed |
+
+A lesson has at most 12 exercises after the intro, keeping at least one of
+each type that applies (`capVariety`).
 
 A wrong answer is queued again once, at the end of the lesson. Each answer
 updates a per-word **strength** (0–5, which decays over days).
@@ -192,8 +197,7 @@ automatically.
   letters.
 - **Split it:** tap the letter boundaries inside a joined word.
 - A **mini crossword** with picture clues.
-- **Tracing:** draw letters with a finger, with stroke order and dots
-  last.
+- Stroke-order hints for tracing (an arrow showing where to start).
 - **Stories:** short illustrated texts in the style of the book's last
   pages.
 - **Short-vowel marks** (َ ِ ُ) shown early and then faded out, as a
