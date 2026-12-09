@@ -5,10 +5,10 @@ import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=85e00fa87c';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=bb6e6f815c';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=2a33f389bb';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=0ee6510ace';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=858e58fd3b';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=1b7aef5c69';
+import { renderDots, dotsStatus } from './games/dots.js?v=cf97da3ad9';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=ae1667ce68';
 import { renderGroups, groupsStatus } from './games/groups.js?v=9c8a1c56f0';
 import { renderCards } from './cards.js?v=88297d6630';
 import { renderRead } from './read.js?v=2b47759952';
@@ -186,7 +186,7 @@ function header(p, { back } = {}) {
   const streak = p ? store.liveStreak(p) : 0;
   return `
     <header class="top">
-      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back">←</a>` : `<a class="brand" href="#/"><img class="brand-cat" src="icons/cat.svg?v=0cbecd7a20" alt="">Eneri</a>`}
+      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : `<a class="brand" href="#/"><img class="brand-cat" src="icons/cat.svg?v=0cbecd7a20" alt="">Eneri</a>`}
       ${p ? `<div class="stats">
         <a class="stat" href="#/progress" title="Day streak">🔥 ${streak}</a>
         <a class="stat" href="#/progress" title="Experience">✨ ${p.xp}</a>
@@ -315,13 +315,9 @@ function renderHome(p) {
       </section>
 
       <section class="learn">
+        ${toolboxHTML(p)}
         <div class="section-head">
           <h2>Learn</h2>
-          <div class="row">
-            ${p.unitsDone > 0 ? `<a class="btn" href="#/practice">Practice${reviewCount(p) ? ` <span class="badge">${reviewCount(p)}</span>` : ''}</a>` + '<a class="btn" href="#/cards">Flashcards</a><a class="btn" href="#/read">📚 Stories</a><a class="btn" href="#/words">Words</a>' : ''}
-            <a class="btn" href="#/letters">Letters</a>
-            <a class="btn" href="#/progress">Progress</a>
-          </div>
         </div>
         <ol class="path">
           ${UNITS.map((u, i) => {
@@ -352,6 +348,22 @@ function wireJumps(p) {
       go('#/lesson/' + i);
     }
   });
+}
+
+function toolboxHTML(p) {
+  const started = p.unitsDone > 0;
+  const n = started ? reviewCount(p) : 0;
+  const tools = [
+    started && ['#/practice', '🔁', 'Practice', n ? `<span class="badge">${n}</span>` : ''],
+    started && ['#/cards', '🃏', 'Flashcards', ''],
+    started && ['#/read', '📚', 'Stories', ''],
+    started && ['#/words', '📖', 'Words', ''],
+    ['#/letters', '🔤', 'Letters', ''],
+    ['#/progress', '📊', 'Progress', ''],
+  ].filter(Boolean);
+  return `<nav class="toolbox" aria-label="More ways to learn">
+    ${tools.map(([href, icon, label, extra]) => `<a class="tool" href="${href}"><span class="tool-icon" aria-hidden="true">${icon}</span><span>${label}</span>${extra}</a>`).join('')}
+  </nav>`;
 }
 
 function goalHTML(p) {

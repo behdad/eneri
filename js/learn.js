@@ -352,7 +352,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
   root.innerHTML = `
     <div class="lesson">
       <div class="lesson-top">
-        <button class="icon-btn quit" aria-label="Quit lesson">✕</button>
+        <button class="icon-btn quit" aria-label="Quit lesson"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
         <div class="bar"><div class="fill"></div></div>
       </div>
       <div class="stage"></div>
