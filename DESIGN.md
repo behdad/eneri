@@ -1,0 +1,176 @@
+# Eneri: design
+
+Eneri is a small web app for learning to **read and write Persian**, in the
+spirit of the NYT daily games and Duolingo. It runs entirely in the
+browser: there is no server and no account, and each player's progress
+lives in that browser's localStorage.
+
+## Who it's for
+
+| | Niece (10) | Marketa |
+|---|---|---|
+| Speaks Persian | yes | learning |
+| Reads the script | no | learning |
+| Main job | match letters to words she already knows | letters *and* vocabulary |
+| Supports shown | picture + Persian | picture + Persian + English + Pinglish |
+
+These are per-profile settings: `speaks`, `english`, `pinglish` and
+`keyboard`. Choosing "already speaks Persian" when creating a profile hides
+English and Pinglish by default.
+
+## Decisions so far
+
+- **No audio**, not even for a later version, because there's no good
+  Persian voice synthesis. Every exercise works with only pictures, Persian
+  text, English and Pinglish.
+- **Pinglish** is the casual Latin spelling Iranians type, made consistent
+  (Marketa's choice):
+  - long vowels: `aa` (آ / ا), `oo` (و), `i` (ی);
+  - short vowels: `a e o`;
+  - paired consonants: `sh ch kh zh gh`;
+  - tashdid is written as a doubled consonant (`bachche`);
+  - `'` stands for ع/ء between vowels and is dropped elsewhere.
+
+  It follows the **written** form, not colloquial speech: خانه is
+  *khaane*, not *khooneh*.
+- **Fonts:**
+  - Noto Naskh Arabic for everything being learned, set large;
+  - Vazirmatn for Persian text in the interface;
+  - PT Sans, Anton/Lalezar and Playfair to match behdad.org.
+
+  Both Persian fonts cover the dotless code points the Dots game uses
+  (U+066E ٮ, U+066F ٯ, U+06A1 ڡ, U+06BA ں).
+- **Look:** the same tokens as `~/bu/style.css` (accent `#c84e4e`, page
+  `#fef7f7`, white card, soft shadow). They're copied into `css/app.css`,
+  not linked, so the app stays self-contained.
+- **Curriculum:** the order of the 1362 first-grade book *فارسی اول
+  دبستان* (the آب، بابا، نان، داد edition), starting آ ب ا, ن, د, ر, م, س, ت,
+  و, ی, ز, ک, پ, ه, ش, ف, خ, چ, ق, گ, ج, ل, ژ, ص, ح, ط, ظ, ع, then the rare
+  letters. See `UNITS` in `js/data/letters.js`.
+- **The key rule:** every word, sentence and puzzle uses only letters the
+  player has unlocked. A word's lesson is **computed** from its letters
+  (`js/content.js`), never tagged by hand, and `npm test` checks this.
+- **Keyboard:** the `PERSIAN_KEYS` table is ported from
+  `~/bu/editor/index.html` (ISIRI 2901), so a physical keyboard types
+  Persian without installing anything. The on-screen keys default to
+  **alphabet order with locked letters hidden**, so the keyboard grows as
+  the player learns. A setting switches to the ISIRI layout, with locked
+  keys dimmed.
+
+## Structure
+
+```
+index.html            app shell, fonts, manifest
+css/app.css           all styles
+js/app.js             router (location.hash) and screens: profiles, home,
+                      letters, settings, lesson wrapper
+js/learn.js           lesson builder and exercise renderers
+js/games/dots.js      daily Dots game
+js/games/wordle.js    daily word game ("Vazhe")
+js/keyboard.js        on-screen and physical Persian keyboard
+js/persian.js         normalize, splitLetters, joining-aware wordHTML,
+                      contextual forms, dot families
+js/content.js         derived word and sentence data (unit per word)
+js/store.js           profiles, streaks, word strength, export and import
+js/util.js            PRNG, shuffle, share, toast
+js/data/letters.js    LETTERS (name, Pinglish, sound, joining type), UNITS,
+                      SOUND_GROUPS
+js/data/words.js      [fa, pinglish, english, emoji]
+js/data/sentences.js  [fa, english, blank word]
+sw.js, manifest.webmanifest   offline and installable
+test/content.mjs      content checks (npm test)
+```
+
+There's no build step. ES modules load directly, but they need HTTP, not
+`file://`, so run `npm run serve` (python http.server on :8642).
+
+## Learn (the Duolingo side)
+
+There's one lesson per unit, and finishing it unlocks the next. A lesson
+opens with an **intro card** (the letter's 4 forms, name, sound, a note from
+the book, example words with the new letter in red), followed by about 10
+silent exercises in shuffled order:
+
+| type | what the player does |
+|---|---|
+| `form` | sees a contextual form (e.g. ـبـ) and picks the letter |
+| `find` | taps every instance of the new letter inside a joined word |
+| `pic2word` | sees a picture (+ English/Pinglish if enabled) and picks the Persian word |
+| `word2pic` | reads a Persian word and picks the picture |
+| `pg2word` | sees Pinglish and picks the Persian word (Pinglish profiles only) |
+| `build` | spells the word from letter tiles, with the joined word shown live (physical keys work too) |
+| `pairs` | matches 3–4 words to their pictures |
+| `blank` | fills the gap in a short book-style sentence |
+
+A wrong answer is queued again once, at the end of the lesson. Each answer
+updates a per-word **strength** (0–5, which decays over days).
+**Practice** builds a mixed lesson from the weakest known words.
+
+Picture exercises only use words that have an emoji. Each emoji belongs
+to exactly one word (`npm test` checks this), so a picture always has one
+right answer.
+
+## Play (the NYT side)
+
+Both games are daily and seeded by `date + game name`. Each picks from the
+words that **this profile** can read, so two players at different levels
+get different puzzles.
+
+- **Dots (نقطه):** 5 words shown as their dotless skeleton (ٮ ح ر س ص ط ع
+  ڡ ٯ ں), each with a picture hint. Tap a letter to choose its dots,
+  choosing only among letters the player knows, then press Check. The
+  share grid is one circle per word: 🟢 first try, 🟡 second, 🟠 more.
+- **Vazhe (واژه):** a Wordle-style game. Guess the word in 6 tries; the
+  word length varies from 2 to 5 letters. Tiles show isolated letters, and
+  each row also shows the joined word. The feedback adds a fourth colour,
+  🟦 **"right sound, wrong letter"** (س/ص/ث, ز/ذ/ض/ظ, ت/ط, ه/ح, ق/غ), which
+  teaches spelling. "Show picture" reveals the hint, and the share text
+  marks hinted games with 💡.
+
+Finishing a lesson or a daily game keeps the **streak** alive. Every 7
+days earns a **freeze** (up to 2), and one missed day is then forgiven
+automatically.
+
+## Storage
+
+- Everything is stored under one localStorage key, `eneri-v1`: profiles,
+  settings, unit progress, XP, word strengths, streak and daily results.
+- `navigator.storage.persist()` is requested, because Safari clears
+  storage for sites that aren't installed after 7 days without a visit.
+- **Settings → Backup** exports and imports a JSON file. It's also how to
+  move a profile to another device.
+
+## Rendering notes
+
+- `wordHTML()` wraps each letter in a span (for colouring and tapping).
+  Where two letters actually join, it puts a ZWJ on **both** sides of the
+  boundary, so the contextual forms survive engines that break shaping at
+  element boundaries. Where they don't join (after ا د ذ ر ز ژ و), it adds
+  no ZWJ.
+- Contextual forms are shown as `letter+ZWJ`, `ZWJ+letter+ZWJ` and
+  `ZWJ+letter`.
+
+## Ideas not built yet (from the brainstorm)
+
+- **Hive** (like Spelling Bee) built from the 7 most recently learned
+  letters.
+- **Connections:** group 16 tiles, e.g. non-joining letters, same skeleton,
+  same sound, or by meaning.
+- **Split it:** tap the letter boundaries inside a joined word.
+- A **mini crossword** with picture clues.
+- **Tracing:** draw letters with a finger, with stroke order and dots
+  last.
+- **Stories:** short illustrated texts in the style of the book's last
+  pages.
+- **Short-vowel marks** (َ ِ ُ) shown early and then faded out, as a
+  milestone.
+- **Font variety:** recognise the same word in Naskh, Vazirmatn and
+  Nastaliq.
+- Real illustrations for words without an emoji (انار، توت، تاب، داس…).
+- A head-to-head share code: the same puzzle for both players.
+- A mascot (a hoopoe? a pomegranate?).
+
+## Content review
+
+Content to check by hand (spellings, glosses, Pinglish, unit placement) is
+listed in `CONTENT-REVIEW.md`.

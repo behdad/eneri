@@ -1,0 +1,159 @@
+// Persian text helpers: normalization, letter splitting, joining-aware
+// rendering of individual letters inside a word, and dotless skeletons.
+
+import { LETTERS } from './data/letters.js';
+
+export const ZWJ = '‍';
+export const ZWNJ = '‌';
+
+const HARAKAT = /[ً-ْٰ]/;
+
+export function normalize(s) {
+  return s
+    .normalize('NFC')
+    .replace(/ي/g, 'ی')
+    .replace(/ى/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/ە/g, 'ه');
+}
+
+export function isLetter(ch) {
+  return Object.hasOwn(LETTERS, ch);
+}
+
+// Split a word into letters; harakat stay attached to the letter before them.
+export function splitLetters(word) {
+  const out = [];
+  for (const ch of normalize(word)) {
+    if (HARAKAT.test(ch) && out.length) out[out.length - 1] += ch;
+    else out.push(ch);
+  }
+  return out;
+}
+
+// The set of alphabet letters a text uses (ignores spaces, ZWNJ, punctuation).
+export function lettersOf(text) {
+  return [...new Set([...normalize(text)].filter(isLetter))];
+}
+
+function base(letter) {
+  return [...letter][0];
+}
+
+export function joinType(letter) {
+  return LETTERS[base(letter)]?.join ?? 'U';
+}
+
+const SKELETON_CHARS = new Set(['ٮ', 'ٯ', 'ڡ', 'ں']);
+function isSkeleton(ch) {
+  return SKELETON_CHARS.has(ch);
+}
+
+// Dual-joining check that also understands the dotless skeleton characters.
+function canJoinLeft(ch) {
+  return isSkeleton(base(ch)) || joinType(ch) === 'D';
+}
+function canJoinRight(ch) {
+  return isSkeleton(base(ch)) || (isLetter(base(ch)) && joinType(ch) !== 'U');
+}
+
+export function connects(a, b) {
+  return canJoinLeft(a) && canJoinRight(b);
+}
+
+function esc(s) {
+  return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+// Render a word (array of letters) as HTML, wrapping each letter in a span
+// so it can be coloured or tapped.  ZWJ is added on both sides of a span
+// boundary only where the letters really join, so shaping is preserved even
+// in engines that break shaping runs at element boundaries.
+//
+// opts.cls(i) -> extra class name for letter i (or '')
+// opts.attrs(i) -> extra attribute string for letter i
+export function wordHTML(letters, opts = {}) {
+  let html = '';
+  for (let i = 0; i < letters.length; i++) {
+    const prev = letters[i - 1];
+    const next = letters[i + 1];
+    const before = prev !== undefined && connects(prev, letters[i]) ? ZWJ : '';
+    const after = next !== undefined && connects(letters[i], next) ? ZWJ : '';
+    const cls = opts.cls ? opts.cls(i) : '';
+    const attrs = opts.attrs ? opts.attrs(i) : '';
+    html += `<span class="l ${cls}" ${attrs}>${before}${esc(letters[i])}${after}</span>`;
+  }
+  return html;
+}
+
+// The contextual forms of a letter, as display strings.
+export function forms(letter) {
+  const t = joinType(letter);
+  if (t === 'D') {
+    return { isolated: letter, initial: letter + ZWJ, medial: ZWJ + letter + ZWJ, final: ZWJ + letter };
+  }
+  if (t === 'R') return { isolated: letter, final: ZWJ + letter };
+  return { isolated: letter };
+}
+
+// Position of letter i in a word: 'isolated' | 'initial' | 'medial' | 'final'
+export function position(letters, i) {
+  const r = i > 0 && connects(letters[i - 1], letters[i]);
+  const l = i < letters.length - 1 && connects(letters[i], letters[i + 1]);
+  return r && l ? 'medial' : r ? 'final' : l ? 'initial' : 'isolated';
+}
+
+// ---- Dots ----------------------------------------------------------------
+
+// Families of letters that share a dotless skeleton.  The first entry is the
+// skeleton character shown with no dots; `null` letter means the skeleton is
+// not itself a Persian letter.
+const NONFINAL = { // initial / medial forms
+  'ٮ': ['ب', 'پ', 'ت', 'ث', 'ن', 'ی'],
+  'ح': ['ح', 'ج', 'چ', 'خ'],
+  'د': ['د', 'ذ'],
+  'ر': ['ر', 'ز', 'ژ'],
+  'س': ['س', 'ش'],
+  'ص': ['ص', 'ض'],
+  'ط': ['ط', 'ظ'],
+  'ع': ['ع', 'غ'],
+  'ڡ': ['ف', 'ق'],
+};
+const FINAL = { // final / isolated forms
+  'ٮ': ['ب', 'پ', 'ت', 'ث'],
+  'ں': ['ن'],
+  'ح': ['ح', 'ج', 'چ', 'خ'],
+  'د': ['د', 'ذ'],
+  'ر': ['ر', 'ز', 'ژ'],
+  'س': ['س', 'ش'],
+  'ص': ['ص', 'ض'],
+  'ط': ['ط', 'ظ'],
+  'ع': ['ع', 'غ'],
+  'ڡ': ['ف'],
+  'ٯ': ['ق'],
+};
+
+function familyFor(letter, isFinal) {
+  const table = isFinal ? FINAL : NONFINAL;
+  for (const [skel, members] of Object.entries(table)) {
+    if (members.includes(letter)) return { skel, members };
+  }
+  return null;
+}
+
+// For each letter of the word, either null (not a dots slot) or
+// { skel, options } where options are the choices (skeleton first when the
+// skeleton is not a real letter).  `known` limits choices to known letters.
+export function dotSlots(letters, known) {
+  return letters.map((l, i) => {
+    const b = base(l);
+    const pos = position(letters, i);
+    const fam = familyFor(b, pos === 'final' || pos === 'isolated');
+    if (!fam) return null;
+    let members = fam.members.filter(m => m === b || !known || known.has(m));
+    const skelIsLetter = fam.members[0] === fam.skel;
+    const options = skelIsLetter ? members : [fam.skel, ...members];
+    if (options.length < 2) return null;
+    return { skel: fam.skel, options, answer: b };
+  });
+}

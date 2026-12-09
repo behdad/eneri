@@ -1,0 +1,466 @@
+// Lessons: Duolingo-style sequences of short, silent exercises.
+
+import { UNITS, LETTERS } from './data/letters.js';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters } from './content.js';
+import { wordHTML, forms, position, splitLetters, ZWJ } from './persian.js';
+import { esc, shuffle, sample, pick, $, $$ } from './util.js';
+import * as store from './store.js';
+import { PERSIAN_KEYS } from './keyboard.js';
+
+// ---- What a profile can be shown -------------------------------------------
+
+function canPrompt(w, st, { allowPg = true } = {}) {
+  return !!(w.emoji || (st.english && w.en) || (allowPg && st.pinglish && w.pg));
+}
+
+export function promptHTML(w, st, { hidePg = false, hideEmoji = false } = {}) {
+  let h = '<div class="prompt">';
+  if (w.emoji && !hideEmoji) h += `<div class="emoji" aria-hidden="true">${w.emoji}</div>`;
+  const lines = [];
+  if (st.english && w.en && (!w.emoji || st.english)) lines.push(`<div class="en">${esc(w.en)}</div>`);
+  if (st.pinglish && w.pg && !hidePg) lines.push(`<div class="pg">${esc(w.pg)}</div>`);
+  if (!w.emoji && !lines.length) lines.push(`<div class="en">${esc(w.en)}</div>`);
+  h += lines.join('') + '</div>';
+  return h;
+}
+
+function fa(text, cls = '') {
+  return `<span class="fa ${cls}" lang="fa" dir="rtl">${esc(text)}</span>`;
+}
+
+// ---- Building lessons ----------------------------------------------------------
+
+function distractors(answer, pool, n, filter = () => true) {
+  const others = pool.filter(w => w.fa !== answer.fa && filter(w));
+  // Prefer words of similar length so the shape alone doesn't give it away.
+  const near = shuffle(others).sort((a, b) =>
+    Math.abs(a.letters.length - answer.letters.length) - Math.abs(b.letters.length - answer.letters.length));
+  return near.slice(0, n);
+}
+
+function hasLetter(w, letters) {
+  return w.letters.some(l => letters.includes([...l][0]));
+}
+
+export function buildLesson(profile, unit) {
+  const st = profile.settings;
+  const newL = UNITS[unit].letters;
+  const pool = wordsUpTo(unit);
+  const known = knownLetters(unit + 1);
+  const fresh = pool.filter(w => w.unit === unit);
+  const focus = [...new Set([...fresh, ...shuffle(pool.filter(w => w.unit < unit && hasLetter(w, newL)))])];
+  const focusOrPool = focus.length ? focus : pool;
+  const ex = [];
+
+  ex.push({ type: 'intro', unit });
+
+  // Letter-shape recognition.
+  for (let i = 0; i < 2; i++) {
+    const l = pick(newL.filter(x => LETTERS[x].join !== 'U') .length ? newL.filter(x => LETTERS[x].join !== 'U') : newL);
+    ex.push(formExercise(l, known));
+  }
+
+  // Find the letter inside words.
+  for (const w of sample(focusOrPool.filter(w => hasLetter(w, newL) && w.letters.length > 1), 2)) {
+    ex.push({ type: 'find', word: w.fa, target: newL });
+  }
+
+  const promptable = focusOrPool.filter(w => canPrompt(w, st));
+  const pictured = pool.filter(w => w.emoji);
+
+  for (const w of sample(promptable, 2)) {
+    const d = distractors(w, pool, 3);
+    if (d.length) ex.push({ type: 'pic2word', word: w.fa, choices: shuffle([w, ...d].map(x => x.fa)) });
+  }
+
+  const pic = sample(focusOrPool.filter(w => w.emoji), 1)[0];
+  if (pic) {
+    const d = distractors(pic, pictured, 3);
+    if (d.length) ex.push({ type: 'word2pic', word: pic.fa, choices: shuffle([pic, ...d].map(x => x.fa)) });
+  }
+
+  for (const w of sample(promptable.filter(w => w.letters.length <= 7), 2)) {
+    ex.push(buildExercise(w, known));
+  }
+
+  if (st.pinglish) {
+    const w = pick(focusOrPool);
+    const d = distractors(w, pool, 3);
+    if (w && d.length) ex.push({ type: 'pg2word', word: w.fa, choices: shuffle([w, ...d].map(x => x.fa)) });
+  }
+
+  const pairPool = sample(pictured.filter(w => w.emoji), 4);
+  if (pairPool.length >= 3) ex.push({ type: 'pairs', words: pairPool.map(w => w.fa) });
+
+  const sent = sentenceFor(unit, st, pool);
+  if (sent) ex.push(sent);
+
+  return [ex[0], ...shuffle(ex.slice(1))];
+}
+
+export function buildPractice(profile) {
+  const st = profile.settings;
+  const unit = Math.max(0, profile.unitsDone - 1);
+  const pool = wordsUpTo(unit);
+  const known = knownLetters(profile.unitsDone);
+  const weak = pool
+    .map(w => ({ w, s: store.strength(profile, w.fa) + Math.random() * 1.5 }))
+    .sort((a, b) => a.s - b.s)
+    .map(x => x.w);
+  const ex = [];
+  const types = ['pic2word', 'build', 'word2pic', 'find', 'form', 'pic2word', 'build', 'blank', 'pg2word', 'pairs'];
+  let i = 0;
+  for (const type of types) {
+    const w = weak[i++ % weak.length];
+    if (!w) break;
+    if (type === 'pic2word' && canPrompt(w, st)) {
+      const d = distractors(w, pool, 3);
+      if (d.length) ex.push({ type, word: w.fa, choices: shuffle([w, ...d].map(x => x.fa)) });
+    } else if (type === 'build' && canPrompt(w, st) && w.letters.length <= 7) {
+      ex.push(buildExercise(w, known));
+    } else if (type === 'word2pic' && w.emoji) {
+      const d = distractors(w, pool.filter(x => x.emoji), 3);
+      if (d.length) ex.push({ type, word: w.fa, choices: shuffle([w, ...d].map(x => x.fa)) });
+    } else if (type === 'find' && w.letters.length > 1) {
+      ex.push({ type, word: w.fa, target: [[...pick(w.letters)][0]] });
+    } else if (type === 'form') {
+      ex.push(formExercise(pick([...known]), known));
+    } else if (type === 'blank') {
+      const s = sentenceFor(unit, st, pool, true);
+      if (s) ex.push(s);
+    } else if (type === 'pg2word' && st.pinglish) {
+      const d = distractors(w, pool, 3);
+      if (d.length) ex.push({ type, word: w.fa, choices: shuffle([w, ...d].map(x => x.fa)) });
+    } else if (type === 'pairs') {
+      const ws = sample(pool.filter(x => x.emoji), 4);
+      if (ws.length >= 3) ex.push({ type, words: ws.map(x => x.fa) });
+    }
+  }
+  return shuffle(ex);
+}
+
+function formExercise(letter, known) {
+  const f = forms(letter);
+  const positions = Object.keys(f);
+  const pos = pick(positions.length > 1 ? positions.filter(p => p !== 'isolated') : positions);
+  const others = shuffle([...known].filter(l => l !== letter && l !== 'آ' && LETTERS[l].join !== 'U'));
+  // Not enough known letters yet?  Borrow a few from the alphabet.
+  const extra = shuffle(Object.keys(LETTERS).filter(l => l !== letter && !others.includes(l) && LETTERS[l].join !== 'U' && l.length === 1 && !'ءئأؤ'.includes(l)));
+  const choices = shuffle([letter, ...[...others, ...extra].slice(0, 3)]);
+  return { type: 'form', letter, pos, choices };
+}
+
+function buildExercise(w, known) {
+  const extras = shuffle([...known].filter(l => !w.letters.includes(l))).slice(0, w.letters.length > 4 ? 1 : 2);
+  return { type: 'build', word: w.fa, tiles: shuffle([...w.letters, ...extras]) };
+}
+
+function sentenceFor(unit, st, pool, any = false) {
+  const cands = SENTENCE_LIST.filter(s => s.unit <= unit && (any || s.unit >= unit - 2))
+    .filter(s => canPrompt(WORD_BY_FA[s.blank], st));
+  const s = pick(cands.length ? cands : SENTENCE_LIST.filter(s => s.unit <= unit && canPrompt(WORD_BY_FA[s.blank], st)));
+  if (!s) return null;
+  const w = WORD_BY_FA[s.blank];
+  const d = distractors(w, pool, 2);
+  if (!d.length) return null;
+  return { type: 'blank', sentence: s.fa, en: s.en, word: w.fa, choices: shuffle([w, ...d].map(x => x.fa)) };
+}
+
+// ---- Running a lesson ----------------------------------------------------------
+
+const POS_NAME = { isolated: 'on its own', initial: 'at the start of a word', medial: 'in the middle of a word', final: 'at the end of a word' };
+
+export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
+  const st = profile.settings;
+  const queue = exercises.slice();
+  const total = queue.filter(e => e.type !== 'intro').length;
+  let done = 0, correct = 0, mistakes = 0;
+  const retried = new Set();
+
+  root.innerHTML = `
+    <div class="lesson">
+      <div class="lesson-top">
+        <button class="icon-btn quit" aria-label="Quit lesson">✕</button>
+        <div class="bar"><div class="fill"></div></div>
+      </div>
+      <div class="stage"></div>
+      <div class="feedback" hidden></div>
+    </div>`;
+  const stage = $('.stage', root);
+  const fb = $('.feedback', root);
+  $('.quit', root).onclick = onQuit;
+
+  function progress() {
+    $('.fill', root).style.width = `${Math.round(100 * done / Math.max(1, total))}%`;
+  }
+
+  function next() {
+    fb.hidden = true;
+    fb.className = 'feedback';
+    progress();
+    const e = queue.shift();
+    if (!e) return finish();
+    render(e);
+  }
+
+  function answer(e, ok, shownAnswer) {
+    const w = e.word && WORD_BY_FA[e.word];
+    store.update(p => store.recordAnswer(p, e.word, ok));
+    if (ok) {
+      done++; correct++;
+    } else {
+      mistakes++;
+      if (!retried.has(e)) { retried.add(e); queue.push(e); } else done++;
+    }
+    progress();
+    fb.hidden = false;
+    fb.classList.add(ok ? 'good' : 'bad');
+    const extra = w ? `<div class="fb-word">${fa(w.fa)} ${w.emoji ?? ''} ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''} ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>` : '';
+    fb.innerHTML = `
+      <div class="fb-text">
+        <strong>${ok ? pick(['Nice!', 'Great!', 'آفرین!', 'Correct!', 'عالی!']) : 'Not quite'}</strong>
+        ${!ok && shownAnswer ? `<div>Answer: ${shownAnswer}</div>` : ''}
+        ${extra}
+      </div>
+      <button class="btn primary continue">Continue</button>`;
+    const btn = $('.continue', fb);
+    btn.focus();
+    btn.onclick = next;
+  }
+
+  function finish() {
+    const xp = 10 + correct;
+    store.update(p => { p.xp += xp; store.markActive(p); });
+    onDone({ correct, mistakes, total, xp });
+  }
+
+  function choiceButtons(choices, render, onPick) {
+    return choices.map((c, i) => `<button class="choice" data-i="${i}">${render(c)}</button>`).join('');
+  }
+
+  function wireChoices(e, choices, isRight, answerHTML) {
+    $$('.choice', stage).forEach(b => {
+      b.onclick = () => {
+        if (!fb.hidden) return;
+        const c = choices[+b.dataset.i];
+        const ok = isRight(c);
+        b.classList.add(ok ? 'right' : 'wrong');
+        if (!ok) $$('.choice', stage).forEach(x => { if (isRight(choices[+x.dataset.i])) x.classList.add('right'); });
+        answer(e, ok, answerHTML);
+      };
+    });
+  }
+
+  function render(e) {
+    stage._key = null;
+    const w = e.word ? WORD_BY_FA[e.word] : null;
+    switch (e.type) {
+      case 'intro': return renderIntro(e);
+      case 'form': {
+        stage.innerHTML = `
+          <h2 class="q">Which letter is this?</h2>
+          <div class="big-letter">${fa(forms(e.letter)[e.pos])}</div>
+          <p class="hint">This is how it looks ${POS_NAME[e.pos]}.</p>
+          <div class="choices letters">${choiceButtons(e.choices, l => fa(l))}</div>`;
+        wireChoices(e, e.choices, c => c === e.letter, fa(e.letter));
+        return;
+      }
+      case 'find': return renderFind(e, w);
+      case 'pic2word': {
+        stage.innerHTML = `
+          <h2 class="q">Which word is this?</h2>
+          ${promptHTML(w, st)}
+          <div class="choices words">${choiceButtons(e.choices, c => fa(c))}</div>`;
+        wireChoices(e, e.choices, c => c === e.word, fa(e.word));
+        return;
+      }
+      case 'word2pic': {
+        stage.innerHTML = `
+          <h2 class="q">Read the word. Which picture is it?</h2>
+          <div class="big-word">${fa(e.word)}</div>
+          <div class="choices pics">${choiceButtons(e.choices, c => `<span class="emoji">${WORD_BY_FA[c].emoji}</span>`)}</div>`;
+        wireChoices(e, e.choices, c => c === e.word, w.emoji);
+        return;
+      }
+      case 'pg2word': {
+        stage.innerHTML = `
+          <h2 class="q">Which word says this?</h2>
+          <div class="prompt"><div class="pg big">${esc(w.pg)}</div></div>
+          <div class="choices words">${choiceButtons(e.choices, c => fa(c))}</div>`;
+        wireChoices(e, e.choices, c => c === e.word, fa(e.word));
+        return;
+      }
+      case 'build': return renderBuild(e, w);
+      case 'pairs': return renderPairs(e);
+      case 'blank': {
+        const shown = e.sentence.replace(e.word, '＿＿＿');
+        stage.innerHTML = `
+          <h2 class="q">Fill in the blank</h2>
+          ${promptHTML(w, { ...st, pinglish: false })}
+          <div class="sentence">${fa(shown)}</div>
+          ${st.english ? `<p class="hint">${esc(e.en)}</p>` : ''}
+          <div class="choices words">${choiceButtons(e.choices, c => fa(c))}</div>`;
+        wireChoices(e, e.choices, c => c === e.word, fa(e.word));
+        return;
+      }
+    }
+  }
+
+  function renderIntro(e) {
+    const u = UNITS[e.unit];
+    const pool = wordsUpTo(e.unit);
+    const examples = pool.filter(w => w.unit === e.unit).concat(pool.filter(w => w.unit < e.unit && hasLetter(w, u.letters))).slice(0, 4);
+    stage.innerHTML = `
+      <h2 class="q">New letter${u.letters.length > 1 ? 's' : ''}</h2>
+      <div class="intro-letters">
+        ${u.letters.map(l => {
+          const f = forms(l);
+          const info = LETTERS[l];
+          return `<div class="intro-card">
+            <div class="intro-big">${fa(l)}</div>
+            <div class="intro-name">${fa(info.name)} <span class="pg">${esc(info.pg)}</span></div>
+            <div class="intro-sound">says <b>${esc(info.sound)}</b></div>
+            <div class="intro-forms">
+              ${['final', 'medial', 'initial', 'isolated'].filter(p => f[p]).map(p => `<div><span class="fa form">${esc(f[p])}</span><small>${p}</small></div>`).join('')}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+      <p class="note">${esc(u.note)}</p>
+      <div class="examples">
+        ${examples.map(w => `<div class="example">
+          <span class="fa" lang="fa" dir="rtl">${wordHTML(w.letters, { cls: i => u.letters.includes([...w.letters[i]][0]) ? 'hl' : '' })}</span>
+          ${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
+          ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''}
+          ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}
+        </div>`).join('')}
+      </div>
+      <button class="btn primary start">Start</button>`;
+    $('.start', stage).onclick = next;
+    $('.start', stage).focus();
+  }
+
+  function renderFind(e, w) {
+    const targets = w.letters.map((l, i) => e.target.includes([...l][0]) ? i : -1).filter(i => i >= 0);
+    const found = new Set();
+    let wrong = false;
+    const name = e.target.length === 1 ? fa(e.target[0]) : e.target.map(t => fa(t)).join(' or ');
+    stage.innerHTML = `
+      <h2 class="q">Tap every ${name} in this word</h2>
+      <div class="big-word find">
+        <span class="fa" lang="fa" dir="rtl">${wordHTML(w.letters, { attrs: i => `data-i="${i}" role="button" tabindex="0"` })}</span>
+      </div>
+      <p class="hint">${targets.length === 1 ? 'There is one.' : `There are ${targets.length}.`}</p>
+      ${w.emoji || st.english ? promptHTML(w, st, { hidePg: false }) : ''}`;
+    $$('.l', stage).forEach(span => {
+      const tap = () => {
+        if (!fb.hidden) return;
+        const i = +span.dataset.i;
+        if (targets.includes(i)) {
+          span.classList.add('hl');
+          found.add(i);
+          if (found.size === targets.length) answer(e, !wrong, null);
+        } else {
+          wrong = true;
+          span.classList.add('miss');
+          setTimeout(() => span.classList.remove('miss'), 500);
+        }
+      };
+      span.onclick = tap;
+      span.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tap(); } };
+    });
+  }
+
+  function renderBuild(e, w) {
+    const used = [];
+    stage.innerHTML = `
+      <h2 class="q">Write the word</h2>
+      ${promptHTML(w, st)}
+      <div class="build-out big-word"><span class="fa" lang="fa" dir="rtl"></span><span class="caret"></span></div>
+      <div class="slots" dir="rtl">${w.letters.map(() => '<span class="slot"></span>').join('')}</div>
+      <div class="tiles" dir="rtl">${e.tiles.map((t, i) => `<button class="tile" data-i="${i}">${fa(t)}</button>`).join('')}</div>
+      <div class="row"><button class="btn back">⌫ Undo</button></div>`;
+    const out = $('.build-out .fa', stage);
+    const slots = $$('.slot', stage);
+    const tiles = $$('.tile', stage);
+    function paint() {
+      const letters = used.map(i => e.tiles[i]);
+      out.innerHTML = letters.length ? wordHTML(letters) : '';
+      slots.forEach((s, i) => { s.textContent = letters[i] ?? ''; s.classList.toggle('filled', i < letters.length); });
+      tiles.forEach((t, i) => { t.disabled = used.includes(i); });
+    }
+    function add(i) {
+      if (!fb.hidden || used.includes(i) || used.length >= w.letters.length) return;
+      used.push(i);
+      paint();
+      if (used.length === w.letters.length) {
+        const got = used.map(j => e.tiles[j]).join('');
+        const ok = got === w.letters.join('');
+        out.parentElement.classList.add(ok ? 'right' : 'wrong');
+        answer(e, ok, fa(w.fa));
+      }
+    }
+    tiles.forEach(t => { t.onclick = () => add(+t.dataset.i); });
+    $('.back', stage).onclick = () => { if (fb.hidden) { used.pop(); paint(); } };
+    // Physical keyboard: type the letter to take a matching tile.
+    stage._key = ch => {
+      const i = e.tiles.findIndex((t, j) => !used.includes(j) && [...t][0] === ch);
+      if (i >= 0) add(i);
+    };
+    stage._back = () => { if (fb.hidden) { used.pop(); paint(); } };
+  }
+
+  function renderPairs(e) {
+    const words = e.words.map(f => WORD_BY_FA[f]);
+    const left = shuffle(words), right = shuffle(words);
+    let sel = null, wrong = false, matched = 0;
+    stage.innerHTML = `
+      <h2 class="q">Match the pairs</h2>
+      <div class="pairs">
+        <div class="col">${left.map(w => `<button class="pair" data-side="w" data-fa="${esc(w.fa)}">${fa(w.fa)}</button>`).join('')}</div>
+        <div class="col">${right.map(w => `<button class="pair" data-side="p" data-fa="${esc(w.fa)}"><span class="emoji">${w.emoji}</span></button>`).join('')}</div>
+      </div>`;
+    $$('.pair', stage).forEach(b => {
+      b.onclick = () => {
+        if (b.classList.contains('done')) return;
+        if (!sel || sel.dataset.side === b.dataset.side) {
+          if (sel) sel.classList.remove('sel');
+          sel = b; b.classList.add('sel');
+          return;
+        }
+        if (sel.dataset.fa === b.dataset.fa) {
+          sel.classList.remove('sel');
+          sel.classList.add('done'); b.classList.add('done');
+          store.update(p => store.recordAnswer(p, b.dataset.fa, true));
+          matched++;
+          sel = null;
+          if (matched === words.length) answer({ ...e, word: null }, !wrong, null);
+        } else {
+          wrong = true;
+          const a = sel;
+          a.classList.add('wrong'); b.classList.add('wrong');
+          setTimeout(() => { a.classList.remove('wrong', 'sel'); b.classList.remove('wrong'); }, 450);
+          sel = null;
+        }
+      };
+    });
+  }
+
+  // Keyboard support for the whole lesson.
+  root._keyHandler = ev => {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (!fb.hidden && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); $('.continue', fb)?.click(); return; }
+    if (fb.hidden && /^[1-9]$/.test(ev.key)) {
+      const b = $$('.choice', stage)[+ev.key - 1];
+      if (b) { b.click(); return; }
+    }
+    if (stage._key && fb.hidden) {
+      if (ev.key === 'Backspace') { ev.preventDefault(); stage._back(); return; }
+      const pair = PERSIAN_KEYS[ev.code];
+      const ch = pair && ((ev.shiftKey && pair[1]) || pair[0]);
+      if (ch) { ev.preventDefault(); stage._key(ch); }
+    }
+  };
+
+  next();
+}

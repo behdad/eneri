@@ -1,0 +1,50 @@
+// Content checks: run with `npm test`.
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA } from '../js/content.js';
+import { LETTERS, UNITS } from '../js/data/letters.js';
+import { lettersOf } from '../js/persian.js';
+
+let failures = 0;
+const fail = (msg) => { failures++; console.error('✗ ' + msg); };
+
+// Every unit letter is a known letter, and every letter is taught once.
+const taught = UNITS.flatMap(u => u.letters);
+for (const l of taught) if (!LETTERS[l]) fail(`unit letter ${l} missing from LETTERS`);
+for (const l of Object.keys(LETTERS)) if (!taught.includes(l)) fail(`letter ${l} is never taught`);
+if (new Set(taught).size !== taught.length) fail('a letter is taught twice');
+
+const PG = /^[a-z']+( [a-z']+)*$/;
+const seenFa = new Set(), seenEmoji = new Map();
+for (const w of WORD_LIST) {
+  if (seenFa.has(w.fa)) fail(`duplicate word ${w.fa}`);
+  seenFa.add(w.fa);
+  if (!w.en) fail(`${w.fa}: no English`);
+  if (!w.pg || !PG.test(w.pg)) fail(`${w.fa}: bad Pinglish “${w.pg}”`);
+  if (/u/.test(w.pg)) fail(`${w.fa}: Pinglish “${w.pg}” uses u (use oo)`);
+  if (/ee|â|ou/.test(w.pg)) fail(`${w.fa}: Pinglish “${w.pg}” breaks the aa/oo/i scheme`);
+  if (!Number.isFinite(w.unit)) fail(`${w.fa}: contains a letter outside the alphabet: ${[...w.fa].map(c => c.codePointAt(0).toString(16))}`);
+  for (const c of w.fa) if (!LETTERS[c]) fail(`${w.fa}: non-letter character U+${c.codePointAt(0).toString(16)}`);
+  if (w.emoji) {
+    if (seenEmoji.has(w.emoji)) fail(`emoji ${w.emoji} used by ${seenEmoji.get(w.emoji)} and ${w.fa}`);
+    seenEmoji.set(w.emoji, w.fa);
+  }
+}
+
+for (const s of SENTENCE_LIST) {
+  if (!WORD_BY_FA[s.blank]) fail(`sentence “${s.fa}”: blank ${s.blank} is not in WORDS`);
+  if (!s.fa.split(/[\s.؟!،]+/).includes(s.blank)) fail(`sentence “${s.fa}” does not contain ${s.blank} as a word`);
+  if (!Number.isFinite(s.unit)) fail(`sentence “${s.fa}” has a letter outside the alphabet`);
+  if (!s.en) fail(`sentence “${s.fa}” has no English`);
+}
+
+// Every lesson has something to read.
+UNITS.forEach((u, i) => {
+  const ws = WORD_LIST.filter(w => w.unit === i);
+  if (ws.length === 0) fail(`unit ${i} (${u.letters.join(' ')}) has no new words`);
+});
+
+// Report.
+const perUnit = UNITS.map((u, i) => `${i + 1}:${u.letters.join('')}=${WORD_LIST.filter(w => w.unit === i).length}`);
+console.log(`${WORD_LIST.length} words, ${SENTENCE_LIST.length} sentences`);
+console.log('new words per unit: ' + perUnit.join(' '));
+if (failures) { console.error(`${failures} problem(s)`); process.exit(1); }
+console.log('✓ content ok');
