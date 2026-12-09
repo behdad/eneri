@@ -6,6 +6,7 @@ import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf } from './persi
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=e9388ef1a7';
 import * as store from './store.js?v=8b1f7137d6';
 import { PERSIAN_KEYS } from './keyboard.js?v=a5a33754a8';
+import { CATEGORIES } from './data/categories.js?v=0a26dff5c0';
 import { mountTrace } from './trace.js?v=556e08ffb3';
 
 // ---- What a profile can be shown -------------------------------------------
@@ -119,6 +120,13 @@ export function buildLesson(profile, unit) {
   const rd = readExercise(unit, pool);
   if (rd) ex.push(rd);
 
+  const sh = shapeExercise(newL, focusOrPool);
+  if (sh) ex.push(sh);
+  const so = soundExercise(newL, focusOrPool);
+  if (so) ex.push(so);
+  const od = oddExercise(pool);
+  if (od) ex.push(od);
+
   // Writing: trace the new letter, then (later) a short word with it.
   ex.push({ type: 'trace', text: pick(newL.filter(l => LETTERS[l].join !== 'U')) ?? newL[0], guide: true });
   const shortW = pick(focusOrPool.filter(w => w.letters.length >= 2 && w.letters.length <= 4));
@@ -178,9 +186,69 @@ export function buildPractice(profile) {
   }
   const rd = readExercise(unit, pool, true);
   if (rd) ex.push(rd);
+  for (const e of [shapeExercise([...known], pool), soundExercise([...known], pool), oddExercise(pool)]) if (e) ex.push(e);
   const tw = pick(pool.filter(w => w.letters.length >= 2 && w.letters.length <= 4));
   if (tw) ex.push({ type: 'trace', text: tw.fa, word: tw.fa, guide: true });
-  return shuffle(ex);
+  return capVariety(shuffle(ex), LESSON_LENGTH);
+}
+
+// "Which shape?": a word with the target letter highlighted; pick the form
+// it takes there.
+function shapeExercise(letters, pool) {
+  const cands = [];
+  for (const w of pool) {
+    w.letters.forEach((l, i) => {
+      const b = [...l][0];
+      if (letters.includes(b) && Object.keys(forms(b)).length > 1) cands.push({ w, i, b });
+    });
+  }
+  const c = pick(cands);
+  if (!c) return null;
+  const f = forms(c.b);
+  return { type: 'shape', word: c.w.fa, index: c.i, letter: c.b, answer: position(c.w.letters, c.i), choices: Object.keys(f) };
+}
+
+// "How does it sound here?": و, final ه and final ی, with the answer taken
+// from the word's Pinglish.
+const SOUND_CHOICES = { 'و': ['v', 'oo', 'o'], 'ه': ['e', 'h'], 'ی': ['i', 'y'] };
+function soundOf(w, letter) {
+  const n = w.letters.filter(l => [...l][0] === letter).length;
+  if (letter === 'و') {
+    if (n !== 1 || w.fa.includes('خوا')) return null;
+    const oo = (w.pg.match(/oo/g) ?? []).length;
+    if (oo === 1) return { i: w.letters.findIndex(l => l[0] === 'و'), s: 'oo' };
+    if (oo === 0 && /v/.test(w.pg)) return { i: w.letters.findIndex(l => l[0] === 'و'), s: 'v' };
+    if (oo === 0 && !/v/.test(w.pg)) return { i: w.letters.findIndex(l => l[0] === 'و'), s: 'o' };
+    return null;
+  }
+  // ه and ی: only the final letter.
+  if (w.letters.length < 2 || [...w.letters.at(-1)][0] !== letter) return null;
+  const end = w.pg.at(-1);
+  const s = letter === 'ه' ? (end === 'e' ? 'e' : end === 'h' ? 'h' : null) : (end === 'i' ? 'i' : end === 'y' ? 'y' : null);
+  return s && { i: w.letters.length - 1, s };
+}
+function soundExercise(letters, pool) {
+  const cands = [];
+  for (const l of letters.filter(l => SOUND_CHOICES[l])) {
+    for (const w of pool) {
+      const r = soundOf(w, l);
+      if (r) cands.push({ w, l, ...r });
+    }
+  }
+  const c = pick(cands);
+  if (!c) return null;
+  return { type: 'sound', word: c.w.fa, index: c.i, letter: c.l, answer: c.s, choices: SOUND_CHOICES[c.l] };
+}
+
+// "Odd one out": two words share a category, one doesn't.
+function oddExercise(pool) {
+  const have = new Set(pool.map(w => w.fa));
+  const cats = CATEGORIES.map(c => ({ c, ws: c.words.filter(f => have.has(f)) })).filter(x => x.ws.length >= 2);
+  if (cats.length < 2) return null;
+  const [a, b] = sample(cats, 2);
+  const pair = sample(a.ws, 2);
+  const odd = pick(b.ws);
+  return { type: 'odd', word: odd, cat: a.c.key, choices: shuffle([...pair, odd]) };
 }
 
 function formExercise(letter, known) {
@@ -272,7 +340,11 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     progress();
     fb.hidden = false;
     fb.classList.add(ok ? 'good' : 'bad');
-    const sentenceLine = (e.type === 'read' || e.type === 'blank') && st.english ? `<div class="fb-sentence">${esc(e.en)}</div>` : '';
+    let sentenceLine = (e.type === 'read' || e.type === 'blank') && st.english ? `<div class="fb-sentence">${esc(e.en)}</div>` : '';
+    if (e.type === 'odd') {
+      const cat = CATEGORIES.find(c => c.key === e.cat);
+      sentenceLine = `<div class="fb-sentence">${cat.emoji} ${e.choices.filter(c => c !== e.word).map(c => `${fa(c)} ${WORD_BY_FA[c].emoji ?? ''}`).join(' · ')}${st.english ? ` are ${esc(cat.en.toLowerCase())}` : ''}</div>`;
+    }
     const extra = sentenceLine + (w ? `<div class="fb-word">${fa(w.fa)} ${w.emoji ?? ''} ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''} ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>` : '');
     fb.innerHTML = `
       <div class="fb-text">
@@ -314,6 +386,33 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     const w = e.word ? WORD_BY_FA[e.word] : null;
     switch (e.type) {
       case 'intro': return renderIntro(e);
+      case 'shape': {
+        const f = forms(e.letter);
+        stage.innerHTML = `
+          <h2 class="q">Which shape does ${fa(e.letter)} have in this word?</h2>
+          <div class="big-word"><span class="fa" lang="fa" dir="rtl">${wordHTML(w.letters, { cls: i => i === e.index ? 'hl' : '' })}</span></div>
+          <div class="choices letters">${choiceButtons(e.choices, c => `${fa(f[c])}<small class="form-name">${c}</small>`)}</div>`;
+        wireChoices(e, e.choices, c => c === e.answer, fa(f[e.answer]));
+        return;
+      }
+      case 'sound': {
+        const shown = w.emoji || st.english ? promptHTML(w, { ...st, pinglish: false }) : '';
+        stage.innerHTML = `
+          <h2 class="q">How does the red ${fa(e.letter)} sound in this word?</h2>
+          <div class="big-word"><span class="fa" lang="fa" dir="rtl">${wordHTML(w.letters, { cls: i => i === e.index ? 'hl' : '' })}</span></div>
+          ${shown}
+          <div class="choices letters">${choiceButtons(e.choices, c => `<span class="pg big-pg">${esc(c)}</span>`)}</div>`;
+        wireChoices(e, e.choices, c => c === e.answer, `<span class="pg">${esc(e.answer)}</span>`);
+        return;
+      }
+      case 'odd': {
+        stage.innerHTML = `
+          <h2 class="q">Which word doesn’t belong?</h2>
+          <p class="hint">Two of these go together.</p>
+          <div class="choices words odd3">${choiceButtons(e.choices, c => fa(c))}</div>`;
+        wireChoices(e, e.choices, c => c === e.word, fa(e.word));
+        return;
+      }
       case 'form': {
         stage.innerHTML = `
           <h2 class="q">Which letter is this?</h2>
@@ -378,6 +477,10 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     const pool = wordsUpTo(e.unit);
     const examples = pool.filter(w => w.unit === e.unit).concat(pool.filter(w => w.unit < e.unit && hasLetter(w, u.letters))).slice(0, 4);
     stage.innerHTML = `
+      <div class="strip" dir="rtl" aria-label="Letters so far">
+        ${UNITS.slice(0, Math.min(UNITS.length, e.unit + 2)).map((uu, k) => uu.letters.map(l =>
+          `<span class="fa ${k < e.unit ? 'learned' : k === e.unit ? 'current' : 'upnext'}" lang="fa">${esc(l)}</span>`).join('')).join('')}
+      </div>
       <h2 class="q">New letter${u.letters.length > 1 ? 's' : ''}</h2>
       <div class="intro-letters">
         ${u.letters.map(l => {

@@ -131,6 +131,9 @@ silent exercises in shuffled order:
 | `pairs` | matches 3–4 words to their pictures |
 | `blank` | fills the gap in a short book-style sentence |
 | `read` | reads a whole sentence and picks the picture that matches it |
+| `shape` | sees a word with one letter highlighted and picks the form it takes there (from the modern textbook's form-sorting) |
+| `sound` | picks how a highlighted و (*v / oo / o*), final ه (*e / h*) or final ی (*i / y*) sounds in this word; the answer comes from the Pinglish |
+| `odd` | picks the odd one out of three words, two of which share a category (a mini Groups; from the textbook's "two of three" game) |
 | `trace` | traces the new letter, or a short word, over a faint guide (finger or mouse); forgiving pixel-based scoring, never repeated if failed |
 
 A lesson has at most 12 exercises after the intro, keeping at least one of
@@ -206,6 +209,22 @@ automatically.
   no ZWJ.
 - Contextual forms are shown as `letter+ZWJ`, `ZWJ+letter+ZWJ` and
   `ZWJ+letter`.
+
+## The modern textbook (C103, فارسی اول, 1389–90)
+
+A second source, studied for ideas:
+- it teaches by whole words rather than decoding, and freely uses letters not
+  yet taught; the app keeps its strict "known letters only" rule;
+- vowel signs are taught as lessons of their own (اَ، او، ای، اِ، اُ), as are
+  exceptions (و read as *o*, خوا, tashdid);
+- **vowel marks fade in three stages:** full marks, then only ezafe marks
+  and ambiguous words, then none;
+- it shows a cumulative **letter strip** on every lesson (learned / current /
+  next), now on each lesson intro;
+- it uses three typefaces: print, a handwriting model and a poetry face.
+
+The biggest content project left: fully vowelled spellings for each word, so
+early lessons can show اِعراب and later lessons fade them out.
 
 ## Ideas not built yet (from the brainstorm)
 

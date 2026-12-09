@@ -5,10 +5,10 @@ import { UNITS, LETTERS } from './data/letters.js?v=f2bef00d23';
 import { WORD_LIST, knownLetters, wordsUpTo } from './content.js?v=8de2855a9d';
 import { wordHTML, forms } from './persian.js?v=0a3ae88285';
 import { mountTrace } from './trace.js?v=556e08ffb3';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=a9b562f38d';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=393124bb61';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=163b7abdc2';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=69ec777337';
+import { renderDots, dotsStatus } from './games/dots.js?v=d1555d58b2';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=5db4b6a540';
 import { renderGroups, groupsStatus } from './games/groups.js?v=11a03a4541';
 import { renderCards } from './cards.js?v=0dbadcac90';
 
