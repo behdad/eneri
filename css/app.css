@@ -966,3 +966,8 @@ img.pic { height: 1em; width: auto; vertical-align: -.12em; display: inline-bloc
 .wd-letter small { color: var(--accent-dark); font-size: .72rem; }
 
 .recap .example.missed { background: var(--bad-bg); box-shadow: inset 0 0 0 2px #f0b9b9; }
+
+/* Lesson stars */
+.lesson-stars { font-size: 2rem; letter-spacing: .3rem; margin: -.2rem 0 .3rem; animation: pop .5s .3s both; }
+.lesson-stars .dim, .node-stars .dim { opacity: .25; filter: grayscale(1); }
+.node-stars { color: #e0a800; font-size: .85rem; letter-spacing: .05rem; line-height: 1; margin-top: -.1rem; }

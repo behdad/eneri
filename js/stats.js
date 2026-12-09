@@ -3,7 +3,7 @@
 import { UNITS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=85e00fa87c';
 import { esc } from './util.js?v=e9388ef1a7';
-import * as store from './store.js?v=e230123d9b';
+import * as store from './store.js?v=54ce783302';
 import { BADGES } from './badges.js?v=a2e06e7ca6';
 
 export function renderStats(root, p) {

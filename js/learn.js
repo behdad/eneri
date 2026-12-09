@@ -4,11 +4,11 @@ import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=85e00fa87c';
 import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf } from './persian.js?v=03776c05a0';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=e9388ef1a7';
-import * as store from './store.js?v=e230123d9b';
+import * as store from './store.js?v=54ce783302';
 import { PERSIAN_KEYS } from './keyboard.js?v=65460bbff9';
 import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
 import { mountTrace } from './trace.js?v=e31a64e740';
-import * as sound from './sound.js?v=8c288bb580';
+import * as sound from './sound.js?v=8a52db5302';
 import { DIGITS, toFa } from './digits.js?v=c1a4ce7a81';
 
 // ---- What a profile can be shown -------------------------------------------

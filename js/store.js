@@ -146,6 +146,8 @@ export function mergeProfile(a, b) {
     read: union('read'),
     storiesRead: union('storiesRead'),
     badges: { ...b.badges, ...a.badges },
+    stars: Object.fromEntries([...new Set([...Object.keys(a.stars ?? {}), ...Object.keys(b.stars ?? {})])]
+      .map(k => [k, Math.max(a.stars?.[k] ?? 0, b.stars?.[k] ?? 0)])),
   };
 }
 

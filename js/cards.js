@@ -6,7 +6,7 @@ import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=029b3437cf';
 import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=85e00fa87c';
 import { forms, wordHTML } from './persian.js?v=03776c05a0';
 import { esc, shuffle, $, $$ } from './util.js?v=e9388ef1a7';
-import * as store from './store.js?v=e230123d9b';
+import * as store from './store.js?v=54ce783302';
 
 const SESSION = 20;
 

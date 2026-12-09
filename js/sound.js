@@ -2,7 +2,7 @@
 // answers, a soft bonk for wrong ones, a meow and a little fanfare for
 // finishing.  Off when the player turns Sounds off in Settings.
 
-import * as store from './store.js?v=e230123d9b';
+import * as store from './store.js?v=54ce783302';
 
 let ctx = null;
 function audio() {

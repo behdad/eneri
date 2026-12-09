@@ -3,7 +3,7 @@
 
 import { SENTENCE_LIST, STORY_LIST, WORD_BY_FA, vowelsOn, shownSentence } from './content.js?v=85e00fa87c';
 import { esc, $$ } from './util.js?v=e9388ef1a7';
-import * as store from './store.js?v=e230123d9b';
+import * as store from './store.js?v=54ce783302';
 
 export function renderRead(root, p, tab = 'stories') {
   if (tab === 'stories') return renderStories(root, p);

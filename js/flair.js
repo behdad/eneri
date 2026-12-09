@@ -1,7 +1,7 @@
 // Celebration: the cat jumps up, says "میو! Meow!", and red dots burst out
 // (they're the Dots game's dots).  Paired with the meow sound.
 
-import * as sound from './sound.js?v=8c288bb580';
+import * as sound from './sound.js?v=8a52db5302';
 
 export function celebrate({ text = 'میو!', sub = 'Meow!', meow = true } = {}) {
   if (meow) sound.fanfare();

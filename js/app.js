@@ -1,24 +1,24 @@
 // App shell: hash router and screens.
 
-import * as store from './store.js?v=e230123d9b';
+import * as store from './store.js?v=54ce783302';
 import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=85e00fa87c';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=e31a64e740';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML } from './learn.js?v=1f5a5f7ee5';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML } from './learn.js?v=f0ad23ceb8';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=c1f7ac13df';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=2c4355aee9';
-import { renderGroups, groupsStatus } from './games/groups.js?v=b407f4a9b0';
-import { renderCards } from './cards.js?v=88297d6630';
-import { renderRead } from './read.js?v=2b47759952';
-import { renderStats } from './stats.js?v=cf915dcca1';
+import { renderDots, dotsStatus } from './games/dots.js?v=5b06d0d4ae';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=d68bd35a0d';
+import { renderGroups, groupsStatus } from './games/groups.js?v=be1d511a51';
+import { renderCards } from './cards.js?v=f6b9a56a4e';
+import { renderRead } from './read.js?v=2e546e0762';
+import { renderStats } from './stats.js?v=012893eaa7';
 import { renderWords } from './words.js?v=b41a024091';
 import { digitsExercises } from './digits.js?v=c1a4ce7a81';
-import * as drive from './drive.js?v=f5f8d43c2f';
+import * as drive from './drive.js?v=f90a831daf';
 import { award, BADGES } from './badges.js?v=a2e06e7ca6';
-import { celebrate as flair } from './flair.js?v=892637120c';
-import * as sound from './sound.js?v=8c288bb580';
+import { celebrate as flair } from './flair.js?v=8982a32d39';
+import * as sound from './sound.js?v=8a52db5302';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀', '🦕', '🤖'];
@@ -330,6 +330,7 @@ function renderHome(p) {
                 ? `<button class="bubble jump" data-unit="${i}" aria-label="Locked lesson ${i + 1}: jump ahead?">${fa(label)}</button>`
                 : `<a class="bubble" href="#/lesson/${i}" aria-label="Lesson ${i + 1}: ${u.letters.join(' ')}">${fa(label)}</a>`}
               ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i}">${i === 0 ? 'Start here' : 'Next'}</a>` : ''}
+              ${p.stars?.[i] ? `<span class="node-stars" aria-label="${p.stars[i]} stars">${'★'.repeat(p.stars[i])}<span class="dim">${'★'.repeat(3 - p.stars[i])}</span></span>` : ''}
               <span class="book fa" lang="fa">${esc(u.book)}</span>
             </li>`;
           }).join('')}
@@ -407,6 +408,11 @@ function renderLesson(p, unit) {
     onQuit: () => go('#/'),
     onDone: ({ correct, mistakes, xp, words = [], missed = [], vowels }) => {
       let unlocked = null;
+      let stars = 0;
+      if (typeof unit === 'number') {
+        stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+        store.update(q => { (q.stars ??= {})[unit] = Math.max(q.stars[unit] ?? 0, stars); });
+      }
       if (typeof unit === 'number' && unit === p.unitsDone) {
         store.update(q => { q.unitsDone = Math.max(q.unitsDone, unit + 1); });
         unlocked = UNITS[unit].letters;
@@ -415,6 +421,8 @@ function renderLesson(p, unit) {
         <div class="done-screen">
           <img class="mascot bounce" src="icons/cat.svg?v=0cbecd7a20" alt="" width="140" height="140">
           <h1 class="title">${unit === 'practice' ? 'Practice done!' : unit === 'numbers' ? 'Numbers done!' : 'Lesson complete!'}</h1>
+          ${stars ? `<div class="lesson-stars" aria-label="${stars} of 3 stars">${'⭐'.repeat(stars)}<span class="dim">${'⭐'.repeat(3 - stars)}</span></div>
+          ${stars < 3 ? '<p class="hint">Get every answer right first time for 3 stars.</p>' : ''}` : ''}
           ${unlocked ? `<p class="lead">You learned ${unlocked.map(l => fa(l, 'big-inline')).join(' ')}</p>` : ''}
           <p class="stats-line"><span>✨ +${xp} XP</span><span>✅ ${correct}</span><span>🔁 ${mistakes}</span><span>🔥 ${store.liveStreak(store.current())}</span></p>
           <div class="row center">

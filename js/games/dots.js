@@ -2,10 +2,10 @@
 
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=85e00fa87c';
 import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=03776c05a0';
-import { promptHTML } from '../learn.js?v=1f5a5f7ee5';
+import { promptHTML } from '../learn.js?v=f0ad23ceb8';
 import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js?v=e9388ef1a7';
-import * as store from '../store.js?v=e230123d9b';
-import { celebrate as flair } from '../flair.js?v=892637120c';
+import * as store from '../store.js?v=54ce783302';
+import { celebrate as flair } from '../flair.js?v=8982a32d39';
 
 const COUNT = 5;
 
