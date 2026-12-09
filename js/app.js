@@ -5,12 +5,12 @@ import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=e911284ada';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=1db26aad30';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=d702cc8e89';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=e963bc09c4';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=e194092a5a';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=43ee451958';
+import { renderDots, dotsStatus } from './games/dots.js?v=d94ebaf8d9';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=dddc95090d';
 import { renderGroups, groupsStatus } from './games/groups.js?v=7321d4db48';
-import { renderCards } from './cards.js?v=50ce8bf41f';
+import { renderCards } from './cards.js?v=2a03bd04e4';
 import { renderRead } from './read.js?v=6ce0e83826';
 import { renderStats } from './stats.js?v=592801c81d';
 import { renderWords } from './words.js?v=0e4d480448';
@@ -70,13 +70,13 @@ function header(p, { back } = {}) {
   const streak = p ? store.liveStreak(p) : 0;
   return `
     <header class="top">
-      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back">←</a>` : `<a class="brand" href="#/"><img class="brand-cat" src="icons/cat.svg?v=2e337168e5" alt="">Eneri</a>`}
+      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back">←</a>` : `<a class="brand" href="#/"><img class="brand-cat" src="icons/cat.svg?v=0cbecd7a20" alt="">Eneri</a>`}
       ${p ? `<div class="stats">
         <a class="stat" href="#/progress" title="Day streak">🔥 ${streak}</a>
         <a class="stat" href="#/progress" title="Experience">✨ ${p.xp}</a>
         <a class="avatar" href="#/settings" aria-label="Settings for ${esc(p.name)}">${p.avatar}</a>
       </div>` : '<div class="stats"></div>'}
-      <a class="brand-fa" href="#/" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg?v=2e337168e5" alt="">اِنِری</a>
+      <a class="brand-fa" href="#/" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg?v=0cbecd7a20" alt="">اِنِری</a>
     </header>`;
 }
 
@@ -88,7 +88,7 @@ function renderProfiles() {
   app.innerHTML = `
     ${header(null)}
     <main class="card center">
-      <img class="mascot" src="icons/cat.svg?v=2e337168e5" alt="A mischievous black cat batting a red dot" width="160" height="160">
+      <img class="mascot" src="icons/cat.svg?v=0cbecd7a20" alt="A mischievous black cat batting a red dot" width="160" height="160">
       <h1 class="title">Who’s playing?</h1>
       <p class="lead">Learn to read and write Persian, one letter at a time.<br><span class="fa" lang="fa">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
       <div class="profile-list">
@@ -230,7 +230,7 @@ function renderLesson(p, unit) {
       }
       root.innerHTML = `
         <div class="done-screen">
-          <img class="mascot bounce" src="icons/cat.svg?v=2e337168e5" alt="" width="140" height="140">
+          <img class="mascot bounce" src="icons/cat.svg?v=0cbecd7a20" alt="" width="140" height="140">
           <h1 class="title">${unit === 'practice' ? 'Practice done!' : 'Lesson complete!'}</h1>
           ${unlocked ? `<p class="lead">You learned ${unlocked.map(l => fa(l, 'big-inline')).join(' ')}</p>` : ''}
           <p class="stats-line"><span>✨ +${xp} XP</span><span>✅ ${correct}</span><span>🔁 ${mistakes}</span><span>🔥 ${store.liveStreak(store.current())}</span></p>

@@ -382,7 +382,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     }
     const extra = sentenceLine + (w ? `<div class="fb-word">${faW(w.fa)} ${w.emoji ?? ''} ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''} ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>` : '');
     fb.innerHTML = `
-      ${ok ? '<img class="fb-cat" src="icons/cat.svg?v=2e337168e5" alt="" width="56" height="56">' : ''}
+      ${ok ? '<img class="fb-cat" src="icons/cat.svg?v=0cbecd7a20" alt="" width="56" height="56">' : ''}
       <div class="fb-text">
         <strong>${ok ? pick(['Nice!', 'Great!', 'آفرین!', 'Correct!', 'عالی!']) : 'Not quite'}</strong>
         ${!ok && shownAnswer ? `<div>Answer: ${shownAnswer}</div>` : ''}

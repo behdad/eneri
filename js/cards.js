@@ -91,7 +91,7 @@ export function renderCards(root, p) {
           <button class="btn primary good">✓ Got it</button>
         </div>`
       : `<div class="done-screen">
-          <img class="mascot bounce" src="icons/cat.svg?v=2e337168e5" alt="" width="120" height="120">
+          <img class="mascot bounce" src="icons/cat.svg?v=0cbecd7a20" alt="" width="120" height="120">
           <p class="lead">Deck done: ${got} of ${seen} on the first try.</p>
           <div class="row center"><button class="btn primary again-deck">Another round</button><a class="btn" href="#/">Home</a></div>
         </div>`}`;
