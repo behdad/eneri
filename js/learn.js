@@ -667,14 +667,23 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     const targets = w.letters.map((l, i) => e.target.includes([...l][0]) ? i : -1).filter(i => i >= 0);
     const found = new Set();
     let wrong = false;
-    const name = e.target.length === 1 ? fa(e.target[0]) : e.target.map(t => fa(t)).join(' or ');
+    // The target letter sits in a tile, so a lone ا reads as a letter and
+    // not as a stray stroke in the sentence.
+    const chip = t => `<span class="find-target">${fa(t)}</span>`;
+    const name = e.target.map(chip).join(' or ');
     stage.innerHTML = `
-      <h2 class="q">Tap every ${name} in this word</h2>
+      <h2 class="q find-q">Tap every ${name} in this word</h2>
       <div class="big-word find">
         <span class="fa" lang="fa" dir="rtl">${wordHTML(L(w), { attrs: i => `data-i="${i}" role="button" tabindex="0"` })}</span>
       </div>
-      <p class="hint">${targets.length === 1 ? 'There is one.' : `There are ${targets.length}.`}</p>
+      <p class="find-count"><span class="find-pips" aria-hidden="true">${targets.map(() => '<i></i>').join('')}</span><span aria-live="polite"></span></p>
       ${w.emoji || st.english ? promptHTML(w, st, { hidePg: false }) : ''}`;
+    const pips = $$('.find-pips i', stage);
+    const paintCount = () => {
+      pips.forEach((p, k) => p.classList.toggle('on', k < found.size));
+      $('.find-count > span:last-child', stage).textContent = `${found.size} of ${targets.length} found`;
+    };
+    paintCount();
     $$('.l', stage).forEach(span => {
       const tap = () => {
         if (!fb.hidden) return;
@@ -682,6 +691,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
         if (targets.includes(i)) {
           span.classList.add('hl');
           found.add(i);
+          paintCount();
           if (found.size === targets.length) answer(e, !wrong, null);
         } else {
           wrong = true;

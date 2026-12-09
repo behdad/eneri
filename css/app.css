@@ -400,8 +400,34 @@ body.style-vazir .fa { line-height: 1.7; }
 /* Letters inside words */
 .l.hl { color: var(--accent); }
 .l.miss { color: var(--bad); animation: shake .35s; display: inline-block; }
-.find .l[role=button] { cursor: pointer; border-radius: 6px; transition: color .15s; }
-.find .l[role=button]:hover { color: var(--accent-link); }
+/* Find the letter: every letter of the word gets a marker underneath, so the
+   word reads as something to tap rather than a caption, and a tap area wider
+   than its glyph (a lone ا is a hairline).  Found letters turn green (red
+   means wrong) and their marker becomes a bar. */
+.find-q { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .1rem .45rem; }
+.find-target {
+  display: inline-grid; place-items: center;
+  min-width: 2.6rem; height: 2.8rem; padding: 0 .4rem;
+  border: 2px solid var(--accent-border); border-bottom-width: 4px;
+  border-radius: var(--radius); background: var(--page);
+}
+.q .find-target .fa { font-size: 1.9rem; line-height: 1; }
+.big-word.find .fa { position: relative; z-index: 0; font-size: clamp(4rem, 20vw, 6rem); line-height: 1.9; }
+.find .l[role=button] { position: relative; cursor: pointer; transition: color .15s; }
+.find .l[role=button]::before { content: ''; position: absolute; inset: 0 -.1em; min-width: .5em; }
+.find .l[role=button]::after {
+  content: ''; position: absolute; left: 50%; bottom: .16em;
+  width: .14em; height: .14em; margin-left: -.07em; border-radius: 50%;
+  background: var(--accent-border); pointer-events: none;
+  transition: width .15s, margin .15s, background .15s;
+}
+.find .l.hl { color: var(--good); }
+.find .l.hl::after { background: var(--good); width: .22em; height: .07em; margin-left: -.11em; border-radius: 4px; }
+.find .l.miss::after { background: var(--bad); }
+.find-count { display: flex; align-items: center; justify-content: center; gap: .6rem; margin: -.4rem 0 .4rem; color: var(--muted); font-weight: 700; }
+.find-pips { display: inline-flex; gap: .3rem; }
+.find-pips i { width: .8rem; height: .8rem; border-radius: 50%; border: 2px solid var(--accent-border); }
+.find-pips i.on { background: var(--good); border-color: var(--good); animation: right-pulse .28s ease-out; }
 
 /* Intro card */
 .intro-letters { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; direction: rtl; }
@@ -1069,8 +1095,10 @@ button.avatar { cursor: pointer; padding: 0; font: inherit; font-size: 1.4rem; }
 .pm-sub { font-weight: 400; font-size: .75rem; color: var(--muted); }
 
 /* ---- Phone comfort ---- */
-/* No double-tap zoom on things you tap quickly; no long-press selection. */
-button, a, .choice, .tile, .k, .gtile, .pair, .l[role=button], .dslot, .avatar-pick, .tool, .flash { touch-action: manipulation; }
+/* No double-tap zoom anywhere (pinch zoom still works): a quick second tap
+   often lands on the next screen's text, not on a button.  No long-press
+   selection on things you tap. */
+html { touch-action: manipulation; }
 .choice, .tile, .k, .gtile, .pair, .tool, .flash, .avatar-pick, .bubble, .keyboard, .tiles, .find, .dots-word { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 /* Notches and home bars when installed as an app. */
 #app { padding-left: max(1rem, env(safe-area-inset-left)); padding-right: max(1rem, env(safe-area-inset-right)); padding-bottom: max(3rem, env(safe-area-inset-bottom)); padding-top: max(1rem, env(safe-area-inset-top)); }
