@@ -2,18 +2,18 @@
 
 import * as store from './store.js?v=6d9de9130d';
 import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=ed5758108a';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=e911284ada';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=1db26aad30';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=fa42332b6e';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=d702cc8e89';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=15af1d5d20';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=f7b844c154';
-import { renderGroups, groupsStatus } from './games/groups.js?v=d2c398e58d';
-import { renderCards } from './cards.js?v=2e163db76d';
-import { renderRead } from './read.js?v=9291c74fe6';
-import { renderStats } from './stats.js?v=4078c6c7bb';
-import { renderWords } from './words.js?v=b66af54674';
+import { renderDots, dotsStatus } from './games/dots.js?v=e194092a5a';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=43ee451958';
+import { renderGroups, groupsStatus } from './games/groups.js?v=7321d4db48';
+import { renderCards } from './cards.js?v=50ce8bf41f';
+import { renderRead } from './read.js?v=6ce0e83826';
+import { renderStats } from './stats.js?v=592801c81d';
+import { renderWords } from './words.js?v=0e4d480448';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];

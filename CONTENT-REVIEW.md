@@ -261,10 +261,42 @@ correcting the word's Pinglish.
 | رئیس | ra'is | رَئیس |
 | جزء | joz' | جُزء |
 | تأسف | ta'assof | تَأَسُّف |
+| بادبان | baadbaan | بادبان |
+| بدن | badan | بَدَن |
+| مامان | maamaan | مامان |
+| مربا | morabbaa | مُرَبّا |
+| آناناس | aanaanaas | آناناس |
+| تبر | tabar | تَبَر |
+| سر | sar | سَر |
+| بادبادک | baadbaadak | بادبادَک |
+| زرافه | zaraafe | زَرافه |
+| اختاپوس | okhtaapoos | اُختاپوس |
+| پنگوئن | pangoo'an | پَنگوئَن |
+| دلفین | dolfin | دُلفین |
+| کوسه | koose | کوسه |
+| سنجاب | sanjaab | سَنجاب |
+| گوزن | gavazn | گَوَزن |
+| اژدها | ezhdehaa | اِژدِها |
+| خفاش | khoffaash | خُفّاش |
+| کرم | kerm | کِرم |
+| تمساح | temsaah | تِمساح |
+| کانگورو | kaangooroo | — (not derived) |
+| هلو | holoo | — (not derived) |
+| گیلاس | gilaas | گیلاس |
+| لیمو | limoo | — (not derived) |
+| خیار | khiyaar | — (not derived) |
+| قارچ | ghaarch | قارچ |
+| پیاز | piyaaz | — (not derived) |
+| سیر | sir | سیر |
+| نارگیل | naargil | نارگیل |
+| گیتار | gitaar | گیتار |
+| پیانو | piyaano | — (not derived) |
+| طبل | tabl | طَبل |
+| ویولن | viyolon | — (not derived) |
 
 ## All words
 
-| unit | Persian | Pinglish | English | emoji | Groups category |
+| lesson | Persian | Pinglish | English | emoji | Groups category |
 |---|---|---|---|---|---|
 | 1 | آب | aab | water | 💧 | food |
 | 1 | بابا | baabaa | dad | 👨‍👧 | people |
@@ -479,10 +511,42 @@ correcting the word's Pinglish.
 | 32 | رئیس | ra'is | boss | — | people |
 | 32 | جزء | joz' | part | — |  |
 | 32 | تأسف | ta'assof | regret | — |  |
+| 3 | بادبان | baadbaan | sail | ⛵ |  |
+| 3 | بدن | badan | body | — | body |
+| 5 | مامان | maamaan | mom | — | people |
+| 5 | مربا | morabbaa | jam | 🫙 | food |
+| 6 | آناناس | aanaanaas | pineapple | 🍍 | food |
+| 7 | تبر | tabar | axe | 🪓 |  |
+| 6 | سر | sar | head | — | body |
+| 11 | بادبادک | baadbaadak | kite | 🪁 |  |
+| 15 | زرافه | zaraafe | giraffe | 🦒 | animals |
+| 16 | اختاپوس | okhtaapoos | octopus | 🐙 | animals |
+| 32 | پنگوئن | pangoo'an | penguin | 🐧 | animals |
+| 21 | دلفین | dolfin | dolphin | 🐬 | animals |
+| 13 | کوسه | koose | shark | 🦈 | animals |
+| 20 | سنجاب | sanjaab | squirrel | 🐿️ | animals |
+| 19 | گوزن | gavazn | deer | 🦌 | animals |
+| 22 | اژدها | ezhdehaa | dragon | 🐉 |  |
+| 16 | خفاش | khoffaash | bat | 🦇 | animals |
+| 11 | کرم | kerm | worm | 🐛 | animals |
+| 24 | تمساح | temsaah | crocodile | 🐊 | animals |
+| 19 | کانگورو | kaangooroo | kangaroo | 🦘 | animals |
+| 21 | هلو | holoo | peach | 🍑 | food |
+| 21 | گیلاس | gilaas | cherries | 🍒 | food |
+| 21 | لیمو | limoo | lemon | 🍋 | food |
+| 16 | خیار | khiyaar | cucumber | 🥒 | food |
+| 18 | قارچ | ghaarch | mushroom | 🍄 | food |
+| 12 | پیاز | piyaaz | onion | 🧅 | food |
+| 9 | سیر | sir | garlic | 🧄 | food |
+| 21 | نارگیل | naargil | coconut | 🥥 | food |
+| 19 | گیتار | gitaar | guitar | 🎸 | music |
+| 12 | پیانو | piyaano | piano | 🎹 | music |
+| 25 | طبل | tabl | drum | 🥁 | music |
+| 21 | ویولن | viyolon | violin | 🎻 | music |
 
 ## All sentences
 
-| unit | Persian | English | key word |
+| lesson | Persian | English | key word |
 |---|---|---|---|
 | 3 | بابا آب داد. | Dad gave water. | آب |
 | 3 | بابا نان داد. | Dad gave bread. | نان |

@@ -1,9 +1,9 @@
 // Groups (دسته‌ها): a daily Connections-style game.  Sixteen words, four
 // hidden groups: by meaning (animals, food…) or by letters (starts with ب…).
 
-import { CATEGORIES } from '../data/categories.js?v=db0109bf9a';
+import { CATEGORIES } from '../data/categories.js?v=6ce9bb7135';
 import { LETTERS } from '../data/letters.js?v=029b3437cf';
-import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=ed5758108a';
+import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=e911284ada';
 import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js?v=e9388ef1a7';
 import * as store from '../store.js?v=6d9de9130d';
 

@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node test/content.mjs",
     "serve": "python3 -m http.server 8642",
-    "bust": "node scripts/bust.mjs"
+    "bust": "node scripts/bust.mjs",
+    "review": "node scripts/review.mjs"
   }
 }

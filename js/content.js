@@ -2,7 +2,7 @@
 // at which all of its letters are known.
 
 import { LETTERS, UNITS } from './data/letters.js?v=029b3437cf';
-import { WORDS } from './data/words.js?v=d99e16c62d';
+import { WORDS } from './data/words.js?v=a72647e925';
 import { SENTENCES } from './data/sentences.js?v=23b23dcee8';
 import { vocalize } from './vowels.js?v=09997f61a5';
 import { normalize, splitLetters, lettersOf } from './persian.js?v=03776c05a0';

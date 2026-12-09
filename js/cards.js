@@ -3,7 +3,7 @@
 // for this session.  Both update the word's strength.
 
 import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=029b3437cf';
-import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=ed5758108a';
+import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=e911284ada';
 import { forms, wordHTML } from './persian.js?v=03776c05a0';
 import { esc, shuffle, $, $$ } from './util.js?v=e9388ef1a7';
 import * as store from './store.js?v=6d9de9130d';
