@@ -5,10 +5,10 @@ import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=e911284ada';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=1db26aad30';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=e963bc09c4';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=f3bb56574d';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=d94ebaf8d9';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=dddc95090d';
+import { renderDots, dotsStatus } from './games/dots.js?v=9086f76047';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=afaf90871c';
 import { renderGroups, groupsStatus } from './games/groups.js?v=7321d4db48';
 import { renderCards } from './cards.js?v=2a03bd04e4';
 import { renderRead } from './read.js?v=6ce0e83826';
@@ -29,6 +29,7 @@ function route() {
   if (cleanup) { cleanup(); cleanup = null; }
   window.scrollTo(0, 0);
   const p = store.current();
+  document.body.classList.toggle('style-vazir', p?.settings.letterStyle === 'vazir');
   const [, view, arg] = (location.hash || '#/').split('/');
   if (!p && view !== 'new') return renderProfiles();
   switch (view) {
@@ -334,6 +335,10 @@ function renderSettings(p) {
           <label class="check"><input type="checkbox" name="english" ${st.english ? 'checked' : ''}> English meaning</label>
           <label class="check"><input type="checkbox" name="pinglish" ${st.pinglish ? 'checked' : ''}> Pinglish spelling <small>(naan, khaane…)</small></label>
         </fieldset>
+        <fieldset><legend>Letter style</legend>
+          <label class="radio"><input type="radio" name="letterStyle" value="naskh" ${(st.letterStyle ?? 'naskh') === 'naskh' ? 'checked' : ''}> Book style <span class="fa ff-naskh" lang="fa">نان و پنیر</span> <small>(Naskh, like handwriting)</small></label>
+          <label class="radio"><input type="radio" name="letterStyle" value="vazir" ${st.letterStyle === 'vazir' ? 'checked' : ''}> Modern <span class="fa ff-vazir" lang="fa">نان و پنیر</span> <small>(Vazirmatn, like phones and signs)</small></label>
+        </fieldset>
         <fieldset><legend>Vowel marks (اِعراب)</legend>
           <label class="radio"><input type="radio" name="vowels" value="auto" ${(st.vowels ?? 'auto') === 'auto' ? 'checked' : ''}> Automatic <small>(shown in early lessons, then faded out, as in school books)</small></label>
           <label class="radio"><input type="radio" name="vowels" value="on" ${st.vowels === 'on' ? 'checked' : ''}> Always <small>(سَبَد)</small></label>
@@ -370,8 +375,10 @@ function renderSettings(p) {
       q.settings.pinglish = f.has('pinglish');
       q.settings.keyboard = f.get('keyboard');
       q.settings.vowels = f.get('vowels');
+      q.settings.letterStyle = f.get('letterStyle');
       q.unitsDone = Number(f.get('unitsDone'));
     });
+    document.body.classList.toggle('style-vazir', store.current()?.settings.letterStyle === 'vazir');
     toast('Saved');
   };
   $('#export', app).onclick = () => {

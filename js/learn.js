@@ -126,6 +126,7 @@ export function buildLesson(profile, unit) {
   if (so) ex.push({ ...so, core: true });
   const od = oddExercise(pool);
   if (od) ex.push(od);
+  if (unit >= 9) { const fo = fontExercise(focusOrPool.length >= 3 ? focusOrPool : pool); if (fo) ex.push(fo); }
   const sp = spellExercise(focusOrPool, known, newL, st);
   if (sp) ex.push({ ...sp, core: SOUND_GROUPS.some(g => newL.some(l => g.includes(l))) });
 
@@ -194,7 +195,7 @@ export function buildPractice(profile) {
   }
   const rd = readExercise(unit, pool, true);
   if (rd) ex.push(rd);
-  for (const e of [shapeExercise([...known], pool), soundExercise([...known], pool), oddExercise(pool), spellExercise(pool, known, null, st)]) if (e) ex.push(e);
+  for (const e of [shapeExercise([...known], pool), soundExercise([...known], pool), oddExercise(pool), spellExercise(pool, known, null, st), unit >= 9 ? fontExercise(pool) : null]) if (e) ex.push(e);
   const tw = pick(pool.filter(w => w.letters.length >= 2 && w.letters.length <= 4));
   if (tw) ex.push({ type: 'trace', text: tw.fa, word: tw.fa, guide: true });
   return capVariety(shuffle(ex), LESSON_LENGTH);
@@ -268,6 +269,17 @@ function spellExercise(pool, known, focusLetters, st) {
     .filter(f => !WORD_BY_FA[f]);
   if (!wrongs.length) return null;
   return { type: 'spell', word: c.w.fa, choices: shuffle([c.w.fa, ...wrongs]) };
+}
+
+// "Same word, different font": the word in book Naskh; find it among
+// words set in a modern sans and a display face.
+function fontExercise(pool) {
+  const w = pick(pool.filter(w => w.letters.length >= 3));
+  if (!w) return null;
+  const d = distractors(w, pool, 2);
+  if (d.length < 2) return null;
+  const fonts = shuffle(['ff-vazir', 'ff-lalezar', 'ff-vazir']);
+  return { type: 'font', word: w.fa, choices: shuffle([w, ...d].map(x => x.fa)), fonts };
 }
 
 // "Odd one out": two words share a category, one doesn't.
@@ -440,6 +452,15 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
           ${shownPrompt}
           <div class="choices letters">${choiceButtons(e.choices, c => `<span class="pg big-pg">${esc(c)}</span>`)}</div>`;
         wireChoices(e, e.choices, c => c === e.answer, `<span class="pg">${esc(e.answer)}</span>`);
+        return;
+      }
+      case 'font': {
+        stage.innerHTML = `
+          <h2 class="q">Find the same word in a different font</h2>
+          <div class="big-word">${fa(e.word, 'ff-naskh')}</div>
+          <p class="hint">Persian looks different on signs, phones and in books.</p>
+          <div class="choices words odd3">${choiceButtons(e.choices, c => fa(c, e.fonts[e.choices.indexOf(c)]))}</div>`;
+        wireChoices(e, e.choices, c => c === e.word, fa(e.word, 'ff-vazir'));
         return;
       }
       case 'spell': {

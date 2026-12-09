@@ -151,6 +151,14 @@ section:first-child h2 { margin-top: 0; }
 }
 .big-inline { font-size: 1.6em; color: var(--accent); }
 
+/* Letter style setting: modern sans instead of the book's Naskh. */
+body.style-vazir { --naskh: 'Vazirmatn', 'Noto Naskh Arabic', sans-serif; }
+body.style-vazir .fa { line-height: 1.7; }
+/* Fixed fonts for the "same word, different font" exercise. */
+.ff-naskh { font-family: 'Noto Naskh Arabic', serif !important; }
+.ff-vazir { font-family: 'Vazirmatn', sans-serif !important; font-weight: 600; }
+.ff-lalezar { font-family: 'Lalezar', 'Vazirmatn', sans-serif !important; }
+
 /* ---- Buttons ---- */
 
 .btn {
