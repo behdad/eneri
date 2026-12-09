@@ -358,7 +358,9 @@ tracing, which work on the bare letters.
 
 - **Hive** (like Spelling Bee) built from the 7 most recently learned
   letters.
-- **Split it:** tap the letter boundaries inside a joined word.
+- ~~**Split it:** tap the letter boundaries inside a joined word.~~ Dropped:
+  it adds little next to "Tap every ا in this word", and joined letters are
+  too narrow on a phone to tap between without stretching the word.
 - A **mini crossword** with picture clues.
 - Stroke-order hints for tracing (an arrow showing where to start).
 - **Stories:** short illustrated texts in the style of the book's last
