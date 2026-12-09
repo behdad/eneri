@@ -159,6 +159,28 @@ function capVariety(list, n) {
   return list.filter(e => keep.has(e));
 }
 
+// Practice just these words (e.g. the ones missed in a lesson).
+export function buildFocused(profile, fas) {
+  const st = profile.settings;
+  const pool = wordsUpTo(Math.max(0, profile.unitsDone - 1));
+  const known = knownLetters(Math.max(1, profile.unitsDone));
+  const ex = [];
+  for (const f of fas) {
+    const w = WORD_BY_FA[f];
+    if (!w) continue;
+    if (canPrompt(w, st)) {
+      const d = distractors(w, pool, 3);
+      if (d.length) ex.push({ type: 'pic2word', word: w.fa, choices: shuffle([w, ...d].map(x => x.fa)) });
+      if (w.letters.length <= 7) ex.push(buildExercise(w, known));
+    }
+    if (w.emoji) {
+      const d = distractors(w, pool.filter(x => x.emoji), 3);
+      if (d.length) ex.push({ type: 'word2pic', word: w.fa, choices: shuffle([w, ...d].map(x => x.fa)) });
+    }
+  }
+  return shuffle(ex).slice(0, LESSON_LENGTH);
+}
+
 export function buildPractice(profile) {
   const st = profile.settings;
   const unit = Math.max(0, profile.unitsDone - 1);
@@ -365,6 +387,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
   const queue = exercises.slice();
   const total = queue.filter(e => e.type !== 'intro').length;
   let done = 0, correct = 0, mistakes = 0;
+  const missed = new Set();
   const retried = new Set();
 
   root.innerHTML = `
@@ -402,6 +425,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       sound.ding();
     } else {
       sound.bonk();
+      if (e.word && WORD_BY_FA[e.word]) missed.add(e.word);
       mistakes++;
       if (!retried.has(e)) { retried.add(e); queue.push(e); } else done++;
     }
@@ -431,7 +455,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     const xp = 10 + correct;
     store.update(p => { store.addXP(p, xp); store.markActive(p); });
     const seen = [...new Set(exercises.flatMap(e => [e.word, ...(e.words ?? [])]).filter(f => f && WORD_BY_FA[f]))];
-    onDone({ correct, mistakes, total, xp, words: seen.map(f => WORD_BY_FA[f]), vowels: V });
+    onDone({ correct, mistakes, total, xp, words: seen.map(f => WORD_BY_FA[f]), missed: [...missed], vowels: V });
   }
 
   function choiceButtons(choices, render, onPick) {

@@ -5,10 +5,10 @@ import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=85e00fa87c';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=bb6e6f815c';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=0b2e430c6e';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML } from './learn.js?v=abbce15fda';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=dcbc74ac21';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=01a4df3fb0';
+import { renderDots, dotsStatus } from './games/dots.js?v=766230f227';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=8e70894363';
 import { renderGroups, groupsStatus } from './games/groups.js?v=b407f4a9b0';
 import { renderCards } from './cards.js?v=88297d6630';
 import { renderRead } from './read.js?v=2b47759952';
@@ -396,14 +396,16 @@ function gameCard(href, en, faName, desc, status) {
 // ---- Lessons ------------------------------------------------------------------------
 
 function renderLesson(p, unit) {
+  const focus = unit && typeof unit === 'object' ? unit.focus : null;
+  if (focus) unit = 'practice';
   if (unit !== 'practice' && unit !== 'numbers' && (!(unit >= 0) || unit > p.unitsDone || unit >= UNITS.length)) return go('#/');
   if (unit === 'practice' && p.unitsDone === 0) return go('#/');
-  const exercises = unit === 'practice' ? buildPractice(p) : unit === 'numbers' ? digitsExercises(p) : buildLesson(p, unit);
+  const exercises = focus ? buildFocused(p, focus) : unit === 'practice' ? buildPractice(p) : unit === 'numbers' ? digitsExercises(p) : buildLesson(p, unit);
   app.innerHTML = `<main class="card lesson-card"></main>`;
   const root = $('main', app);
   runLesson(root, p, exercises, {
     onQuit: () => go('#/'),
-    onDone: ({ correct, mistakes, xp, words = [], vowels }) => {
+    onDone: ({ correct, mistakes, xp, words = [], missed = [], vowels }) => {
       let unlocked = null;
       if (typeof unit === 'number' && unit === p.unitsDone) {
         store.update(q => { q.unitsDone = Math.max(q.unitsDone, unit + 1); });
@@ -420,7 +422,9 @@ function renderLesson(p, unit) {
             ${typeof unit === 'number' && unit + 1 < UNITS.length ? `<a class="btn primary" href="#/lesson/${unit + 1}">Next lesson</a>` : ''}
           </div>
           ${words.length ? `<h2>Words in this lesson</h2>
-          <div class="examples recap">${words.map(w => `<div class="example">
+          ${missed.length ? `<p class="hint">Words you missed are marked in red.</p>
+          <div class="row center"><button class="btn primary practice-missed">🔁 Practice these ${missed.length}</button></div>` : ''}
+          <div class="examples recap">${words.map(w => `<div class="example ${missed.includes(w.fa) ? 'missed' : ''}">
             <span class="fa" lang="fa">${esc(shown(w, vowels))}</span>
             ${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
             ${p.settings.english ? `<span class="en">${esc(w.en)}</span>` : ''}
@@ -429,6 +433,8 @@ function renderLesson(p, unit) {
         </div>`;
       app._keyHandler = null;
       flair({ text: 'آفرین!', sub: typeof unit === 'number' ? 'Meow! Lesson done!' : 'Meow! Well practised!' });
+      const pm = $('.practice-missed', root);
+      if (pm) pm.onclick = () => renderLesson(store.current(), { focus: missed });
     },
   });
   app._keyHandler = root._keyHandler;
