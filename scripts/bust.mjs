@@ -1,0 +1,56 @@
+// Cache-busting: rewrite every relative include and import to carry
+// ?v=<hash of the target>.  Hashes cascade: a module's hash covers the
+// (rewritten) hashes of what it imports, so changing persian.js also
+// changes the URL of every module that imports it.
+//
+// Run before committing a deploy:  npm run bust
+
+import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const memo = new Map();
+
+const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 10);
+
+// import x from './a.js'  /  import('./a.js')  /  export … from './a.js'
+const JS_SPEC = /((?:\bfrom\s*|\bimport\s*\(?\s*)['"])(\.{1,2}\/[^'"?]+?\.js)(?:\?v=[0-9a-f]+)?(['"])/g;
+
+function versionOf(file) {
+  if (memo.has(file)) return memo.get(file);
+  memo.set(file, null); // cycle guard
+  let text = readFileSync(file, 'utf8');
+  const out = text.replace(JS_SPEC, (m, pre, spec, post) => {
+    const target = resolve(dirname(file), spec);
+    const v = versionOf(target);
+    return `${pre}${spec}?v=${v}${post}`;
+  });
+  if (out !== text) writeFileSync(file, out);
+  const v = hash(out);
+  memo.set(file, v);
+  return v;
+}
+
+// The service worker is registered from app.js but resolved against the page.
+const SW = join(ROOT, 'sw.js');
+const swVersion = versionOf(SW);
+const appJs = join(ROOT, 'js/app.js');
+let app = readFileSync(appJs, 'utf8');
+const app2 = app.replace(/register\('sw\.js(?:\?v=[0-9a-f]+)?'\)/, `register('sw.js?v=${swVersion}')`);
+if (app2 !== app) writeFileSync(appJs, app2);
+memo.delete(appJs);
+
+// index.html: src= and href= for local files.
+const indexFile = join(ROOT, 'index.html');
+const html = readFileSync(indexFile, 'utf8');
+const html2 = html.replace(/((?:src|href)=")((?!https?:|#|\/\/)[^"?]+\.(?:js|css|webmanifest|svg|png))(?:\?v=[0-9a-f]+)?(")/g,
+  (m, pre, path, post) => {
+    const file = join(ROOT, path);
+    const v = path.endsWith('.js') ? versionOf(file) : hash(readFileSync(file));
+    return `${pre}${path}?v=${v}${post}`;
+  });
+if (html2 !== html) writeFileSync(indexFile, html2);
+
+console.log(`busted: ${[...memo.keys()].map(f => relative(ROOT, f)).join(' ')}`);

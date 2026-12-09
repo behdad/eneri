@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node test/content.mjs",
-    "serve": "python3 -m http.server 8642"
+    "serve": "python3 -m http.server 8642",
+    "bust": "node scripts/bust.mjs"
   }
 }

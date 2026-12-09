@@ -84,7 +84,15 @@ test/content.mjs      content checks (npm test)
 There's no build step. ES modules load directly, but they need HTTP, not
 `file://`, so run `npm run serve` (python http.server on :8642).
 
-**Deploy:** push to `main`, then pull on the web host.
+**Cache-busting:** every local include and every relative module import
+carries `?v=<hash>`, as on behdad.org. Run `npm run bust` before committing.
+Hashes cascade through imports, so the URL of every changed module (and of
+everything that imports it) changes, and Cloudflare's 4-hour edge cache
+can't serve a stale mix. The service worker is registered as
+`sw.js?v=<hash>`, so a new deploy also installs a new worker.
+
+**Deploy:** run `npm run bust`, commit, push to `main`, then pull on the web
+host.
 
 **Testing:** `npm test` checks the content. For the UI, a Playwright
 click-through of the profile, lesson, Dots, Vazhe, letters and settings

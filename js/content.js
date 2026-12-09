@@ -1,10 +1,10 @@
 // Derived content: each word and sentence is tagged with the lesson (unit)
 // at which all of its letters are known.
 
-import { LETTERS, UNITS } from './data/letters.js';
-import { WORDS } from './data/words.js';
-import { SENTENCES } from './data/sentences.js';
-import { normalize, splitLetters, lettersOf } from './persian.js';
+import { LETTERS, UNITS } from './data/letters.js?v=a7798f0ae3';
+import { WORDS } from './data/words.js?v=d99e16c62d';
+import { SENTENCES } from './data/sentences.js?v=5792075e18';
+import { normalize, splitLetters, lettersOf } from './persian.js?v=7cd9663f6f';
 
 export const UNIT_OF_LETTER = {};
 UNITS.forEach((u, i) => u.letters.forEach(l => { UNIT_OF_LETTER[l] = i; }));

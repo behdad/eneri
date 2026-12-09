@@ -1,11 +1,11 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
-import { UNITS, LETTERS } from './data/letters.js';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters } from './content.js';
-import { wordHTML, forms, position, splitLetters, ZWJ } from './persian.js';
-import { esc, shuffle, sample, pick, $, $$ } from './util.js';
-import * as store from './store.js';
-import { PERSIAN_KEYS } from './keyboard.js';
+import { UNITS, LETTERS } from './data/letters.js?v=a7798f0ae3';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters } from './content.js?v=7fe6414e1c';
+import { wordHTML, forms, position, splitLetters, ZWJ } from './persian.js?v=7cd9663f6f';
+import { esc, shuffle, sample, pick, $, $$ } from './util.js?v=e9388ef1a7';
+import * as store from './store.js?v=8b1f7137d6';
+import { PERSIAN_KEYS } from './keyboard.js?v=c14567929d';
 
 // ---- What a profile can be shown -------------------------------------------
 

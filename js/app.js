@@ -1,13 +1,13 @@
 // App shell: hash router and screens.
 
-import * as store from './store.js';
-import { UNITS, LETTERS } from './data/letters.js';
-import { WORD_LIST, knownLetters, wordsUpTo } from './content.js';
-import { wordHTML, forms } from './persian.js';
-import { buildLesson, buildPractice, runLesson } from './learn.js';
-import { esc, $, $$, toast } from './util.js';
-import { renderDots, dotsStatus } from './games/dots.js';
-import { renderWordle, wordleStatus } from './games/wordle.js';
+import * as store from './store.js?v=8b1f7137d6';
+import { UNITS, LETTERS } from './data/letters.js?v=a7798f0ae3';
+import { WORD_LIST, knownLetters, wordsUpTo } from './content.js?v=7fe6414e1c';
+import { wordHTML, forms } from './persian.js?v=7cd9663f6f';
+import { buildLesson, buildPractice, runLesson } from './learn.js?v=3d3a906160';
+import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
+import { renderDots, dotsStatus } from './games/dots.js?v=edfe242686';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=176b9c70ce';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];
@@ -329,6 +329,6 @@ function renderSettings(p) {
 // ---- Boot ----------------------------------------------------------------------------------
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/^(localhost|127\.)/.test(location.hostname)) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=18d061367b').catch(() => {});
 }
 route();
