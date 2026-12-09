@@ -4,7 +4,7 @@ import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=3fb4552c0f';
 import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf } from './persian.js?v=03776c05a0';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=e9388ef1a7';
-import * as store from './store.js?v=6d9de9130d';
+import * as store from './store.js?v=cd36e31ab8';
 import { PERSIAN_KEYS } from './keyboard.js?v=65460bbff9';
 import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
 import { mountTrace } from './trace.js?v=e6d1af1ae8';
@@ -408,7 +408,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
 
   function finish() {
     const xp = 10 + correct;
-    store.update(p => { p.xp += xp; store.markActive(p); });
+    store.update(p => { store.addXP(p, xp); store.markActive(p); });
     const seen = [...new Set(exercises.flatMap(e => [e.word, ...(e.words ?? [])]).filter(f => f && WORD_BY_FA[f]))];
     onDone({ correct, mistakes, total, xp, words: seen.map(f => WORD_BY_FA[f]), vowels: V });
   }

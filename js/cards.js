@@ -6,7 +6,7 @@ import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=029b3437cf';
 import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=3fb4552c0f';
 import { forms, wordHTML } from './persian.js?v=03776c05a0';
 import { esc, shuffle, $, $$ } from './util.js?v=e9388ef1a7';
-import * as store from './store.js?v=6d9de9130d';
+import * as store from './store.js?v=cd36e31ab8';
 
 const SESSION = 20;
 
@@ -122,7 +122,7 @@ export function renderCards(root, p) {
     if (ok) { if (!c.tried) got++; }
     else { c.tried = true; queue.splice(Math.min(3, queue.length), 0, c); }
     flipped = false;
-    if (!queue.length) store.update(q => { q.xp += 5; store.markActive(q); });
+    if (!queue.length) store.update(q => { store.addXP(q, 5); store.markActive(q); });
     render();
   }
 

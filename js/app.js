@@ -1,18 +1,18 @@
 // App shell: hash router and screens.
 
-import * as store from './store.js?v=6d9de9130d';
+import * as store from './store.js?v=cd36e31ab8';
 import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=3fb4552c0f';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=e6d1af1ae8';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=4c07e97214';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=4c6be50959';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=3168967c46';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=535eb3c83a';
-import { renderGroups, groupsStatus } from './games/groups.js?v=23be216418';
-import { renderCards } from './cards.js?v=643a1c3316';
-import { renderRead } from './read.js?v=3330bc3a0d';
-import { renderStats } from './stats.js?v=bde601ffb9';
+import { renderDots, dotsStatus } from './games/dots.js?v=5088a0e1ed';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=5bc0c3fa75';
+import { renderGroups, groupsStatus } from './games/groups.js?v=3422fce809';
+import { renderCards } from './cards.js?v=f40662442a';
+import { renderRead } from './read.js?v=ee77066114';
+import { renderStats } from './stats.js?v=9ae437ebf1';
 import { renderWords } from './words.js?v=4008ddd126';
 
 const app = document.getElementById('app');
@@ -62,6 +62,52 @@ function route() {
 }
 
 window.addEventListener('hashchange', route);
+
+// ---- Install as an app -------------------------------------------------------
+// Android/desktop Chrome fire beforeinstallprompt; iOS Safari needs the
+// Share → Add to Home Screen steps instead.
+let installEvent = null;
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function installDismissed() {
+  try { return localStorage.getItem('eneri-install-dismissed') === '1'; } catch { return false; }
+}
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installEvent = e;
+  if (!location.hash || location.hash === '#/' || location.hash === '#/profiles') route();
+});
+window.addEventListener('appinstalled', () => { installEvent = null; route(); });
+
+function installHTML() {
+  if (standalone() || installDismissed()) return '';
+  if (installEvent) {
+    return `<div class="install"><span>📲 Install Eneri on this device: it opens like an app and keeps your progress safe.</span>
+      <span class="row"><button class="btn primary small install-go">Install app</button><button class="btn small install-no" aria-label="Dismiss">Not now</button></span></div>`;
+  }
+  if (isIOS) {
+    return `<div class="install"><span>📲 Add Eneri to your Home Screen: tap <b>Share</b> then <b>Add to Home Screen</b>. It opens like an app and keeps your progress safe.</span>
+      <span class="row"><button class="btn small install-no" aria-label="Dismiss">Got it</button></span></div>`;
+  }
+  return '';
+}
+
+function wireInstall() {
+  const goBtn = $('.install-go', app);
+  if (goBtn) goBtn.onclick = async () => {
+    installEvent.prompt();
+    const { outcome } = await installEvent.userChoice.catch(() => ({}));
+    installEvent = null;
+    if (outcome === 'accepted') toast('Installed!');
+    route();
+  };
+  const noBtn = $('.install-no', app);
+  if (noBtn) noBtn.onclick = () => {
+    try { localStorage.setItem('eneri-install-dismissed', '1'); } catch { /* ignore */ }
+    const banner = $('.install', app);
+    if (banner) banner.hidden = true;
+  };
+}
 document.addEventListener('keydown', e => app._keyHandler?.(e));
 
 function fa(text, cls = '') {
@@ -92,6 +138,7 @@ function renderProfiles() {
     <main class="card center">
       <img class="mascot" src="icons/cat.svg?v=0cbecd7a20" alt="A mischievous black cat batting a red dot" width="160" height="160">
       <h1 class="title">Who’s playing?</h1>
+      ${installHTML()}
       <p class="lead">Learn to read and write Persian, one letter at a time.<br><span class="fa" lang="fa">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
       <div class="profile-list">
         ${ps.map(p => `<button class="profile" data-id="${p.id}"><span class="avatar big">${p.avatar}</span><span>${esc(p.name)}</span><small>${p.unitsDone} / ${UNITS.length} letters</small></button>`).join('')}
@@ -99,6 +146,7 @@ function renderProfiles() {
       </div>
     </main>`;
   $$('.profile[data-id]', app).forEach(b => b.onclick = () => { store.select(b.dataset.id); go('#/'); });
+  wireInstall();
 }
 
 function renderNewProfile() {
@@ -153,6 +201,8 @@ function renderHome(p) {
   app.innerHTML = `
     ${header(p)}
     <main class="card">
+      ${installHTML()}
+      ${goalHTML(p)}
       ${next < UNITS.length ? `
       <a class="continue-card" href="#/lesson/${next}">
         <span class="cc-letter">${fa(UNITS[next].letters.slice(0, 2).join(' '))}</span>
@@ -193,6 +243,7 @@ function renderHome(p) {
       </section>
     </main>`;
   wireJumps(p);
+  wireInstall();
 }
 
 function wireJumps(p) {
@@ -204,6 +255,16 @@ function wireJumps(p) {
       go('#/lesson/' + i);
     }
   });
+}
+
+function goalHTML(p) {
+  const x = store.xpToday(p), g = store.DAILY_GOAL;
+  const pct = Math.min(100, Math.round(100 * x / g));
+  return `<div class="goal ${x >= g ? 'met' : ''}" title="Daily goal">
+    <span class="goal-label">${x >= g ? '🎉 Daily goal reached!' : 'Today’s goal'}</span>
+    <span class="goal-bar"><span style="width:${pct}%"></span></span>
+    <span class="goal-num">${x} / ${g} XP</span>
+  </div>`;
 }
 
 // Words the player has met but not yet mastered (strength below 3).

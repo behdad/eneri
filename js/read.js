@@ -3,7 +3,7 @@
 
 import { SENTENCE_LIST, WORD_BY_FA, vowelsOn, shownSentence } from './content.js?v=3fb4552c0f';
 import { esc, $$ } from './util.js?v=e9388ef1a7';
-import * as store from './store.js?v=6d9de9130d';
+import * as store from './store.js?v=cd36e31ab8';
 
 export function renderRead(root, p) {
   const V = vowelsOn(p);
@@ -41,7 +41,7 @@ export function renderRead(root, p) {
         if (read.has(s.fa)) read.delete(s.fa); else read.add(s.fa);
         store.update(q => {
           q.read = [...read];
-          if (read.has(s.fa)) { q.xp += 1; store.markActive(q); }
+          if (read.has(s.fa)) { store.addXP(q, 1); store.markActive(q); }
         });
         render();
         const again = root.querySelector(`.read-item[data-i="${item.dataset.i}"] .read-reveal`);

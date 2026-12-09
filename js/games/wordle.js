@@ -4,10 +4,10 @@
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=3fb4552c0f';
 import { SOUND_GROUPS } from '../data/letters.js?v=029b3437cf';
 import { wordHTML } from '../persian.js?v=03776c05a0';
-import { promptHTML } from '../learn.js?v=4c07e97214';
+import { promptHTML } from '../learn.js?v=4c6be50959';
 import { mountKeyboard } from '../keyboard.js?v=65460bbff9';
 import { esc, rng, pick, $, shareText, toast } from '../util.js?v=e9388ef1a7';
-import * as store from '../store.js?v=6d9de9130d';
+import * as store from '../store.js?v=cd36e31ab8';
 
 const TRIES = 6;
 
@@ -145,7 +145,7 @@ export function renderWordle(root, p) {
       state.done = true;
       state.won = won;
       store.update(q => {
-        q.xp += won ? 5 + 2 * (TRIES - state.guesses.length) : 3;
+        store.addXP(q, won ? 5 + 2 * (TRIES - state.guesses.length) : 3);
         store.recordAnswer(q, w.fa, won);
         store.markActive(q);
       });

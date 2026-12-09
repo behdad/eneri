@@ -2,9 +2,9 @@
 
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=3fb4552c0f';
 import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=03776c05a0';
-import { promptHTML } from '../learn.js?v=4c07e97214';
+import { promptHTML } from '../learn.js?v=4c6be50959';
 import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js?v=e9388ef1a7';
-import * as store from '../store.js?v=6d9de9130d';
+import * as store from '../store.js?v=cd36e31ab8';
 
 const COUNT = 5;
 
@@ -146,7 +146,7 @@ export function renderDots(root, p) {
     if (!state.done) {
       state.done = true;
       save();
-      store.update(q => { q.xp += 10; store.markActive(q); });
+      store.update(q => { store.addXP(q, 10); store.markActive(q); });
     }
     const grid = state.tries.map(emojiFor).join('');
     root.innerHTML = `

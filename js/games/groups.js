@@ -5,7 +5,7 @@ import { CATEGORIES } from '../data/categories.js?v=6ce9bb7135';
 import { LETTERS } from '../data/letters.js?v=029b3437cf';
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=3fb4552c0f';
 import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js?v=e9388ef1a7';
-import * as store from '../store.js?v=6d9de9130d';
+import * as store from '../store.js?v=cd36e31ab8';
 
 const MISTAKES = 4;
 const COLORS = ['yellow', 'green', 'blue', 'purple'];
@@ -191,7 +191,7 @@ export function renderGroups(root, p) {
   function end(won) {
     state.done = true;
     state.won = won;
-    store.update(q => { q.xp += won ? 10 + 2 * (MISTAKES - state.mistakes) : 3; store.markActive(q); });
+    store.update(q => { store.addXP(q, won ? 10 + 2 * (MISTAKES - state.mistakes) : 3); store.markActive(q); });
   }
 
   function finish() {

@@ -119,6 +119,21 @@ export function liveStreak(p) {
   return 0;
 }
 
+// ---- XP and the daily goal ----------------------------------------------------
+
+export const DAILY_GOAL = 30;
+
+export function addXP(p, n) {
+  p.xp += n;
+  const t = today();
+  p.xpDays ??= {};
+  p.xpDays[t] = (p.xpDays[t] ?? 0) + n;
+}
+
+export function xpToday(p) {
+  return p.xpDays?.[today()] ?? 0;
+}
+
 // ---- Word strength (simple spaced repetition) -----------------------------
 
 export function recordAnswer(p, fa, correct) {

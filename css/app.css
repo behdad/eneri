@@ -844,3 +844,16 @@ a.stat { color: var(--ink); text-decoration: none; }
 .wgroup h3 .fa { font-size: 1.1em; }
 .wgroup .examples { justify-content: center; }
 .badge { display: inline-grid; place-items: center; min-width: 1.4rem; height: 1.4rem; padding: 0 .35rem; border-radius: 999px; background: var(--accent); color: #fff; font-size: .78rem; }
+
+/* Daily goal */
+.goal { display: flex; align-items: center; gap: .7rem; margin-bottom: 1rem; font-weight: 700; font-size: .95rem; }
+.goal-label { white-space: nowrap; color: var(--accent-dark); }
+.goal-bar { flex: 1; height: 12px; border-radius: 999px; background: var(--accent-surface); overflow: hidden; border: 1px solid var(--accent-border); }
+.goal-bar span { display: block; height: 100%; background: var(--warn); border-radius: 999px; transition: width .4s; }
+.goal.met .goal-bar span { background: var(--good); }
+.goal.met .goal-label { color: var(--good); }
+.goal-num { white-space: nowrap; color: var(--muted); font-weight: 400; }
+
+/* Install banner */
+.install { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin: 0 0 1rem; padding: .7rem 1rem; border-radius: var(--radius); background: var(--sound-bg); border: 1px solid #c9daf0; text-align: start; font-size: .95rem; }
+.install > span:first-child { flex: 1 1 16rem; }
