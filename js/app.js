@@ -1,20 +1,20 @@
 // App shell: hash router and screens.
 
-import * as store from './store.js?v=41ef8b2067';
+import * as store from './store.js?v=7ec8232a25';
 import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=3fb4552c0f';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=e6d1af1ae8';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=b7f94d1fff';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=63af6467b4';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=088cd6008d';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=fb62796ace';
-import { renderGroups, groupsStatus } from './games/groups.js?v=cf9f8b38e5';
-import { renderCards } from './cards.js?v=172eacd58f';
-import { renderRead } from './read.js?v=ab6ec3a363';
-import { renderStats } from './stats.js?v=aa6b49c7ab';
+import { renderDots, dotsStatus } from './games/dots.js?v=87f6eceef1';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=cde3b08d59';
+import { renderGroups, groupsStatus } from './games/groups.js?v=0196602a3f';
+import { renderCards } from './cards.js?v=b8af948faa';
+import { renderRead } from './read.js?v=c5c36c3037';
+import { renderStats } from './stats.js?v=25a0b37e30';
 import { renderWords } from './words.js?v=4008ddd126';
-import * as drive from './drive.js?v=34f996db6c';
+import * as drive from './drive.js?v=b38d15ae06';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀', '🦕', '🤖'];
@@ -206,9 +206,10 @@ function renderProfiles() {
       ${installHTML()}
       <p class="lead">Learn to read and write Persian, one letter at a time.<br><span class="fa" lang="fa">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
       <div class="profile-list">
-        ${ps.map(p => `<button class="profile" data-id="${p.id}"><span class="avatar big">${p.avatar}</span><span>${esc(p.name)}</span><small>${p.unitsDone} / ${UNITS.length} letters</small></button>`).join('')}
+        ${ps.map(p => `<button class="profile" data-id="${p.id}"><span class="avatar big">${p.avatar}</span><span>${esc(p.name)}</span><small>${p.unitsDone} / ${UNITS.length} lessons${store.liveStreak(p) ? ` · 🔥 ${store.liveStreak(p)}` : ''}</small></button>`).join('')}
         <a class="profile add" href="#/new"><span class="avatar big">＋</span><span>New player</span></a>
       </div>
+      ${ps.length > 1 ? boardHTML(ps) : ''}
       ${drive.connected()
         ? `<p class="hint drive-status">${driveStatusText(drive.getStatus())}</p>`
         : `<p class="hint">Played on another device? <button class="btn small drive-connect">🔗 Restore from Google Drive</button></p>`}
@@ -217,6 +218,26 @@ function renderProfiles() {
   $$('.profile[data-id]', app).forEach(b => b.onclick = () => { store.select(b.dataset.id); go('#/'); });
   wireInstall();
   wireDrive();
+}
+
+// Family board: this week's XP, streaks and letters, side by side.
+function boardHTML(ps) {
+  const rows = ps.map(p => ({ p, week: store.xpWeek(p), streak: store.liveStreak(p) }))
+    .sort((a, b) => b.week - a.week || b.streak - a.streak);
+  const medal = ['🥇', '🥈', '🥉'];
+  return `<section class="board">
+    <h2>This week</h2>
+    <table>
+      <thead><tr><th></th><th>Player</th><th>✨ XP</th><th>🔥 Streak</th><th>Letters</th></tr></thead>
+      <tbody>${rows.map((r, i) => `<tr>
+        <td>${r.week ? medal[i] ?? '' : ''}</td>
+        <td class="who">${r.p.avatar} ${esc(r.p.name)}</td>
+        <td>${r.week}</td>
+        <td>${r.streak}</td>
+        <td>${UNITS.slice(0, r.p.unitsDone).flatMap(u => u.letters).length}</td>
+      </tr>`).join('')}</tbody>
+    </table>
+  </section>`;
 }
 
 function renderNewProfile() {

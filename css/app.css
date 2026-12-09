@@ -857,3 +857,11 @@ a.stat { color: var(--ink); text-decoration: none; }
 /* Install banner */
 .install { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin: 0 0 1rem; padding: .7rem 1rem; border-radius: var(--radius); background: var(--sound-bg); border: 1px solid #c9daf0; text-align: start; font-size: .95rem; }
 .install > span:first-child { flex: 1 1 16rem; }
+
+/* Family board */
+.board { max-width: 480px; margin: 1.6rem auto .4rem; }
+.board h2 { margin: 0 0 .5rem; }
+.board table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.board th { color: var(--muted); font-weight: 700; font-size: .8rem; padding: .3rem .4rem; border-bottom: 1px solid var(--accent-border); }
+.board td { padding: .45rem .4rem; border-bottom: 1px solid var(--accent-surface); }
+.board td.who { text-align: start; font-weight: 700; }

@@ -3,7 +3,7 @@
 
 import { SENTENCE_LIST, WORD_BY_FA, vowelsOn, shownSentence } from './content.js?v=3fb4552c0f';
 import { esc, $$ } from './util.js?v=e9388ef1a7';
-import * as store from './store.js?v=41ef8b2067';
+import * as store from './store.js?v=7ec8232a25';
 
 export function renderRead(root, p) {
   const V = vowelsOn(p);

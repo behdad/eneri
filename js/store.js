@@ -181,6 +181,16 @@ export function addXP(p, n) {
   p.xpDays[t] = (p.xpDays[t] ?? 0) + n;
 }
 
+// XP over the last 7 days (today included).
+export function xpWeek(p) {
+  let sum = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    sum += p.xpDays?.[today(d)] ?? 0;
+  }
+  return sum;
+}
+
 export function xpToday(p) {
   return p.xpDays?.[today()] ?? 0;
 }

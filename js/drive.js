@@ -6,7 +6,7 @@
 // The client ID is public by design; it only works from the authorized
 // origins configured in Google Cloud (https://behdad.org, localhost).
 
-import * as store from './store.js?v=41ef8b2067';
+import * as store from './store.js?v=7ec8232a25';
 
 const CLIENT_ID = '700094798069-u7f7mbnt91ikjv5ibg9qmgof7s64vqbn.apps.googleusercontent.com';
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
