@@ -434,10 +434,10 @@ function renderSettings(p) {
       <h2>Install</h2>
       ${installSettingsHTML()}
       <h2>Backup</h2>
-      <p class="hint">Progress is saved in this browser only. Download a backup to keep it safe or to move it to another device.</p>
+      <p class="hint">Progress is saved in this browser only. Save a backup to keep it safe or to move it to another device. On a phone, <b>Save backup</b> opens the share sheet, so you can pick <b>Google Drive</b>; <b>Restore backup</b> can open files from Drive too.</p>
       <div class="row">
-        <button class="btn" id="export">Download backup</button>
-        <label class="btn">Restore backup<input type="file" id="import" accept="application/json,.json" hidden></label>
+        <button class="btn" id="export">💾 Save backup</button>
+        <label class="btn">📂 Restore backup<input type="file" id="import" accept="application/json,.json,text/plain" hidden></label>
       </div>
       <h2>Players</h2>
       <div class="row">
@@ -460,11 +460,23 @@ function renderSettings(p) {
     toast('Saved');
   };
   wireInstall();
-  $('#export', app).onclick = () => {
+  $('#export', app).onclick = async () => {
+    const name = `eneri-backup-${store.today()}.json`;
     const blob = new Blob([store.exportJSON()], { type: 'application/json' });
+    // Phones: share the file, so it can go to Google Drive, email, chat…
+    try {
+      const file = new File([blob], name, { type: 'application/json' });
+      if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Eneri backup' });
+        toast('Backup shared');
+        return;
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `eneri-backup-${store.today()}.json`;
+    a.download = name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
