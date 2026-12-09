@@ -2,6 +2,7 @@
 import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA } from '../js/content.js';
 import { LETTERS, UNITS } from '../js/data/letters.js';
 import { lettersOf } from '../js/persian.js';
+import { CATEGORIES } from '../js/data/categories.js';
 
 let failures = 0;
 const fail = (msg) => { failures++; console.error('✗ ' + msg); };
@@ -34,6 +35,16 @@ for (const s of SENTENCE_LIST) {
   if (!s.fa.split(/[\s.؟!،]+/).includes(s.blank)) fail(`sentence “${s.fa}” does not contain ${s.blank} as a word`);
   if (!Number.isFinite(s.unit)) fail(`sentence “${s.fa}” has a letter outside the alphabet`);
   if (!s.en) fail(`sentence “${s.fa}” has no English`);
+}
+
+// Categories: every word exists and is in at most one category.
+const inCat = new Map();
+for (const c of CATEGORIES) {
+  for (const f of c.words) {
+    if (!WORD_BY_FA[f]) fail(`category ${c.key}: ${f} is not in WORDS`);
+    if (inCat.has(f)) fail(`${f} is in both ${inCat.get(f)} and ${c.key}`);
+    inCat.set(f, c.key);
+  }
 }
 
 // Every lesson has something to read.

@@ -1,0 +1,190 @@
+// Groups (دسته‌ها): a daily Connections-style game.  Sixteen words, four
+// hidden groups: by meaning (animals, food…) or by letters (starts with ب…).
+
+import { CATEGORIES } from '../data/categories.js?v=0a26dff5c0';
+import { LETTERS } from '../data/letters.js?v=0955e218b3';
+import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=9bbb451179';
+import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js?v=e9388ef1a7';
+import * as store from '../store.js?v=8b1f7137d6';
+
+const MISTAKES = 4;
+const COLORS = ['yellow', 'green', 'blue', 'purple'];
+const SQUARES = { yellow: '🟨', green: '🟩', blue: '🟦', purple: '🟪' };
+
+function first(w) { return [...w.letters[0]][0]; }
+function last(w) { return [...w.letters.at(-1)][0]; }
+
+// All candidate groups for a profile, each { id, en, fa, emoji, words:Set }.
+function candidateGroups(p) {
+  const pool = wordsUpTo(p.unitsDone - 1);
+  const have = new Set(pool.map(w => w.fa));
+  const groups = [];
+  for (const c of CATEGORIES) {
+    const words = c.words.filter(f => have.has(f));
+    if (words.length >= 4) groups.push({ id: c.key, en: c.en, fa: c.fa, emoji: c.emoji, kind: 'meaning', words: new Set(words) });
+  }
+  for (const l of knownLetters(p.unitsDone)) {
+    if (l === 'ا' || LETTERS[l].join === 'U') continue;
+    const starts = pool.filter(w => first(w) === l).map(w => w.fa);
+    if (starts.length >= 4) groups.push({ id: 'start-' + l, en: `Start with ${l}`, fa: `اول ${l}`, emoji: '🔤', kind: 'letter', letter: l, words: new Set(starts) });
+    const ends = pool.filter(w => last(w) === l && w.letters.length > 1).map(w => w.fa);
+    if (ends.length >= 4) groups.push({ id: 'end-' + l, en: `End with ${l}`, fa: `آخر ${l}`, emoji: '🔚', kind: 'letter', letter: l, words: new Set(ends) });
+  }
+  return groups;
+}
+
+// Pick 4 groups and 4 words each, so that every word belongs to exactly one
+// of the chosen groups.
+function makePuzzle(p) {
+  if (p.unitsDone === 0) return null;
+  const all = candidateGroups(p);
+  const rand = rng(`${store.today()}|groups|${p.unitsDone}`);
+  for (let attempt = 0; attempt < 200; attempt++) {
+    const meaning = shuffle(all.filter(g => g.kind === 'meaning'), rand);
+    const letter = shuffle(all.filter(g => g.kind === 'letter'), rand);
+    // Prefer three meaning groups and one letter group.
+    const nLetter = meaning.length >= 3 && letter.length ? 1 : Math.min(letter.length, 4 - Math.min(meaning.length, 4));
+    const chosen = [...meaning.slice(0, 4 - nLetter), ...letter.slice(0, nLetter)];
+    if (chosen.length < 4) return null;
+    if (new Set(chosen.filter(g => g.letter).map(g => g.letter)).size < chosen.filter(g => g.letter).length) continue;
+    const picks = [];
+    let ok = true;
+    for (const g of chosen) {
+      const others = chosen.filter(o => o !== g);
+      const own = [...g.words].filter(f => !others.some(o => o.words.has(f)) && !picks.some(pk => pk.words.includes(f)));
+      if (own.length < 4) { ok = false; break; }
+      picks.push({ id: g.id, words: shuffle(own, rand).slice(0, 4) });
+    }
+    if (ok) return picks;
+  }
+  return null;
+}
+
+function groupInfo(id) {
+  const c = CATEGORIES.find(c => c.key === id);
+  if (c) return { en: c.en, fa: c.fa, emoji: c.emoji };
+  const [kind, l] = id.split('-');
+  return kind === 'start'
+    ? { en: `Start with ${l}`, fa: `اولش ${l}`, emoji: '🔤' }
+    : { en: `End with ${l}`, fa: `آخرش ${l}`, emoji: '🔚' };
+}
+
+function dayState(p) {
+  return p.daily[store.today()]?.groups ?? null;
+}
+
+export function groupsStatus(p) {
+  const s = dayState(p);
+  if (s?.done) return { state: 'done', label: s.won ? `Solved · ${s.mistakes} mistake${s.mistakes === 1 ? '' : 's'}` : 'Better luck tomorrow' };
+  if (s) return { state: 'started', label: `${s.solved.length} / 4 groups` };
+  if (!makePuzzle(p)) return { state: 'locked', label: 'Learn a few more letters' };
+  return { state: 'new', label: 'Play' };
+}
+
+export function renderGroups(root, p) {
+  const puzzle = dayState(p)?.puzzle ?? makePuzzle(p);
+  if (!puzzle) {
+    root.innerHTML = `<h1 class="title">Groups <span class="fa" lang="fa">دسته‌ها</span></h1><p class="lead">Learn a few more letters to unlock this game.</p><a class="btn primary" href="#/">Back to lessons</a>`;
+    return;
+  }
+  const st = p.settings;
+  const state = dayState(p) ?? { puzzle, solved: [], guesses: [], mistakes: 0, done: false, won: false };
+  let order = shuffle(puzzle.flatMap(g => g.words));
+  let sel = new Set();
+  const save = () => store.update(q => { (q.daily[store.today()] ??= {}).groups = state; });
+  const groupOf = f => puzzle.findIndex(g => g.words.includes(f));
+
+  function render() {
+    const remaining = order.filter(f => !state.solved.includes(groupOf(f)));
+    root.innerHTML = `
+      <h1 class="title">Groups <span class="fa" lang="fa">دسته‌ها</span></h1>
+      <p class="lead">Find four groups of four words.</p>
+      <div class="groups-board">
+        ${state.solved.map(gi => solvedRow(gi)).join('')}
+        <div class="groups-grid" dir="rtl">
+          ${remaining.map(f => `<button class="gtile ${sel.has(f) ? 'on' : ''}" data-f="${esc(f)}"><span class="fa" lang="fa">${esc(f)}</span></button>`).join('')}
+        </div>
+      </div>
+      ${state.done ? '' : `
+      <div class="mistakes">Mistakes left: ${'●'.repeat(MISTAKES - state.mistakes)}${'○'.repeat(state.mistakes)}</div>
+      <div class="row center">
+        <button class="btn shuffle">Shuffle</button>
+        <button class="btn clear" ${sel.size ? '' : 'disabled'}>Deselect</button>
+        <button class="btn primary submit" ${sel.size === 4 ? '' : 'disabled'}>Submit</button>
+      </div>`}
+      <div class="end"></div>`;
+    $$('.gtile', root).forEach(b => b.onclick = () => {
+      if (state.done) return;
+      const f = b.dataset.f;
+      if (sel.has(f)) sel.delete(f);
+      else if (sel.size < 4) sel.add(f);
+      render();
+    });
+    if (!state.done) {
+      $('.shuffle', root).onclick = () => { order = shuffle(order); render(); };
+      $('.clear', root).onclick = () => { sel.clear(); render(); };
+      $('.submit', root).onclick = submit;
+    } else finish();
+  }
+
+  function solvedRow(gi) {
+    const g = puzzle[gi];
+    const info = groupInfo(g.id);
+    return `<div class="solved ${COLORS[gi]}">
+      <div class="solved-name">${info.emoji} <span class="fa" lang="fa">${esc(info.fa)}</span>${st.english ? ` · ${esc(info.en)}` : ''}</div>
+      <div class="solved-words">${g.words.map(f => {
+        const w = WORD_BY_FA[f];
+        return `<span class="sw-word"><span class="fa" lang="fa">${esc(f)}</span>${w?.emoji ? ` ${w.emoji}` : ''}${st.english && w ? ` <small>${esc(w.en)}</small>` : ''}</span>`;
+      }).join('')}</div>
+    </div>`;
+  }
+
+  function submit() {
+    const picked = [...sel];
+    const gis = picked.map(groupOf);
+    state.guesses.push(gis);
+    const counts = {};
+    gis.forEach(g => { counts[g] = (counts[g] ?? 0) + 1; });
+    const best = Math.max(...Object.values(counts));
+    if (best === 4) {
+      state.solved.push(gis[0]);
+      picked.forEach(f => store.update(q => store.recordAnswer(q, f, true)));
+      sel.clear();
+      if (state.solved.length === 4) end(true);
+    } else {
+      state.mistakes++;
+      toast(best === 3 ? 'One away!' : 'Not a group');
+      $$('.gtile.on', root).forEach(b => b.classList.add('shake'));
+      if (state.mistakes >= MISTAKES) {
+        // Reveal the rest.
+        puzzle.forEach((_, gi) => { if (!state.solved.includes(gi)) state.solved.push(gi); });
+        end(false);
+      }
+    }
+    save();
+    setTimeout(render, best === 4 ? 0 : 400);
+  }
+
+  function end(won) {
+    state.done = true;
+    state.won = won;
+    store.update(q => { q.xp += won ? 10 + 2 * (MISTAKES - state.mistakes) : 3; store.markActive(q); });
+  }
+
+  function finish() {
+    const grid = state.guesses.map(g => g.map(gi => SQUARES[COLORS[gi]]).join('')).join('\n');
+    const end = $('.end', root);
+    end.innerHTML = `
+      <p class="result">${state.won ? (state.mistakes ? 'Solved!' : 'Perfect!') : 'Here are the groups.'}</p>
+      <div class="row center">
+        <button class="btn primary share">Share</button>
+        <a class="btn" href="#/">Home</a>
+      </div>`;
+    $('.share', end).onclick = async () => {
+      const r = await shareText(`Eneri Groups ${store.today()}\n${grid}`);
+      if (r === 'copied') toast('Copied to clipboard');
+    };
+  }
+
+  render();
+}

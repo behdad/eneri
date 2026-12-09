@@ -9,6 +9,7 @@ import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=3
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
 import { renderDots, dotsStatus } from './games/dots.js?v=98bd22c940';
 import { renderWordle, wordleStatus } from './games/wordle.js?v=f0129764a8';
+import { renderGroups, groupsStatus } from './games/groups.js?v=c4586a3a71';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];
@@ -34,6 +35,7 @@ function route() {
     case 'letters': return renderLetters(p, arg);
     case 'dots': return mountGame(p, renderDots);
     case 'vazhe': return mountGame(p, renderWordle);
+    case 'groups': return mountGame(p, renderGroups);
     case 'settings': return renderSettings(p);
     default: return renderHome(p);
   }
@@ -56,7 +58,7 @@ function header(p, { back } = {}) {
         <span class="stat" title="Experience">✨ ${p.xp}</span>
         <a class="avatar" href="#/settings" aria-label="Settings for ${esc(p.name)}">${p.avatar}</a>
       </div>` : '<div class="stats"></div>'}
-      <a class="brand-fa" href="#/" lang="fa" dir="rtl">اِنِری</a>
+      <a class="brand-fa" href="#/" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg" alt="">اِنِری</a>
     </header>`;
 }
 
@@ -117,7 +119,7 @@ function renderNewProfile() {
 function renderHome(p) {
   app._keyHandler = null;
   const next = p.unitsDone;
-  const dots = dotsStatus(p), vazhe = wordleStatus(p);
+  const dots = dotsStatus(p), vazhe = wordleStatus(p), groups = groupsStatus(p);
   app.innerHTML = `
     ${header(p)}
     <main class="card">
@@ -126,6 +128,7 @@ function renderHome(p) {
         <div class="games">
           ${gameCard('#/dots', 'Dots', 'نقطه', 'Put the dots back on the words.', dots)}
           ${gameCard('#/vazhe', 'Vazhe', 'واژه', 'Guess the word in six tries.', vazhe)}
+          ${gameCard('#/groups', 'Groups', 'دسته‌ها', 'Sort sixteen words into four groups.', groups)}
         </div>
       </section>
 

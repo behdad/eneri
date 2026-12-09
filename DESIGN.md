@@ -156,6 +156,13 @@ get different puzzles.
   teaches spelling. "Show picture" reveals the hint, and the share text
   marks hinted games with 💡.
 
+- **Groups (دسته‌ها):** a Connections-style game. Sort 16 words into 4
+  groups. Most groups are by meaning (`js/data/categories.js`; each word
+  is in at most one category, which `npm test` checks), and usually one is
+  by letters ("starts with ن", "ends with ه"). The words are picked so that
+  each belongs to exactly one of the day's groups. You get 4 mistakes, and
+  "One away!" when 3 of 4 are right. It unlocks after lesson 8.
+
 Finishing a lesson or a daily game keeps the **streak** alive. Every 7
 days earns a **freeze** (up to 2), and one missed day is then forgiven
 automatically.
@@ -183,8 +190,6 @@ automatically.
 
 - **Hive** (like Spelling Bee) built from the 7 most recently learned
   letters.
-- **Connections:** group 16 tiles, e.g. non-joining letters, same skeleton,
-  same sound, or by meaning.
 - **Split it:** tap the letter boundaries inside a joined word.
 - A **mini crossword** with picture clues.
 - **Tracing:** draw letters with a finger, with stroke order and dots
