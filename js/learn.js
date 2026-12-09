@@ -7,7 +7,7 @@ import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=e9388ef1a7
 import * as store from './store.js?v=8b1f7137d6';
 import { PERSIAN_KEYS } from './keyboard.js?v=96d9b3c144';
 import { CATEGORIES } from './data/categories.js?v=0a26dff5c0';
-import { mountTrace } from './trace.js?v=556e08ffb3';
+import { mountTrace } from './trace.js?v=1db26aad30';
 
 // ---- What a profile can be shown -------------------------------------------
 

@@ -81,7 +81,7 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
     ctx.setLineDash([6 * dpr, 6 * dpr]);
     ctx.beginPath(); ctx.moveTo(W * 0.04, y); ctx.lineTo(W * 0.96, y); ctx.stroke();
     ctx.setLineDash([]);
-    if (guide || feedback) drawGlyph(ctx, feedback ? 'rgba(79,154,91,.28)' : 'rgba(200,78,78,.16)');
+    if (guide || feedback) drawGlyph(ctx, feedback === 'good' ? '#cde5d1' : '#f4dede');
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.lineWidth = strokeW;
