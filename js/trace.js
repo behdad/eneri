@@ -75,14 +75,15 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
   // connected pieces of ink on a coarse grid, pick the rightmost sizable
   // one, then the topmost cell in its rightmost band.
   let start = null;
+  let pieces = [], firstBox = null;
+  const cell = Math.max(2, Math.round(strokeW / 3));
+  const cols = Math.ceil(W / cell), rows = Math.ceil(H / cell);
   {
-    const cell = Math.max(2, Math.round(strokeW / 3));
-    const gw = Math.ceil(W / cell), gh = Math.ceil(H / cell);
-    const ink = new Uint8Array(gw * gh);
+    const ink = new Uint8Array(cols * rows);
     for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) {
-      if (glyph[(y * W + x) * 4 + 3] > 128) ink[Math.floor(y / cell) * gw + Math.floor(x / cell)] = 1;
+      if (glyph[(y * W + x) * 4 + 3] > 128) ink[Math.floor(y / cell) * cols + Math.floor(x / cell)] = 1;
     }
-    const seen = new Int32Array(gw * gh).fill(-1);
+    const seen = new Int32Array(cols * rows).fill(-1);
     let best = null;
     const comps = [];
     for (let i = 0; i < ink.length; i++) {
@@ -91,11 +92,11 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
       seen[i] = i;
       while (stack.length) {
         const k = stack.pop(); comp.push(k);
-        const cx = k % gw, cy = (k / gw) | 0;
+        const cx = k % cols, cy = (k / cols) | 0;
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
           const nx = cx + dx, ny = cy + dy;
-          if (nx < 0 || ny < 0 || nx >= gw || ny >= gh) continue;
-          const n = ny * gw + nx;
+          if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+          const n = ny * cols + nx;
           if (ink[n] && seen[n] < 0) { seen[n] = i; stack.push(n); }
         }
       }
@@ -104,7 +105,7 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
     // Ignore small pieces (dots); of the rest, the pen starts on the one
     // that reaches furthest right (the first letter of the word).
     const biggest = Math.max(0, ...comps.map(c => c.length));
-    const right = c => Math.max(...c.map(k => k % gw));
+    const right = c => Math.max(...c.map(k => k % cols));
     for (const c of comps) {
       if (c.length < biggest * 0.2) continue;
       if (!best || right(c) > right(best)) best = c;
@@ -115,12 +116,15 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
       const band = right(best) - Math.ceil((strokeW * 2.2) / cell);
       let pick = best[0], score = -Infinity;
       for (const k of best) {
-        if (k % gw < band) continue;
-        const sc = -((k / gw) | 0) * 10 + (k % gw);
+        if (k % cols < band) continue;
+        const sc = -((k / cols) | 0) * 10 + (k % cols);
         if (sc > score) { score = sc; pick = k; }
       }
-      start = [((pick % gw) + 0.5) * cell, (((pick / gw) | 0) + 0.5) * cell];
+      start = [((pick % cols) + 0.5) * cell, (((pick / cols) | 0) + 0.5) * cell];
+      const xs = best.map(k => k % cols), ys = best.map(k => (k / cols) | 0);
+      firstBox = [Math.min(...xs) * cell, Math.min(...ys) * cell, (Math.max(...xs) + 1) * cell, (Math.max(...ys) + 1) * cell];
     }
+    pieces = comps.map(c => ({ cells: c, dot: c.length < biggest * 0.2 }));
   }
 
   const strokes = [];
@@ -203,14 +207,37 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
       if (glyph[i] > 128) { g++; if (thick[i] > 0) gc++; }
       if (thin[i] > 128) { t++; if (near[i] > 0) tn++; }
     }
-    return { coverage: g ? gc / g : 0, precision: t ? tn / t : 0, ink: t };
+    // Every piece of the word (letters and dots) must be traced.
+    const covered = c => c.cells.filter(k => {
+      const px = Math.min(W - 1, Math.round(((k % cols) + 0.5) * cell)), py = Math.min(H - 1, Math.round((((k / cols) | 0) + 0.5) * cell));
+      return thick[(py * W + px) * 4 + 3] > 0;
+    }).length / c.cells.length;
+    const missing = pieces.filter(c => covered(c) < (c.dot ? 0.3 : 0.45));
+    // Persian is written right to left: the first stroke starts on the
+    // first (rightmost) piece of the word.
+    let startOk = true;
+    if (firstBox && strokes[0]) {
+      const [sx, sy] = strokes[0][0], m = strokeW * 1.5;
+      startOk = sx >= firstBox[0] - m && sx <= firstBox[2] + m && sy >= firstBox[1] - m && sy <= firstBox[3] + m;
+    }
+    return {
+      coverage: g ? gc / g : 0, precision: t ? tn / t : 0, ink: t,
+      missingLetters: missing.filter(c => !c.dot).length, missingDots: missing.filter(c => c.dot).length, startOk,
+    };
   }
 
   root.querySelector('.clear').onclick = () => { strokes.length = 0; paint(); };
   root.querySelector('.done').onclick = () => {
     if (!strokes.length) return;
     const s = score();
-    const ok = s.coverage >= 0.6 && s.precision >= 0.65;
+    const ok = s.coverage >= 0.6 && s.precision >= 0.65 && !s.missingLetters && !s.missingDots && s.startOk;
+    s.message = ok ? null
+      : s.precision < 0.65 ? 'Stay on the letters'
+      : !s.startOk && guide ? 'Persian starts on the right: begin at the green dot'
+      : s.missingLetters ? 'You missed a part of it'
+      : s.missingDots ? 'Don’t forget the dots!'
+      : s.coverage < 0.6 ? 'Trace over all of it'
+      : 'Persian starts on the right';
     paint(ok ? 'good' : 'bad');
     onResult?.(ok, s);
   };
@@ -220,7 +247,7 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
     // For tests: fill strokes from the glyph's own pixels (a "perfect"
     // tracing), or from an arbitrary list of points.
     _debug: {
-      score,
+      score, strokes, W, H, pieces: () => pieces, cell, cols,
       perfect() {
         strokes.length = 0;
         const step = Math.max(2, Math.round(strokeW / 2));

@@ -136,7 +136,7 @@ silent exercises in shuffled order:
 | `odd` | picks the odd one out of three words, two of which share a category (a mini Groups; from the textbook's "two of three" game) |
 | `spell` | picks the right spelling among same-sounding ones (صابون vs سابون), built by swapping letters within a sound group |
 | `order` | rebuilds a 3–6 word sentence from shuffled word tiles, given its English |
-| `trace` | traces the new letter, or a short word, over a faint guide (finger or mouse); forgiving pixel-based scoring, never repeated if failed |
+| `trace` | traces the new letter, or a short word, over a faint guide (finger or mouse), starting at a green dot. Pixel-based checks: coverage ≥ 60%, precision ≥ 65%, **every piece and dot traced**, and **the first stroke on the first (rightmost) piece**. Failures say why ("Don't forget the dots!"). Never repeated if failed |
 
 A lesson has at most 12 exercises after the intro, keeping at least one of
 each type that applies (`capVariety`).

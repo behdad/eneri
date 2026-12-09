@@ -4,16 +4,16 @@ import * as store from './store.js?v=e230123d9b';
 import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=85e00fa87c';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
-import { mountTrace } from './trace.js?v=bb6e6f815c';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML } from './learn.js?v=abbce15fda';
+import { mountTrace } from './trace.js?v=e31a64e740';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML } from './learn.js?v=1f5a5f7ee5';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=766230f227';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=8e70894363';
+import { renderDots, dotsStatus } from './games/dots.js?v=c1f7ac13df';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=2c4355aee9';
 import { renderGroups, groupsStatus } from './games/groups.js?v=b407f4a9b0';
 import { renderCards } from './cards.js?v=88297d6630';
 import { renderRead } from './read.js?v=2b47759952';
 import { renderStats } from './stats.js?v=cf915dcca1';
-import { renderWords } from './words.js?v=396475c7c4';
+import { renderWords } from './words.js?v=b41a024091';
 import { digitsExercises } from './digits.js?v=c1a4ce7a81';
 import * as drive from './drive.js?v=f5f8d43c2f';
 import { award, BADGES } from './badges.js?v=a2e06e7ca6';
@@ -462,7 +462,7 @@ function renderLetters(p, sel) {
   if (wb) wb.onclick = () => {
     wb.hidden = true;
     mountTrace($('.letter-detail .trace-host', app), sel, {
-      onResult: ok => toast(ok ? 'آفرین! Well written' : 'Try to follow the shape'),
+      onResult: (ok, sc) => toast(ok ? 'آفرین! Well written' : sc?.message || 'Try to follow the shape'),
     });
   };
 }

@@ -7,7 +7,7 @@ import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=e9388ef1a7
 import * as store from './store.js?v=e230123d9b';
 import { PERSIAN_KEYS } from './keyboard.js?v=65460bbff9';
 import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
-import { mountTrace } from './trace.js?v=bb6e6f815c';
+import { mountTrace } from './trace.js?v=e31a64e740';
 import * as sound from './sound.js?v=8c288bb580';
 import { DIGITS, toFa } from './digits.js?v=c1a4ce7a81';
 
@@ -737,12 +737,12 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       <div class="trace-host"></div>`;
     mountTrace($('.trace-host', stage), e.text, {
       guide: e.guide,
-      onResult: (ok) => {
+      onResult: (ok, sc) => {
         if (!fb.hidden) return;
         if (ok) return answer(e, true, null);
         fails++;
         if (fails < 3) {
-          toast(fails === 1 ? 'Try to follow the shape' : 'Almost! Once more');
+          toast(sc?.message || 'Try to follow the shape');
           return;
         }
         // Practice, not a test: move on without repeating it.
