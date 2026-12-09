@@ -7,8 +7,8 @@ import { wordHTML, forms } from './persian.js?v=0a3ae88285';
 import { mountTrace } from './trace.js?v=556e08ffb3';
 import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=a9b562f38d';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=454a5690a0';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=d737af50b5';
+import { renderDots, dotsStatus } from './games/dots.js?v=163b7abdc2';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=69ec777337';
 import { renderGroups, groupsStatus } from './games/groups.js?v=11a03a4541';
 import { renderCards } from './cards.js?v=0dbadcac90';
 

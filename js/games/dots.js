@@ -66,7 +66,15 @@ export function renderDots(root, p) {
     selected = slots.findIndex(Boolean);
     root.innerHTML = `
       <h1 class="title">Dots <span class="fa" lang="fa">نقطه</span></h1>
-      <p class="lead">Tap a letter, then choose its dots. Word ${state.tries.length + 1} of ${state.words.length}.</p>
+      <details class="howto" ${state.tries.length ? '' : 'open'}>
+        <summary>How to play</summary>
+        <ol>
+          <li>Each word has lost its dots. The picture tells you which word it is.</li>
+          <li>Tap a <b>highlighted letter</b>, then choose the right dots for it below.</li>
+          <li>Press <b>Check</b>. 🟢 = right first time, 🟡 = second try, 🟠 = more.</li>
+        </ol>
+      </details>
+      <p class="lead">Word ${state.tries.length + 1} of ${state.words.length}</p>
       ${promptHTML(w, { ...p.settings, pinglish: false })}
       <div class="big-word dots-word"><span class="fa" lang="fa" dir="rtl"></span></div>
       <div class="picker" dir="rtl"></div>

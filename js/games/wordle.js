@@ -76,6 +76,14 @@ export function renderWordle(root, p) {
 
   root.innerHTML = `
     <h1 class="title">Vazhe <span class="fa" lang="fa">واژه</span></h1>
+    <details class="howto" ${state.guesses.length ? '' : 'open'}>
+      <summary>How to play</summary>
+      <ol>
+        <li>Guess today’s <b>${len}-letter</b> Persian word in ${TRIES} tries.</li>
+        <li>Type any ${len} letters with the keyboard below (or your computer keyboard), then press <b>Enter</b>.</li>
+        <li>The colours show how close you are. Stuck? <b>Show picture</b> gives a hint.</li>
+      </ol>
+    </details>
     <p class="lead">Guess the ${len}-letter word in ${TRIES} tries.</p>
     <div class="legend">
       <span><i class="sw correct"></i> right letter, right place</span>
