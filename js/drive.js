@@ -72,6 +72,41 @@ export async function connect() {
   return sync();
 }
 
+// Google's access tokens last about an hour.  Getting a new one may open
+// a popup, which browsers only allow during a click, so: on the first tap
+// after the token has expired (or is about to), quietly ask for a new one.
+// Consent was already given, so Google returns it without asking anything.
+let tokenClient = null;
+let refreshing = false;
+export function preload() {
+  if (!connected()) return;
+  loadGIS().then(() => {
+    tokenClient ??= google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID,
+      scope: SCOPE,
+      prompt: '',
+      callback: r => {
+        refreshing = false;
+        if (r.error) { setStatus({ state: 'expired' }); return; }
+        token = r.access_token;
+        expires = Date.now() + (Number(r.expires_in) || 3600) * 1000 - 60000;
+        saveSaved({ connected: true, token, expires });
+        sync();
+      },
+      error_callback: () => { refreshing = false; setStatus({ state: 'expired' }); },
+    });
+  }).catch(() => {});
+}
+
+export function refreshOnGesture() {
+  if (!connected() || refreshing || !tokenClient) return;
+  const saved = loadSaved();
+  const exp = token ? expires : saved?.expires ?? 0;
+  if (Date.now() < exp - 5 * 60000) return; // still good for a while
+  refreshing = true;
+  tokenClient.requestAccessToken({ prompt: '' });
+}
+
 export function disconnect() {
   try { if (token) google.accounts.oauth2.revoke(token, () => {}); } catch { /* ignore */ }
   token = null; expires = 0; fileId = null;

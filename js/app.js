@@ -14,7 +14,7 @@ import { renderCards } from './cards.js?v=172eacd58f';
 import { renderRead } from './read.js?v=ab6ec3a363';
 import { renderStats } from './stats.js?v=aa6b49c7ab';
 import { renderWords } from './words.js?v=4008ddd126';
-import * as drive from './drive.js?v=a162938aac';
+import * as drive from './drive.js?v=34f996db6c';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀', '🦕', '🤖'];
@@ -122,6 +122,7 @@ function driveSettingsHTML() {
 async function driveConnect() {
   try {
     const changed = await drive.connect();
+    drive.preload();
     toast(changed ? 'Progress loaded from Google Drive' : 'Connected to Google Drive');
   } catch (e) {
     toast(e.message || 'Could not connect');
@@ -572,4 +573,9 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/^(localho
   navigator.serviceWorker.register('sw.js?v=79f74aecdf').catch(() => {});
 }
 route();
-if (drive.connected()) drive.sync().then(changed => { if (changed) route(); });
+if (drive.connected()) {
+  drive.preload();
+  drive.sync().then(changed => { if (changed) route(); });
+}
+// Renew an expired Google token on the next tap (needs a user gesture).
+document.addEventListener('pointerdown', () => drive.refreshOnGesture(), true);
