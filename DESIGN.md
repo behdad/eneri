@@ -136,6 +136,13 @@ silent exercises in shuffled order:
 A lesson has at most 12 exercises after the intro, keeping at least one of
 each type that applies (`capVariety`).
 
+**Jumping ahead**, for returning players who lost their profile or anyone
+who already knows some letters:
+- the new-player form has a "Where to start?" lesson picker;
+- tapping a locked lesson on the path offers to jump there, unlocking
+  everything before it;
+- Settings → Progress can also set it directly.
+
 A wrong answer is queued again once, at the end of the lesson. Each answer
 updates a per-word **strength** (0–5, which decays over days).
 **Practice** builds a mixed lesson from the weakest known words.

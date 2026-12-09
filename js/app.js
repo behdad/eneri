@@ -106,6 +106,14 @@ function renderNewProfile() {
           <label class="radio"><input type="radio" name="speaks" value="1"> Yes, I just can’t read it yet <small>(pictures first; English and Pinglish start hidden)</small></label>
           <label class="radio"><input type="radio" name="speaks" value="0" checked> I’m learning the language too <small>(adds English and Pinglish)</small></label>
         </fieldset>
+        <fieldset><legend>Where to start?</legend>
+          <label>Start with lesson
+            <select name="start">
+              ${UNITS.map((u, i) => `<option value="${i}">${i + 1}: ${u.letters.join(' ')}${i === 0 ? ' (the beginning)' : ''}</option>`).join('')}
+            </select>
+          </label>
+          <small class="hint">Coming back, or already know some letters? Pick the first lesson you need. Everything before it will be unlocked.</small>
+        </fieldset>
         <button class="btn primary" type="submit">Start learning</button>
       </form>
     </main>`;
@@ -116,7 +124,9 @@ function renderNewProfile() {
   $('form', app).onsubmit = e => {
     e.preventDefault();
     const f = new FormData(e.target);
-    store.createProfile({ name: f.get('name').trim() || 'Player', avatar, speaks: f.get('speaks') === '1' });
+    const prof = store.createProfile({ name: f.get('name').trim() || 'Player', avatar, speaks: f.get('speaks') === '1' });
+    const startAt = Number(f.get('start')) || 0;
+    if (startAt > 0) store.update(q => { q.unitsDone = startAt; });
     store.requestPersistence();
     go('#/');
   };
@@ -155,7 +165,7 @@ function renderHome(p) {
             const label = u.letters.length > 3 ? u.letters.slice(0, 2).join(' ') + ' …' : u.letters.join(' ');
             return `<li class="node ${state}" style="--i:${i}">
               ${state === 'locked'
-                ? `<span class="bubble" aria-label="Locked lesson ${i + 1}">${fa(label)}</span>`
+                ? `<button class="bubble jump" data-unit="${i}" aria-label="Locked lesson ${i + 1}: jump ahead?">${fa(label)}</button>`
                 : `<a class="bubble" href="#/lesson/${i}" aria-label="Lesson ${i + 1}: ${u.letters.join(' ')}">${fa(label)}</a>`}
               ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i}">${i === 0 ? 'Start here' : 'Next'}</a>` : ''}
               <span class="book fa" lang="fa">${esc(u.book)}</span>
@@ -164,6 +174,18 @@ function renderHome(p) {
         </ol>
       </section>
     </main>`;
+  wireJumps(p);
+}
+
+function wireJumps(p) {
+  $$('.bubble.jump', app).forEach(b => b.onclick = () => {
+    const i = Number(b.dataset.unit);
+    const letters = UNITS.slice(p.unitsDone, i).flatMap(u => u.letters).join(' ');
+    if (confirm(`Jump ahead to lesson ${i + 1}?\n\nThis unlocks ${letters}. You can still go back to any earlier lesson.`)) {
+      store.update(q => { q.unitsDone = Math.max(q.unitsDone, i); });
+      go('#/lesson/' + i);
+    }
+  });
 }
 
 function gameCard(href, en, faName, desc, status) {
