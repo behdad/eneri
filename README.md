@@ -1,5 +1,7 @@
 # Eneri · اِنِری
 
+**Live: https://behdad.org/eneri/**
+
 Learn to read and write Persian, one letter at a time. It combines short
 Duolingo-style lessons that follow the classic first-grade book with
 NYT-style daily puzzles (**Dots**, **Word** and **Groups**).

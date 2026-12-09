@@ -532,7 +532,7 @@ function renderLesson(p, unit) {
         </div>`;
       app._keyHandler = null;
       flair({ text: 'آفرین!', sub: typeof unit === 'number' ? 'Meow! Lesson done!' : 'Meow! Well practised!' });
-      setTimeout(flushBadges, 2300);
+      setTimeout(flushBadges, 2400);
       const pm = $('.practice-missed', root);
       if (pm) pm.onclick = () => renderLesson(store.current(), { focus: missed });
     },
@@ -766,7 +766,8 @@ store.onChange(() => {
   let fresh = [];
   store.update(q => { fresh = award(q); });
   awarding = false;
-  if (fresh.length) { pendingBadges.push(...fresh); setTimeout(flushBadges, 900); }
+  // After the finishing celebration (about 2 s), so the two don't overlap.
+  if (fresh.length) { pendingBadges.push(...fresh); setTimeout(flushBadges, 2400); }
 });
 
 // Badges wait while a question is being answered (the pop-up would cover
