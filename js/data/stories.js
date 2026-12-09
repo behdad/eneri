@@ -63,4 +63,43 @@ export const STORIES = [
       ['من پنگوئن را خیلی دوست دارم.', 'I like the penguin very much.'],
     ],
   },
+  {
+    title: 'دوست من', en: 'My friend', emoji: '🧑‍🤝‍🧑',
+    lines: [
+      ['سارا دوست من است.', 'Sara is my friend.'],
+      ['سارا سیب دارد.', 'Sara has an apple.'],
+      ['من نان دارم.', 'I have bread.'],
+      ['ما سیب و نان داریم.', 'We have apples and bread.'],
+      ['ما دوست داریم.', 'We are friends.'],
+    ],
+  },
+  {
+    title: 'اردک', en: 'The duck', emoji: '🦆',
+    lines: [
+      ['این اردک است.', 'This is a duck.'],
+      ['اردک در آب است.', 'The duck is in the water.'],
+      ['اردک نان دوست دارد.', 'The duck likes bread.'],
+      ['من برای اردک نان بردم.', 'I took bread for the duck.'],
+      ['اردک زود آمد.', 'The duck came quickly.'],
+    ],
+  },
+  {
+    title: 'شب', en: 'Night', emoji: '🌙',
+    lines: [
+      ['شب است.', 'It is night.'],
+      ['ماه در آسمان است.', 'The moon is in the sky.'],
+      ['ستاره‌ها زیبا هستند.', 'The stars are beautiful.'],
+      ['من ماه و ستاره‌ها را دوست دارم.', 'I love the moon and the stars.'],
+    ],
+  },
+  {
+    title: 'صبح', en: 'Morning', emoji: '🌅',
+    lines: [
+      ['صبح شد.', 'Morning came.'],
+      ['حسن از خواب بیدار شد.', 'Hasan woke up.'],
+      ['او دست و صورتش را با صابون شست.', 'He washed his hands and face with soap.'],
+      ['بعد صبحانه خورد.', 'Then he ate breakfast.'],
+      ['حسن به مدرسه رفت.', 'Hasan went to school.'],
+    ],
+  },
 ];

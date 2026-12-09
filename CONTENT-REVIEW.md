@@ -649,6 +649,22 @@ correcting the word's Pinglish.
 - بابا نان داد. (Dad gave bread.)
 - مادر آب داد. (Mother gave water.)
 
+### دوست من (My friend), after lesson 9
+
+- سارا دوست من است. (Sara is my friend.)
+- سارا سیب دارد. (Sara has an apple.)
+- من نان دارم. (I have bread.)
+- ما سیب و نان داریم. (We have apples and bread.)
+- ما دوست داریم. (We are friends.)
+
+### اردک (The duck), after lesson 11
+
+- این اردک است. (This is a duck.)
+- اردک در آب است. (The duck is in the water.)
+- اردک نان دوست دارد. (The duck likes bread.)
+- من برای اردک نان بردم. (I took bread for the duck.)
+- اردک زود آمد. (The duck came quickly.)
+
 ### سیب سارا (Sara’s apple), after lesson 13
 
 - این سارا است. (This is Sara.)
@@ -656,6 +672,13 @@ correcting the word's Pinglish.
 - سیب سارا زرد است. (Sara’s apple is yellow.)
 - سارا سیب را به بابا داد. (Sara gave the apple to Dad.)
 - بابا سیب را دوست دارد. (Dad likes the apple.)
+
+### شب (Night), after lesson 14
+
+- شب است. (It is night.)
+- ماه در آسمان است. (The moon is in the sky.)
+- ستاره‌ها زیبا هستند. (The stars are beautiful.)
+- من ماه و ستاره‌ها را دوست دارم. (I love the moon and the stars.)
 
 ### باران (Rain), after lesson 17
 
@@ -680,6 +703,14 @@ correcting the word's Pinglish.
 - دوستان آرش آمدند. (Arash’s friends came.)
 - آنها برای آرش بادکنک آوردند. (They brought balloons for Arash.)
 - همه شاد بودند. (Everyone was happy.)
+
+### صبح (Morning), after lesson 27
+
+- صبح شد. (Morning came.)
+- حسن از خواب بیدار شد. (Hasan woke up.)
+- او دست و صورتش را با صابون شست. (He washed his hands and face with soap.)
+- بعد صبحانه خورد. (Then he ate breakfast.)
+- حسن به مدرسه رفت. (Hasan went to school.)
 
 ### باغ‌وحش (At the zoo), after lesson 32
 
