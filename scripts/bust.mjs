@@ -54,6 +54,9 @@ const html2 = html.replace(/((?:src|href)=")((?!https?:|#|\/\/)[^"?]+\.(?:js|css
     const v = path.endsWith('.js') ? versionOf(file) : hash(readFileSync(file));
     return `${pre}${path}?v=${v}${post}`;
   });
-if (html2 !== html) writeFileSync(indexFile, html2);
+// Social cards: absolute og/twitter image URLs.
+const html3 = html2.replace(/(content="https:\/\/[^"]*\/)(og-card\.png)(?:\?v=[0-9a-f]+)?(")/g,
+  (m, pre, path, post) => `${pre}${path}?v=${hash(readFileSync(join(ROOT, path)))}${post}`);
+if (html3 !== html) writeFileSync(indexFile, html3);
 
 console.log(`busted: ${[...memo.keys()].map(f => relative(ROOT, f)).join(' ')}`);
