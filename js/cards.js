@@ -60,7 +60,7 @@ export function renderCards(root, p) {
     return `
       <div class="fa big" lang="fa">${wordHTML(shownLetters(w, vowelsOn(p)))}</div>
       ${w.emoji ? `<div class="emoji big">${w.emoji}</div>` : ''}
-      ${st.english || reverse ? `<div class="en">${esc(w.en)}</div>` : ''}
+      <div class="en">${esc(w.en)}</div>
       ${st.pinglish ? `<div class="pg">${esc(w.pg)}</div>` : ''}`;
   }
 

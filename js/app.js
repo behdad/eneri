@@ -10,7 +10,7 @@ import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
 import { renderDots, dotsStatus } from './games/dots.js?v=1cab3c5c05';
 import { renderWordle, wordleStatus } from './games/wordle.js?v=269ee1f834';
 import { renderGroups, groupsStatus } from './games/groups.js?v=151b39f602';
-import { renderCards } from './cards.js?v=7b0537d996';
+import { renderCards } from './cards.js?v=6c91c9d28b';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];
