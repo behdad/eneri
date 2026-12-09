@@ -94,20 +94,42 @@ export function renderGroups(root, p) {
   const save = () => store.update(q => { (q.daily[store.today()] ??= {}).groups = state; });
   const groupOf = f => puzzle.findIndex(g => g.words.includes(f));
 
+  let pics = false;
+
+  function kinds() {
+    const m = puzzle.filter(g => CATEGORIES.some(c => c.key === g.id)).length;
+    const l = puzzle.length - m;
+    const part = (n, what) => `${n} group${n === 1 ? '' : 's'} by ${what}`;
+    return [m && part(m, 'meaning'), l && part(l, 'letters')].filter(Boolean).join(', ') + '.';
+  }
+
   function render() {
     const remaining = order.filter(f => !state.solved.includes(groupOf(f)));
     root.innerHTML = `
       <h1 class="title">Groups <span class="fa" lang="fa">دسته‌ها</span></h1>
-      <p class="lead">Find four groups of four words.</p>
+      <details class="howto" ${state.guesses.length ? '' : 'open'}>
+        <summary>How to play</summary>
+        <ol>
+          <li>These 16 words make <b>4 secret groups</b> of 4.</li>
+          <li>Tap <b>4 words</b> you think belong together, then press <b>Submit</b>.</li>
+          <li>A group shares a <b>meaning</b> (like 🐾 animals or 🎨 colours) or a <b>letter</b> (like all starting with ن).</li>
+          <li>“One away” means 3 of your 4 were right. You can make 4 mistakes.</li>
+        </ol>
+      </details>
+      <p class="lead small">Today: ${kinds()}</p>
       <div class="groups-board">
         ${state.solved.map(gi => solvedRow(gi)).join('')}
         <div class="groups-grid" dir="rtl">
-          ${remaining.map(f => `<button class="gtile ${sel.has(f) ? 'on' : ''}" data-f="${esc(f)}"><span class="fa" lang="fa">${esc(f)}</span></button>`).join('')}
+          ${remaining.map(f => {
+            const w = WORD_BY_FA[f];
+            return `<button class="gtile ${sel.has(f) ? 'on' : ''}" data-f="${esc(f)}"><span class="fa" lang="fa">${esc(f)}</span>${pics && w?.emoji ? `<span class="gpic">${w.emoji}</span>` : ''}${pics && !w?.emoji && st.english ? `<small class="gen">${esc(w.en)}</small>` : ''}</button>`;
+          }).join('')}
         </div>
       </div>
       ${state.done ? '' : `
-      <div class="mistakes">Mistakes left: ${'●'.repeat(MISTAKES - state.mistakes)}${'○'.repeat(state.mistakes)}</div>
+      <div class="mistakes">${sel.size} of 4 selected · Mistakes left: ${'●'.repeat(MISTAKES - state.mistakes)}${'○'.repeat(state.mistakes)}</div>
       <div class="row center">
+        <button class="btn pics" aria-pressed="${pics}">${pics ? '🙈 Hide pictures' : '🖼️ Show pictures'}</button>
         <button class="btn shuffle">Shuffle</button>
         <button class="btn clear" ${sel.size ? '' : 'disabled'}>Deselect</button>
         <button class="btn primary submit" ${sel.size === 4 ? '' : 'disabled'}>Submit</button>
@@ -122,6 +144,7 @@ export function renderGroups(root, p) {
     });
     if (!state.done) {
       $('.shuffle', root).onclick = () => { order = shuffle(order); render(); };
+      $('.btn.pics', root).onclick = () => { pics = !pics; render(); };
       $('.clear', root).onclick = () => { sel.clear(); render(); };
       $('.submit', root).onclick = submit;
     } else finish();

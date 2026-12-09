@@ -747,3 +747,14 @@ section:first-child h2 { margin-top: 0; }
 .card-hint { color: var(--muted); }
 .count { display: block; margin-top: .2rem; }
 .grade .btn { min-width: 8rem; }
+
+.howto { max-width: 560px; margin: 0 auto .8rem; text-align: start; background: var(--accent-surface); border-radius: var(--radius); padding: .5rem 1rem; }
+.howto summary { cursor: pointer; font-weight: 700; color: var(--accent-dark); }
+.howto ol { margin: .4rem 0 .2rem; padding-inline-start: 1.3rem; }
+.howto li { margin: .15rem 0; }
+.howto .fa { font-size: 1.2em; color: var(--accent); }
+.lead.small { font-size: .95rem; margin-bottom: .6rem; }
+.gtile { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.gpic { font-size: 1.3rem; line-height: 1; }
+.gen { font-size: .7rem; color: var(--muted); }
+.gtile.on .gen { color: #ddd; }
