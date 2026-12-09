@@ -1103,3 +1103,10 @@ button, a, .choice, .tile, .k, .gtile, .pair, .l[role=button], .dslot, .avatar-p
 @media (max-width: 520px) {
   .stage > .btn.start { position: sticky; bottom: max(.8rem, env(safe-area-inset-bottom)); z-index: 2; box-shadow: 0 6px 18px rgb(200 78 78 / 35%); }
 }
+
+/* Quick, light feedback motion (never long enough to wait on). */
+.feedback:not([hidden]) { animation: fb-in .16s ease-out; }
+@keyframes fb-in { from { transform: translateY(14px); opacity: .4; } to { transform: none; opacity: 1; } }
+.choice.right, .tile.on, .pair.done { animation: right-pulse .28s ease-out; }
+@keyframes right-pulse { 40% { transform: scale(1.05); } }
+.choice:active, .tile:active, .k:active, .gtile:active, .tool:active { transform: translateY(2px) scale(.98); }
