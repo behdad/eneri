@@ -12,9 +12,10 @@ import { renderWordle, wordleStatus } from './games/wordle.js?v=cde3b08d59';
 import { renderGroups, groupsStatus } from './games/groups.js?v=0196602a3f';
 import { renderCards } from './cards.js?v=b8af948faa';
 import { renderRead } from './read.js?v=c5c36c3037';
-import { renderStats } from './stats.js?v=25a0b37e30';
+import { renderStats } from './stats.js?v=aa1a34c162';
 import { renderWords } from './words.js?v=4008ddd126';
 import * as drive from './drive.js?v=b38d15ae06';
+import { award } from './badges.js?v=a2e06e7ca6';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀', '🦕', '🤖'];
@@ -598,5 +599,28 @@ if (drive.connected()) {
   drive.preload();
   drive.sync().then(changed => { if (changed) route(); });
 }
+// Badges: check after every change and celebrate new ones.
+let awarding = false;
+store.onChange(() => {
+  if (awarding) return;
+  const p = store.current();
+  if (!p) return;
+  awarding = true;
+  let fresh = [];
+  store.update(q => { fresh = award(q); });
+  awarding = false;
+  fresh.forEach((b, i) => setTimeout(() => celebrate(b), 900 + i * 2600));
+});
+
+function celebrate(b) {
+  const el = document.createElement('div');
+  el.className = 'badge-pop';
+  el.setAttribute('role', 'status');
+  el.innerHTML = `<img src="icons/cat.svg?v=0cbecd7a20" alt="" width="64" height="64"><div><small>New badge!</small><b>${b.icon} ${esc(b.name)}</b><span>${esc(b.desc)}</span></div>`;
+  document.body.append(el);
+  setTimeout(() => el.classList.add('show'), 20);
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 400); }, 2400);
+}
+
 // Renew an expired Google token on the next tap (needs a user gesture).
 document.addEventListener('pointerdown', () => drive.refreshOnGesture(), true);

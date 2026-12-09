@@ -4,6 +4,7 @@ import { UNITS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=3fb4552c0f';
 import { esc } from './util.js?v=e9388ef1a7';
 import * as store from './store.js?v=7ec8232a25';
+import { BADGES } from './badges.js?v=a2e06e7ca6';
 
 export function renderStats(root, p) {
   const letters = UNITS.slice(0, p.unitsDone).flatMap(u => u.letters).length;
@@ -37,6 +38,17 @@ export function renderStats(root, p) {
       ${tile(p.streak.best ?? store.liveStreak(p), null, 'best streak')}
       ${tile(p.streak.freezes ?? 0, 2, 'streak freezes 🧊')}
       ${tile(p.xp, null, 'XP ✨')}
+    </div>
+    <h2>Badges</h2>
+    <div class="badges">
+      ${BADGES.map(b => {
+        const got = p.badges?.[b.id];
+        return `<div class="badge-tile ${got ? 'got' : ''}" title="${esc(b.desc)}">
+          <span class="bicon">${got ? b.icon : '🔒'}</span>
+          <b>${esc(b.name)}</b>
+          <small>${esc(b.desc)}</small>
+        </div>`;
+      }).join('')}
     </div>
     <h2>Last two weeks</h2>
     <div class="cal">

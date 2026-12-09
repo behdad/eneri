@@ -193,6 +193,17 @@ get different puzzles.
   each belongs to exactly one of the day's groups. You get 4 mistakes, and
   "One away!" when 3 of 4 are right. It unlocks after lesson 8.
 
+**Badges** (`js/badges.js`):
+- 16 milestones: lessons, letters, streaks, perfect puzzles, sentences
+  read, XP and the daily goal;
+- checked after every change, celebrated with a cat pop-up;
+- the collection is shown on Progress.
+
+**Daily goal:** 30 XP, shown as a bar at the top of home.
+
+**Family board:** "Who's playing?" lists each player's XP this week, streak
+and letters learned.
+
 Finishing a lesson or a daily game keeps the **streak** alive. Every 7
 days earns a **freeze** (up to 2), and one missed day is then forgiven
 automatically.
