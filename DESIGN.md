@@ -191,7 +191,7 @@ get different puzzles.
   teaches spelling. "Show picture" reveals the hint, and the share text
   marks hinted games with 💡.
 
-- **Groups (دسته‌ها):** a Connections-style game. Sort 16 words into 4
+- **Groups (دسته):** a Connections-style game. Sort 16 words into 4
   groups. Most groups are by meaning (`js/data/categories.js`; each word
   is in at most one category, which `npm test` checks), and usually one is
   by letters ("starts with ن", "ends with ه"). The words are picked so that

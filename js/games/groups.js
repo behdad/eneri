@@ -1,4 +1,4 @@
-// Groups (دسته‌ها): a daily Connections-style game.  Sixteen words, four
+// Groups (دسته): a daily Connections-style game.  Sixteen words, four
 // hidden groups: by meaning (animals, food…) or by letters (starts with ب…).
 
 import { CATEGORIES } from '../data/categories.js?v=6ce9bb7135';
@@ -85,7 +85,7 @@ export function groupsStatus(p) {
 export function renderGroups(root, p) {
   const puzzle = dayState(p)?.puzzle ?? makePuzzle(p);
   if (!puzzle) {
-    root.innerHTML = `<h1 class="title">Groups <span class="fa" lang="fa">دسته‌ها</span></h1><p class="lead">Learn a few more letters to unlock this game.</p><a class="btn primary" href="#/">Back to lessons</a>`;
+    root.innerHTML = `<h1 class="title">Groups <span class="fa" lang="fa">دسته</span></h1><p class="lead">Learn a few more letters to unlock this game.</p><a class="btn primary" href="#/">Back to lessons</a>`;
     return;
   }
   const st = p.settings;
@@ -107,7 +107,7 @@ export function renderGroups(root, p) {
   function render() {
     const remaining = order.filter(f => !state.solved.includes(groupOf(f)));
     root.innerHTML = `
-      <h1 class="title">Groups <span class="fa" lang="fa">دسته‌ها</span></h1>
+      <h1 class="title">Groups <span class="fa" lang="fa">دسته</span></h1>
       <details class="howto" ${state.guesses.length ? '' : 'open'}>
         <summary>How to play</summary>
         <ol>

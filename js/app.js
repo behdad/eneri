@@ -9,7 +9,7 @@ import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=0
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
 import { renderDots, dotsStatus } from './games/dots.js?v=dcbc74ac21';
 import { renderWordle, wordleStatus } from './games/wordle.js?v=01a4df3fb0';
-import { renderGroups, groupsStatus } from './games/groups.js?v=9c8a1c56f0';
+import { renderGroups, groupsStatus } from './games/groups.js?v=b407f4a9b0';
 import { renderCards } from './cards.js?v=88297d6630';
 import { renderRead } from './read.js?v=2b47759952';
 import { renderStats } from './stats.js?v=cf915dcca1';
@@ -312,7 +312,7 @@ function renderHome(p) {
         <div class="games">
           ${gameCard('#/dots', 'Dots', 'نقطه', 'Put the dots back on the words.', dots)}
           ${gameCard('#/word', 'Word', 'واژه', 'Guess the word in six tries.', vazhe)}
-          ${gameCard('#/groups', 'Groups', 'دسته‌ها', 'Sort sixteen words into four groups.', groups)}
+          ${gameCard('#/groups', 'Groups', 'دسته', 'Sort sixteen words into four groups.', groups)}
         </div>
       </section>
 
