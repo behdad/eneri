@@ -392,7 +392,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       const cat = CATEGORIES.find(c => c.key === e.cat);
       sentenceLine = `<div class="fb-sentence">${cat.emoji} ${e.choices.filter(c => c !== e.word).map(c => `${fa(c)} ${WORD_BY_FA[c].emoji ?? ''}`).join(' · ')}${st.english ? ` are ${esc(cat.en.toLowerCase())}` : ''}</div>`;
     }
-    const extra = sentenceLine + (w ? `<div class="fb-word">${faW(w.fa)} ${w.emoji ?? ''} ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''} ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>` : '');
+    const extra = sentenceLine + (w ? `<div class="fb-word">${faW(w.fa)} ${w.emoji ?? ''} <span class="en">${esc(w.en)}</span> ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>` : '');
     fb.innerHTML = `
       ${ok ? '<img class="fb-cat" src="icons/cat.svg?v=0cbecd7a20" alt="" width="56" height="56">' : ''}
       <div class="fb-text">

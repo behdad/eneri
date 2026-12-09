@@ -4,7 +4,7 @@
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=3fb4552c0f';
 import { SOUND_GROUPS } from '../data/letters.js?v=029b3437cf';
 import { wordHTML } from '../persian.js?v=03776c05a0';
-import { promptHTML } from '../learn.js?v=7c38a4b0da';
+import { promptHTML } from '../learn.js?v=4c07e97214';
 import { mountKeyboard } from '../keyboard.js?v=65460bbff9';
 import { esc, rng, pick, $, shareText, toast } from '../util.js?v=e9388ef1a7';
 import * as store from '../store.js?v=6d9de9130d';
@@ -127,7 +127,8 @@ export function renderWordle(root, p) {
   function paintHint() {
     const area = $('.hint-area', root);
     if (state.hint || state.done) {
-      area.innerHTML = promptHTML(w, { ...p.settings, pinglish: state.done && p.settings.pinglish });
+      // Once the game is over, always show the meaning.
+      area.innerHTML = promptHTML(w, { ...p.settings, english: state.done || p.settings.english, pinglish: state.done && p.settings.pinglish });
     } else {
       area.innerHTML = `<button class="btn small show-hint">💡 Show picture</button>`;
       $('.show-hint', area).onclick = () => { state.hint = true; save(); paintHint(); };

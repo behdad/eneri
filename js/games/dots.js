@@ -2,7 +2,7 @@
 
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=3fb4552c0f';
 import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=03776c05a0';
-import { promptHTML } from '../learn.js?v=7c38a4b0da';
+import { promptHTML } from '../learn.js?v=4c07e97214';
 import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js?v=e9388ef1a7';
 import * as store from '../store.js?v=6d9de9130d';
 
@@ -156,7 +156,7 @@ export function renderDots(root, p) {
       <div class="review">
         ${state.words.map(f => {
           const w = WORD_BY_FA[f];
-          return `<div class="example"><span class="fa" lang="fa">${esc(w.fa)}</span>${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}${p.settings.english ? `<span class="en">${esc(w.en)}</span>` : ''}${p.settings.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>`;
+          return `<div class="example"><span class="fa" lang="fa">${esc(w.fa)}</span>${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}<span class="en">${esc(w.en)}</span>${p.settings.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>`;
         }).join('')}
       </div>
       <div class="row center">

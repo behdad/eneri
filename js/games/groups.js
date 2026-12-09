@@ -154,10 +154,10 @@ export function renderGroups(root, p) {
     const g = puzzle[gi];
     const info = groupInfo(g.id);
     return `<div class="solved ${COLORS[gi]}">
-      <div class="solved-name">${info.emoji} <span class="fa" lang="fa">${esc(info.fa)}</span>${st.english ? ` · ${esc(info.en)}` : ''}</div>
+      <div class="solved-name">${info.emoji} <span class="fa" lang="fa">${esc(info.fa)}</span> · ${esc(info.en)}</div>
       <div class="solved-words">${g.words.map(f => {
         const w = WORD_BY_FA[f];
-        return `<span class="sw-word"><span class="fa" lang="fa">${esc(f)}</span>${w?.emoji ? ` ${w.emoji}` : ''}${st.english && w ? ` <small>${esc(w.en)}</small>` : ''}</span>`;
+        return `<span class="sw-word"><span class="fa" lang="fa">${esc(f)}</span>${w?.emoji ? ` ${w.emoji}` : ''}${w ? ` <small>${esc(w.en)}</small>` : ''}</span>`;
       }).join('')}</div>
     </div>`;
   }
