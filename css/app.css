@@ -700,6 +700,10 @@ body.style-vazir .fa { line-height: 1.7; }
   #app { padding: .6rem .6rem 2rem; }
   .brand, .brand-fa { font-size: 1.6rem; }
   .stats { gap: .5rem; }
+  /* With a player's stats and the theme button there's no room for the
+     cats beside the names. */
+  .top:has(.player-menu-btn) .brand-cat { display: none; }
+  .top .icon-btn, .top .avatar { width: 2.3rem; height: 2.3rem; }
   .k { height: 3rem; font-size: 1.3rem; }
   .joined { display: none; }
 }

@@ -119,15 +119,41 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') $('.player-menu')?.remove();
 });
 
-// Theme: Automatic (follows the device), Light or Dark.
+// Theme: Automatic (follows the device), Light or Dark.  It belongs to the
+// device, not the player, so it can be set before there is a player: the
+// sun/moon button in the top row flips it, Settings can also set Automatic.
+// Players saved before this kept the theme in their settings; that is
+// still honoured until the device has a choice of its own.
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+const THEME_KEY = 'eneri-theme';
+function themeMode(p) {
+  let mode = null;
+  try { mode = localStorage.getItem(THEME_KEY); } catch {}
+  return mode ?? p?.settings?.theme ?? 'auto';
+}
+function setThemeMode(mode) {
+  try { localStorage.setItem(THEME_KEY, mode); } catch {}
+  applyTheme(store.current());
+}
+const isDark = () => document.documentElement.classList.contains('dark');
 function applyTheme(p) {
-  const mode = p?.settings?.theme ?? 'auto';
+  const mode = themeMode(p);
   const dark = mode === 'dark' || (mode === 'auto' && darkQuery.matches);
   document.documentElement.classList.toggle('dark', dark);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#1b1617' : '#c84e4e');
+  $$('.theme-btn').forEach(b => { b.innerHTML = themeIcon(); b.setAttribute('aria-label', themeLabel()); b.title = themeLabel(); });
+  $$('input[name=theme]').forEach(r => { r.checked = r.value === mode; });
 }
 darkQuery.addEventListener?.('change', () => applyTheme(store.current()));
+const SUN = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z" fill="currentColor"/></svg>';
+// The button shows what a tap switches to.
+const themeIcon = () => isDark() ? SUN : MOON;
+const themeLabel = () => isDark() ? 'Switch to light theme' : 'Switch to dark theme';
+const themeButtonHTML = () => `<button class="icon-btn theme-btn" aria-label="${themeLabel()}" title="${themeLabel()}">${themeIcon()}</button>`;
+document.addEventListener('click', e => {
+  if (e.target.closest('.theme-btn')) setThemeMode(isDark() ? 'light' : 'dark');
+});
 
 // ---- Install as an app -------------------------------------------------------
 // Android/desktop Chrome fire beforeinstallprompt; iOS Safari needs the
@@ -265,8 +291,9 @@ function header(p, { back } = {}) {
         <a class="stat" href="#/progress" title="Day streak">🔥 ${streak}</a>
         <a class="stat" href="#/progress" title="Experience">✨ ${p.xp}</a>
         ${drive.connected() ? `<a class="cloud ${cloudClass()}" href="#/settings" title="${esc(driveStatusText(drive.getStatus()))}" aria-label="${esc(driveStatusText(drive.getStatus()))}">☁️</a>` : ''}
+        ${themeButtonHTML()}
         <button class="avatar player-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(p.name)}: switch player or settings">${p.avatar}</button>
-      </div>` : '<div class="stats"></div>'}
+      </div>` : `<div class="stats">${themeButtonHTML()}</div>`}
       <a class="brand-fa" href="#/profiles" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg?v=0cbecd7a20" alt="">اِنِری</a>
     </header>`;
 }
@@ -668,9 +695,10 @@ function renderSettings(p) {
           <label class="check"><input type="checkbox" name="sound" ${st.sound !== false ? 'checked' : ''}> <span>Sound effects <small>(a ding for right answers, a meow when you finish)</small></span></label>
         </fieldset>
         <fieldset><legend>Theme</legend>
-          <label class="radio"><input type="radio" name="theme" value="auto" ${(st.theme ?? 'auto') === 'auto' ? 'checked' : ''}> <span>Automatic <small>(follows this device)</small></span></label>
-          <label class="radio"><input type="radio" name="theme" value="light" ${st.theme === 'light' ? 'checked' : ''}> <span>Light</span></label>
-          <label class="radio"><input type="radio" name="theme" value="dark" ${st.theme === 'dark' ? 'checked' : ''}> <span>Dark</span></label>
+          <label class="radio"><input type="radio" name="theme" value="auto" ${themeMode(p) === 'auto' ? 'checked' : ''}> <span>Automatic <small>(follows this device's setting)</small></span></label>
+          <label class="radio"><input type="radio" name="theme" value="light" ${themeMode(p) === 'light' ? 'checked' : ''}> <span>Light</span></label>
+          <label class="radio"><input type="radio" name="theme" value="dark" ${themeMode(p) === 'dark' ? 'checked' : ''}> <span>Dark</span></label>
+          <small class="hint">For everyone on this device. The ${MOON.replace('width="20" height="20"', 'width="14" height="14" style="vertical-align:-2px"')} button at the top switches it too.</small>
         </fieldset>
       </form>
       <h2>Google Drive sync</h2>
@@ -710,11 +738,10 @@ function renderSettings(p) {
       q.settings.keyboard = f.get('keyboard');
       q.settings.vowels = f.get('vowels');
       q.settings.letterStyle = f.get('letterStyle');
-      q.settings.theme = f.get('theme');
       q.unitsDone = Number(f.get('unitsDone'));
     });
     document.body.classList.toggle('style-vazir', store.current()?.settings.letterStyle === 'vazir');
-    applyTheme(store.current());
+    setThemeMode(f.get('theme'));
     toast('Saved');
   };
   wireInstall();
