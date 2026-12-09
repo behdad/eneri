@@ -1058,3 +1058,12 @@ button.avatar { cursor: pointer; padding: 0; font: inherit; font-size: 1.4rem; }
 .pm-avatar { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--accent-surface); font-size: 1.15rem; }
 .pm-check { margin-inline-start: auto; color: var(--accent); }
 .player-menu hr { border: 0; border-top: 1px solid var(--accent-border); margin: .3rem 0; }
+
+/* Drive sync indicator */
+.cloud { position: relative; text-decoration: none; font-size: 1.15rem; line-height: 1; }
+.cloud.ok::after { content: '✓'; position: absolute; right: -.35rem; bottom: -.25rem; font-size: .62rem; font-weight: 700; color: #fff; background: var(--good); border-radius: 50%; width: .9rem; height: .9rem; display: grid; place-items: center; }
+.cloud.warn::after { content: '!'; position: absolute; right: -.35rem; bottom: -.25rem; font-size: .62rem; font-weight: 700; color: #fff; background: var(--warn); border-radius: 50%; width: .9rem; height: .9rem; display: grid; place-items: center; }
+.cloud.syncing { animation: cloud-pulse 1s ease-in-out infinite; }
+@keyframes cloud-pulse { 50% { opacity: .4; } }
+.pm-item > span:nth-child(2) { display: flex; flex-direction: column; }
+.pm-sub { font-weight: 400; font-size: .75rem; color: var(--muted); }

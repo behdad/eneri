@@ -89,6 +89,9 @@ document.addEventListener('click', e => {
     ${store.profiles().map(q => `<button role="menuitem" class="pm-item ${q.id === cur?.id ? 'on' : ''}" data-id="${q.id}"><span class="pm-avatar">${q.avatar}</span><span>${esc(q.name)}</span>${q.id === cur?.id ? '<span class="pm-check">✓</span>' : ''}</button>`).join('')}
     <a role="menuitem" class="pm-item" href="#/new"><span class="pm-avatar">＋</span><span>New player</span></a>
     <hr>
+    <a role="menuitem" class="pm-item" href="#/settings"><span class="pm-avatar">☁️</span><span>${drive.connected()
+      ? `Google Drive<small class="pm-sub">${esc(driveStatusText(drive.getStatus()).replace('✓ ', '').replace('Synced with Google Drive', 'Synced').replace(/\.$/, ''))}</small>`
+      : 'Back up to Google Drive'}</span></a>
     <a role="menuitem" class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>Settings</span></a>`;
   btn.after(menu);
   btn.setAttribute('aria-expanded', 'true');
@@ -144,6 +147,11 @@ function installHTML() {
 
 // ---- Google Drive sync UI ---------------------------------------------------
 
+function cloudClass() {
+  const st = drive.getStatus().state;
+  return st === 'syncing' ? 'syncing' : st === 'expired' || st === 'error' ? 'warn' : 'ok';
+}
+
 function driveStatusText(st) {
   const t = st.at ? new Date(st.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
   switch (st.state) {
@@ -195,6 +203,8 @@ function refreshDriveStatus() {
 }
 drive.onStatus(st => {
   refreshDriveStatus();
+  const c = $('.top .cloud', app);
+  if (c) { c.className = `cloud ${cloudClass()}`; c.title = driveStatusText(st); c.setAttribute('aria-label', driveStatusText(st)); }
   if (st.state === 'expired' && (!location.hash || location.hash === '#/')) route();
 });
 
@@ -236,6 +246,7 @@ function header(p, { back } = {}) {
       ${p ? `<div class="stats">
         <a class="stat" href="#/progress" title="Day streak">🔥 ${streak}</a>
         <a class="stat" href="#/progress" title="Experience">✨ ${p.xp}</a>
+        ${drive.connected() ? `<a class="cloud ${cloudClass()}" href="#/settings" title="${esc(driveStatusText(drive.getStatus()))}" aria-label="${esc(driveStatusText(drive.getStatus()))}">☁️</a>` : ''}
         <button class="avatar player-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(p.name)}: switch player or settings">${p.avatar}</button>
       </div>` : '<div class="stats"></div>'}
       <a class="brand-fa" href="#/" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg?v=0cbecd7a20" alt="">اِنِری</a>
