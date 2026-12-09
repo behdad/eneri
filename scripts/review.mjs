@@ -1,7 +1,7 @@
 // Regenerate the tables at the end of CONTENT-REVIEW.md from the data.
 // Everything from "## Vowel marks" onwards is rewritten.  npm run review
 import { readFileSync, writeFileSync } from 'node:fs';
-import { WORD_LIST, SENTENCE_LIST } from '../js/content.js';
+import { WORD_LIST, SENTENCE_LIST, STORY_LIST } from '../js/content.js';
 import { CATEGORIES } from '../js/data/categories.js';
 
 const file = new URL('../CONTENT-REVIEW.md', import.meta.url);
@@ -31,6 +31,10 @@ ${WORD_LIST.map(w => `| ${w.unit + 1} | ${w.fa} | ${w.pg} | ${w.en} | ${w.emoji 
 | lesson | Persian | English | key word |
 |---|---|---|---|
 ${SENTENCE_LIST.map(s => `| ${s.unit + 1} | ${s.fa} | ${s.en} | ${s.blank} |`).join('\n')}
+
+## Stories
+
+${STORY_LIST.map(st => `### ${st.title} (${st.en}), after lesson ${st.unit + 1}\n\n${st.lines.map(l => `- ${l.fa} (${l.en})`).join('\n')}`).join('\n\n')}
 `;
 writeFileSync(file, out);
 console.log(`CONTENT-REVIEW.md: ${WORD_LIST.length} words, ${SENTENCE_LIST.length} sentences`);

@@ -5,8 +5,8 @@ import { CATEGORIES } from '../data/categories.js?v=6ce9bb7135';
 import { LETTERS } from '../data/letters.js?v=029b3437cf';
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=0a2e7fd613';
 import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js?v=e9388ef1a7';
-import * as store from '../store.js?v=7ec8232a25';
-import { celebrate as flair } from '../flair.js?v=80e45a0705';
+import * as store from '../store.js?v=e230123d9b';
+import { celebrate as flair } from '../flair.js?v=892637120c';
 
 const MISTAKES = 4;
 const COLORS = ['yellow', 'green', 'blue', 'purple'];

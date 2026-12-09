@@ -102,8 +102,55 @@ export function update(fn) {
 
 // ---- Merging (for sync) -------------------------------------------------------
 
-// Merge two saved states profile by profile: the more recently updated copy
-// of each profile wins; a deletion wins over older copies.
+// Merge two copies of a profile field by field, so progress made on either
+// device is never lost (a whole-profile "newest wins" would let a stale
+// device overwrite real progress just by saving something).
+function mergeDaily(x, y) {
+  const score = g => (g?.done ? 1000 : 0) + (g?.tries?.length ?? g?.guesses?.length ?? g?.solved?.length ?? 0);
+  const out = {};
+  for (const date of new Set([...Object.keys(x ?? {}), ...Object.keys(y ?? {})])) {
+    const a = x?.[date] ?? {}, b = y?.[date] ?? {};
+    out[date] = {};
+    for (const game of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      out[date][game] = score(b[game]) > score(a[game]) ? b[game] : a[game];
+    }
+  }
+  return out;
+}
+
+export function mergeProfile(a, b) {
+  if (!a) return b;
+  if (!b) return a;
+  const newer = (a.updated ?? 0) >= (b.updated ?? 0) ? a : b;
+  const words = { ...a.words };
+  for (const [f, w] of Object.entries(b.words ?? {})) {
+    if (!words[f] || (w.t ?? 0) > (words[f].t ?? 0)) words[f] = w;
+  }
+  const xpDays = { ...a.xpDays };
+  for (const [d, x] of Object.entries(b.xpDays ?? {})) xpDays[d] = Math.max(xpDays[d] ?? 0, x);
+  const sa = a.streak ?? {}, sb = b.streak ?? {};
+  const streak = (sb.last ?? '') > (sa.last ?? '') ? { ...sb } : { ...sa };
+  streak.best = Math.max(sa.best ?? 0, sb.best ?? 0, streak.count ?? 0);
+  const union = k => [...new Set([...(a[k] ?? []), ...(b[k] ?? [])])];
+  return {
+    ...newer,                                   // name, avatar, settings
+    created: Math.min(a.created ?? Infinity, b.created ?? Infinity),
+    updated: Math.max(a.updated ?? 0, b.updated ?? 0),
+    unitsDone: Math.max(a.unitsDone ?? 0, b.unitsDone ?? 0),
+    xp: Math.max(a.xp ?? 0, b.xp ?? 0),
+    xpDays,
+    words,
+    streak,
+    daily: mergeDaily(a.daily, b.daily),
+    days: { ...a.days, ...b.days },
+    read: union('read'),
+    storiesRead: union('storiesRead'),
+    badges: { ...b.badges, ...a.badges },
+  };
+}
+
+// Merge two saved states: profiles are merged field by field; a deletion
+// wins over copies last changed before it.
 export function mergeStates(a, b) {
   const out = { version: 1, current: a?.current ?? b?.current ?? null, profiles: {}, deleted: {} };
   for (const src of [a, b]) {
@@ -111,12 +158,9 @@ export function mergeStates(a, b) {
   }
   const ids = new Set([...Object.keys(a?.profiles ?? {}), ...Object.keys(b?.profiles ?? {})]);
   for (const id of ids) {
-    const pa = a?.profiles?.[id], pb = b?.profiles?.[id];
-    const ta = pa?.updated ?? pa?.created ?? 0, tb = pb?.updated ?? pb?.created ?? 0;
-    const winner = !pa ? pb : !pb ? pa : ta >= tb ? pa : pb;
-    const tw = winner === pa ? ta : tb;
-    if ((out.deleted[id] ?? 0) > tw) continue;
-    out.profiles[id] = winner;
+    const merged = mergeProfile(a?.profiles?.[id], b?.profiles?.[id]);
+    if ((out.deleted[id] ?? 0) > (merged.updated ?? merged.created ?? 0)) continue;
+    out.profiles[id] = merged;
   }
   if (!out.profiles[out.current]) out.current = Object.keys(out.profiles)[0] ?? null;
   return out;

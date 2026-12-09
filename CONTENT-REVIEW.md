@@ -638,3 +638,53 @@ correcting the word's Pinglish.
 | 21 | کانگورو خیلی خوب می‌پرد. | The kangaroo jumps very well. | کانگورو |
 | 11 | بادبادک در آسمان است. | The kite is in the sky. | بادبادک |
 | 8 | من آناناس دوست دارم. | I like pineapple. | آناناس |
+
+## Stories
+
+### نان و آب (Bread and water), after lesson 5
+
+- بابا آمد. (Dad came.)
+- بابا نان دارد. (Dad has bread.)
+- مادر آب دارد. (Mother has water.)
+- بابا نان داد. (Dad gave bread.)
+- مادر آب داد. (Mother gave water.)
+
+### سیب سارا (Sara’s apple), after lesson 13
+
+- این سارا است. (This is Sara.)
+- سارا یک سیب دارد. (Sara has an apple.)
+- سیب سارا زرد است. (Sara’s apple is yellow.)
+- سارا سیب را به بابا داد. (Sara gave the apple to Dad.)
+- بابا سیب را دوست دارد. (Dad likes the apple.)
+
+### باران (Rain), after lesson 17
+
+- امروز باران آمد. (Today it rained.)
+- من چتر دارم. (I have an umbrella.)
+- مادر چتر ندارد. (Mother doesn’t have an umbrella.)
+- من و مادر زیر چتر رفتیم. (Mother and I went under the umbrella.)
+- ما خیس نشدیم. (We didn’t get wet.)
+
+### گربه و موش (The cat and the mouse), after lesson 21
+
+- یک گربه در خانه بود. (There was a cat in the house.)
+- یک موش هم در خانه بود. (There was a mouse in the house too.)
+- موش پنیر دوست داشت. (The mouse liked cheese.)
+- گربه موش را دید. (The cat saw the mouse.)
+- موش زود به لانه رفت. (The mouse quickly went to its hole.)
+
+### تولد (The birthday), after lesson 21
+
+- امروز تولد آرش است. (Today is Arash’s birthday.)
+- مادر کیک درست کرد. (Mother made a cake.)
+- دوستان آرش آمدند. (Arash’s friends came.)
+- آنها برای آرش بادکنک آوردند. (They brought balloons for Arash.)
+- همه شاد بودند. (Everyone was happy.)
+
+### باغ‌وحش (At the zoo), after lesson 32
+
+- ما به باغ‌وحش رفتیم. (We went to the zoo.)
+- در باغ‌وحش فیل و زرافه دیدیم. (At the zoo we saw an elephant and a giraffe.)
+- میمون موز می‌خورد. (The monkey was eating a banana.)
+- شیر خواب بود. (The lion was asleep.)
+- من پنگوئن را خیلی دوست دارم. (I like the penguin very much.)

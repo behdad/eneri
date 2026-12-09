@@ -6,7 +6,7 @@
 // The client ID is public by design; it only works from the authorized
 // origins configured in Google Cloud (https://behdad.org, localhost).
 
-import * as store from './store.js?v=7ec8232a25';
+import * as store from './store.js?v=e230123d9b';
 
 const CLIENT_ID = '700094798069-u7f7mbnt91ikjv5ibg9qmgof7s64vqbn.apps.googleusercontent.com';
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
@@ -107,9 +107,11 @@ export function refreshOnGesture() {
   tokenClient.requestAccessToken({ prompt: '' });
 }
 
+// Forget the sign-in on this device only.  (Revoking would cut off every
+// device using this Google account; that is done from the Google account's
+// permissions page if wanted.)
 export function disconnect() {
-  try { if (token) google.accounts.oauth2.revoke(token, () => {}); } catch { /* ignore */ }
-  token = null; expires = 0; fileId = null;
+  token = null; expires = 0; fileId = null; tokenClient = null;
   saveSaved(null);
   setStatus({ state: 'off', at: null, error: null });
 }

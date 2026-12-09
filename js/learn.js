@@ -4,11 +4,11 @@ import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=0a2e7fd613';
 import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf } from './persian.js?v=03776c05a0';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=e9388ef1a7';
-import * as store from './store.js?v=7ec8232a25';
+import * as store from './store.js?v=e230123d9b';
 import { PERSIAN_KEYS } from './keyboard.js?v=65460bbff9';
 import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
 import { mountTrace } from './trace.js?v=bb6e6f815c';
-import * as sound from './sound.js?v=69f8a96f5b';
+import * as sound from './sound.js?v=8c288bb580';
 
 // ---- What a profile can be shown -------------------------------------------
 
@@ -478,7 +478,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       case 'odd': {
         stage.innerHTML = `
           <h2 class="q">Which word doesn’t belong?</h2>
-          <p class="hint">Two of these go together.</p>
+          <p class="hint">Two of these go together. Tap the <b>one</b> that doesn’t.</p>
           <div class="choices words odd3">${choiceButtons(e.choices, c => faW(c))}</div>`;
         wireChoices(e, e.choices, c => c === e.word, faW(e.word));
         return;

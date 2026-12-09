@@ -1,23 +1,23 @@
 // App shell: hash router and screens.
 
-import * as store from './store.js?v=7ec8232a25';
+import * as store from './store.js?v=e230123d9b';
 import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=0a2e7fd613';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=bb6e6f815c';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=34b1eff5e2';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=38d2e99c27';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=65143c78a2';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=2d51b21ae2';
-import { renderGroups, groupsStatus } from './games/groups.js?v=e5e3558e2f';
-import { renderCards } from './cards.js?v=b9adb8c371';
-import { renderRead } from './read.js?v=f92408d262';
-import { renderStats } from './stats.js?v=57e4802eda';
+import { renderDots, dotsStatus } from './games/dots.js?v=96d57517ad';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=1891d9392a';
+import { renderGroups, groupsStatus } from './games/groups.js?v=768b588687';
+import { renderCards } from './cards.js?v=6ab5702f1f';
+import { renderRead } from './read.js?v=8d3749367b';
+import { renderStats } from './stats.js?v=b4b45d9c4d';
 import { renderWords } from './words.js?v=a599ec4c66';
-import * as drive from './drive.js?v=b38d15ae06';
-import { award } from './badges.js?v=a2e06e7ca6';
-import { celebrate as flair } from './flair.js?v=80e45a0705';
-import * as sound from './sound.js?v=69f8a96f5b';
+import * as drive from './drive.js?v=f5f8d43c2f';
+import { award, BADGES } from './badges.js?v=a2e06e7ca6';
+import { celebrate as flair } from './flair.js?v=892637120c';
+import * as sound from './sound.js?v=8c288bb580';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀', '🦕', '🤖'];
@@ -139,7 +139,7 @@ function wireDrive() {
   if (sy) sy.onclick = async () => { const changed = await drive.sync(); if (changed) route(); else refreshDriveStatus(); };
   const off = $('.drive-off', app);
   if (off) off.onclick = () => {
-    if (confirm('Stop syncing with Google Drive? Progress stays on this device and in Drive.')) { drive.disconnect(); route(); }
+    if (confirm('Stop syncing on this device? Your progress stays here and in Google Drive, and your other devices keep syncing.')) { drive.disconnect(); route(); }
   };
 }
 
@@ -497,9 +497,11 @@ function renderSettings(p) {
     <main class="card narrow">
       <h1 class="title">${p.avatar} ${esc(p.name)}</h1>
       <form class="form settings">
+        <fieldset><legend>Sound</legend>
+          <label class="check"><input type="checkbox" name="sound" ${st.sound !== false ? 'checked' : ''}> <span>Sound effects <small>(a ding for right answers, a meow when you finish)</small></span></label>
+        </fieldset>
         <fieldset><legend>Show with each word</legend>
           <label class="check"><input type="checkbox" name="english" ${st.english ? 'checked' : ''}><span>English meaning</span></label>
-          <label class="check"><input type="checkbox" name="sound" ${st.sound !== false ? 'checked' : ''}> <span>Sounds <small>(ding, bonk and meow)</small></span></label>
           <label class="check"><input type="checkbox" name="pinglish" ${st.pinglish ? 'checked' : ''}><span>Pinglish spelling <small>(naan, khaane…)</small></span></label>
         </fieldset>
         <fieldset><legend>Letter style</legend>
@@ -609,19 +611,21 @@ let awarding = false;
 store.onChange(() => {
   if (awarding) return;
   const p = store.current();
-  if (!p) return;
+  if (!p || !BADGES.some(b => !p.badges?.[b.id] && b.test(p))) return;
   awarding = true;
   let fresh = [];
   store.update(q => { fresh = award(q); });
   awarding = false;
-  fresh.forEach((b, i) => setTimeout(() => celebrate(b), 900 + i * 2600));
+  if (fresh.length) setTimeout(() => celebrate(fresh), 900);
 });
 
-function celebrate(b) {
+function celebrate(list) {
+  const b = list.length === 1 ? list[0]
+    : { icon: list.map(x => x.icon).join(''), name: `${list.length} new badges`, desc: list.map(x => x.name).join(' · ') };
   const el = document.createElement('div');
   el.className = 'badge-pop';
   el.setAttribute('role', 'status');
-  el.innerHTML = `<img src="icons/cat.svg?v=0cbecd7a20" alt="" width="64" height="64"><div><small>New badge!</small><b>${b.icon} ${esc(b.name)}</b><span>${esc(b.desc)}</span></div>`;
+  el.innerHTML = `<img src="icons/cat.svg?v=0cbecd7a20" alt="" width="64" height="64"><div><small>${list.length === 1 ? 'New badge!' : 'New badges!'}</small><b>${b.icon} ${esc(b.name)}</b><span>${esc(b.desc)}</span></div>`;
   document.body.append(el);
   setTimeout(() => el.classList.add('show'), 20);
   sound.meow({ pitch: 1.15 });
@@ -629,4 +633,7 @@ function celebrate(b) {
 }
 
 // Renew an expired Google token on the next tap (needs a user gesture).
-document.addEventListener('pointerdown', () => drive.refreshOnGesture(), true);
+// (click and keydown count as user activation on phones too; pointerdown
+// only does for a mouse.)
+document.addEventListener('click', () => drive.refreshOnGesture(), true);
+document.addEventListener('keydown', () => drive.refreshOnGesture(), true);

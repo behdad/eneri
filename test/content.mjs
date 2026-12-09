@@ -1,5 +1,5 @@
 // Content checks: run with `npm test`.
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA } from '../js/content.js';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, STORY_LIST } from '../js/content.js';
 import { LETTERS, UNITS } from '../js/data/letters.js';
 import { lettersOf } from '../js/persian.js';
 import { CATEGORIES } from '../js/data/categories.js';
@@ -78,6 +78,11 @@ for (const w of WORD_LIST) {
   if (w.voc.replace(/[\u064B-\u0652]/g, '') !== w.fa) fail(`${w.fa}: vowelled form ${w.voc} changes the letters`);
 }
 console.log(`vowel marks derived for ${vocCount} of ${WORD_LIST.length} words`);
+
+for (const st of STORY_LIST) {
+  if (!Number.isFinite(st.unit)) fail(`story “${st.title}” uses a character outside the alphabet`);
+  for (const l of st.lines) if (!l.en) fail(`story “${st.title}”: line without English`);
+}
 
 // Report.
 const perUnit = UNITS.map((u, i) => `${i + 1}:${u.letters.join('')}=${WORD_LIST.filter(w => w.unit === i).length}`);

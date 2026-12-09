@@ -15,5 +15,19 @@ check(!m.profiles.a && m.profiles.b, 'deletion beats older copy, newer copy beat
 // Remote empty.
 m = mergeStates({ current: 'a', profiles: { a: P('a', 1, 1) } }, null);
 check(m.profiles.a && m.current === 'a', 'merge with nothing');
+// A stale device that saved something (newer "updated") must not wipe the
+// other device's real progress.
+const stale = { id: 's', name: 'S', updated: 500, created: 1, unitsDone: 3, xp: 40, words: { 'آب': { s: 2, t: 100 } }, xpDays: { '2026-12-01': 10 }, streak: { count: 1, last: '2026-12-01', best: 1 }, daily: {}, badges: { first: 1 } };
+const real = { id: 's', name: 'S2', updated: 300, created: 1, unitsDone: 9, xp: 120, words: { 'آب': { s: 4, t: 200 }, 'نان': { s: 3, t: 150 } }, xpDays: { '2026-12-01': 30, '2026-12-02': 20 }, streak: { count: 5, last: '2026-12-02', best: 5 }, daily: { '2026-12-02': { dots: { done: true, tries: [1, 1] } } }, read: ['x'], badges: { l5: 2 } };
+m = mergeStates({ profiles: { s: stale } }, { profiles: { s: real } });
+const r = m.profiles.s;
+check(r.unitsDone === 9 && r.xp === 120, 'keeps the furthest lesson and most XP');
+check(r.words['آب'].s === 4 && r.words['نان'], 'keeps newer word history and words from both');
+check(r.xpDays['2026-12-01'] === 30 && r.xpDays['2026-12-02'] === 20, 'keeps daily XP from both');
+check(r.streak.count === 5 && r.streak.best === 5, 'keeps the later streak');
+check(r.daily['2026-12-02'].dots.done, 'keeps finished daily games');
+check(r.badges.first && r.badges.l5 && r.read.includes('x'), 'unions badges and reads');
+check(r.name === 'S', 'name and settings from the more recently updated copy');
+
 if (fails) process.exit(1);
 console.log('✓ sync merge ok');
