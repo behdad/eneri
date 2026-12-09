@@ -24,6 +24,11 @@ export function promptHTML(w, st, { hidePg = false, hideEmoji = false } = {}) {
   return h;
 }
 
+// Escape English text, wrapping any Persian runs so bidi stays sane.
+export function faRuns(text) {
+  return esc(text).replace(/[\u0600-\u06FF\u200C\u200D]+/g, m => `<span class="fa" lang="fa" dir="rtl">${m}</span>`);
+}
+
 function fa(text, cls = '') {
   return `<span class="fa ${cls}" lang="fa" dir="rtl">${esc(text)}</span>`;
 }
@@ -62,7 +67,8 @@ export function buildLesson(profile, unit) {
 
   // Find the letter inside words.
   for (const w of sample(focusOrPool.filter(w => hasLetter(w, newL) && w.letters.length > 1), 2)) {
-    ex.push({ type: 'find', word: w.fa, target: newL });
+    const inWord = newL.filter(l => w.letters.some(x => [...x][0] === l));
+    ex.push({ type: 'find', word: w.fa, target: [pick(inWord)] });
   }
 
   const promptable = focusOrPool.filter(w => canPrompt(w, st));
@@ -199,6 +205,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     fb.className = 'feedback';
     progress();
     const e = queue.shift();
+    root.dataset.remaining = queue.length;
     if (!e) return finish();
     render(e);
   }
@@ -326,7 +333,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
           </div>`;
         }).join('')}
       </div>
-      <p class="note">${esc(u.note)}</p>
+      <p class="note">${faRuns(u.note)}</p>
       <div class="examples">
         ${examples.map(w => `<div class="example">
           <span class="fa" lang="fa" dir="rtl">${wordHTML(w.letters, { cls: i => u.letters.includes([...w.letters[i]][0]) ? 'hl' : '' })}</span>

@@ -10,7 +10,7 @@ import { renderDots, dotsStatus } from './games/dots.js';
 import { renderWordle, wordleStatus } from './games/wordle.js';
 
 const app = document.getElementById('app');
-const AVATARS = ['🦊', '🐱', '🦉', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];
+const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];
 
 let cleanup = null;
 
@@ -49,7 +49,7 @@ function header(p, { back } = {}) {
   const streak = p ? store.liveStreak(p) : 0;
   return `
     <header class="top">
-      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back">←</a>` : `<a class="brand" href="#/"><span class="brand-en">Eneri</span> <span class="brand-fa" lang="fa">الفبا</span></a>`}
+      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back">←</a>` : `<a class="brand" href="#/"><span class="brand-en">Eneri</span> <span class="brand-fa" lang="fa">اِنِری</span></a>`}
       ${p ? `<div class="stats">
         <span class="stat" title="Day streak">🔥 ${streak}</span>
         <span class="stat" title="Experience">✨ ${p.xp}</span>
@@ -89,7 +89,7 @@ function renderNewProfile() {
           <div class="avatars">${AVATARS.map(a => `<button type="button" class="avatar-pick ${a === avatar ? 'on' : ''}" data-a="${a}">${a}</button>`).join('')}</div>
         </fieldset>
         <fieldset><legend>Do you already speak Persian?</legend>
-          <label class="radio"><input type="radio" name="speaks" value="1"> Yes, I just can’t read it yet <small>(pictures only, no English)</small></label>
+          <label class="radio"><input type="radio" name="speaks" value="1"> Yes, I just can’t read it yet <small>(pictures first; English and Pinglish start hidden)</small></label>
           <label class="radio"><input type="radio" name="speaks" value="0" checked> I’m learning the language too <small>(adds English and Pinglish)</small></label>
         </fieldset>
         <button class="btn primary" type="submit">Start learning</button>

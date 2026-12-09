@@ -399,11 +399,12 @@ section:first-child h2 { margin-top: 0; }
 .intro-name { direction: ltr; }
 .intro-name .fa { font-size: 1.5rem; }
 .intro-sound { direction: ltr; color: var(--muted); }
-.intro-forms { display: flex; justify-content: center; gap: .9rem; margin-top: .4rem; direction: ltr; flex-direction: row-reverse; }
+.intro-forms { display: flex; justify-content: center; gap: .9rem; margin-top: .4rem; direction: ltr; }
 .intro-forms > div { display: flex; flex-direction: column; align-items: center; }
 .intro-forms .form { font-size: 2.4rem; line-height: 1.7; }
 .intro-forms small { color: var(--muted); font-size: .72rem; }
 .note { max-width: 34rem; color: var(--ink); }
+.note .fa, .lead .fa, .hint .fa { font-size: 1.25em; color: var(--accent); line-height: 1.4; }
 .examples { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: .4rem 0 1rem; }
 .example {
   display: inline-flex;
@@ -535,10 +536,11 @@ section:first-child h2 { margin-top: 0; }
 
 .dots-word .l.slot {
   cursor: pointer;
-  text-decoration: underline dotted var(--accent-border) 3px;
-  text-underline-offset: .3em;
+  border-radius: 10px;
+  background: var(--accent-surface);
+  box-shadow: inset 0 -3px 0 var(--accent-border);
 }
-.dots-word .l.sel { color: var(--accent); text-decoration-color: var(--accent); }
+.dots-word .l.sel { color: var(--accent); background: #fbe5e5; box-shadow: inset 0 -3px 0 var(--accent); }
 .dots-word .l.good { color: var(--good); }
 .dots-word .l.bad { color: var(--bad); }
 .picker { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; min-height: 4rem; margin: .4rem 0 1rem; }
