@@ -7,9 +7,9 @@ import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=84807ece19';
 import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML } from './learn.js?v=fc507880bc';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=e7a1f6bd1b';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=06c5bf7527';
-import { renderGroups, groupsStatus } from './games/groups.js?v=6a3bb039ff';
+import { renderDots, dotsStatus } from './games/dots.js?v=2fb7bdd3f5';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=d1ddb0ae86';
+import { renderGroups, groupsStatus } from './games/groups.js?v=6c044a00e0';
 import { renderCards } from './cards.js?v=f6b9a56a4e';
 import { renderRead } from './read.js?v=2e546e0762';
 import { renderStats } from './stats.js?v=012893eaa7';
@@ -17,7 +17,7 @@ import { renderWords } from './words.js?v=0b782b82b0';
 import { digitsExercises } from './digits.js?v=c1a4ce7a81';
 import * as drive from './drive.js?v=f90a831daf';
 import { award, BADGES } from './badges.js?v=a2e06e7ca6';
-import { celebrate as flair } from './flair.js?v=7b3835b30b';
+import { celebrate as flair } from './flair.js?v=081690e599';
 import * as sound from './sound.js?v=33164f9e04';
 
 const app = document.getElementById('app');
@@ -258,14 +258,14 @@ function header(p, { back } = {}) {
   const streak = p ? store.liveStreak(p) : 0;
   return `
     <header class="top">
-      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : `<a class="brand" href="#/"><img class="brand-cat" src="icons/cat.svg?v=0cbecd7a20" alt="">Eneri</a>`}
+      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : `<a class="brand" href="#/profiles"><img class="brand-cat" src="icons/cat.svg?v=0cbecd7a20" alt="">Eneri</a>`}
       ${p ? `<div class="stats">
         <a class="stat" href="#/progress" title="Day streak">🔥 ${streak}</a>
         <a class="stat" href="#/progress" title="Experience">✨ ${p.xp}</a>
         ${drive.connected() ? `<a class="cloud ${cloudClass()}" href="#/settings" title="${esc(driveStatusText(drive.getStatus()))}" aria-label="${esc(driveStatusText(drive.getStatus()))}">☁️</a>` : ''}
         <button class="avatar player-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(p.name)}: switch player or settings">${p.avatar}</button>
       </div>` : '<div class="stats"></div>'}
-      <a class="brand-fa" href="#/" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg?v=0cbecd7a20" alt="">اِنِری</a>
+      <a class="brand-fa" href="#/profiles" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg?v=0cbecd7a20" alt="">اِنِری</a>
     </header>`;
 }
 
@@ -541,7 +541,7 @@ function renderLesson(p, unit) {
           </div>`).join('')}</div>` : ''}
         </div>`;
       app._keyHandler = null;
-      flair({ text: 'آفرین!', sub: typeof unit === 'number' ? 'Meow! Lesson done!' : 'Meow! Well practised!' });
+      flair({ text: 'آفرین!', sub: typeof unit === 'number' ? 'Meow! Lesson done!' : 'Meow! Well practised!', anchor: $('.done-screen .mascot', root) });
       setTimeout(flushBadges, 2400);
       const pm = $('.practice-missed', root);
       if (pm) pm.onclick = () => renderLesson(store.current(), { focus: missed });

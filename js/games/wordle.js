@@ -8,7 +8,7 @@ import { promptHTML } from '../learn.js?v=fc507880bc';
 import { mountKeyboard } from '../keyboard.js?v=65460bbff9';
 import { esc, rng, pick, $, shareText, toast } from '../util.js?v=e9388ef1a7';
 import * as store from '../store.js?v=54ce783302';
-import { celebrate as flair } from '../flair.js?v=7b3835b30b';
+import { celebrate as flair } from '../flair.js?v=081690e599';
 
 // Show the how-to box until the player has finished this game once.
 function firstTime(p, key) {
