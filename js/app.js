@@ -16,7 +16,7 @@ import { renderStats } from './stats.js?v=bde601ffb9';
 import { renderWords } from './words.js?v=4008ddd126';
 
 const app = document.getElementById('app');
-const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];
+const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀', '🦕', '🤖'];
 
 let cleanup = null;
 
@@ -114,8 +114,8 @@ function renderNewProfile() {
           <div class="avatars">${AVATARS.map(a => `<button type="button" class="avatar-pick ${a === avatar ? 'on' : ''}" data-a="${a}">${a}</button>`).join('')}</div>
         </fieldset>
         <fieldset><legend>Do you already speak Persian?</legend>
-          <label class="radio"><input type="radio" name="speaks" value="1"> Yes, I just can’t read it yet <small>(pictures first; English and Pinglish start hidden)</small></label>
-          <label class="radio"><input type="radio" name="speaks" value="0" checked> I’m learning the language too <small>(adds English and Pinglish)</small></label>
+          <label class="radio"><input type="radio" name="speaks" value="1"><span>Yes, I just can’t read it yet <small>(pictures first; English and Pinglish start hidden)</small></span></label>
+          <label class="radio"><input type="radio" name="speaks" value="0" checked><span>I’m learning the language too <small>(adds English and Pinglish)</small></span></label>
         </fieldset>
         <fieldset><legend>Where to start?</legend>
           <label>Start with lesson
@@ -339,21 +339,21 @@ function renderSettings(p) {
       <h1 class="title">${p.avatar} ${esc(p.name)}</h1>
       <form class="form settings">
         <fieldset><legend>Show with each word</legend>
-          <label class="check"><input type="checkbox" name="english" ${st.english ? 'checked' : ''}> English meaning</label>
-          <label class="check"><input type="checkbox" name="pinglish" ${st.pinglish ? 'checked' : ''}> Pinglish spelling <small>(naan, khaane…)</small></label>
+          <label class="check"><input type="checkbox" name="english" ${st.english ? 'checked' : ''}><span>English meaning</span></label>
+          <label class="check"><input type="checkbox" name="pinglish" ${st.pinglish ? 'checked' : ''}><span>Pinglish spelling <small>(naan, khaane…)</small></span></label>
         </fieldset>
         <fieldset><legend>Letter style</legend>
-          <label class="radio"><input type="radio" name="letterStyle" value="naskh" ${(st.letterStyle ?? 'naskh') === 'naskh' ? 'checked' : ''}> Book style <span class="fa ff-naskh" lang="fa">نان و پنیر</span> <small>(Naskh, like handwriting)</small></label>
-          <label class="radio"><input type="radio" name="letterStyle" value="vazir" ${st.letterStyle === 'vazir' ? 'checked' : ''}> Modern <span class="fa ff-vazir" lang="fa">نان و پنیر</span> <small>(Vazirmatn, like phones and signs)</small></label>
+          <label class="radio"><input type="radio" name="letterStyle" value="naskh" ${(st.letterStyle ?? 'naskh') === 'naskh' ? 'checked' : ''}><span>Book style <span class="fa ff-naskh" lang="fa">نان و پنیر</span> <small>(Naskh, like handwriting)</small></span></label>
+          <label class="radio"><input type="radio" name="letterStyle" value="vazir" ${st.letterStyle === 'vazir' ? 'checked' : ''}><span>Modern <span class="fa ff-vazir" lang="fa">نان و پنیر</span> <small>(Vazirmatn, like phones and signs)</small></span></label>
         </fieldset>
         <fieldset><legend>Vowel marks (اِعراب)</legend>
-          <label class="radio"><input type="radio" name="vowels" value="auto" ${(st.vowels ?? 'auto') === 'auto' ? 'checked' : ''}> Automatic <small>(shown in early lessons, then faded out, as in school books)</small></label>
-          <label class="radio"><input type="radio" name="vowels" value="on" ${st.vowels === 'on' ? 'checked' : ''}> Always <small>(سَبَد)</small></label>
-          <label class="radio"><input type="radio" name="vowels" value="off" ${st.vowels === 'off' ? 'checked' : ''}> Never <small>(سبد)</small></label>
+          <label class="radio"><input type="radio" name="vowels" value="auto" ${(st.vowels ?? 'auto') === 'auto' ? 'checked' : ''}><span>Automatic <small>(shown in early lessons, then faded out, as in school books)</small></span></label>
+          <label class="radio"><input type="radio" name="vowels" value="on" ${st.vowels === 'on' ? 'checked' : ''}><span>Always <small>(سَبَد)</small></span></label>
+          <label class="radio"><input type="radio" name="vowels" value="off" ${st.vowels === 'off' ? 'checked' : ''}><span>Never <small>(سبد)</small></span></label>
         </fieldset>
         <fieldset><legend>On-screen keyboard</legend>
-          <label class="radio"><input type="radio" name="keyboard" value="alpha" ${st.keyboard === 'alpha' ? 'checked' : ''}> Alphabet order <small>(only letters you know)</small></label>
-          <label class="radio"><input type="radio" name="keyboard" value="isiri" ${st.keyboard === 'isiri' ? 'checked' : ''}> Standard Persian layout <small>(ISIRI 2901, like a real keyboard)</small></label>
+          <label class="radio"><input type="radio" name="keyboard" value="alpha" ${st.keyboard === 'alpha' ? 'checked' : ''}><span>Alphabet order <small>(only letters you know)</small></span></label>
+          <label class="radio"><input type="radio" name="keyboard" value="isiri" ${st.keyboard === 'isiri' ? 'checked' : ''}><span>Standard Persian layout <small>(ISIRI 2901, like a real keyboard)</small></span></label>
         </fieldset>
         <fieldset><legend>Progress</legend>
           <label>Letters unlocked
