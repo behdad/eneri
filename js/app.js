@@ -10,6 +10,7 @@ import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
 import { renderDots, dotsStatus } from './games/dots.js?v=b822a1310e';
 import { renderWordle, wordleStatus } from './games/wordle.js?v=d13b04e024';
 import { renderGroups, groupsStatus } from './games/groups.js?v=9001ced35b';
+import { renderCards } from './cards.js?v=24c7cb1dba';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];
@@ -36,6 +37,14 @@ function route() {
     case 'dots': return mountGame(p, renderDots);
     case 'vazhe': return mountGame(p, renderWordle);
     case 'groups': return mountGame(p, renderGroups);
+    case 'cards': {
+      if (p.unitsDone === 0) return go('#/');
+      app.innerHTML = `${header(p, { back: '#/' })}<main class="card game-card"></main>`;
+      const root = $('main', app);
+      renderCards(root, p);
+      app._keyHandler = root._keyHandler;
+      return;
+    }
     case 'settings': return renderSettings(p);
     default: return renderHome(p);
   }
@@ -136,7 +145,7 @@ function renderHome(p) {
         <div class="section-head">
           <h2>Learn</h2>
           <div class="row">
-            ${p.unitsDone > 0 ? '<a class="btn" href="#/practice">Practice</a>' : ''}
+            ${p.unitsDone > 0 ? '<a class="btn" href="#/practice">Practice</a><a class="btn" href="#/cards">Flashcards</a>' : ''}
             <a class="btn" href="#/letters">Letters</a>
           </div>
         </div>

@@ -140,6 +140,15 @@ A wrong answer is queued again once, at the end of the lesson. Each answer
 updates a per-word **strength** (0–5, which decays over days).
 **Practice** builds a mixed lesson from the weakest known words.
 
+**Flashcards** (`js/cards.js`) are a self-graded deck of 20 cards, the
+weakest first:
+- decks: words or letters;
+- directions: Persian first or picture first (for words), letter first or
+  sound first (for letters);
+- "Again" puts the card back a few places, and "Got it" retires it;
+- both update the word's strength;
+- keys: Space flips, 1 is Again, 2 is Got it.
+
 Picture exercises only use words that have an emoji. Each emoji belongs
 to exactly one word (`npm test` checks this), so a picture always has one
 right answer.

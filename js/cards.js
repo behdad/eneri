@@ -1,0 +1,137 @@
+// Flashcards: flip through known words (or letters), weakest first.
+// Self-graded: "Again" puts the card back a few places, "Got it" retires it
+// for this session.  Both update the word's strength.
+
+import { UNITS, LETTERS } from './data/letters.js?v=f2bef00d23';
+import { wordsUpTo } from './content.js?v=3efee6c897';
+import { forms, wordHTML } from './persian.js?v=67a3b34262';
+import { esc, shuffle, $, $$ } from './util.js?v=e9388ef1a7';
+import * as store from './store.js?v=8b1f7137d6';
+
+const SESSION = 20;
+
+function deckFor(p, kind) {
+  if (kind === 'letters') {
+    return UNITS.slice(0, Math.max(1, p.unitsDone)).flatMap(u => u.letters)
+      .map(l => ({ kind: 'letter', id: 'letter:' + l, l }));
+  }
+  const pool = wordsUpTo(Math.max(0, p.unitsDone - 1));
+  return pool
+    .map(w => ({ kind: 'word', id: w.fa, w, s: store.strength(p, w.fa) + Math.random() * 1.5 }))
+    .sort((a, b) => a.s - b.s);
+}
+
+export function renderCards(root, p) {
+  const st = p.settings;
+  let kind = 'words', reverse = false;
+  let queue = [], flipped = false, seen = 0, got = 0;
+
+  function start() {
+    const deck = deckFor(p, kind);
+    queue = (kind === 'letters' ? shuffle(deck) : deck).slice(0, SESSION);
+    if (reverse && kind === 'words') queue = queue.filter(c => c.w.emoji || st.english);
+    seen = 0; got = 0; flipped = false;
+    render();
+  }
+
+  function front(c) {
+    if (c.kind === 'letter') {
+      if (reverse) return `<div class="card-hint">Which letter says…</div><div class="pg huge">${esc(LETTERS[c.l].sound)}</div><div class="hint">${esc(LETTERS[c.l].pg)}</div>`;
+      return `<div class="fa huge" lang="fa">${esc(c.l)}</div>`;
+    }
+    const w = c.w;
+    if (reverse) {
+      return `${w.emoji ? `<div class="emoji huge">${w.emoji}</div>` : ''}${st.english || !w.emoji ? `<div class="en big">${esc(w.en)}</div>` : ''}`;
+    }
+    return `<div class="fa huge" lang="fa">${esc(w.fa)}</div>`;
+  }
+
+  function back(c) {
+    if (c.kind === 'letter') {
+      const info = LETTERS[c.l];
+      const f = forms(c.l);
+      return `
+        <div class="fa big" lang="fa">${esc(c.l)} <span class="small-name">${esc(info.name)}</span></div>
+        <div class="pg">${esc(info.pg)} · says <b>${esc(info.sound)}</b></div>
+        <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(f[x])}</span><small>${x}</small></div>`).join('')}</div>`;
+    }
+    const w = c.w;
+    return `
+      <div class="fa big" lang="fa">${wordHTML(w.letters)}</div>
+      ${w.emoji ? `<div class="emoji big">${w.emoji}</div>` : ''}
+      ${st.english || reverse ? `<div class="en">${esc(w.en)}</div>` : ''}
+      ${st.pinglish ? `<div class="pg">${esc(w.pg)}</div>` : ''}`;
+  }
+
+  function render() {
+    const c = queue[0];
+    root.innerHTML = `
+      <h1 class="title">Flashcards <span class="fa" lang="fa">کارت‌ها</span></h1>
+      <div class="row center card-opts">
+        <div class="seg" role="group" aria-label="Deck">
+          <button class="segb ${kind === 'words' ? 'on' : ''}" data-kind="words">Words</button>
+          <button class="segb ${kind === 'letters' ? 'on' : ''}" data-kind="letters">Letters</button>
+        </div>
+        <div class="seg" role="group" aria-label="Direction">
+          <button class="segb ${!reverse ? 'on' : ''}" data-rev="0">${kind === 'words' ? 'Persian first' : 'Letter first'}</button>
+          <button class="segb ${reverse ? 'on' : ''}" data-rev="1">${kind === 'words' ? 'Picture first' : 'Sound first'}</button>
+        </div>
+      </div>
+      ${c ? `
+        <div class="flash ${flipped ? 'flipped' : ''}" tabindex="0" role="button" aria-label="Flip card">
+          <div class="flash-inner">
+            <div class="flash-face flash-front">${front(c)}</div>
+            <div class="flash-face flash-back">${back(c)}</div>
+          </div>
+        </div>
+        <p class="hint">${flipped ? 'Did you know it? ' : 'Think of the answer, then tap the card to flip it. '}<span class="count">${got} learned · ${queue.length} to go</span></p>
+        <div class="row center grade" ${flipped ? '' : 'hidden'}>
+          <button class="btn again">↺ Again</button>
+          <button class="btn primary good">✓ Got it</button>
+        </div>`
+      : `<div class="done-screen">
+          <img class="mascot bounce" src="icons/cat.svg?v=2e337168e5" alt="" width="120" height="120">
+          <p class="lead">Deck done: ${got} of ${seen} on the first try.</p>
+          <div class="row center"><button class="btn primary again-deck">Another round</button><a class="btn" href="#/">Home</a></div>
+        </div>`}`;
+    $$('.segb[data-kind]', root).forEach(b => b.onclick = () => { kind = b.dataset.kind; start(); });
+    $$('.segb[data-rev]', root).forEach(b => b.onclick = () => { reverse = b.dataset.rev === '1'; start(); });
+    $('.again-deck', root)?.addEventListener('click', start);
+    const card = $('.flash', root);
+    if (!card) return;
+    card.onclick = flip;
+    $('.again', root).onclick = () => grade(false);
+    $('.good', root).onclick = () => grade(true);
+  }
+
+  // Flip in place so the 3D turn animates.
+  function flip() {
+    flipped = !flipped;
+    $('.flash', root)?.classList.toggle('flipped', flipped);
+    const g = $('.grade', root);
+    if (g) g.hidden = !flipped;
+    const h = $('.hint', root);
+    if (h) h.firstChild.textContent = flipped ? 'Did you know it? ' : 'Think of the answer, then tap the card to flip it. ';
+  }
+
+  function grade(ok) {
+    const c = queue.shift();
+    if (!c.tried) seen++;
+    if (c.kind === 'word') store.update(q => store.recordAnswer(q, c.w.fa, ok));
+    if (ok) { if (!c.tried) got++; }
+    else { c.tried = true; queue.splice(Math.min(3, queue.length), 0, c); }
+    flipped = false;
+    if (!queue.length) store.update(q => { q.xp += 5; store.markActive(q); });
+    render();
+  }
+
+  // Keyboard: space/enter flips, 1 = again, 2 = got it.
+  root._keyHandler = e => {
+    if (!queue.length) return;
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); }
+    else if (flipped && (e.key === '1' || e.key === 'ArrowLeft')) grade(false);
+    else if (flipped && (e.key === '2' || e.key === 'ArrowRight')) grade(true);
+  };
+
+  start();
+}
