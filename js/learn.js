@@ -110,13 +110,26 @@ export function buildLesson(profile, unit) {
 
   const sent = sentenceFor(unit, st, pool);
   if (sent) ex.push(sent);
+  const rd = readExercise(unit, pool);
+  if (rd) ex.push(rd);
 
   // Writing: trace the new letter, then (later) a short word with it.
   ex.push({ type: 'trace', text: pick(newL.filter(l => LETTERS[l].join !== 'U')) ?? newL[0], guide: true });
   const shortW = pick(focusOrPool.filter(w => w.letters.length >= 2 && w.letters.length <= 4));
   if (shortW) ex.push({ type: 'trace', text: shortW.fa, word: shortW.fa, guide: true });
 
-  return [ex[0], ...shuffle(ex.slice(1))];
+  return [ex[0], ...capVariety(shuffle(ex.slice(1)), LESSON_LENGTH)];
+}
+
+const LESSON_LENGTH = 12;
+
+// Keep at most n exercises: one of each type first, then the rest in order.
+function capVariety(list, n) {
+  if (list.length <= n) return list;
+  const seen = new Set(), firsts = [], rest = [];
+  for (const e of list) (seen.has(e.type) ? rest : firsts).push(e), seen.add(e.type);
+  const keep = new Set([...firsts, ...rest].slice(0, n));
+  return list.filter(e => keep.has(e));
 }
 
 export function buildPractice(profile) {
@@ -157,6 +170,8 @@ export function buildPractice(profile) {
       if (ws.length >= 3) ex.push({ type, words: ws.map(x => x.fa) });
     }
   }
+  const rd = readExercise(unit, pool, true);
+  if (rd) ex.push(rd);
   const tw = pick(pool.filter(w => w.letters.length >= 2 && w.letters.length <= 4));
   if (tw) ex.push({ type: 'trace', text: tw.fa, word: tw.fa, guide: true });
   return shuffle(ex);
@@ -176,6 +191,18 @@ function formExercise(letter, known) {
 function buildExercise(w, known) {
   const extras = shuffle([...known].filter(l => !w.letters.includes(l))).slice(0, w.letters.length > 4 ? 1 : 2);
   return { type: 'build', word: w.fa, tiles: shuffle([...w.letters, ...extras]) };
+}
+
+// Read a whole sentence and pick the matching picture (the picture of its
+// key word).  Works without English, so it suits both learners.
+function readExercise(unit, pool, any = false) {
+  const cands = SENTENCE_LIST.filter(s => s.unit <= unit && (any || s.unit >= unit - 3) && WORD_BY_FA[s.blank]?.emoji);
+  const s = pick(cands);
+  if (!s) return null;
+  const w = WORD_BY_FA[s.blank];
+  const d = distractors(w, pool.filter(x => x.emoji && !s.fa.includes(x.fa)), 3);
+  if (d.length < 2) return null;
+  return { type: 'read', sentence: s.fa, en: s.en, word: w.fa, choices: shuffle([w, ...d].map(x => x.fa)) };
 }
 
 function sentenceFor(unit, st, pool, any = false) {
@@ -239,7 +266,8 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     progress();
     fb.hidden = false;
     fb.classList.add(ok ? 'good' : 'bad');
-    const extra = w ? `<div class="fb-word">${fa(w.fa)} ${w.emoji ?? ''} ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''} ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>` : '';
+    const sentenceLine = (e.type === 'read' || e.type === 'blank') && st.english ? `<div class="fb-sentence">${esc(e.en)}</div>` : '';
+    const extra = sentenceLine + (w ? `<div class="fb-word">${fa(w.fa)} ${w.emoji ?? ''} ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''} ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>` : '');
     fb.innerHTML = `
       <div class="fb-text">
         <strong>${ok ? pick(['Nice!', 'Great!', 'آفرین!', 'Correct!', 'عالی!']) : 'Not quite'}</strong>
@@ -317,6 +345,14 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       case 'build': return renderBuild(e, w);
       case 'trace': return renderTrace(e, w);
       case 'pairs': return renderPairs(e);
+      case 'read': {
+        stage.innerHTML = `
+          <h2 class="q">Read the sentence. Which picture shows it?</h2>
+          <div class="sentence">${fa(e.sentence)}</div>
+          <div class="choices pics">${choiceButtons(e.choices, c => `<span class="emoji">${WORD_BY_FA[c].emoji}</span>`)}</div>`;
+        wireChoices(e, e.choices, c => c === e.word, WORD_BY_FA[e.word].emoji);
+        return;
+      }
       case 'blank': {
         const shown = e.sentence.replace(e.word, '＿＿＿');
         stage.innerHTML = `

@@ -702,3 +702,5 @@ section:first-child h2 { margin-top: 0; }
 .sw-word .fa { font-size: 1.35rem; }
 .sw-word small { direction: ltr; unicode-bidi: isolate; color: #555; }
 .mistakes { margin: .4rem 0 .8rem; color: var(--muted); letter-spacing: .1em; }
+
+.fb-sentence { font-style: italic; }

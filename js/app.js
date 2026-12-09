@@ -5,10 +5,10 @@ import { UNITS, LETTERS } from './data/letters.js?v=0955e218b3';
 import { WORD_LIST, knownLetters, wordsUpTo } from './content.js?v=9bbb451179';
 import { wordHTML, forms } from './persian.js?v=82ac33be52';
 import { mountTrace } from './trace.js?v=556e08ffb3';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=34f11e9633';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=ed9f73dfea';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=98bd22c940';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=f0129764a8';
+import { renderDots, dotsStatus } from './games/dots.js?v=3fe6908bfa';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=ef1a934f66';
 import { renderGroups, groupsStatus } from './games/groups.js?v=c4586a3a71';
 
 const app = document.getElementById('app');
@@ -344,6 +344,6 @@ function renderSettings(p) {
 // ---- Boot ----------------------------------------------------------------------------------
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/^(localhost|127\.)/.test(location.hostname)) {
-  navigator.serviceWorker.register('sw.js?v=b5caa0f409').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=c7e6ed4d7c').catch(() => {});
 }
 route();
