@@ -70,6 +70,39 @@ function route() {
 
 window.addEventListener('hashchange', route);
 
+// Player menu: tap your avatar to switch player, add one, or open Settings.
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.player-menu-btn');
+  const open = $('.player-menu');
+  if (open && !e.target.closest('.player-menu')) {
+    open.remove();
+    $('.player-menu-btn')?.setAttribute('aria-expanded', 'false');
+    if (!btn) return;
+    return;
+  }
+  if (!btn) return;
+  const cur = store.current();
+  const menu = document.createElement('div');
+  menu.className = 'player-menu';
+  menu.setAttribute('role', 'menu');
+  menu.innerHTML = `
+    ${store.profiles().map(q => `<button role="menuitem" class="pm-item ${q.id === cur?.id ? 'on' : ''}" data-id="${q.id}"><span class="pm-avatar">${q.avatar}</span><span>${esc(q.name)}</span>${q.id === cur?.id ? '<span class="pm-check">✓</span>' : ''}</button>`).join('')}
+    <a role="menuitem" class="pm-item" href="#/new"><span class="pm-avatar">＋</span><span>New player</span></a>
+    <hr>
+    <a role="menuitem" class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>Settings</span></a>`;
+  btn.after(menu);
+  btn.setAttribute('aria-expanded', 'true');
+  menu.querySelectorAll('.pm-item[data-id]').forEach(it => it.onclick = () => {
+    store.select(it.dataset.id);
+    menu.remove();
+    go('#/');
+  });
+  menu.querySelectorAll('a.pm-item').forEach(a => a.addEventListener('click', () => menu.remove()));
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') $('.player-menu')?.remove();
+});
+
 // Theme: Automatic (follows the device), Light or Dark.
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(p) {
@@ -203,7 +236,7 @@ function header(p, { back } = {}) {
       ${p ? `<div class="stats">
         <a class="stat" href="#/progress" title="Day streak">🔥 ${streak}</a>
         <a class="stat" href="#/progress" title="Experience">✨ ${p.xp}</a>
-        <a class="avatar" href="#/settings" aria-label="Settings for ${esc(p.name)}">${p.avatar}</a>
+        <button class="avatar player-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(p.name)}: switch player or settings">${p.avatar}</button>
       </div>` : '<div class="stats"></div>'}
       <a class="brand-fa" href="#/" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg?v=0cbecd7a20" alt="">اِنِری</a>
     </header>`;
@@ -256,6 +289,36 @@ function boardHTML(ps) {
   </section>`;
 }
 
+// The first emoji (grapheme) of a string, or '' if it isn't one.
+function firstEmoji(text) {
+  const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text.trim())].map(x => x.segment) : [...text.trim()];
+  const g = seg[0] ?? '';
+  return /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(g) ? g : '';
+}
+
+function avatarPickerHTML(current) {
+  const custom = AVATARS.includes(current) ? '' : current;
+  return `<div class="avatars">${AVATARS.map(a => `<button type="button" class="avatar-pick ${a === current ? 'on' : ''}" data-a="${a}">${a}</button>`).join('')}</div>
+    <label class="custom-avatar">Or any emoji: <input name="customAvatar" maxlength="16" placeholder="🐞" value="${esc(custom)}" inputmode="text" autocomplete="off"></label>`;
+}
+
+// Wire a picker inside root; onPick(emoji) is called with the chosen one.
+function wireAvatarPicker(root, onPick) {
+  $$('.avatar-pick', root).forEach(b => b.onclick = () => {
+    $$('.avatar-pick', root).forEach(x => x.classList.toggle('on', x === b));
+    const input = $('input[name=customAvatar]', root);
+    if (input) input.value = '';
+    onPick(b.dataset.a);
+  });
+  const input = $('input[name=customAvatar]', root);
+  if (input) input.oninput = () => {
+    const e = firstEmoji(input.value);
+    if (!e) return;
+    $$('.avatar-pick', root).forEach(x => x.classList.remove('on'));
+    onPick(e);
+  };
+}
+
 function renderNewProfile() {
   let avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
   app._keyHandler = null;
@@ -266,7 +329,7 @@ function renderNewProfile() {
       <form class="form" autocomplete="off">
         <label>Name <input name="name" required maxlength="24" placeholder="Name"></label>
         <fieldset><legend>Pick an avatar</legend>
-          <div class="avatars">${AVATARS.map(a => `<button type="button" class="avatar-pick ${a === avatar ? 'on' : ''}" data-a="${a}">${a}</button>`).join('')}</div>
+          ${avatarPickerHTML(avatar)}
         </fieldset>
         <fieldset><legend>Do you already speak Persian?</legend>
           <label class="radio"><input type="radio" name="speaks" value="1"><span>Yes, I just can’t read it yet <small>(pictures first; English and Pinglish start hidden)</small></span></label>
@@ -283,10 +346,7 @@ function renderNewProfile() {
         <button class="btn primary" type="submit">Start learning</button>
       </form>
     </main>`;
-  $$('.avatar-pick', app).forEach(b => b.onclick = () => {
-    avatar = b.dataset.a;
-    $$('.avatar-pick', app).forEach(x => x.classList.toggle('on', x === b));
-  });
+  wireAvatarPicker(app, a => { avatar = a; });
   $('form', app).onsubmit = e => {
     e.preventDefault();
     const f = new FormData(e.target);
@@ -542,6 +602,12 @@ function renderSettings(p) {
     ${header(p, { back: '#/' })}
     <main class="card narrow">
       <h1 class="title">${p.avatar} ${esc(p.name)}</h1>
+      <form class="form player-form" autocomplete="off">
+        <fieldset><legend>Player</legend>
+          <label>Name <input name="pname" maxlength="24" value="${esc(p.name)}"></label>
+          ${avatarPickerHTML(p.avatar)}
+        </fieldset>
+      </form>
       <form class="form settings">
         <h2 class="form-head">Learning</h2>
         <fieldset><legend>Show with each word</legend>
@@ -593,6 +659,17 @@ function renderSettings(p) {
         <button class="btn danger" id="delete">Delete ${esc(p.name)}</button>
       </div>
     </main>`;
+  const pform = $('form.player-form', app);
+  const refreshTitle = () => { const q = store.current(); $('main h1.title', app).textContent = `${q.avatar} ${q.name}`; $('.top .avatar', app) && ($('.top .avatar', app).textContent = q.avatar); };
+  $('input[name=pname]', pform).onchange = e => {
+    const name = e.target.value.trim();
+    if (!name) { e.target.value = store.current().name; return; }
+    store.update(q => { q.name = name; });
+    refreshTitle();
+    toast('Saved');
+  };
+  wireAvatarPicker(pform, a => { store.update(q => { q.avatar = a; }); refreshTitle(); });
+  pform.onsubmit = e => e.preventDefault();
   const form = $('form.settings', app);
   form.onchange = () => {
     const f = new FormData(form);
