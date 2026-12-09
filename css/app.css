@@ -399,7 +399,8 @@ body.style-vazir .fa { line-height: 1.7; }
 
 /* Letters inside words */
 .l.hl { color: var(--accent); }
-.l.miss { color: var(--bad); animation: shake .35s; display: inline-block; }
+.l.miss { color: var(--bad); }
+.l.shake { animation: shake .35s; display: inline-block; }
 /* Find the letter: every letter of the word gets a marker underneath, so the
    word reads as something to tap rather than a caption, and a tap area wider
    than its glyph (a lone ا is a hairline).  Found letters turn green (red
@@ -423,7 +424,7 @@ body.style-vazir .fa { line-height: 1.7; }
 }
 .find .l.hl { color: var(--good); }
 .find .l.hl::after { background: var(--good); width: .22em; height: .07em; margin-left: -.11em; border-radius: 4px; }
-.find .l.miss::after { background: var(--bad); }
+.find .l.miss::after { background: var(--bad); width: .22em; height: .07em; margin-left: -.11em; border-radius: 4px; }
 .find-count { display: flex; align-items: center; justify-content: center; gap: .6rem; margin: -.4rem 0 .4rem; color: var(--muted); font-weight: 700; }
 .find-pips { display: inline-flex; gap: .3rem; }
 .find-pips i { width: .8rem; height: .8rem; border-radius: 50%; border: 2px solid var(--accent-border); }

@@ -695,8 +695,10 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
           if (found.size === targets.length) answer(e, !wrong, null);
         } else {
           wrong = true;
-          span.classList.add('miss');
-          setTimeout(() => span.classList.remove('miss'), 500);
+          // The wrong letter stays red, so "Not quite" at the end can be
+          // traced back to it; only the shake is momentary.
+          span.classList.add('miss', 'shake');
+          setTimeout(() => span.classList.remove('shake'), 500);
         }
       };
       span.onclick = tap;
