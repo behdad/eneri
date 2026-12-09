@@ -5,10 +5,10 @@ import { UNITS, LETTERS } from './data/letters.js?v=0955e218b3';
 import { WORD_LIST, knownLetters, wordsUpTo } from './content.js?v=9bbb451179';
 import { wordHTML, forms } from './persian.js?v=82ac33be52';
 import { mountTrace } from './trace.js?v=556e08ffb3';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=2118bc1a87';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=34f11e9633';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=ac09c80d67';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=d06a6f047b';
+import { renderDots, dotsStatus } from './games/dots.js?v=98bd22c940';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=f0129764a8';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];
@@ -240,7 +240,7 @@ function letterDetail(p, l, known) {
         </div>
       </div>
       ${whereHTML(info)}
-      <div class="intro-forms">
+      <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>
         ${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(f[x])}</span><small>${x}</small></div>`).join('')}
       </div>
       ${known.has(l) ? `<div class="examples">${ex.map(w => `<div class="example">

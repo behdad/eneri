@@ -346,7 +346,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
             <div class="intro-name">${fa(info.name)} <span class="pg">${esc(info.pg)}</span></div>
             <div class="intro-sound">says <b>${esc(info.sound)}</b></div>
             ${whereHTML(info)}
-            <div class="intro-forms">
+            <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>
               ${['final', 'medial', 'initial', 'isolated'].filter(p => f[p]).map(p => `<div><span class="fa form">${esc(f[p])}</span><small>${p}</small></div>`).join('')}
             </div>
           </div>`;
