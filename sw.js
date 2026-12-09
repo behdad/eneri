@@ -1,5 +1,5 @@
 // Offline support: serve app files from cache, refresh them in the background.
-const CACHE = 'eneri-v1';
+const CACHE = 'eneri-v2';
 const CORE = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon.svg',
   'js/app.js', 'js/learn.js', 'js/content.js', 'js/persian.js', 'js/store.js',
