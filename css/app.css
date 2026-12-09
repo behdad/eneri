@@ -1006,7 +1006,7 @@ html.dark {
     --sound-bg: #1e2a3b;
     --bad: #ef7676;
     --bad-bg: #3b2224;
-    --absent: #5d5355;
+    --absent: #7d7072;
     --toast-bg: #eee5e5;
     --toast-ink: #1b1617;
     --gold-bg: #3a3220;
@@ -1098,3 +1098,8 @@ button, a, .choice, .tile, .k, .gtile, .pair, .l[role=button], .dslot, .avatar-p
 .mascot.happy { animation: cat-happy .9s cubic-bezier(.2, 1.4, .4, 1); }
 @keyframes cat-happy { 0% { transform: none; } 30% { transform: translateY(-26px) rotate(-6deg) scale(1.06); } 60% { transform: translateY(0) rotate(3deg); } 100% { transform: none; } }
 .profile .pstreak { margin-top: -.25rem; color: var(--accent-dark); font-weight: 700; }
+
+/* Long lesson intros: keep Start reachable on phones. */
+@media (max-width: 520px) {
+  .stage > .btn.start { position: sticky; bottom: max(.8rem, env(safe-area-inset-bottom)); z-index: 2; box-shadow: 0 6px 18px rgb(200 78 78 / 35%); }
+}
