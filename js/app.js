@@ -52,13 +52,13 @@ function header(p, { back } = {}) {
   const streak = p ? store.liveStreak(p) : 0;
   return `
     <header class="top">
-      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back">←</a>` : `<a class="brand" href="#/"><img class="brand-cat" src="icons/cat.svg" alt="">Eneri</a>`}
+      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back">←</a>` : `<a class="brand" href="#/"><img class="brand-cat" src="icons/cat.svg?v=2e337168e5" alt="">Eneri</a>`}
       ${p ? `<div class="stats">
         <span class="stat" title="Day streak">🔥 ${streak}</span>
         <span class="stat" title="Experience">✨ ${p.xp}</span>
         <a class="avatar" href="#/settings" aria-label="Settings for ${esc(p.name)}">${p.avatar}</a>
       </div>` : '<div class="stats"></div>'}
-      <a class="brand-fa" href="#/" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg" alt="">اِنِری</a>
+      <a class="brand-fa" href="#/" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg?v=2e337168e5" alt="">اِنِری</a>
     </header>`;
 }
 
@@ -70,7 +70,7 @@ function renderProfiles() {
   app.innerHTML = `
     ${header(null)}
     <main class="card center">
-      <img class="mascot" src="icons/cat.svg" alt="A mischievous black cat batting a red dot" width="160" height="160">
+      <img class="mascot" src="icons/cat.svg?v=2e337168e5" alt="A mischievous black cat batting a red dot" width="160" height="160">
       <h1 class="title">Who’s playing?</h1>
       <p class="lead">Learn to read and write Persian, one letter at a time.<br><span class="fa" lang="fa">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
       <div class="profile-list">
@@ -183,7 +183,7 @@ function renderLesson(p, unit) {
       }
       root.innerHTML = `
         <div class="done-screen">
-          <img class="mascot bounce" src="icons/cat.svg" alt="" width="140" height="140">
+          <img class="mascot bounce" src="icons/cat.svg?v=2e337168e5" alt="" width="140" height="140">
           <h1 class="title">${unit === 'practice' ? 'Practice done!' : 'Lesson complete!'}</h1>
           ${unlocked ? `<p class="lead">You learned ${unlocked.map(l => fa(l, 'big-inline')).join(' ')}</p>` : ''}
           <p class="stats-line"><span>✨ +${xp} XP</span><span>✅ ${correct}</span><span>🔁 ${mistakes}</span><span>🔥 ${store.liveStreak(store.current())}</span></p>
@@ -344,6 +344,6 @@ function renderSettings(p) {
 // ---- Boot ----------------------------------------------------------------------------------
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/^(localhost|127\.)/.test(location.hostname)) {
-  navigator.serviceWorker.register('sw.js?v=18d061367b').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=b5caa0f409').catch(() => {});
 }
 route();

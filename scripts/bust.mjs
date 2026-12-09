@@ -27,8 +27,11 @@ function versionOf(file) {
     const v = versionOf(target);
     return `${pre}${spec}?v=${v}${post}`;
   });
-  if (out !== text) writeFileSync(file, out);
-  const v = hash(out);
+  // Page-relative asset paths inside JS strings (e.g. src="icons/cat.svg").
+  const out2 = out.replace(/(["'])((?:icons|css)\/[^"'?]+\.(?:svg|png|css))(?:\?v=[0-9a-f]+)?\1/g,
+    (m, q, path) => `${q}${path}?v=${hash(readFileSync(join(ROOT, path)))}${q}`);
+  if (out2 !== text) writeFileSync(file, out2);
+  const v = hash(out2);
   memo.set(file, v);
   return v;
 }
