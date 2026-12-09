@@ -4,11 +4,17 @@
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=85e00fa87c';
 import { SOUND_GROUPS } from '../data/letters.js?v=029b3437cf';
 import { wordHTML } from '../persian.js?v=03776c05a0';
-import { promptHTML } from '../learn.js?v=5e03608a51';
+import { promptHTML } from '../learn.js?v=fc507880bc';
 import { mountKeyboard } from '../keyboard.js?v=65460bbff9';
 import { esc, rng, pick, $, shareText, toast } from '../util.js?v=e9388ef1a7';
 import * as store from '../store.js?v=54ce783302';
 import { celebrate as flair } from '../flair.js?v=7b3835b30b';
+
+// Show the how-to box until the player has finished this game once.
+function firstTime(p, key) {
+  return !Object.values(p.daily ?? {}).some(d => d?.[key]?.done);
+}
+
 
 const TRIES = 6;
 
@@ -77,7 +83,7 @@ export function renderWordle(root, p) {
 
   root.innerHTML = `
     <h1 class="title">Word <span class="fa" lang="fa">واژه</span></h1>
-    <details class="howto" ${state.guesses.length ? '' : 'open'}>
+    <details class="howto" ${firstTime(p, 'vazhe') ? 'open' : ''}>
       <summary>How to play</summary>
       <ol>
         <li>Guess today’s <b>${len}-letter</b> Persian word in ${TRIES} tries.</li>

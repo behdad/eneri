@@ -5,11 +5,11 @@ import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=85e00fa87c';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=84807ece19';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML } from './learn.js?v=5e03608a51';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML } from './learn.js?v=fc507880bc';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=71859f7318';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=f470b63960';
-import { renderGroups, groupsStatus } from './games/groups.js?v=bbac6f4079';
+import { renderDots, dotsStatus } from './games/dots.js?v=e7a1f6bd1b';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=06c5bf7527';
+import { renderGroups, groupsStatus } from './games/groups.js?v=6a3bb039ff';
 import { renderCards } from './cards.js?v=f6b9a56a4e';
 import { renderRead } from './read.js?v=2e546e0762';
 import { renderStats } from './stats.js?v=012893eaa7';
@@ -69,7 +69,17 @@ function route() {
   }
 }
 
-window.addEventListener('hashchange', route);
+// Leaving a lesson half-way (Android back button/gesture) asks first.
+let currentHash = location.hash;
+window.addEventListener('hashchange', () => {
+  const lesson = $('.lesson-card', app);
+  if (lesson?._inProgress?.() && !confirm('Leave this lesson? Your answers so far won’t count.')) {
+    history.pushState(null, '', currentHash);
+    return;
+  }
+  currentHash = location.hash;
+  route();
+});
 
 // Player menu: tap your avatar to switch player, add one, or open Settings.
 document.addEventListener('click', e => {
@@ -496,7 +506,7 @@ function renderLesson(p, unit) {
   app.innerHTML = `<main class="card lesson-card"></main>`;
   const root = $('main', app);
   runLesson(root, p, exercises, {
-    onQuit: () => go('#/'),
+    onQuit: () => { root._inProgress = null; go('#/'); },
     onDone: ({ correct, mistakes, xp, words = [], missed = [], vowels }) => {
       let unlocked = null;
       let stars = 0;

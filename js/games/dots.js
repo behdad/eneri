@@ -2,10 +2,16 @@
 
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=85e00fa87c';
 import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=03776c05a0';
-import { promptHTML } from '../learn.js?v=5e03608a51';
+import { promptHTML } from '../learn.js?v=fc507880bc';
 import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js?v=e9388ef1a7';
 import * as store from '../store.js?v=54ce783302';
 import { celebrate as flair } from '../flair.js?v=7b3835b30b';
+
+// Show the how-to box until the player has finished this game once.
+function firstTime(p, key) {
+  return !Object.values(p.daily ?? {}).some(d => d?.[key]?.done);
+}
+
 
 const COUNT = 5;
 
@@ -67,7 +73,7 @@ export function renderDots(root, p) {
     selected = slots.findIndex(Boolean);
     root.innerHTML = `
       <h1 class="title">Dots <span class="fa" lang="fa">نقطه</span></h1>
-      <details class="howto" ${state.tries.length ? '' : 'open'}>
+      <details class="howto" ${firstTime(p, 'dots') ? 'open' : ''}>
         <summary>How to play</summary>
         <ol>
           <li>Each word has lost its dots. The picture tells you which word it is.</li>

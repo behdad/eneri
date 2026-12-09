@@ -1078,3 +1078,14 @@ button, a, .choice, .tile, .k, .gtile, .pair, .l[role=button], .dslot, .avatar-p
   #app { padding-left: max(.6rem, env(safe-area-inset-left)); padding-right: max(.6rem, env(safe-area-inset-right)); padding-top: max(.6rem, env(safe-area-inset-top)); }
 }
 .feedback { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+
+/* Word game fits one phone screen: compact legend and cells. */
+@media (max-width: 520px) {
+  .legend { gap: .2rem .7rem; font-size: .75rem; margin-bottom: .6rem; }
+  .board { gap: .3rem; margin-bottom: .5rem; }
+  .cell { width: clamp(2.5rem, 12vw, 3rem); height: clamp(2.5rem, 12vw, 3rem); }
+  .hint-area { min-height: 2.4rem; margin-bottom: .2rem; }
+  .game-card h1.title { margin-bottom: .3rem; }
+  .howto { margin-bottom: .5rem; padding: .4rem .9rem; }
+  .keyboard { margin-top: .5rem; }
+}

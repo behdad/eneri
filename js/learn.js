@@ -401,7 +401,12 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     </div>`;
   const stage = $('.stage', root);
   const fb = $('.feedback', root);
-  $('.quit', root).onclick = onQuit;
+  $('.quit', root).onclick = () => {
+    if (done > 0 && queue.length && !confirm('Leave this lesson? Your answers so far won’t count.')) return;
+    onQuit();
+  };
+  // For the Android back button: is there unfinished work to lose?
+  root._inProgress = () => done > 0 && queue.length > 0 && !$('.done-screen', root);
 
   function progress() {
     $('.fill', root).style.width = `${Math.round(100 * done / Math.max(1, total))}%`;

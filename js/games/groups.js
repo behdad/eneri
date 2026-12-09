@@ -8,6 +8,12 @@ import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js?v=e9388ef
 import * as store from '../store.js?v=54ce783302';
 import { celebrate as flair } from '../flair.js?v=7b3835b30b';
 
+// Show the how-to box until the player has finished this game once.
+function firstTime(p, key) {
+  return !Object.values(p.daily ?? {}).some(d => d?.[key]?.done);
+}
+
+
 const MISTAKES = 4;
 const COLORS = ['yellow', 'green', 'blue', 'purple'];
 const SQUARES = { yellow: '🟨', green: '🟩', blue: '🟦', purple: '🟪' };
@@ -108,7 +114,7 @@ export function renderGroups(root, p) {
     const remaining = order.filter(f => !state.solved.includes(groupOf(f)));
     root.innerHTML = `
       <h1 class="title">Groups <span class="fa" lang="fa">دسته</span></h1>
-      <details class="howto" ${state.guesses.length ? '' : 'open'}>
+      <details class="howto" ${firstTime(p, 'groups') ? 'open' : ''}>
         <summary>How to play</summary>
         <ol>
           <li>These 16 words make <b>4 secret groups</b> of 4.</li>
