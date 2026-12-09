@@ -2,9 +2,10 @@
 
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=0a2e7fd613';
 import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=03776c05a0';
-import { promptHTML } from '../learn.js?v=b966f66107';
+import { promptHTML } from '../learn.js?v=34b1eff5e2';
 import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js?v=e9388ef1a7';
 import * as store from '../store.js?v=7ec8232a25';
+import { celebrate as flair } from '../flair.js?v=80e45a0705';
 
 const COUNT = 5;
 
@@ -147,6 +148,7 @@ export function renderDots(root, p) {
       state.done = true;
       save();
       store.update(q => { store.addXP(q, 10); store.markActive(q); });
+      flair({ text: 'آفرین!', sub: 'Meow! All dots found!' });
     }
     const grid = state.tries.map(emojiFor).join('');
     root.innerHTML = `

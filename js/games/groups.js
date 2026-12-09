@@ -6,6 +6,7 @@ import { LETTERS } from '../data/letters.js?v=029b3437cf';
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=0a2e7fd613';
 import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js?v=e9388ef1a7';
 import * as store from '../store.js?v=7ec8232a25';
+import { celebrate as flair } from '../flair.js?v=80e45a0705';
 
 const MISTAKES = 4;
 const COLORS = ['yellow', 'green', 'blue', 'purple'];
@@ -192,6 +193,7 @@ export function renderGroups(root, p) {
     state.done = true;
     state.won = won;
     store.update(q => { store.addXP(q, won ? 10 + 2 * (MISTAKES - state.mistakes) : 3); store.markActive(q); });
+    if (won) flair({ text: 'آفرین!', sub: 'Meow! All four groups!' });
   }
 
   function finish() {

@@ -4,10 +4,11 @@
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=0a2e7fd613';
 import { SOUND_GROUPS } from '../data/letters.js?v=029b3437cf';
 import { wordHTML } from '../persian.js?v=03776c05a0';
-import { promptHTML } from '../learn.js?v=b966f66107';
+import { promptHTML } from '../learn.js?v=34b1eff5e2';
 import { mountKeyboard } from '../keyboard.js?v=65460bbff9';
 import { esc, rng, pick, $, shareText, toast } from '../util.js?v=e9388ef1a7';
 import * as store from '../store.js?v=7ec8232a25';
+import { celebrate as flair } from '../flair.js?v=80e45a0705';
 
 const TRIES = 6;
 
@@ -153,7 +154,10 @@ export function renderWordle(root, p) {
     save();
     paintBoard();
     kb.setState(keyStates());
-    if (state.done) finish();
+    if (state.done) {
+      finish();
+      if (state.won) flair({ text: 'آفرین!', sub: 'Meow! You found the word!' });
+    }
   }
 
   function finish() {

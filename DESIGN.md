@@ -193,6 +193,16 @@ get different puzzles.
   each belongs to exactly one of the day's groups. You get 4 mistakes, and
   "One away!" when 3 of 4 are right. It unlocks after lesson 8.
 
+**Sound and celebration** (`js/sound.js`, `js/flair.js`):
+- **Sounds:** synthesized with Web Audio, with no audio files:
+  - a ding for right answers and a soft bonk for wrong ones;
+  - a meow (a sawtooth through a sliding formant filter);
+  - a fanfare.
+- **Celebration:** finishing a lesson, Practice or a daily puzzle shows the
+  cat jumping up with an "آفرین!" bubble and a burst of colored dots.
+- **Settings → Sounds** turns all sounds off. (No *speech* audio still
+  holds; these are only effects.)
+
 **Badges** (`js/badges.js`):
 - 16 milestones: lessons, letters, streaks, perfect puzzles, sentences
   read, XP and the daily goal;

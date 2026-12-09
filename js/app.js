@@ -5,17 +5,19 @@ import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=0a2e7fd613';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=bb6e6f815c';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=b966f66107';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=34b1eff5e2';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=147f33d7af';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=c855dabbb3';
-import { renderGroups, groupsStatus } from './games/groups.js?v=ef00be0b64';
+import { renderDots, dotsStatus } from './games/dots.js?v=65143c78a2';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=2d51b21ae2';
+import { renderGroups, groupsStatus } from './games/groups.js?v=e5e3558e2f';
 import { renderCards } from './cards.js?v=b9adb8c371';
 import { renderRead } from './read.js?v=f92408d262';
 import { renderStats } from './stats.js?v=57e4802eda';
 import { renderWords } from './words.js?v=a599ec4c66';
 import * as drive from './drive.js?v=b38d15ae06';
 import { award } from './badges.js?v=a2e06e7ca6';
+import { celebrate as flair } from './flair.js?v=80e45a0705';
+import * as sound from './sound.js?v=69f8a96f5b';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀', '🦕', '🤖'];
@@ -316,7 +318,7 @@ function renderHome(p) {
         <div class="section-head">
           <h2>Learn</h2>
           <div class="row">
-            ${p.unitsDone > 0 ? `<a class="btn" href="#/practice">Practice${reviewCount(p) ? ` <span class="badge">${reviewCount(p)}</span>` : ''}</a>` + '<a class="btn" href="#/cards">Flashcards</a><a class="btn" href="#/read">Read</a><a class="btn" href="#/words">Words</a>' : ''}
+            ${p.unitsDone > 0 ? `<a class="btn" href="#/practice">Practice${reviewCount(p) ? ` <span class="badge">${reviewCount(p)}</span>` : ''}</a>` + '<a class="btn" href="#/cards">Flashcards</a><a class="btn" href="#/read">📚 Stories</a><a class="btn" href="#/words">Words</a>' : ''}
             <a class="btn" href="#/letters">Letters</a>
             <a class="btn" href="#/progress">Progress</a>
           </div>
@@ -411,6 +413,7 @@ function renderLesson(p, unit) {
           </div>`).join('')}</div>` : ''}
         </div>`;
       app._keyHandler = null;
+      flair({ text: 'آفرین!', sub: unit === 'practice' ? 'Meow! Well practised!' : 'Meow! Lesson done!' });
     },
   });
   app._keyHandler = root._keyHandler;
@@ -496,6 +499,7 @@ function renderSettings(p) {
       <form class="form settings">
         <fieldset><legend>Show with each word</legend>
           <label class="check"><input type="checkbox" name="english" ${st.english ? 'checked' : ''}><span>English meaning</span></label>
+          <label class="check"><input type="checkbox" name="sound" ${st.sound !== false ? 'checked' : ''}> <span>Sounds <small>(ding, bonk and meow)</small></span></label>
           <label class="check"><input type="checkbox" name="pinglish" ${st.pinglish ? 'checked' : ''}><span>Pinglish spelling <small>(naan, khaane…)</small></span></label>
         </fieldset>
         <fieldset><legend>Letter style</legend>
@@ -540,6 +544,7 @@ function renderSettings(p) {
     store.update(q => {
       q.settings.english = f.has('english');
       q.settings.pinglish = f.has('pinglish');
+      q.settings.sound = f.has('sound');
       q.settings.keyboard = f.get('keyboard');
       q.settings.vowels = f.get('vowels');
       q.settings.letterStyle = f.get('letterStyle');
@@ -619,6 +624,7 @@ function celebrate(b) {
   el.innerHTML = `<img src="icons/cat.svg?v=0cbecd7a20" alt="" width="64" height="64"><div><small>New badge!</small><b>${b.icon} ${esc(b.name)}</b><span>${esc(b.desc)}</span></div>`;
   document.body.append(el);
   setTimeout(() => el.classList.add('show'), 20);
+  sound.meow({ pitch: 1.15 });
   setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 400); }, 2400);
 }
 

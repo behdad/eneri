@@ -8,6 +8,7 @@ import * as store from './store.js?v=7ec8232a25';
 import { PERSIAN_KEYS } from './keyboard.js?v=65460bbff9';
 import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
 import { mountTrace } from './trace.js?v=bb6e6f815c';
+import * as sound from './sound.js?v=69f8a96f5b';
 
 // ---- What a profile can be shown -------------------------------------------
 
@@ -380,7 +381,9 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     store.update(p => store.recordAnswer(p, e.word, ok));
     if (ok) {
       done++; correct++;
+      sound.ding();
     } else {
+      sound.bonk();
       mistakes++;
       if (!retried.has(e)) { retried.add(e); queue.push(e); } else done++;
     }
