@@ -2,18 +2,18 @@
 
 import * as store from './store.js?v=7ec8232a25';
 import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=0081451e92';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=0a2e7fd613';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=bb6e6f815c';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=b2ffc94ea9';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=b966f66107';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=38afb0eb62';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=f3ebd44967';
-import { renderGroups, groupsStatus } from './games/groups.js?v=69779912f1';
-import { renderCards } from './cards.js?v=63d4b432a9';
-import { renderRead } from './read.js?v=f157abf8ee';
-import { renderStats } from './stats.js?v=c672b649e1';
-import { renderWords } from './words.js?v=1ffe402c1d';
+import { renderDots, dotsStatus } from './games/dots.js?v=147f33d7af';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=c855dabbb3';
+import { renderGroups, groupsStatus } from './games/groups.js?v=ef00be0b64';
+import { renderCards } from './cards.js?v=b9adb8c371';
+import { renderRead } from './read.js?v=f92408d262';
+import { renderStats } from './stats.js?v=57e4802eda';
+import { renderWords } from './words.js?v=a599ec4c66';
 import * as drive from './drive.js?v=b38d15ae06';
 import { award } from './badges.js?v=a2e06e7ca6';
 
@@ -48,7 +48,7 @@ function route() {
     case 'words': return mountGame(p, renderWords);
     case 'read': {
       if (p.unitsDone === 0) return go('#/');
-      return mountGame(p, renderRead);
+      return mountGame(p, (root, q) => renderRead(root, q, arg === 'sentences' ? 'sentences' : 'stories'));
     }
     case 'cards': {
       if (p.unitsDone === 0) return go('#/');

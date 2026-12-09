@@ -3,7 +3,7 @@
 
 import { CATEGORIES } from '../data/categories.js?v=6ce9bb7135';
 import { LETTERS } from '../data/letters.js?v=029b3437cf';
-import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=0081451e92';
+import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=0a2e7fd613';
 import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js?v=e9388ef1a7';
 import * as store from '../store.js?v=7ec8232a25';
 

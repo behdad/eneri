@@ -890,3 +890,23 @@ a.stat { color: var(--ink); text-decoration: none; }
 /* Drawn pictures behave like emoji: one em tall, inline. */
 img.pic { height: 1em; width: auto; vertical-align: -.12em; display: inline-block; }
 .prompt .emoji img.pic, .choice .emoji img.pic, .pair .emoji img.pic { height: 1.05em; }
+
+/* ---- Stories ---- */
+.tabs { margin-bottom: .8rem; gap: .4rem; }
+.segb-link { padding: .35rem .9rem; border-radius: 999px; border: 1px solid var(--accent-border); text-decoration: none; color: var(--ink); font-weight: 700; font-size: .9rem; }
+.segb-link.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.stories { display: grid; gap: .6rem; max-width: 640px; margin: 0 auto; }
+.story { border: 1px solid var(--accent-border); border-radius: var(--radius); background: #fff; overflow: hidden; }
+.story.done { border-color: #cfe6d2; }
+.story.locked { opacity: .6; }
+.story-head { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: .7rem; width: 100%; padding: .6rem 1rem; background: none; border: 0; cursor: pointer; text-align: start; }
+.story-head:disabled { cursor: default; }
+.story-emoji { grid-row: span 2; font-size: 2rem; }
+.story-head .fa { font-size: 1.6rem; line-height: 1.5; text-align: right; }
+.story-head small { color: var(--muted); }
+.story.done .story-head small { color: var(--good); }
+.story-body { display: grid; gap: .3rem; padding: 0 1rem 1rem; }
+.story-line { display: flex; flex-direction: column; align-items: stretch; background: var(--accent-surface); border: 0; border-radius: var(--radius); padding: .3rem .8rem; cursor: pointer; text-align: right; }
+.story-line .fa { font-size: clamp(1.4rem, 5vw, 1.8rem); line-height: 1.8; }
+.story-en { text-align: left; font-weight: 700; color: var(--accent-dark); padding-bottom: .3rem; }
+.story-done { justify-self: center; margin-top: .4rem; }
