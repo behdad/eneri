@@ -35,6 +35,7 @@ function route() {
   window.scrollTo(0, 0);
   const p = store.current();
   document.body.classList.toggle('style-vazir', p?.settings.letterStyle === 'vazir');
+  applyTheme(p);
   const [, view, arg] = (location.hash || '#/').split('/');
   if (!p && view !== 'new') return renderProfiles();
   switch (view) {
@@ -68,6 +69,16 @@ function route() {
 }
 
 window.addEventListener('hashchange', route);
+
+// Theme: Automatic (follows the device), Light or Dark.
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(p) {
+  const mode = p?.settings?.theme ?? 'auto';
+  const dark = mode === 'dark' || (mode === 'auto' && darkQuery.matches);
+  document.documentElement.classList.toggle('dark', dark);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#1b1617' : '#c84e4e');
+}
+darkQuery.addEventListener?.('change', () => applyTheme(store.current()));
 
 // ---- Install as an app -------------------------------------------------------
 // Android/desktop Chrome fire beforeinstallprompt; iOS Safari needs the
@@ -532,21 +543,19 @@ function renderSettings(p) {
     <main class="card narrow">
       <h1 class="title">${p.avatar} ${esc(p.name)}</h1>
       <form class="form settings">
-        <fieldset><legend>Sound</legend>
-          <label class="check"><input type="checkbox" name="sound" ${st.sound !== false ? 'checked' : ''}> <span>Sound effects <small>(a ding for right answers, a meow when you finish)</small></span></label>
-        </fieldset>
+        <h2 class="form-head">Learning</h2>
         <fieldset><legend>Show with each word</legend>
           <label class="check"><input type="checkbox" name="english" ${st.english ? 'checked' : ''}><span>English meaning</span></label>
           <label class="check"><input type="checkbox" name="pinglish" ${st.pinglish ? 'checked' : ''}><span>Pinglish spelling <small>(naan, khaane…)</small></span></label>
-        </fieldset>
-        <fieldset><legend>Letter style</legend>
-          <label class="radio"><input type="radio" name="letterStyle" value="naskh" ${(st.letterStyle ?? 'naskh') === 'naskh' ? 'checked' : ''}><span>Book style <span class="fa ff-naskh" lang="fa">نان و پنیر</span> <small>(Naskh, like handwriting)</small></span></label>
-          <label class="radio"><input type="radio" name="letterStyle" value="vazir" ${st.letterStyle === 'vazir' ? 'checked' : ''}><span>Modern <span class="fa ff-vazir" lang="fa">نان و پنیر</span> <small>(Vazirmatn, like phones and signs)</small></span></label>
         </fieldset>
         <fieldset><legend>Vowel marks (اِعراب)</legend>
           <label class="radio"><input type="radio" name="vowels" value="auto" ${(st.vowels ?? 'auto') === 'auto' ? 'checked' : ''}><span>Automatic <small>(shown in early lessons, then faded out, as in school books)</small></span></label>
           <label class="radio"><input type="radio" name="vowels" value="on" ${st.vowels === 'on' ? 'checked' : ''}><span>Always <small>(سَبَد)</small></span></label>
           <label class="radio"><input type="radio" name="vowels" value="off" ${st.vowels === 'off' ? 'checked' : ''}><span>Never <small>(سبد)</small></span></label>
+        </fieldset>
+        <fieldset><legend>Letter style</legend>
+          <label class="radio"><input type="radio" name="letterStyle" value="naskh" ${(st.letterStyle ?? 'naskh') === 'naskh' ? 'checked' : ''}><span>Book style <span class="fa ff-naskh" lang="fa">نان و پنیر</span> <small>(Naskh, like handwriting)</small></span></label>
+          <label class="radio"><input type="radio" name="letterStyle" value="vazir" ${st.letterStyle === 'vazir' ? 'checked' : ''}><span>Modern <span class="fa ff-vazir" lang="fa">نان و پنیر</span> <small>(Vazirmatn, like phones and signs)</small></span></label>
         </fieldset>
         <fieldset><legend>On-screen keyboard</legend>
           <label class="radio"><input type="radio" name="keyboard" value="alpha" ${st.keyboard === 'alpha' ? 'checked' : ''}><span>Alphabet order <small>(only letters you know)</small></span></label>
@@ -557,6 +566,15 @@ function renderSettings(p) {
             <select name="unitsDone">${UNITS.map((u, i) => `<option value="${i}" ${p.unitsDone === i ? 'selected' : ''}>${i} lessons</option>`).join('')}<option value="${UNITS.length}" ${p.unitsDone === UNITS.length ? 'selected' : ''}>All ${UNITS.length} lessons</option></select>
           </label>
           <small class="hint">Skip ahead if you already know some letters.</small>
+        </fieldset>
+        <h2 class="form-head">App</h2>
+        <fieldset><legend>Sound</legend>
+          <label class="check"><input type="checkbox" name="sound" ${st.sound !== false ? 'checked' : ''}> <span>Sound effects <small>(a ding for right answers, a meow when you finish)</small></span></label>
+        </fieldset>
+        <fieldset><legend>Theme</legend>
+          <label class="radio"><input type="radio" name="theme" value="auto" ${(st.theme ?? 'auto') === 'auto' ? 'checked' : ''}> <span>Automatic <small>(follows this device)</small></span></label>
+          <label class="radio"><input type="radio" name="theme" value="light" ${st.theme === 'light' ? 'checked' : ''}> <span>Light</span></label>
+          <label class="radio"><input type="radio" name="theme" value="dark" ${st.theme === 'dark' ? 'checked' : ''}> <span>Dark</span></label>
         </fieldset>
       </form>
       <h2>Google Drive sync</h2>
@@ -585,9 +603,11 @@ function renderSettings(p) {
       q.settings.keyboard = f.get('keyboard');
       q.settings.vowels = f.get('vowels');
       q.settings.letterStyle = f.get('letterStyle');
+      q.settings.theme = f.get('theme');
       q.unitsDone = Number(f.get('unitsDone'));
     });
     document.body.classList.toggle('style-vazir', store.current()?.settings.letterStyle === 'vazir');
+    applyTheme(store.current());
     toast('Saved');
   };
   wireInstall();
