@@ -2,14 +2,14 @@
 
 import * as store from './store.js?v=8b1f7137d6';
 import { UNITS, LETTERS } from './data/letters.js?v=0955e218b3';
-import { WORD_LIST, knownLetters, wordsUpTo } from './content.js?v=9bbb451179';
+import { WORD_LIST, knownLetters, wordsUpTo } from './content.js?v=34eb07cdef';
 import { wordHTML, forms } from './persian.js?v=82ac33be52';
 import { mountTrace } from './trace.js?v=556e08ffb3';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=ed9f73dfea';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=296033a48b';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=3fe6908bfa';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=ef1a934f66';
-import { renderGroups, groupsStatus } from './games/groups.js?v=c4586a3a71';
+import { renderDots, dotsStatus } from './games/dots.js?v=9c200cc153';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=9e52b40133';
+import { renderGroups, groupsStatus } from './games/groups.js?v=d22d74c7f8';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];

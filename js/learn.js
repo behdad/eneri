@@ -1,7 +1,7 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
 import { UNITS, LETTERS } from './data/letters.js?v=0955e218b3';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters } from './content.js?v=9bbb451179';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters } from './content.js?v=34eb07cdef';
 import { wordHTML, forms, position, splitLetters, ZWJ } from './persian.js?v=82ac33be52';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=e9388ef1a7';
 import * as store from './store.js?v=8b1f7137d6';

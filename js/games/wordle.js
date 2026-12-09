@@ -1,10 +1,10 @@
 // Vazhe (واژه): a daily Wordle-style game in Persian.
 // Feedback adds a fourth colour: “right sound, wrong letter”.
 
-import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=9bbb451179';
+import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=34eb07cdef';
 import { SOUND_GROUPS } from '../data/letters.js?v=0955e218b3';
 import { wordHTML } from '../persian.js?v=82ac33be52';
-import { promptHTML } from '../learn.js?v=ed9f73dfea';
+import { promptHTML } from '../learn.js?v=296033a48b';
 import { mountKeyboard } from '../keyboard.js?v=017d0c2455';
 import { esc, rng, pick, $, shareText, toast } from '../util.js?v=e9388ef1a7';
 import * as store from '../store.js?v=8b1f7137d6';

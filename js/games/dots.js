@@ -1,8 +1,8 @@
 // Dots (نقطه): put the dots back on dotless words.  Daily, 5 words.
 
-import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=9bbb451179';
+import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=34eb07cdef';
 import { dotSlots, wordHTML, connects, ZWJ } from '../persian.js?v=82ac33be52';
-import { promptHTML } from '../learn.js?v=ed9f73dfea';
+import { promptHTML } from '../learn.js?v=296033a48b';
 import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js?v=e9388ef1a7';
 import * as store from '../store.js?v=8b1f7137d6';
 

@@ -3,7 +3,7 @@
 
 import { LETTERS, UNITS } from './data/letters.js?v=0955e218b3';
 import { WORDS } from './data/words.js?v=d99e16c62d';
-import { SENTENCES } from './data/sentences.js?v=5792075e18';
+import { SENTENCES } from './data/sentences.js?v=23b23dcee8';
 import { normalize, splitLetters, lettersOf } from './persian.js?v=82ac33be52';
 
 export const UNIT_OF_LETTER = {};
