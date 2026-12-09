@@ -1,0 +1,333 @@
+// App shell: hash router and screens.
+
+import * as store from './store.js';
+import { UNITS, LETTERS } from './data/letters.js';
+import { WORD_LIST, knownLetters, wordsUpTo } from './content.js';
+import { wordHTML, forms } from './persian.js';
+import { buildLesson, buildPractice, runLesson } from './learn.js';
+import { esc, $, $$, toast } from './util.js';
+import { renderDots, dotsStatus } from './games/dots.js';
+import { renderWordle, wordleStatus } from './games/wordle.js';
+
+const app = document.getElementById('app');
+const AVATARS = ['🦊', '🐱', '🦉', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];
+
+let cleanup = null;
+
+function go(hash) {
+  if (location.hash === hash) route();
+  else location.hash = hash;
+}
+
+function route() {
+  if (cleanup) { cleanup(); cleanup = null; }
+  window.scrollTo(0, 0);
+  const p = store.current();
+  const [, view, arg] = (location.hash || '#/').split('/');
+  if (!p && view !== 'new') return renderProfiles();
+  switch (view) {
+    case 'profiles': return renderProfiles();
+    case 'new': return renderNewProfile();
+    case 'lesson': return renderLesson(p, Number(arg));
+    case 'practice': return renderLesson(p, 'practice');
+    case 'letters': return renderLetters(p, arg);
+    case 'dots': return mountGame(p, renderDots);
+    case 'vazhe': return mountGame(p, renderWordle);
+    case 'settings': return renderSettings(p);
+    default: return renderHome(p);
+  }
+}
+
+window.addEventListener('hashchange', route);
+document.addEventListener('keydown', e => app._keyHandler?.(e));
+
+function fa(text, cls = '') {
+  return `<span class="fa ${cls}" lang="fa" dir="rtl">${esc(text)}</span>`;
+}
+
+function header(p, { back } = {}) {
+  const streak = p ? store.liveStreak(p) : 0;
+  return `
+    <header class="top">
+      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back">←</a>` : `<a class="brand" href="#/"><span class="brand-en">Eneri</span> <span class="brand-fa" lang="fa">الفبا</span></a>`}
+      ${p ? `<div class="stats">
+        <span class="stat" title="Day streak">🔥 ${streak}</span>
+        <span class="stat" title="Experience">✨ ${p.xp}</span>
+        <a class="avatar" href="#/settings" aria-label="Settings for ${esc(p.name)}">${p.avatar}</a>
+      </div>` : ''}
+    </header>`;
+}
+
+// ---- Profiles ------------------------------------------------------------------
+
+function renderProfiles() {
+  const ps = store.profiles();
+  app._keyHandler = null;
+  app.innerHTML = `
+    ${header(null)}
+    <main class="card center">
+      <h1 class="title">Who’s playing?</h1>
+      <p class="lead">Learn to read and write Persian, one letter at a time.<br><span class="fa" lang="fa">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
+      <div class="profile-list">
+        ${ps.map(p => `<button class="profile" data-id="${p.id}"><span class="avatar big">${p.avatar}</span><span>${esc(p.name)}</span><small>${p.unitsDone} / ${UNITS.length} letters</small></button>`).join('')}
+        <a class="profile add" href="#/new"><span class="avatar big">＋</span><span>New player</span></a>
+      </div>
+    </main>`;
+  $$('.profile[data-id]', app).forEach(b => b.onclick = () => { store.select(b.dataset.id); go('#/'); });
+}
+
+function renderNewProfile() {
+  let avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+  app._keyHandler = null;
+  app.innerHTML = `
+    ${header(null)}
+    <main class="card narrow">
+      <h1 class="title">New player</h1>
+      <form class="form" autocomplete="off">
+        <label>Name <input name="name" required maxlength="24" placeholder="Name"></label>
+        <fieldset><legend>Pick an avatar</legend>
+          <div class="avatars">${AVATARS.map(a => `<button type="button" class="avatar-pick ${a === avatar ? 'on' : ''}" data-a="${a}">${a}</button>`).join('')}</div>
+        </fieldset>
+        <fieldset><legend>Do you already speak Persian?</legend>
+          <label class="radio"><input type="radio" name="speaks" value="1"> Yes, I just can’t read it yet <small>(pictures only, no English)</small></label>
+          <label class="radio"><input type="radio" name="speaks" value="0" checked> I’m learning the language too <small>(adds English and Pinglish)</small></label>
+        </fieldset>
+        <button class="btn primary" type="submit">Start learning</button>
+      </form>
+    </main>`;
+  $$('.avatar-pick', app).forEach(b => b.onclick = () => {
+    avatar = b.dataset.a;
+    $$('.avatar-pick', app).forEach(x => x.classList.toggle('on', x === b));
+  });
+  $('form', app).onsubmit = e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    store.createProfile({ name: f.get('name').trim() || 'Player', avatar, speaks: f.get('speaks') === '1' });
+    store.requestPersistence();
+    go('#/');
+  };
+  $('input[name=name]', app).focus();
+}
+
+// ---- Home ------------------------------------------------------------------------
+
+function renderHome(p) {
+  app._keyHandler = null;
+  const next = p.unitsDone;
+  const dots = dotsStatus(p), vazhe = wordleStatus(p);
+  app.innerHTML = `
+    ${header(p)}
+    <main class="card">
+      <section class="today">
+        <h2>Today’s puzzles</h2>
+        <div class="games">
+          ${gameCard('#/dots', 'Dots', 'نقطه', 'Put the dots back on the words.', dots)}
+          ${gameCard('#/vazhe', 'Vazhe', 'واژه', 'Guess the word in six tries.', vazhe)}
+        </div>
+      </section>
+
+      <section class="learn">
+        <div class="section-head">
+          <h2>Learn</h2>
+          <div class="row">
+            ${p.unitsDone > 0 ? '<a class="btn" href="#/practice">Practice</a>' : ''}
+            <a class="btn" href="#/letters">Letters</a>
+          </div>
+        </div>
+        <ol class="path">
+          ${UNITS.map((u, i) => {
+            const state = i < next ? 'done' : i === next ? 'next' : 'locked';
+            const label = u.letters.length > 3 ? u.letters.slice(0, 2).join(' ') + ' …' : u.letters.join(' ');
+            return `<li class="node ${state}" style="--i:${i}">
+              ${state === 'locked'
+                ? `<span class="bubble" aria-label="Locked lesson ${i + 1}">${fa(label)}</span>`
+                : `<a class="bubble" href="#/lesson/${i}" aria-label="Lesson ${i + 1}: ${u.letters.join(' ')}">${fa(label)}</a>`}
+              ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i}">${i === 0 ? 'Start here' : 'Next'}</a>` : ''}
+              <span class="book fa" lang="fa">${esc(u.book)}</span>
+            </li>`;
+          }).join('')}
+        </ol>
+      </section>
+    </main>`;
+}
+
+function gameCard(href, en, faName, desc, status) {
+  return `<a class="game ${status.state}" href="${href}">
+    <span class="game-name"><b>${en}</b> ${fa(faName)}</span>
+    <span class="game-desc">${desc}</span>
+    <span class="game-status">${esc(status.label)}</span>
+  </a>`;
+}
+
+// ---- Lessons ------------------------------------------------------------------------
+
+function renderLesson(p, unit) {
+  if (unit !== 'practice' && (!(unit >= 0) || unit > p.unitsDone || unit >= UNITS.length)) return go('#/');
+  if (unit === 'practice' && p.unitsDone === 0) return go('#/');
+  const exercises = unit === 'practice' ? buildPractice(p) : buildLesson(p, unit);
+  app.innerHTML = `<main class="card lesson-card"></main>`;
+  const root = $('main', app);
+  runLesson(root, p, exercises, {
+    onQuit: () => go('#/'),
+    onDone: ({ correct, mistakes, xp }) => {
+      let unlocked = null;
+      if (unit !== 'practice' && unit === p.unitsDone) {
+        store.update(q => { q.unitsDone = Math.max(q.unitsDone, unit + 1); });
+        unlocked = UNITS[unit].letters;
+      }
+      root.innerHTML = `
+        <div class="done-screen">
+          <div class="confetti" aria-hidden="true">${'🎉✨⭐'.repeat(3)}</div>
+          <h1 class="title">${unit === 'practice' ? 'Practice done!' : 'Lesson complete!'}</h1>
+          ${unlocked ? `<p class="lead">You learned ${unlocked.map(l => fa(l, 'big-inline')).join(' ')}</p>` : ''}
+          <p class="stats-line"><span>✨ +${xp} XP</span><span>✅ ${correct}</span><span>🔁 ${mistakes}</span><span>🔥 ${store.liveStreak(store.current())}</span></p>
+          <div class="row center">
+            <a class="btn" href="#/">Home</a>
+            ${unit !== 'practice' && unit + 1 < UNITS.length ? `<a class="btn primary" href="#/lesson/${unit + 1}">Next lesson</a>` : ''}
+          </div>
+        </div>`;
+      app._keyHandler = null;
+    },
+  });
+  app._keyHandler = root._keyHandler;
+}
+
+// ---- Letters --------------------------------------------------------------------------
+
+function renderLetters(p, sel) {
+  app._keyHandler = null;
+  const known = knownLetters(p.unitsDone);
+  const all = UNITS.flatMap(u => u.letters);
+  sel = sel ? decodeURIComponent(sel) : null;
+  app.innerHTML = `
+    ${header(p, { back: '#/' })}
+    <main class="card">
+      <h1 class="title">Letters <span class="fa" lang="fa">الفبا</span></h1>
+      <p class="lead">${known.size} of ${all.length} learned. Tap a letter to see its shapes.</p>
+      <div class="letter-grid" dir="rtl">
+        ${all.map(l => `<a class="letter ${known.has(l) ? 'known' : ''} ${l === sel ? 'sel' : ''}" href="#/letters/${encodeURIComponent(l)}">${fa(l)}<small>${esc(LETTERS[l].pg)}</small></a>`).join('')}
+      </div>
+      ${sel && LETTERS[sel] ? letterDetail(p, sel, known) : ''}
+    </main>`;
+  $('.letter-detail', app)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+function letterDetail(p, l, known) {
+  const info = LETTERS[l];
+  const f = forms(l);
+  const st = p.settings;
+  const ex = wordsUpTo(Math.max(0, p.unitsDone - 1))
+    .filter(w => known.has(l) && w.letters.some(x => [...x][0] === l))
+    .slice(0, 8);
+  return `
+    <section class="letter-detail">
+      <div class="ld-head">
+        <div class="intro-big">${fa(l)}</div>
+        <div>
+          <div class="intro-name">${fa(info.name)} <span class="pg">${esc(info.pg)}</span></div>
+          <div class="intro-sound">says <b>${esc(info.sound)}</b></div>
+          ${info.join === 'R' ? '<div class="hint">Never joins the letter after it.</div>' : ''}
+        </div>
+      </div>
+      <div class="intro-forms">
+        ${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(f[x])}</span><small>${x}</small></div>`).join('')}
+      </div>
+      ${known.has(l) ? `<div class="examples">${ex.map(w => `<div class="example">
+          <span class="fa" lang="fa" dir="rtl">${wordHTML(w.letters, { cls: i => [...w.letters[i]][0] === l ? 'hl' : '' })}</span>
+          ${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
+          ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''}
+          ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}
+        </div>`).join('')}</div>` : '<p class="hint">You’ll learn this letter later.</p>'}
+    </section>`;
+}
+
+// ---- Games -------------------------------------------------------------------------------
+
+function mountGame(p, render) {
+  app.innerHTML = `${header(p, { back: '#/' })}<main class="card game-card"></main>`;
+  const root = $('main', app);
+  cleanup = render(root, p) || null;
+  app._keyHandler = null;
+}
+
+// ---- Settings ---------------------------------------------------------------------------
+
+function renderSettings(p) {
+  app._keyHandler = null;
+  const st = p.settings;
+  app.innerHTML = `
+    ${header(p, { back: '#/' })}
+    <main class="card narrow">
+      <h1 class="title">${p.avatar} ${esc(p.name)}</h1>
+      <form class="form settings">
+        <fieldset><legend>Show with each word</legend>
+          <label class="check"><input type="checkbox" name="english" ${st.english ? 'checked' : ''}> English meaning</label>
+          <label class="check"><input type="checkbox" name="pinglish" ${st.pinglish ? 'checked' : ''}> Pinglish spelling <small>(naan, khaane…)</small></label>
+        </fieldset>
+        <fieldset><legend>On-screen keyboard</legend>
+          <label class="radio"><input type="radio" name="keyboard" value="alpha" ${st.keyboard === 'alpha' ? 'checked' : ''}> Alphabet order <small>(only letters you know)</small></label>
+          <label class="radio"><input type="radio" name="keyboard" value="isiri" ${st.keyboard === 'isiri' ? 'checked' : ''}> Standard Persian layout <small>(ISIRI 2901, like a real keyboard)</small></label>
+        </fieldset>
+        <fieldset><legend>Progress</legend>
+          <label>Letters unlocked
+            <select name="unitsDone">${UNITS.map((u, i) => `<option value="${i}" ${p.unitsDone === i ? 'selected' : ''}>${i} lessons</option>`).join('')}<option value="${UNITS.length}" ${p.unitsDone === UNITS.length ? 'selected' : ''}>All ${UNITS.length} lessons</option></select>
+          </label>
+          <small class="hint">Skip ahead if you already know some letters.</small>
+        </fieldset>
+      </form>
+      <h2>Backup</h2>
+      <p class="hint">Progress is saved in this browser only. Download a backup to keep it safe or to move it to another device.</p>
+      <div class="row">
+        <button class="btn" id="export">Download backup</button>
+        <label class="btn">Restore backup<input type="file" id="import" accept="application/json,.json" hidden></label>
+      </div>
+      <h2>Players</h2>
+      <div class="row">
+        <a class="btn" href="#/profiles">Switch player</a>
+        <button class="btn danger" id="delete">Delete ${esc(p.name)}</button>
+      </div>
+    </main>`;
+  const form = $('form.settings', app);
+  form.onchange = () => {
+    const f = new FormData(form);
+    store.update(q => {
+      q.settings.english = f.has('english');
+      q.settings.pinglish = f.has('pinglish');
+      q.settings.keyboard = f.get('keyboard');
+      q.unitsDone = Number(f.get('unitsDone'));
+    });
+    toast('Saved');
+  };
+  $('#export', app).onclick = () => {
+    const blob = new Blob([store.exportJSON()], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `eneri-backup-${store.today()}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('#import', app).onchange = async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      store.importJSON(await file.text());
+      toast('Backup restored');
+      go('#/profiles');
+    } catch (err) {
+      toast('That file is not an Eneri backup');
+    }
+  };
+  $('#delete', app).onclick = () => {
+    if (confirm(`Delete ${p.name} and all their progress?`)) {
+      store.deleteProfile(p.id);
+      go('#/profiles');
+    }
+  };
+}
+
+// ---- Boot ----------------------------------------------------------------------------------
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/^(localhost|127\.)/.test(location.hostname)) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+route();

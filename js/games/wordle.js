@@ -1,0 +1,182 @@
+// Vazhe (واژه): a daily Wordle-style game in Persian.
+// Feedback adds a fourth colour: “right sound, wrong letter”.
+
+import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js';
+import { SOUND_GROUPS } from '../data/letters.js';
+import { wordHTML } from '../persian.js';
+import { promptHTML } from '../learn.js';
+import { mountKeyboard } from '../keyboard.js';
+import { esc, rng, pick, $, shareText, toast } from '../util.js';
+import * as store from '../store.js';
+
+const TRIES = 6;
+
+function eligible(p) {
+  if (p.unitsDone === 0) return [];
+  return wordsUpTo(p.unitsDone - 1).filter(w =>
+    w.letters.length >= 2 && w.letters.length <= 5 && w.letters.every(l => [...l].length === 1));
+}
+
+function answerFor(p) {
+  const pool = eligible(p);
+  if (pool.length < 3) return null;
+  // Longer words make better puzzles once there are enough of them.
+  const good = pool.filter(w => w.letters.length >= 3);
+  const rand = rng(`${store.today()}|vazhe|${p.unitsDone}`);
+  return pick(good.length >= 5 ? good : pool, rand).fa;
+}
+
+function dayState(p) {
+  return p.daily[store.today()]?.vazhe ?? null;
+}
+
+export function wordleStatus(p) {
+  if (eligible(p).length < 3) return { state: 'locked', label: p.unitsDone === 0 ? 'Finish lesson 1 to play' : 'Learn a few more letters' };
+  const s = dayState(p);
+  if (!s || !s.guesses.length) return { state: 'new', label: 'Play' };
+  if (s.done) return { state: 'done', label: s.won ? `Solved in ${s.guesses.length}` : 'Better luck tomorrow' };
+  return { state: 'started', label: `${s.guesses.length} / ${TRIES}` };
+}
+
+function soundAlike(a, b) {
+  return SOUND_GROUPS.some(g => g.includes(a) && g.includes(b));
+}
+
+// Standard Wordle scoring, plus 'sound' for a same-sound letter in place.
+export function score(guess, answer) {
+  const res = Array(guess.length).fill('absent');
+  const left = {};
+  answer.forEach((a, i) => { if (guess[i] !== a) left[a] = (left[a] ?? 0) + 1; });
+  guess.forEach((g, i) => { if (g === answer[i]) res[i] = 'correct'; });
+  guess.forEach((g, i) => {
+    if (res[i] === 'correct') return;
+    if (left[g] > 0) { res[i] = 'present'; left[g]--; }
+    else if (soundAlike(g, answer[i])) res[i] = 'sound';
+  });
+  return res;
+}
+
+const SQUARE = { correct: '🟩', present: '🟨', sound: '🟦', absent: '⬜' };
+
+export function renderWordle(root, p) {
+  const ans = dayState(p)?.answer ?? answerFor(p);
+  if (!ans) {
+    root.innerHTML = `<h1 class="title">Vazhe <span class="fa" lang="fa">واژه</span></h1><p class="lead">Learn a few more letters to unlock this game.</p><a class="btn primary" href="#/">Back to lessons</a>`;
+    return;
+  }
+  const w = WORD_BY_FA[ans];
+  const answer = w.letters;
+  const len = answer.length;
+  const known = knownLetters(p.unitsDone);
+  const state = dayState(p) ?? { answer: ans, guesses: [], done: false, won: false, hint: false };
+  let typed = [];
+  let kb;
+
+  const save = () => store.update(q => { (q.daily[store.today()] ??= {}).vazhe = state; });
+
+  root.innerHTML = `
+    <h1 class="title">Vazhe <span class="fa" lang="fa">واژه</span></h1>
+    <p class="lead">Guess the ${len}-letter word in ${TRIES} tries.</p>
+    <div class="legend">
+      <span><i class="sw correct"></i> right letter, right place</span>
+      <span><i class="sw present"></i> in the word, wrong place</span>
+      <span><i class="sw sound"></i> right sound, wrong letter</span>
+    </div>
+    <div class="board" style="--len:${len}"></div>
+    <div class="hint-area"></div>
+    <div class="end"></div>
+    <div class="kb"></div>`;
+
+  const board = $('.board', root);
+
+  function paintBoard() {
+    let html = '';
+    for (let r = 0; r < TRIES; r++) {
+      const g = state.guesses[r];
+      const letters = g ?? (r === state.guesses.length && !state.done ? typed : []);
+      const sc = g ? score(g, answer) : null;
+      html += `<div class="brow ${g ? 'scored' : ''}" dir="rtl">`;
+      for (let i = 0; i < len; i++) {
+        html += `<span class="cell ${sc ? sc[i] : letters[i] ? 'filled' : ''}" style="--d:${i}">${letters[i] ? `<span class="fa" lang="fa">${esc(letters[i])}</span>` : ''}</span>`;
+      }
+      html += `<span class="joined fa" lang="fa">${letters.length ? wordHTML(letters) : ''}</span></div>`;
+    }
+    board.innerHTML = html;
+  }
+
+  function keyStates() {
+    const rank = { absent: 0, sound: 1, present: 2, correct: 3 };
+    const m = {};
+    state.guesses.forEach(g => score(g, answer).forEach((s, i) => {
+      const l = g[i];
+      if (m[l] === undefined || rank[s] > rank[m[l]]) m[l] = s;
+    }));
+    // A 'sound' mark is about a position, not the key itself.
+    for (const k in m) if (m[k] === 'sound') m[k] = 'absent';
+    return m;
+  }
+
+  function paintHint() {
+    const area = $('.hint-area', root);
+    if (state.hint || state.done) {
+      area.innerHTML = promptHTML(w, { ...p.settings, pinglish: state.done && p.settings.pinglish });
+    } else {
+      area.innerHTML = `<button class="btn small show-hint">💡 Show picture</button>`;
+      $('.show-hint', area).onclick = () => { state.hint = true; save(); paintHint(); };
+    }
+  }
+
+  function submit() {
+    if (state.done) return;
+    if (typed.length < len) { toast(`The word has ${len} letters`); board.children[state.guesses.length]?.classList.add('shake'); setTimeout(() => board.children[state.guesses.length]?.classList.remove('shake'), 400); return; }
+    state.guesses.push(typed);
+    typed = [];
+    const won = state.guesses.at(-1).join('') === answer.join('');
+    if (won || state.guesses.length >= TRIES) {
+      state.done = true;
+      state.won = won;
+      store.update(q => {
+        q.xp += won ? 5 + 2 * (TRIES - state.guesses.length) : 3;
+        store.recordAnswer(q, w.fa, won);
+        store.markActive(q);
+      });
+    }
+    save();
+    paintBoard();
+    kb.setState(keyStates());
+    if (state.done) finish();
+  }
+
+  function finish() {
+    paintHint();
+    const grid = state.guesses.map(g => [...score(g, answer)].reverse().map(s => SQUARE[s]).join('')).join('\n');
+    const end = $('.end', root);
+    end.innerHTML = `
+      <p class="result">${state.won ? pick(['آفرین!', 'Brilliant!', 'عالی!', 'Well done!']) : 'The word was'} <span class="fa big-inline" lang="fa">${esc(w.fa)}</span></p>
+      <div class="row center">
+        <button class="btn primary share">Share</button>
+        <a class="btn" href="#/">Home</a>
+      </div>`;
+    $('.share', end).onclick = async () => {
+      const head = `Eneri Vazhe ${store.today()} ${state.won ? state.guesses.length : 'X'}/${TRIES}${state.hint ? ' 💡' : ''}`;
+      const r = await shareText(`${head}\n${grid}`);
+      if (r === 'copied') toast('Copied to clipboard');
+    };
+    $('.kb', root).innerHTML = '';
+  }
+
+  paintBoard();
+  paintHint();
+  if (state.done) { finish(); return; }
+
+  kb = mountKeyboard($('.kb', root), {
+    known,
+    layout: p.settings.keyboard,
+    onKey: l => { if (!state.done && typed.length < len) { typed.push(l); paintBoard(); } },
+    onBackspace: () => { typed.pop(); paintBoard(); },
+    onEnter: submit,
+    enterLabel: 'Enter ↵',
+  });
+  kb.setState(keyStates());
+  return () => kb.destroy();
+}

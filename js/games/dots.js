@@ -1,0 +1,160 @@
+// Dots (نقطه): put the dots back on dotless words.  Daily, 5 words.
+
+import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js';
+import { dotSlots, wordHTML } from '../persian.js';
+import { promptHTML } from '../learn.js';
+import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js';
+import * as store from '../store.js';
+
+const COUNT = 5;
+
+function puzzle(p) {
+  if (p.unitsDone === 0) return null;
+  const known = knownLetters(p.unitsDone);
+  const pool = wordsUpTo(p.unitsDone - 1)
+    .filter(w => w.letters.length >= 2)
+    .map(w => ({ w, slots: dotSlots(w.letters, known) }))
+    .filter(x => x.slots.some(Boolean));
+  if (!pool.length) return null;
+  const rand = rng(`${store.today()}|dots|${p.unitsDone}`);
+  // Prefer words with pictures, then fill up with the rest.
+  const withPic = shuffle(pool.filter(x => x.w.emoji), rand);
+  const rest = shuffle(pool.filter(x => !x.w.emoji), rand);
+  return [...withPic, ...rest].slice(0, COUNT).map(x => x.w.fa);
+}
+
+function dayState(p) {
+  const d = p.daily[store.today()] ?? {};
+  return d.dots ?? null;
+}
+
+export function dotsStatus(p) {
+  if (p.unitsDone === 0) return { state: 'locked', label: 'Finish lesson 1 to play' };
+  const s = dayState(p);
+  if (!s) return { state: 'new', label: 'Play' };
+  if (s.done) return { state: 'done', label: `Solved · ${s.tries.map(emojiFor).join('')}` };
+  return { state: 'started', label: `${s.tries.length} / ${s.words.length}` };
+}
+
+function emojiFor(t) {
+  return t <= 1 ? '🟢' : t === 2 ? '🟡' : '🟠';
+}
+
+export function renderDots(root, p) {
+  const words = dayState(p)?.words ?? puzzle(p);
+  if (!words) {
+    root.innerHTML = `<h1 class="title">Dots <span class="fa" lang="fa">نقطه</span></h1><p class="lead">Finish your first lesson to unlock today’s puzzle.</p><a class="btn primary" href="#/lesson/0">Start lesson 1</a>`;
+    return;
+  }
+  const known = knownLetters(p.unitsDone);
+  let state = dayState(p) ?? { words, tries: [], done: false };
+  const save = () => store.update(q => {
+    (q.daily[store.today()] ??= {}).dots = state;
+  });
+
+  let tries = 0;
+  let choice = [];
+  let selected = -1;
+
+  function show() {
+    if (state.done || state.tries.length >= state.words.length) return finish();
+    const w = WORD_BY_FA[state.words[state.tries.length]];
+    const slots = dotSlots(w.letters, known);
+    choice = slots.map(s => (s ? 0 : null));
+    tries = 0;
+    selected = slots.findIndex(Boolean);
+    root.innerHTML = `
+      <h1 class="title">Dots <span class="fa" lang="fa">نقطه</span></h1>
+      <p class="lead">Tap a letter, then choose its dots. Word ${state.tries.length + 1} of ${state.words.length}.</p>
+      ${promptHTML(w, { ...p.settings, pinglish: false })}
+      <div class="big-word dots-word"><span class="fa" lang="fa" dir="rtl"></span></div>
+      <div class="picker" dir="rtl"></div>
+      <div class="row center"><button class="btn primary check">Check</button></div>
+      <div class="dots-progress">${state.words.map((_, i) => `<span>${i < state.tries.length ? emojiFor(state.tries[i]) : '⚪'}</span>`).join('')}</div>`;
+    paint(w, slots);
+    $('.check', root).onclick = () => check(w, slots);
+  }
+
+  function current(w, slots) {
+    return w.letters.map((l, i) => (slots[i] ? slots[i].options[choice[i]] : l));
+  }
+
+  function paint(w, slots, marks = {}) {
+    const letters = current(w, slots);
+    $('.dots-word .fa', root).innerHTML = wordHTML(letters, {
+      cls: i => [slots[i] ? 'slot' : '', i === selected ? 'sel' : '', marks[i] ?? ''].join(' '),
+      attrs: i => (slots[i] ? `data-i="${i}" role="button" tabindex="0" aria-label="Letter ${i + 1}"` : ''),
+    });
+    $$('.dots-word .slot', root).forEach(s => {
+      const tap = () => { selected = +s.dataset.i; paint(w, slots); };
+      s.onclick = tap;
+      s.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } };
+    });
+    const picker = $('.picker', root);
+    if (selected >= 0 && slots[selected]) {
+      picker.innerHTML = slots[selected].options.map((o, k) =>
+        `<button class="tile ${k === choice[selected] ? 'on' : ''}" data-k="${k}">${'<span class="fa" lang="fa">' + esc(o) + '</span>'}</button>`).join('');
+      $$('.tile', picker).forEach(b => b.onclick = () => {
+        choice[selected] = +b.dataset.k;
+        // Move on to the next slot to keep the flow quick.
+        const nextSlot = slots.findIndex((s, i) => s && i > selected);
+        if (nextSlot >= 0) selected = nextSlot;
+        paint(w, slots);
+      });
+    } else picker.innerHTML = '';
+  }
+
+  function check(w, slots) {
+    tries++;
+    const letters = current(w, slots);
+    const marks = {};
+    let ok = true;
+    letters.forEach((l, i) => {
+      if (!slots[i]) return;
+      if (l === slots[i].answer) marks[i] = 'good';
+      else { marks[i] = 'bad'; ok = false; }
+    });
+    paint(w, slots, marks);
+    if (ok) {
+      store.update(q => store.recordAnswer(q, w.fa, tries === 1));
+      state.tries.push(tries);
+      save();
+      $('.check', root).disabled = true;
+      toast(tries === 1 ? 'Perfect!' : 'Got it!');
+      setTimeout(show, 900);
+    } else {
+      // Only reveal which letters are wrong after a second try.
+      if (tries < 2) paint(w, slots);
+      toast(tries < 2 ? 'Not yet, try again' : 'The red letters need different dots');
+    }
+  }
+
+  function finish() {
+    if (!state.done) {
+      state.done = true;
+      save();
+      store.update(q => { q.xp += 10; store.markActive(q); });
+    }
+    const grid = state.tries.map(emojiFor).join('');
+    root.innerHTML = `
+      <h1 class="title">Dots <span class="fa" lang="fa">نقطه</span></h1>
+      <p class="lead">All done for today! Come back tomorrow for new words.</p>
+      <div class="dots-progress big">${grid}</div>
+      <div class="review">
+        ${state.words.map(f => {
+          const w = WORD_BY_FA[f];
+          return `<div class="example"><span class="fa" lang="fa">${esc(w.fa)}</span>${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}${p.settings.english ? `<span class="en">${esc(w.en)}</span>` : ''}${p.settings.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>`;
+        }).join('')}
+      </div>
+      <div class="row center">
+        <button class="btn primary share">Share</button>
+        <a class="btn" href="#/">Home</a>
+      </div>`;
+    $('.share', root).onclick = async () => {
+      const r = await shareText(`Eneri Dots ${store.today()}\n${grid}`);
+      if (r === 'copied') toast('Copied to clipboard');
+    };
+  }
+
+  show();
+}
