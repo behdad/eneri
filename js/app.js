@@ -212,7 +212,7 @@ function renderProfiles() {
       ${drive.connected()
         ? `<p class="hint drive-status">${driveStatusText(drive.getStatus())}</p>`
         : `<p class="hint">Played on another device? <button class="btn small drive-connect">🔗 Restore from Google Drive</button></p>`}
-      <p class="hint"><a href="privacy.html">Privacy</a> · Progress stays on this device unless you connect Google Drive.</p>
+      <p class="hint"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Progress stays on this device unless you connect Google Drive.</p>
     </main>`;
   $$('.profile[data-id]', app).forEach(b => b.onclick = () => { store.select(b.dataset.id); go('#/'); });
   wireInstall();
