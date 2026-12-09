@@ -141,6 +141,26 @@ silent exercises in shuffled order:
 A lesson has at most 12 exercises after the intro, keeping at least one of
 each type that applies (`capVariety`).
 
+**Home** has, from top to bottom:
+- the daily-goal bar;
+- a big **Continue** card for the next lesson;
+- the three daily puzzles;
+- a **toolbox** of 7 tiles: 🔁 Practice (with a count of words to
+  review), 🃏 Flashcards, 📚 Stories, 📖 Words, 🔤 Letters, 🔢 Numbers and
+  📊 Progress;
+- the lesson path.
+
+**Lesson stars:** a finished lesson earns ⭐⭐⭐ for no mistakes, ⭐⭐ for up
+to 2, and ⭐ otherwise. The stars are shown under the lesson on the path,
+and replaying keeps the best.
+
+**Recap:** the done screen lists the lesson's words, with missed ones in
+red. **Practice these** builds a focused drill on just those
+(`buildFocused`).
+
+**Word explorer:** tap a word on the Words page to see it large, its letters
+(linked to their letter pages), and a writing pad.
+
 **Jumping ahead**, for returning players who lost their profile or anyone
 who already knows some letters:
 - the new-player form has a "Where to start?" lesson picker;
@@ -245,6 +265,9 @@ Optional, and it runs entirely in the browser:
   - the more recently `updated` copy of each profile wins;
   - deletions are kept as tombstones;
   - restoring a backup file uses the same merge.
+- **XP on two devices:** XP and daily XP merge with `max`, so XP earned on
+  two devices in the same period keeps only the larger total. Lessons,
+  words, puzzles and badges all come through intact.
 - **Expiry:** tokens last about an hour, after which home shows a Reconnect
   banner.
 - **Client ID:** it lives in `drive.js` and is public by design. The OAuth

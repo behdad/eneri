@@ -7,7 +7,7 @@ import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=e9388ef1a7
 import * as store from './store.js?v=54ce783302';
 import { PERSIAN_KEYS } from './keyboard.js?v=65460bbff9';
 import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
-import { mountTrace } from './trace.js?v=e31a64e740';
+import { mountTrace } from './trace.js?v=84807ece19';
 import * as sound from './sound.js?v=8a52db5302';
 import { DIGITS, toFa } from './digits.js?v=c1a4ce7a81';
 
@@ -511,7 +511,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
           <h2 class="q">Which digit says this?</h2>
           <div class="big-word">${fa(e.word)}</div>
           <div class="choices letters">${choiceButtons(e.choices, c => `<span class="fa big-digit">${toFa(c)}</span>`)}</div>`;
-        wireChoices({ ...e, word: e.word }, e.choices, c => c === e.n, `<span class="fa">${toFa(e.n)}</span>`);
+        wireChoices(e, e.choices, c => c === e.n, `<span class="fa">${toFa(e.n)}</span>`);
         return;
       }
       case 'shape': {

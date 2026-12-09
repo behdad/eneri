@@ -4,7 +4,7 @@ import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
 import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=85e00fa87c';
 import { normalize, wordHTML } from './persian.js?v=03776c05a0';
 import { LETTERS } from './data/letters.js?v=029b3437cf';
-import { mountTrace } from './trace.js?v=e31a64e740';
+import { mountTrace } from './trace.js?v=84807ece19';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
 
 export function renderWords(root, p) {

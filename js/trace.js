@@ -216,8 +216,11 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
     // Persian is written right to left: the first stroke starts on the
     // first (rightmost) piece of the word.
     let startOk = true;
-    if (firstBox && strokes[0]) {
-      const [sx, sy] = strokes[0][0], m = strokeW * 1.5;
+    // The first real stroke (an accidental tap doesn't count).
+    const len = st => st.reduce((sum, pt, i) => i ? sum + Math.hypot(pt[0] - st[i - 1][0], pt[1] - st[i - 1][1]) : 0, 0);
+    const first = strokes.find(st => len(st) >= strokeW) ?? strokes[0];
+    if (firstBox && first) {
+      const [sx, sy] = first[0], m = strokeW * 1.5;
       startOk = sx >= firstBox[0] - m && sx <= firstBox[2] + m && sy >= firstBox[1] - m && sy <= firstBox[3] + m;
     }
     return {
@@ -256,6 +259,34 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
             if (glyph[(yy * W + xx) * 4 + 3] > 128) strokes.push([[xx, yy]]);
           }
         }
+        paint();
+        return score();
+      },
+      // A finger-like tracing: dabs along the middle of each horizontal and
+      // vertical run of ink, right to left.
+      centerline() {
+        strokes.length = 0;
+        const step = Math.max(2, Math.round(strokeW / 2));
+        const pts = [];
+        for (let yy = 0; yy < H; yy += step) {
+          let run = -1;
+          for (let xx = 0; xx <= W; xx++) {
+            const on = xx < W && glyph[(yy * W + xx) * 4 + 3] > 128;
+            if (on && run < 0) run = xx;
+            if (!on && run >= 0) { pts.push([(run + xx - 1) / 2, yy]); run = -1; }
+          }
+        }
+        for (let xx = 0; xx < W; xx += step) {
+          let run = -1;
+          for (let yy = 0; yy <= H; yy++) {
+            const on = yy < H && glyph[(yy * W + xx) * 4 + 3] > 128;
+            if (on && run < 0) run = yy;
+            if (!on && run >= 0) { pts.push([xx, (run + yy - 1) / 2]); run = -1; }
+          }
+        }
+        pts.sort((a, b) => b[0] - a[0]);
+        if (start) pts.unshift(start);
+        for (const pt of pts) strokes.push([pt]);
         paint();
         return score();
       },

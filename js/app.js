@@ -4,16 +4,16 @@ import * as store from './store.js?v=54ce783302';
 import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=85e00fa87c';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
-import { mountTrace } from './trace.js?v=e31a64e740';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML } from './learn.js?v=f0ad23ceb8';
+import { mountTrace } from './trace.js?v=84807ece19';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML } from './learn.js?v=8cc0e98a6e';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=5b06d0d4ae';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=d68bd35a0d';
+import { renderDots, dotsStatus } from './games/dots.js?v=8d78020c02';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=c0a490ec4e';
 import { renderGroups, groupsStatus } from './games/groups.js?v=be1d511a51';
 import { renderCards } from './cards.js?v=f6b9a56a4e';
 import { renderRead } from './read.js?v=2e546e0762';
 import { renderStats } from './stats.js?v=012893eaa7';
-import { renderWords } from './words.js?v=b41a024091';
+import { renderWords } from './words.js?v=0b782b82b0';
 import { digitsExercises } from './digits.js?v=c1a4ce7a81';
 import * as drive from './drive.js?v=f90a831daf';
 import { award, BADGES } from './badges.js?v=a2e06e7ca6';
@@ -430,7 +430,7 @@ function renderLesson(p, unit) {
             ${typeof unit === 'number' && unit + 1 < UNITS.length ? `<a class="btn primary" href="#/lesson/${unit + 1}">Next lesson</a>` : ''}
           </div>
           ${words.length ? `<h2>Words in this lesson</h2>
-          ${missed.length ? `<p class="hint">Words you missed are marked in red.</p>
+          ${missed.length && buildFocused(p, missed).length ? `<p class="hint">Words you missed are marked in red.</p>
           <div class="row center"><button class="btn primary practice-missed">🔁 Practice these ${missed.length}</button></div>` : ''}
           <div class="examples recap">${words.map(w => `<div class="example ${missed.includes(w.fa) ? 'missed' : ''}">
             <span class="fa" lang="fa">${esc(shown(w, vowels))}</span>
