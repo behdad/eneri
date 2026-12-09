@@ -3,7 +3,7 @@
 import { UNITS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=3fb4552c0f';
 import { esc } from './util.js?v=e9388ef1a7';
-import * as store from './store.js?v=cd36e31ab8';
+import * as store from './store.js?v=41ef8b2067';
 
 export function renderStats(root, p) {
   const letters = UNITS.slice(0, p.unitsDone).flatMap(u => u.letters).length;

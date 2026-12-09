@@ -2,9 +2,9 @@
 
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=3fb4552c0f';
 import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=03776c05a0';
-import { promptHTML } from '../learn.js?v=4c6be50959';
+import { promptHTML } from '../learn.js?v=b7f94d1fff';
 import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js?v=e9388ef1a7';
-import * as store from '../store.js?v=cd36e31ab8';
+import * as store from '../store.js?v=41ef8b2067';
 
 const COUNT = 5;
 

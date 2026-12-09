@@ -5,7 +5,7 @@ import { CATEGORIES } from '../data/categories.js?v=6ce9bb7135';
 import { LETTERS } from '../data/letters.js?v=029b3437cf';
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=3fb4552c0f';
 import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js?v=e9388ef1a7';
-import * as store from '../store.js?v=cd36e31ab8';
+import * as store from '../store.js?v=41ef8b2067';
 
 const MISTAKES = 4;
 const COLORS = ['yellow', 'green', 'blue', 'purple'];

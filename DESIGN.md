@@ -206,6 +206,28 @@ automatically.
 - **Settings → Backup** exports and imports a JSON file. It's also how to
   move a profile to another device.
 
+## Google Drive sync (`js/drive.js`)
+
+Optional, and it runs entirely in the browser:
+- **Sign-in:** Google Identity Services issues a token for the
+  `drive.appdata` scope only.
+- **Storage:** progress is saved as one JSON file, `eneri-state.json`, in the
+  app's hidden folder in your Drive. The app can't see any other files.
+- **When it syncs:** on start, about 4 seconds after any local change, and
+  from Settings → Sync now.
+- **Merging** (`store.mergeStates`):
+  - the more recently `updated` copy of each profile wins;
+  - deletions are kept as tombstones;
+  - restoring a backup file uses the same merge.
+- **Expiry:** tokens last about an hour, after which home shows a Reconnect
+  banner.
+- **Client ID:** it lives in `drive.js` and is public by design. The OAuth
+  client only allows the origins https://behdad.org and
+  http://localhost:8642.
+- `privacy.html` is the policy page Google asks for.
+- **Tests:** `test/sync.mjs` tests the merge. A Playwright test with a fake
+  Google drives two "devices" through connect, restore and sync.
+
 ## Rendering notes
 
 - `wordHTML()` wraps each letter in a span (for colouring and tapping).

@@ -18,11 +18,26 @@ function load() {
   }
 }
 
-export function save() {
+const listeners = new Set();
+
+// Called after every local change (used by Drive sync).
+export function onChange(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+function persist() {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch {
     // Private mode or storage full: keep playing in memory.
+  }
+}
+
+export function save() {
+  persist();
+  for (const fn of listeners) {
+    try { fn(); } catch { /* ignore */ }
   }
 }
 
@@ -52,6 +67,7 @@ export function createProfile({ name, avatar, speaks }) {
   state.profiles[id] = {
     id, name, avatar,
     created: Date.now(),
+    updated: Date.now(),
     settings: {
       speaks,                 // already speaks Persian
       english: !speaks,       // show English meanings
@@ -71,6 +87,7 @@ export function createProfile({ name, avatar, speaks }) {
 
 export function deleteProfile(id) {
   delete state.profiles[id];
+  (state.deleted ??= {})[id] = Date.now();
   if (state.current === id) state.current = profiles()[0]?.id ?? null;
   save();
 }
@@ -79,7 +96,41 @@ export function update(fn) {
   const p = current();
   if (!p) return;
   fn(p);
+  p.updated = Date.now();
   save();
+}
+
+// ---- Merging (for sync) -------------------------------------------------------
+
+// Merge two saved states profile by profile: the more recently updated copy
+// of each profile wins; a deletion wins over older copies.
+export function mergeStates(a, b) {
+  const out = { version: 1, current: a?.current ?? b?.current ?? null, profiles: {}, deleted: {} };
+  for (const src of [a, b]) {
+    for (const [id, t] of Object.entries(src?.deleted ?? {})) out.deleted[id] = Math.max(out.deleted[id] ?? 0, t);
+  }
+  const ids = new Set([...Object.keys(a?.profiles ?? {}), ...Object.keys(b?.profiles ?? {})]);
+  for (const id of ids) {
+    const pa = a?.profiles?.[id], pb = b?.profiles?.[id];
+    const ta = pa?.updated ?? pa?.created ?? 0, tb = pb?.updated ?? pb?.created ?? 0;
+    const winner = !pa ? pb : !pb ? pa : ta >= tb ? pa : pb;
+    const tw = winner === pa ? ta : tb;
+    if ((out.deleted[id] ?? 0) > tw) continue;
+    out.profiles[id] = winner;
+  }
+  if (!out.profiles[out.current]) out.current = Object.keys(out.profiles)[0] ?? null;
+  return out;
+}
+
+export function getState() {
+  return state;
+}
+
+// Replace local state with a merged one (no change notifications, so a
+// sync doesn't trigger another sync).
+export function replaceState(next) {
+  state = next;
+  persist();
 }
 
 // ---- Dates & streaks -------------------------------------------------------
@@ -160,8 +211,9 @@ export function exportJSON() {
 export function importJSON(text) {
   const s = JSON.parse(text);
   if (!s || typeof s !== 'object' || !s.profiles) throw new Error('Not an Eneri backup');
-  // Merge: imported profiles replace ones with the same id.
-  Object.assign(state.profiles, s.profiles);
-  if (!state.current) state.current = s.current;
+  // Merge: the newer copy of each profile wins.
+  const cur = state.current;
+  state = mergeStates(state, s);
+  if (cur && state.profiles[cur]) state.current = cur;
   save();
 }

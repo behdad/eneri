@@ -1,19 +1,20 @@
 // App shell: hash router and screens.
 
-import * as store from './store.js?v=cd36e31ab8';
+import * as store from './store.js?v=41ef8b2067';
 import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=3fb4552c0f';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=e6d1af1ae8';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=4c6be50959';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=b7f94d1fff';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=5088a0e1ed';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=5bc0c3fa75';
-import { renderGroups, groupsStatus } from './games/groups.js?v=3422fce809';
-import { renderCards } from './cards.js?v=f40662442a';
-import { renderRead } from './read.js?v=ee77066114';
-import { renderStats } from './stats.js?v=9ae437ebf1';
+import { renderDots, dotsStatus } from './games/dots.js?v=088cd6008d';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=fb62796ace';
+import { renderGroups, groupsStatus } from './games/groups.js?v=cf9f8b38e5';
+import { renderCards } from './cards.js?v=172eacd58f';
+import { renderRead } from './read.js?v=ab6ec3a363';
+import { renderStats } from './stats.js?v=aa6b49c7ab';
 import { renderWords } from './words.js?v=4008ddd126';
+import * as drive from './drive.js?v=a162938aac';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀', '🦕', '🤖'];
@@ -92,6 +93,61 @@ function installHTML() {
   return '';
 }
 
+// ---- Google Drive sync UI ---------------------------------------------------
+
+function driveStatusText(st) {
+  const t = st.at ? new Date(st.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
+  switch (st.state) {
+    case 'syncing': return 'Syncing…';
+    case 'ok': return `✓ Synced with Google Drive${t ? ` at ${t}` : ''}.`;
+    case 'expired': return 'Sync paused: Google needs you to reconnect (it asks every hour or so).';
+    case 'error': return `Couldn’t sync: ${st.error ?? 'unknown error'}.`;
+    default: return drive.connected() ? 'Connected to Google Drive.' : '';
+  }
+}
+
+function driveSettingsHTML() {
+  if (!drive.connected()) {
+    return `<p class="hint">Sign in with Google to keep everyone’s progress in your Google Drive and use it on all your devices. Eneri only gets a private, hidden folder of its own: it can’t see your other files. <a href="privacy.html">Privacy</a></p>
+      <div class="row"><button class="btn primary drive-connect">🔗 Connect Google Drive</button></div>`;
+  }
+  const st = drive.getStatus();
+  return `<p class="hint drive-status">${driveStatusText(st)}</p>
+    <div class="row">
+      ${st.state === 'expired' ? '<button class="btn primary drive-connect">Reconnect</button>' : '<button class="btn drive-sync">⟳ Sync now</button>'}
+      <button class="btn drive-off">Disconnect</button>
+    </div>`;
+}
+
+async function driveConnect() {
+  try {
+    const changed = await drive.connect();
+    toast(changed ? 'Progress loaded from Google Drive' : 'Connected to Google Drive');
+  } catch (e) {
+    toast(e.message || 'Could not connect');
+  }
+  route();
+}
+
+function wireDrive() {
+  $$('.drive-connect', app).forEach(b => b.onclick = driveConnect);
+  const sy = $('.drive-sync', app);
+  if (sy) sy.onclick = async () => { const changed = await drive.sync(); if (changed) route(); else refreshDriveStatus(); };
+  const off = $('.drive-off', app);
+  if (off) off.onclick = () => {
+    if (confirm('Stop syncing with Google Drive? Progress stays on this device and in Drive.')) { drive.disconnect(); route(); }
+  };
+}
+
+function refreshDriveStatus() {
+  const el = $('.drive-status', app);
+  if (el) el.textContent = driveStatusText(drive.getStatus());
+}
+drive.onStatus(st => {
+  refreshDriveStatus();
+  if (st.state === 'expired' && (!location.hash || location.hash === '#/')) route();
+});
+
 function installSettingsHTML() {
   if (standalone()) return '<p class="hint">✓ Eneri is installed on this device.</p>';
   if (installEvent) return `<p class="hint">Install Eneri so it opens like an app and keeps your progress safe.</p>
@@ -152,9 +208,14 @@ function renderProfiles() {
         ${ps.map(p => `<button class="profile" data-id="${p.id}"><span class="avatar big">${p.avatar}</span><span>${esc(p.name)}</span><small>${p.unitsDone} / ${UNITS.length} letters</small></button>`).join('')}
         <a class="profile add" href="#/new"><span class="avatar big">＋</span><span>New player</span></a>
       </div>
+      ${drive.connected()
+        ? `<p class="hint drive-status">${driveStatusText(drive.getStatus())}</p>`
+        : `<p class="hint">Played on another device? <button class="btn small drive-connect">🔗 Restore from Google Drive</button></p>`}
+      <p class="hint"><a href="privacy.html">Privacy</a> · Progress stays on this device unless you connect Google Drive.</p>
     </main>`;
   $$('.profile[data-id]', app).forEach(b => b.onclick = () => { store.select(b.dataset.id); go('#/'); });
   wireInstall();
+  wireDrive();
 }
 
 function renderNewProfile() {
@@ -209,6 +270,8 @@ function renderHome(p) {
   app.innerHTML = `
     ${header(p)}
     <main class="card">
+      ${drive.connected() && drive.getStatus().state === 'expired'
+        ? `<div class="install"><span>☁️ Google Drive sync is paused.</span><span class="row"><button class="btn primary small drive-connect">Reconnect</button></span></div>` : ''}
       ${installHTML()}
       ${goalHTML(p)}
       ${next < UNITS.length ? `
@@ -252,6 +315,7 @@ function renderHome(p) {
     </main>`;
   wireJumps(p);
   wireInstall();
+  wireDrive();
 }
 
 function wireJumps(p) {
@@ -431,6 +495,8 @@ function renderSettings(p) {
           <small class="hint">Skip ahead if you already know some letters.</small>
         </fieldset>
       </form>
+      <h2>Google Drive sync</h2>
+      ${driveSettingsHTML()}
       <h2>Install</h2>
       ${installSettingsHTML()}
       <h2>Backup</h2>
@@ -460,6 +526,7 @@ function renderSettings(p) {
     toast('Saved');
   };
   wireInstall();
+  wireDrive();
   $('#export', app).onclick = async () => {
     const name = `eneri-backup-${store.today()}.json`;
     const blob = new Blob([store.exportJSON()], { type: 'application/json' });
@@ -505,3 +572,4 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/^(localho
   navigator.serviceWorker.register('sw.js?v=79f74aecdf').catch(() => {});
 }
 route();
+if (drive.connected()) drive.sync().then(changed => { if (changed) route(); });
