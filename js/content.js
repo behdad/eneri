@@ -3,7 +3,7 @@
 
 import { LETTERS, UNITS } from './data/letters.js?v=029b3437cf';
 import { WORDS } from './data/words.js?v=a72647e925';
-import { STORIES } from './data/stories.js?v=40a4fa9f3c';
+import { STORIES } from './data/stories.js?v=2d02445647';
 import { SENTENCES } from './data/sentences.js?v=bc47e424b3';
 import { vocalize } from './vowels.js?v=09997f61a5';
 import { normalize, splitLetters, lettersOf } from './persian.js?v=03776c05a0';
