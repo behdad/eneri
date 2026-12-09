@@ -1,7 +1,7 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
 import { UNITS, LETTERS } from './data/letters.js?v=f2bef00d23';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters } from './content.js?v=8de2855a9d';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters } from './content.js?v=88008761fc';
 import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf } from './persian.js?v=0a3ae88285';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=e9388ef1a7';
 import * as store from './store.js?v=8b1f7137d6';
@@ -296,6 +296,9 @@ const POS_NAME = { isolated: 'on its own', initial: 'at the start of a word', me
 
 export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
   const st = profile.settings;
+  const V = vowelsOn(profile);
+  const faW = (f, cls) => fa(WORD_BY_FA[f] ? shown(WORD_BY_FA[f], V) : f, cls);
+  const L = w => shownLetters(w, V);
   const queue = exercises.slice();
   const total = queue.filter(e => e.type !== 'intro').length;
   let done = 0, correct = 0, mistakes = 0;
@@ -345,7 +348,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       const cat = CATEGORIES.find(c => c.key === e.cat);
       sentenceLine = `<div class="fb-sentence">${cat.emoji} ${e.choices.filter(c => c !== e.word).map(c => `${fa(c)} ${WORD_BY_FA[c].emoji ?? ''}`).join(' · ')}${st.english ? ` are ${esc(cat.en.toLowerCase())}` : ''}</div>`;
     }
-    const extra = sentenceLine + (w ? `<div class="fb-word">${fa(w.fa)} ${w.emoji ?? ''} ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''} ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>` : '');
+    const extra = sentenceLine + (w ? `<div class="fb-word">${faW(w.fa)} ${w.emoji ?? ''} ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''} ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>` : '');
     fb.innerHTML = `
       <div class="fb-text">
         <strong>${ok ? pick(['Nice!', 'Great!', 'آفرین!', 'Correct!', 'عالی!']) : 'Not quite'}</strong>
@@ -390,17 +393,17 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
         const f = forms(e.letter);
         stage.innerHTML = `
           <h2 class="q">Which shape does ${fa(e.letter)} have in this word?</h2>
-          <div class="big-word"><span class="fa" lang="fa" dir="rtl">${wordHTML(w.letters, { cls: i => i === e.index ? 'hl' : '' })}</span></div>
+          <div class="big-word"><span class="fa" lang="fa" dir="rtl">${wordHTML(L(w), { cls: i => i === e.index ? 'hl' : '' })}</span></div>
           <div class="choices letters">${choiceButtons(e.choices, c => `${fa(f[c])}<small class="form-name">${c}</small>`)}</div>`;
         wireChoices(e, e.choices, c => c === e.answer, fa(f[e.answer]));
         return;
       }
       case 'sound': {
-        const shown = w.emoji || st.english ? promptHTML(w, { ...st, pinglish: false }) : '';
+        const shownPrompt = w.emoji || st.english ? promptHTML(w, { ...st, pinglish: false }) : '';
         stage.innerHTML = `
           <h2 class="q">How does the red ${fa(e.letter)} sound in this word?</h2>
-          <div class="big-word"><span class="fa" lang="fa" dir="rtl">${wordHTML(w.letters, { cls: i => i === e.index ? 'hl' : '' })}</span></div>
-          ${shown}
+          <div class="big-word"><span class="fa" lang="fa" dir="rtl">${wordHTML(L(w), { cls: i => i === e.index ? 'hl' : '' })}</span></div>
+          ${shownPrompt}
           <div class="choices letters">${choiceButtons(e.choices, c => `<span class="pg big-pg">${esc(c)}</span>`)}</div>`;
         wireChoices(e, e.choices, c => c === e.answer, `<span class="pg">${esc(e.answer)}</span>`);
         return;
@@ -409,8 +412,8 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
         stage.innerHTML = `
           <h2 class="q">Which word doesn’t belong?</h2>
           <p class="hint">Two of these go together.</p>
-          <div class="choices words odd3">${choiceButtons(e.choices, c => fa(c))}</div>`;
-        wireChoices(e, e.choices, c => c === e.word, fa(e.word));
+          <div class="choices words odd3">${choiceButtons(e.choices, c => faW(c))}</div>`;
+        wireChoices(e, e.choices, c => c === e.word, faW(e.word));
         return;
       }
       case 'form': {
@@ -427,14 +430,14 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
         stage.innerHTML = `
           <h2 class="q">Which word is this?</h2>
           ${promptHTML(w, st)}
-          <div class="choices words">${choiceButtons(e.choices, c => fa(c))}</div>`;
-        wireChoices(e, e.choices, c => c === e.word, fa(e.word));
+          <div class="choices words">${choiceButtons(e.choices, c => faW(c))}</div>`;
+        wireChoices(e, e.choices, c => c === e.word, faW(e.word));
         return;
       }
       case 'word2pic': {
         stage.innerHTML = `
           <h2 class="q">Read the word. Which picture is it?</h2>
-          <div class="big-word">${fa(e.word)}</div>
+          <div class="big-word">${faW(e.word)}</div>
           <div class="choices pics">${choiceButtons(e.choices, c => `<span class="emoji">${WORD_BY_FA[c].emoji}</span>`)}</div>`;
         wireChoices(e, e.choices, c => c === e.word, w.emoji);
         return;
@@ -443,8 +446,8 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
         stage.innerHTML = `
           <h2 class="q">Which word says this?</h2>
           <div class="prompt"><div class="pg big">${esc(w.pg)}</div></div>
-          <div class="choices words">${choiceButtons(e.choices, c => fa(c))}</div>`;
-        wireChoices(e, e.choices, c => c === e.word, fa(e.word));
+          <div class="choices words">${choiceButtons(e.choices, c => faW(c))}</div>`;
+        wireChoices(e, e.choices, c => c === e.word, faW(e.word));
         return;
       }
       case 'build': return renderBuild(e, w);
@@ -465,8 +468,8 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
           ${promptHTML(w, { ...st, pinglish: false })}
           <div class="sentence">${fa(shown)}</div>
           ${st.english ? `<p class="hint">${esc(e.en)}</p>` : ''}
-          <div class="choices words">${choiceButtons(e.choices, c => fa(c))}</div>`;
-        wireChoices(e, e.choices, c => c === e.word, fa(e.word));
+          <div class="choices words">${choiceButtons(e.choices, c => faW(c))}</div>`;
+        wireChoices(e, e.choices, c => c === e.word, faW(e.word));
         return;
       }
     }
@@ -500,7 +503,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       <p class="note">${faRuns(u.note)}</p>
       <div class="examples">
         ${examples.map(w => `<div class="example">
-          <span class="fa" lang="fa" dir="rtl">${wordHTML(w.letters, { cls: i => u.letters.includes([...w.letters[i]][0]) ? 'hl' : '' })}</span>
+          <span class="fa" lang="fa" dir="rtl">${wordHTML(L(w), { cls: i => u.letters.includes([...w.letters[i]][0]) ? 'hl' : '' })}</span>
           ${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
           ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''}
           ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}
@@ -519,7 +522,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     stage.innerHTML = `
       <h2 class="q">Tap every ${name} in this word</h2>
       <div class="big-word find">
-        <span class="fa" lang="fa" dir="rtl">${wordHTML(w.letters, { attrs: i => `data-i="${i}" role="button" tabindex="0"` })}</span>
+        <span class="fa" lang="fa" dir="rtl">${wordHTML(L(w), { attrs: i => `data-i="${i}" role="button" tabindex="0"` })}</span>
       </div>
       <p class="hint">${targets.length === 1 ? 'There is one.' : `There are ${targets.length}.`}</p>
       ${w.emoji || st.english ? promptHTML(w, st, { hidePg: false }) : ''}`;
@@ -612,7 +615,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     stage.innerHTML = `
       <h2 class="q">Match the pairs</h2>
       <div class="pairs">
-        <div class="col">${left.map(w => `<button class="pair" data-side="w" data-fa="${esc(w.fa)}">${fa(w.fa)}</button>`).join('')}</div>
+        <div class="col">${left.map(w => `<button class="pair" data-side="w" data-fa="${esc(w.fa)}">${faW(w.fa)}</button>`).join('')}</div>
         <div class="col">${right.map(w => `<button class="pair" data-side="p" data-fa="${esc(w.fa)}"><span class="emoji">${w.emoji}</span></button>`).join('')}</div>
       </div>`;
     $$('.pair', stage).forEach(b => {

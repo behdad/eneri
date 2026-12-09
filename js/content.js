@@ -4,6 +4,7 @@
 import { LETTERS, UNITS } from './data/letters.js?v=f2bef00d23';
 import { WORDS } from './data/words.js?v=d99e16c62d';
 import { SENTENCES } from './data/sentences.js?v=23b23dcee8';
+import { vocalize } from './vowels.js?v=09997f61a5';
 import { normalize, splitLetters, lettersOf } from './persian.js?v=0a3ae88285';
 
 export const UNIT_OF_LETTER = {};
@@ -21,8 +22,29 @@ export function unitOfText(text) {
 
 export const WORD_LIST = WORDS.map(([fa, pg, en, emoji]) => {
   fa = normalize(fa);
-  return { fa, pg, en, emoji, letters: splitLetters(fa), unit: unitOfText(fa) };
+  const voc = vocalize(fa, pg);
+  const letters = splitLetters(fa);
+  const vletters = voc ? splitLetters(voc) : null;
+  return {
+    fa, pg, en, emoji, letters, unit: unitOfText(fa),
+    voc: vletters && vletters.length === letters.length ? voc : null,
+    vletters: vletters && vletters.length === letters.length ? vletters : null,
+  };
 });
+
+// Vowel marks are training wheels: shown in early lessons, then faded out
+// (as both textbooks do), unless the player chooses always / never.
+export const VOWEL_FADE_UNIT = 15;
+export function vowelsOn(p) {
+  const m = p?.settings?.vowels ?? 'auto';
+  return m === 'on' || (m === 'auto' && (p?.unitsDone ?? 0) < VOWEL_FADE_UNIT);
+}
+export function shown(w, on) {
+  return on && w.voc ? w.voc : w.fa;
+}
+export function shownLetters(w, on) {
+  return on && w.vletters ? w.vletters : w.letters;
+}
 
 export const WORD_BY_FA = Object.fromEntries(WORD_LIST.map(w => [w.fa, w]));
 

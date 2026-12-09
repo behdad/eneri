@@ -223,8 +223,17 @@ A second source, studied for ideas:
   next), now on each lesson intro;
 - it uses three typefaces: print, a handwriting model and a poetry face.
 
-The biggest content project left: fully vowelled spellings for each word, so
-early lessons can show اِعراب and later lessons fade them out.
+**Vowel marks are derived automatically** (`js/vowels.js`):
+- each word's letters are aligned with its Pinglish, and short vowels that no
+  letter accounts for become fatha, kasra or damma;
+- a doubled consonant becomes a shadda;
+- if the alignment isn't unique, the word gets no marks;
+- this covers 208 of 213 words (سَبَد, مُثَلَّث, تَأَسُّف…).
+
+The marks are shown in lessons, flashcards and letter examples while the
+player is below lesson 15, then faded out. Settings → Vowel marks can make
+them always or never. They're never shown in Dots, Vazhe, spelling or
+tracing, which work on the bare letters.
 
 ## Ideas not built yet (from the brainstorm)
 

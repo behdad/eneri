@@ -70,6 +70,15 @@ UNITS.forEach((u, i) => {
   if (ws.length === 0) fail(`unit ${i} (${u.letters.join(' ')}) has no new words`);
 });
 
+// Vowel marks: removing them must give back the word exactly.
+let vocCount = 0;
+for (const w of WORD_LIST) {
+  if (!w.voc) continue;
+  vocCount++;
+  if (w.voc.replace(/[\u064B-\u0652]/g, '') !== w.fa) fail(`${w.fa}: vowelled form ${w.voc} changes the letters`);
+}
+console.log(`vowel marks derived for ${vocCount} of ${WORD_LIST.length} words`);
+
 // Report.
 const perUnit = UNITS.map((u, i) => `${i + 1}:${u.letters.join('')}=${WORD_LIST.filter(w => w.unit === i).length}`);
 console.log(`${WORD_LIST.length} words, ${SENTENCE_LIST.length} sentences`);

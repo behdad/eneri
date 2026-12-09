@@ -2,15 +2,15 @@
 
 import * as store from './store.js?v=8b1f7137d6';
 import { UNITS, LETTERS } from './data/letters.js?v=f2bef00d23';
-import { WORD_LIST, knownLetters, wordsUpTo } from './content.js?v=8de2855a9d';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shownLetters } from './content.js?v=88008761fc';
 import { wordHTML, forms } from './persian.js?v=0a3ae88285';
 import { mountTrace } from './trace.js?v=556e08ffb3';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=393124bb61';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=0204e39514';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=d1555d58b2';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=5db4b6a540';
-import { renderGroups, groupsStatus } from './games/groups.js?v=11a03a4541';
-import { renderCards } from './cards.js?v=0dbadcac90';
+import { renderDots, dotsStatus } from './games/dots.js?v=e1eabbd7b8';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=8c478d65f7';
+import { renderGroups, groupsStatus } from './games/groups.js?v=7460bfc791';
+import { renderCards } from './cards.js?v=0a1900eda9';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];
@@ -278,7 +278,7 @@ function letterDetail(p, l, known) {
         ${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(f[x])}</span><small>${x}</small></div>`).join('')}
       </div>
       ${known.has(l) ? `<div class="examples">${ex.map(w => `<div class="example">
-          <span class="fa" lang="fa" dir="rtl">${wordHTML(w.letters, { cls: i => [...w.letters[i]][0] === l ? 'hl' : '' })}</span>
+          <span class="fa" lang="fa" dir="rtl">${wordHTML(shownLetters(w, vowelsOn(p)), { cls: i => [...w.letters[i]][0] === l ? 'hl' : '' })}</span>
           ${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
           ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''}
           ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}
@@ -311,6 +311,11 @@ function renderSettings(p) {
           <label class="check"><input type="checkbox" name="english" ${st.english ? 'checked' : ''}> English meaning</label>
           <label class="check"><input type="checkbox" name="pinglish" ${st.pinglish ? 'checked' : ''}> Pinglish spelling <small>(naan, khaane…)</small></label>
         </fieldset>
+        <fieldset><legend>Vowel marks (اِعراب)</legend>
+          <label class="radio"><input type="radio" name="vowels" value="auto" ${(st.vowels ?? 'auto') === 'auto' ? 'checked' : ''}> Automatic <small>(shown in early lessons, then faded out, as in school books)</small></label>
+          <label class="radio"><input type="radio" name="vowels" value="on" ${st.vowels === 'on' ? 'checked' : ''}> Always <small>(سَبَد)</small></label>
+          <label class="radio"><input type="radio" name="vowels" value="off" ${st.vowels === 'off' ? 'checked' : ''}> Never <small>(سبد)</small></label>
+        </fieldset>
         <fieldset><legend>On-screen keyboard</legend>
           <label class="radio"><input type="radio" name="keyboard" value="alpha" ${st.keyboard === 'alpha' ? 'checked' : ''}> Alphabet order <small>(only letters you know)</small></label>
           <label class="radio"><input type="radio" name="keyboard" value="isiri" ${st.keyboard === 'isiri' ? 'checked' : ''}> Standard Persian layout <small>(ISIRI 2901, like a real keyboard)</small></label>
@@ -341,6 +346,7 @@ function renderSettings(p) {
       q.settings.english = f.has('english');
       q.settings.pinglish = f.has('pinglish');
       q.settings.keyboard = f.get('keyboard');
+      q.settings.vowels = f.get('vowels');
       q.unitsDone = Number(f.get('unitsDone'));
     });
     toast('Saved');

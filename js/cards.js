@@ -3,7 +3,7 @@
 // for this session.  Both update the word's strength.
 
 import { UNITS, LETTERS } from './data/letters.js?v=f2bef00d23';
-import { wordsUpTo } from './content.js?v=8de2855a9d';
+import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=88008761fc';
 import { forms, wordHTML } from './persian.js?v=0a3ae88285';
 import { esc, shuffle, $, $$ } from './util.js?v=e9388ef1a7';
 import * as store from './store.js?v=8b1f7137d6';
@@ -43,7 +43,7 @@ export function renderCards(root, p) {
     if (reverse) {
       return `${w.emoji ? `<div class="emoji huge">${w.emoji}</div>` : ''}${st.english || !w.emoji ? `<div class="en big">${esc(w.en)}</div>` : ''}`;
     }
-    return `<div class="fa huge" lang="fa">${esc(w.fa)}</div>`;
+    return `<div class="fa huge" lang="fa">${esc(shown(w, vowelsOn(p)))}</div>`;
   }
 
   function back(c) {
@@ -57,7 +57,7 @@ export function renderCards(root, p) {
     }
     const w = c.w;
     return `
-      <div class="fa big" lang="fa">${wordHTML(w.letters)}</div>
+      <div class="fa big" lang="fa">${wordHTML(shownLetters(w, vowelsOn(p)))}</div>
       ${w.emoji ? `<div class="emoji big">${w.emoji}</div>` : ''}
       ${st.english || reverse ? `<div class="en">${esc(w.en)}</div>` : ''}
       ${st.pinglish ? `<div class="pg">${esc(w.pg)}</div>` : ''}`;
