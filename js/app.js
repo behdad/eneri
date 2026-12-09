@@ -2,18 +2,18 @@
 
 import * as store from './store.js?v=6d9de9130d';
 import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=e911284ada';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=3fb4552c0f';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=1db26aad30';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=d62a3b063e';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=95e6f1a0c1';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=2b6635557e';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=06ef0c713e';
-import { renderGroups, groupsStatus } from './games/groups.js?v=7321d4db48';
-import { renderCards } from './cards.js?v=2a03bd04e4';
-import { renderRead } from './read.js?v=6ce0e83826';
-import { renderStats } from './stats.js?v=38e417b24c';
-import { renderWords } from './words.js?v=0e4d480448';
+import { renderDots, dotsStatus } from './games/dots.js?v=fbe38072fd';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=c63f2554c2';
+import { renderGroups, groupsStatus } from './games/groups.js?v=f723f02a73';
+import { renderCards } from './cards.js?v=643a1c3316';
+import { renderRead } from './read.js?v=3330bc3a0d';
+import { renderStats } from './stats.js?v=bde601ffb9';
+import { renderWords } from './words.js?v=4008ddd126';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];
@@ -172,7 +172,7 @@ function renderHome(p) {
         <div class="section-head">
           <h2>Learn</h2>
           <div class="row">
-            ${p.unitsDone > 0 ? '<a class="btn" href="#/practice">Practice</a><a class="btn" href="#/cards">Flashcards</a><a class="btn" href="#/read">Read</a><a class="btn" href="#/words">Words</a>' : ''}
+            ${p.unitsDone > 0 ? `<a class="btn" href="#/practice">Practice${reviewCount(p) ? ` <span class="badge">${reviewCount(p)}</span>` : ''}</a>` + '<a class="btn" href="#/cards">Flashcards</a><a class="btn" href="#/read">Read</a><a class="btn" href="#/words">Words</a>' : ''}
             <a class="btn" href="#/letters">Letters</a>
             <a class="btn" href="#/progress">Progress</a>
           </div>
@@ -204,6 +204,12 @@ function wireJumps(p) {
       go('#/lesson/' + i);
     }
   });
+}
+
+// Words the player has met but not yet mastered (strength below 3).
+function reviewCount(p) {
+  const known = new Set(wordsUpTo(Math.max(0, p.unitsDone - 1)).map(w => w.fa));
+  return Object.keys(p.words).filter(f => known.has(f) && store.strength(p, f) < 3).length;
 }
 
 function gameCard(href, en, faName, desc, status) {

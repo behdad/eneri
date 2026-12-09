@@ -842,3 +842,4 @@ a.stat { color: var(--ink); text-decoration: none; }
 .wgroup h3 { font-family: 'PT Sans', sans-serif; color: var(--accent-dark); margin: 1rem 0 .4rem; }
 .wgroup h3 .fa { font-size: 1.1em; }
 .wgroup .examples { justify-content: center; }
+.badge { display: inline-grid; place-items: center; min-width: 1.4rem; height: 1.4rem; padding: 0 .35rem; border-radius: 999px; background: var(--accent); color: #fff; font-size: .78rem; }

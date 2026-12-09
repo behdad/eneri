@@ -618,3 +618,23 @@ correcting the word's Pinglish.
 | 27 | ساعت روی دیوار است. | The clock is on the wall. | ساعت |
 | 24 | آینه در حمام است. | The mirror is in the bathroom. | آینه |
 | 27 | شمع روشن است. | The candle is lit. | شمع |
+| 22 | ژاکت من گرم است. | My jacket is warm. | ژاکت |
+| 22 | ژاله روی گل است. | There is dew on the flower. | گل |
+| 24 | صبح زود بیدار شدم. | I woke up early in the morning. | صبح |
+| 24 | حلزون آرام می‌رود. | The snail moves slowly. | حلزون |
+| 25 | طناب بلند است. | The rope is long. | طناب |
+| 26 | ظهر ناهار خوردیم. | We ate lunch at noon. | ظهر |
+| 27 | عسل شیرین است. | Honey is sweet. | عسل |
+| 27 | خرس عسل دوست دارد. | The bear likes honey. | خرس |
+| 30 | غذا آماده است. | The food is ready. | غذا |
+| 31 | مثلث سه ضلع دارد. | A triangle has three sides. | مثلث |
+| 30 | ذرت زرد است. | Corn is yellow. | ذرت |
+| 31 | قاضی در دادگاه است. | The judge is in court. | قاضی |
+| 32 | پنگوئن روی یخ راه می‌رود. | The penguin walks on the ice. | پنگوئن |
+| 32 | سؤال من این است. | This is my question. | سؤال |
+| 21 | زرافه گردن بلندی دارد. | The giraffe has a long neck. | زرافه |
+| 16 | اختاپوس هشت پا دارد. | An octopus has eight legs. | اختاپوس |
+| 14 | کوسه در دریا شنا می‌کند. | The shark swims in the sea. | کوسه |
+| 21 | کانگورو خیلی خوب می‌پرد. | The kangaroo jumps very well. | کانگورو |
+| 11 | بادبادک در آسمان است. | The kite is in the sky. | بادبادک |
+| 8 | من آناناس دوست دارم. | I like pineapple. | آناناس |
