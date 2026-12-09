@@ -75,7 +75,7 @@ function installDismissed() {
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   installEvent = e;
-  if (!location.hash || location.hash === '#/' || location.hash === '#/profiles') route();
+  if (!location.hash || ['#/', '#/profiles', '#/settings'].includes(location.hash)) route();
 });
 window.addEventListener('appinstalled', () => { installEvent = null; route(); });
 
@@ -90,6 +90,14 @@ function installHTML() {
       <span class="row"><button class="btn small install-no" aria-label="Dismiss">Got it</button></span></div>`;
   }
   return '';
+}
+
+function installSettingsHTML() {
+  if (standalone()) return '<p class="hint">✓ Eneri is installed on this device.</p>';
+  if (installEvent) return `<p class="hint">Install Eneri so it opens like an app and keeps your progress safe.</p>
+    <div class="row"><button class="btn primary install-go">📲 Install app</button></div>`;
+  if (isIOS) return '<p class="hint">On iPhone or iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>. Installed, it opens like an app and Safari won’t clear your progress.</p>';
+  return '<p class="hint">Use your browser’s menu to install Eneri (in Chrome: ⋮ → <b>Install app</b> or <b>Add to Home screen</b>). Installed, it opens like an app and keeps your progress safe.</p>';
 }
 
 function wireInstall() {
@@ -423,6 +431,8 @@ function renderSettings(p) {
           <small class="hint">Skip ahead if you already know some letters.</small>
         </fieldset>
       </form>
+      <h2>Install</h2>
+      ${installSettingsHTML()}
       <h2>Backup</h2>
       <p class="hint">Progress is saved in this browser only. Download a backup to keep it safe or to move it to another device.</p>
       <div class="row">
@@ -449,6 +459,7 @@ function renderSettings(p) {
     document.body.classList.toggle('style-vazir', store.current()?.settings.letterStyle === 'vazir');
     toast('Saved');
   };
+  wireInstall();
   $('#export', app).onclick = () => {
     const blob = new Blob([store.exportJSON()], { type: 'application/json' });
     const a = document.createElement('a');
