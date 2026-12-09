@@ -534,6 +534,7 @@ section:first-child h2 { margin-top: 0; }
 .game-card { text-align: center; }
 .game-card .lead { margin-bottom: .8rem; }
 
+.dots-word .fa { font-size: clamp(4rem, 20vw, 6.5rem); line-height: 1.8; }
 .dots-word .l.slot {
   cursor: pointer;
   border-radius: 10px;
