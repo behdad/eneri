@@ -2,13 +2,13 @@
 
 import * as store from './store.js?v=8b1f7137d6';
 import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shownLetters } from './content.js?v=8c14b363b3';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=8c14b363b3';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=556e08ffb3';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=3593ed3c03';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=08e74a8da7';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=1523ae13ed';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=4bd7cb7d36';
+import { renderDots, dotsStatus } from './games/dots.js?v=3d1cc2a8a8';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=2830a24391';
 import { renderGroups, groupsStatus } from './games/groups.js?v=76ff108638';
 import { renderCards } from './cards.js?v=46e0080f57';
 
@@ -142,6 +142,12 @@ function renderHome(p) {
   app.innerHTML = `
     ${header(p)}
     <main class="card">
+      ${next < UNITS.length ? `
+      <a class="continue-card" href="#/lesson/${next}">
+        <span class="cc-letter">${fa(UNITS[next].letters.slice(0, 2).join(' '))}</span>
+        <span class="cc-text"><small>${next === 0 ? 'Start here' : 'Continue'}</small><b>Lesson ${next + 1}: ${UNITS[next].letters.length > 1 ? 'new letters' : 'new letter'} ${UNITS[next].letters.map(l => fa(l)).join(' ')}</b></span>
+        <span class="cc-go" aria-hidden="true">→</span>
+      </a>` : `<p class="lead center">🎉 You’ve learned every letter! Keep practising with the daily puzzles, flashcards and Practice.</p>`}
       <section class="today">
         <h2>Today’s puzzles</h2>
         <div class="games">
@@ -206,7 +212,7 @@ function renderLesson(p, unit) {
   const root = $('main', app);
   runLesson(root, p, exercises, {
     onQuit: () => go('#/'),
-    onDone: ({ correct, mistakes, xp }) => {
+    onDone: ({ correct, mistakes, xp, words = [], vowels }) => {
       let unlocked = null;
       if (unit !== 'practice' && unit === p.unitsDone) {
         store.update(q => { q.unitsDone = Math.max(q.unitsDone, unit + 1); });
@@ -222,6 +228,13 @@ function renderLesson(p, unit) {
             <a class="btn" href="#/">Home</a>
             ${unit !== 'practice' && unit + 1 < UNITS.length ? `<a class="btn primary" href="#/lesson/${unit + 1}">Next lesson</a>` : ''}
           </div>
+          ${words.length ? `<h2>Words in this lesson</h2>
+          <div class="examples recap">${words.map(w => `<div class="example">
+            <span class="fa" lang="fa">${esc(shown(w, vowels))}</span>
+            ${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
+            ${p.settings.english ? `<span class="en">${esc(w.en)}</span>` : ''}
+            ${p.settings.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}
+          </div>`).join('')}</div>` : ''}
         </div>`;
       app._keyHandler = null;
     },

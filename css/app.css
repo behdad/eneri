@@ -778,3 +778,26 @@ section:first-child h2 { margin-top: 0; }
 .choices.odd3 { grid-template-columns: repeat(3, 1fr); }
 .lname { color: var(--muted); }
 .lname .fa { font-size: 1.3em; color: var(--ink); }
+
+/* Continue card */
+.continue-card {
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: 1.4rem;
+  padding: .9rem 1.2rem;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgb(200 78 78 / 25%);
+  transition: transform .1s;
+}
+.continue-card:hover { color: #fff; transform: translateY(-1px); background: var(--accent-dark); }
+.cc-letter { display: grid; place-items: center; width: 3.6rem; height: 3.6rem; border-radius: 50%; background: #fff; color: var(--accent); font-size: 1.7rem; flex: none; }
+.cc-letter .fa { line-height: 1; }
+.cc-text { display: flex; flex-direction: column; flex: 1; }
+.cc-text small { opacity: .85; text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; font-weight: 700; }
+.cc-text b { font-size: 1.15rem; }
+.cc-text .fa { font-size: 1.3em; line-height: 1.2; }
+.cc-go { font-size: 1.8rem; }
+.lead.center { text-align: center; }
+.recap { margin-top: 0; }

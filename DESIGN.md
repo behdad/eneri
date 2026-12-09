@@ -134,6 +134,7 @@ silent exercises in shuffled order:
 | `shape` | sees a word with one letter highlighted and picks the form it takes there (from the modern textbook's form-sorting) |
 | `sound` | picks how a highlighted و (*v / oo / o*), final ه (*e / h*) or final ی (*i / y*) sounds in this word; the answer comes from the Pinglish |
 | `odd` | picks the odd one out of three words, two of which share a category (a mini Groups; from the textbook's "two of three" game) |
+| `spell` | picks the right spelling among same-sounding ones (صابون vs سابون), built by swapping letters within a sound group |
 | `trace` | traces the new letter, or a short word, over a faint guide (finger or mouse); forgiving pixel-based scoring, never repeated if failed |
 
 A lesson has at most 12 exercises after the intro, keeping at least one of

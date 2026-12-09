@@ -1,6 +1,6 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
-import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
+import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters } from './content.js?v=8c14b363b3';
 import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf } from './persian.js?v=03776c05a0';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=e9388ef1a7';
@@ -126,6 +126,8 @@ export function buildLesson(profile, unit) {
   if (so) ex.push({ ...so, core: true });
   const od = oddExercise(pool);
   if (od) ex.push(od);
+  const sp = spellExercise(focusOrPool, known, newL, st);
+  if (sp) ex.push({ ...sp, core: SOUND_GROUPS.some(g => newL.some(l => g.includes(l))) });
 
   // Writing: trace the new letter, then (later) a short word with it.
   ex.push({ type: 'trace', text: pick(newL.filter(l => LETTERS[l].join !== 'U')) ?? newL[0], guide: true, core: true });
@@ -192,7 +194,7 @@ export function buildPractice(profile) {
   }
   const rd = readExercise(unit, pool, true);
   if (rd) ex.push(rd);
-  for (const e of [shapeExercise([...known], pool), soundExercise([...known], pool), oddExercise(pool)]) if (e) ex.push(e);
+  for (const e of [shapeExercise([...known], pool), soundExercise([...known], pool), oddExercise(pool), spellExercise(pool, known, null, st)]) if (e) ex.push(e);
   const tw = pick(pool.filter(w => w.letters.length >= 2 && w.letters.length <= 4));
   if (tw) ex.push({ type: 'trace', text: tw.fa, word: tw.fa, guide: true });
   return capVariety(shuffle(ex), LESSON_LENGTH);
@@ -244,6 +246,28 @@ function soundExercise(letters, pool) {
   const c = pick(cands);
   if (!c) return null;
   return { type: 'sound', word: c.w.fa, index: c.i, letter: c.l, answer: c.s, choices: SOUND_CHOICES[c.l] };
+}
+
+// "Which spelling is right?": swap a letter for another one with the same
+// sound (س/ص/ث, ز/ذ/ض/ظ, ت/ط, ه/ح, ق/غ).  Only known letters are used.
+function spellExercise(pool, known, focusLetters, st) {
+  const cands = [];
+  for (const w of pool) {
+    if (!canPrompt(w, st, { allowPg: false })) continue;
+    w.letters.forEach((l, i) => {
+      const g = SOUND_GROUPS.find(g => g.includes(l));
+      if (!g || l === 'ه' && i === w.letters.length - 1) return; // final ه is a vowel
+      if (focusLetters && !focusLetters.includes(l) && !g.some(x => focusLetters.includes(x))) return;
+      const alts = g.filter(x => x !== l && known.has(x) && !'ءئأؤع'.includes(x));
+      if (alts.length) cands.push({ w, i, alts });
+    });
+  }
+  const c = pick(cands);
+  if (!c) return null;
+  const wrongs = sample(c.alts, 2).map(a => c.w.letters.map((l, k) => (k === c.i ? a : l)).join(''))
+    .filter(f => !WORD_BY_FA[f]);
+  if (!wrongs.length) return null;
+  return { type: 'spell', word: c.w.fa, choices: shuffle([c.w.fa, ...wrongs]) };
 }
 
 // "Odd one out": two words share a category, one doesn't.
@@ -372,7 +396,8 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
   function finish() {
     const xp = 10 + correct;
     store.update(p => { p.xp += xp; store.markActive(p); });
-    onDone({ correct, mistakes, total, xp });
+    const seen = [...new Set(exercises.flatMap(e => [e.word, ...(e.words ?? [])]).filter(f => f && WORD_BY_FA[f]))];
+    onDone({ correct, mistakes, total, xp, words: seen.map(f => WORD_BY_FA[f]), vowels: V });
   }
 
   function choiceButtons(choices, render, onPick) {
@@ -414,6 +439,15 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
           ${shownPrompt}
           <div class="choices letters">${choiceButtons(e.choices, c => `<span class="pg big-pg">${esc(c)}</span>`)}</div>`;
         wireChoices(e, e.choices, c => c === e.answer, `<span class="pg">${esc(e.answer)}</span>`);
+        return;
+      }
+      case 'spell': {
+        stage.innerHTML = `
+          <h2 class="q">Which spelling is right?</h2>
+          ${promptHTML(w, { ...st, pinglish: false })}
+          <p class="hint">They all sound the same. Only one is spelled correctly.</p>
+          <div class="choices words ${e.choices.length === 3 ? 'odd3' : ''}">${choiceButtons(e.choices, c => fa(c))}</div>`;
+        wireChoices(e, e.choices, c => c === e.word, fa(e.word));
         return;
       }
       case 'odd': {
