@@ -5,15 +5,16 @@ import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=85e00fa87c';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=bb6e6f815c';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=0ee6510ace';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=99b3d21c2d';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=cf97da3ad9';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=ae1667ce68';
+import { renderDots, dotsStatus } from './games/dots.js?v=d074e44f51';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=9b35461381';
 import { renderGroups, groupsStatus } from './games/groups.js?v=9c8a1c56f0';
 import { renderCards } from './cards.js?v=88297d6630';
 import { renderRead } from './read.js?v=2b47759952';
 import { renderStats } from './stats.js?v=cf915dcca1';
 import { renderWords } from './words.js?v=b1b87a077f';
+import { digitsExercises } from './digits.js?v=c1a4ce7a81';
 import * as drive from './drive.js?v=f5f8d43c2f';
 import { award, BADGES } from './badges.js?v=a2e06e7ca6';
 import { celebrate as flair } from './flair.js?v=892637120c';
@@ -41,6 +42,7 @@ function route() {
     case 'new': return renderNewProfile();
     case 'lesson': return renderLesson(p, Number(arg));
     case 'practice': return renderLesson(p, 'practice');
+    case 'numbers': return renderLesson(p, 'numbers');
     case 'letters': return renderLetters(p, arg);
     case 'dots': return mountGame(p, renderDots);
     case 'word':
@@ -359,6 +361,7 @@ function toolboxHTML(p) {
     started && ['#/read', '📚', 'Stories', ''],
     started && ['#/words', '📖', 'Words', ''],
     ['#/letters', '🔤', 'Letters', ''],
+    ['#/numbers', '🔢', 'Numbers', ''],
     ['#/progress', '📊', 'Progress', ''],
   ].filter(Boolean);
   return `<nav class="toolbox" aria-label="More ways to learn">
@@ -393,28 +396,28 @@ function gameCard(href, en, faName, desc, status) {
 // ---- Lessons ------------------------------------------------------------------------
 
 function renderLesson(p, unit) {
-  if (unit !== 'practice' && (!(unit >= 0) || unit > p.unitsDone || unit >= UNITS.length)) return go('#/');
+  if (unit !== 'practice' && unit !== 'numbers' && (!(unit >= 0) || unit > p.unitsDone || unit >= UNITS.length)) return go('#/');
   if (unit === 'practice' && p.unitsDone === 0) return go('#/');
-  const exercises = unit === 'practice' ? buildPractice(p) : buildLesson(p, unit);
+  const exercises = unit === 'practice' ? buildPractice(p) : unit === 'numbers' ? digitsExercises(p) : buildLesson(p, unit);
   app.innerHTML = `<main class="card lesson-card"></main>`;
   const root = $('main', app);
   runLesson(root, p, exercises, {
     onQuit: () => go('#/'),
     onDone: ({ correct, mistakes, xp, words = [], vowels }) => {
       let unlocked = null;
-      if (unit !== 'practice' && unit === p.unitsDone) {
+      if (typeof unit === 'number' && unit === p.unitsDone) {
         store.update(q => { q.unitsDone = Math.max(q.unitsDone, unit + 1); });
         unlocked = UNITS[unit].letters;
       }
       root.innerHTML = `
         <div class="done-screen">
           <img class="mascot bounce" src="icons/cat.svg?v=0cbecd7a20" alt="" width="140" height="140">
-          <h1 class="title">${unit === 'practice' ? 'Practice done!' : 'Lesson complete!'}</h1>
+          <h1 class="title">${unit === 'practice' ? 'Practice done!' : unit === 'numbers' ? 'Numbers done!' : 'Lesson complete!'}</h1>
           ${unlocked ? `<p class="lead">You learned ${unlocked.map(l => fa(l, 'big-inline')).join(' ')}</p>` : ''}
           <p class="stats-line"><span>✨ +${xp} XP</span><span>✅ ${correct}</span><span>🔁 ${mistakes}</span><span>🔥 ${store.liveStreak(store.current())}</span></p>
           <div class="row center">
             <a class="btn" href="#/">Home</a>
-            ${unit !== 'practice' && unit + 1 < UNITS.length ? `<a class="btn primary" href="#/lesson/${unit + 1}">Next lesson</a>` : ''}
+            ${typeof unit === 'number' && unit + 1 < UNITS.length ? `<a class="btn primary" href="#/lesson/${unit + 1}">Next lesson</a>` : ''}
           </div>
           ${words.length ? `<h2>Words in this lesson</h2>
           <div class="examples recap">${words.map(w => `<div class="example">
@@ -425,7 +428,7 @@ function renderLesson(p, unit) {
           </div>`).join('')}</div>` : ''}
         </div>`;
       app._keyHandler = null;
-      flair({ text: 'آفرین!', sub: unit === 'practice' ? 'Meow! Well practised!' : 'Meow! Lesson done!' });
+      flair({ text: 'آفرین!', sub: typeof unit === 'number' ? 'Meow! Lesson done!' : 'Meow! Well practised!' });
     },
   });
   app._keyHandler = root._keyHandler;

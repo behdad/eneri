@@ -9,6 +9,7 @@ import { PERSIAN_KEYS } from './keyboard.js?v=65460bbff9';
 import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
 import { mountTrace } from './trace.js?v=bb6e6f815c';
 import * as sound from './sound.js?v=8c288bb580';
+import { DIGITS, toFa } from './digits.js?v=c1a4ce7a81';
 
 // ---- What a profile can be shown -------------------------------------------
 
@@ -438,6 +439,40 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     const w = e.word ? WORD_BY_FA[e.word] : null;
     switch (e.type) {
       case 'intro': return renderIntro(e);
+      case 'digits-intro': {
+        stage.innerHTML = `
+          <h2 class="q">Persian numbers</h2>
+          <div class="digit-row" dir="ltr">${[...DIGITS].map((d, i) => `<div><span class="fa big-digit">${d}</span><small>${i}</small></div>`).join('')}</div>
+          <p class="note">Persian digits are written left to right, like English ones, even inside right-to-left text: ${fa('۲۰۲۶')} is 2026. Watch out: ${fa('۴')} is 4, ${fa('۵')} is 5 and ${fa('۶')} is 6.</p>
+          <button class="btn primary start">Start</button>`;
+        $('.start', stage).onclick = next;
+        $('.start', stage).focus();
+        return;
+      }
+      case 'digit-count': {
+        stage.innerHTML = `
+          <h2 class="q">How many?</h2>
+          <div class="count-things">${e.thing.repeat(e.n)}</div>
+          <div class="choices letters">${choiceButtons(e.choices, c => `<span class="fa big-digit">${toFa(c)}</span>`)}</div>`;
+        wireChoices(e, e.choices, c => c === e.n, `<span class="fa">${toFa(e.n)}</span>`);
+        return;
+      }
+      case 'digit-latin': {
+        stage.innerHTML = `
+          <h2 class="q">Which number is this?</h2>
+          <div class="big-letter"><span class="fa big-digit">${toFa(e.n)}</span></div>
+          <div class="choices letters">${choiceButtons(e.choices, c => `<span class="big-pg">${c}</span>`)}</div>`;
+        wireChoices(e, e.choices, c => c === e.n, String(e.n));
+        return;
+      }
+      case 'digit-word': {
+        stage.innerHTML = `
+          <h2 class="q">Which digit says this?</h2>
+          <div class="big-word">${fa(e.word)}</div>
+          <div class="choices letters">${choiceButtons(e.choices, c => `<span class="fa big-digit">${toFa(c)}</span>`)}</div>`;
+        wireChoices({ ...e, word: e.word }, e.choices, c => c === e.n, `<span class="fa">${toFa(e.n)}</span>`);
+        return;
+      }
       case 'shape': {
         const f = forms(e.letter);
         stage.innerHTML = `
