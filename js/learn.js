@@ -692,7 +692,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
   function renderBuild(e, w) {
     const used = [];
     stage.innerHTML = `
-      <h2 class="q">Write the word</h2>
+      <h2 class="q">Spell the word</h2>
       ${promptHTML(w, st)}
       <div class="build-out big-word"><span class="fa" lang="fa" dir="rtl"></span><span class="caret"></span></div>
       <div class="slots" dir="rtl">${w.letters.map(() => '<span class="slot"></span>').join('')}</div>
