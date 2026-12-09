@@ -105,6 +105,8 @@ export function markActive(p) {
   else s.count = 1;
   if (s.count > 0 && s.count % 7 === 0) s.freezes = Math.min(2, s.freezes + 1);
   s.last = t;
+  s.best = Math.max(s.best ?? 0, s.count);
+  (p.days ??= {})[t] = true;
 }
 
 // A streak is shown as alive if the player was active today or yesterday

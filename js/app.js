@@ -1,17 +1,18 @@
 // App shell: hash router and screens.
 
-import * as store from './store.js?v=8b1f7137d6';
+import * as store from './store.js?v=6d9de9130d';
 import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=ed5758108a';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=1db26aad30';
-import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=a8a3cb2b81';
+import { buildLesson, buildPractice, runLesson, whereHTML } from './learn.js?v=4f33384135';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=78774afcd2';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=cea5d9a8f6';
-import { renderGroups, groupsStatus } from './games/groups.js?v=92a45e3a85';
-import { renderCards } from './cards.js?v=b96e829bc4';
-import { renderRead } from './read.js?v=93b14b7611';
+import { renderDots, dotsStatus } from './games/dots.js?v=ed17f77298';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=24a6586ce0';
+import { renderGroups, groupsStatus } from './games/groups.js?v=87afed9354';
+import { renderCards } from './cards.js?v=2e163db76d';
+import { renderRead } from './read.js?v=9291c74fe6';
+import { renderStats } from './stats.js?v=4078c6c7bb';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];
@@ -38,6 +39,7 @@ function route() {
     case 'dots': return mountGame(p, renderDots);
     case 'vazhe': return mountGame(p, renderWordle);
     case 'groups': return mountGame(p, renderGroups);
+    case 'progress': return mountGame(p, renderStats);
     case 'read': {
       if (p.unitsDone === 0) return go('#/');
       return mountGame(p, renderRead);
@@ -68,8 +70,8 @@ function header(p, { back } = {}) {
     <header class="top">
       ${back ? `<a class="icon-btn" href="${back}" aria-label="Back">←</a>` : `<a class="brand" href="#/"><img class="brand-cat" src="icons/cat.svg?v=2e337168e5" alt="">Eneri</a>`}
       ${p ? `<div class="stats">
-        <span class="stat" title="Day streak">🔥 ${streak}</span>
-        <span class="stat" title="Experience">✨ ${p.xp}</span>
+        <a class="stat" href="#/progress" title="Day streak">🔥 ${streak}</a>
+        <a class="stat" href="#/progress" title="Experience">✨ ${p.xp}</a>
         <a class="avatar" href="#/settings" aria-label="Settings for ${esc(p.name)}">${p.avatar}</a>
       </div>` : '<div class="stats"></div>'}
       <a class="brand-fa" href="#/" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg?v=2e337168e5" alt="">اِنِری</a>
@@ -168,6 +170,7 @@ function renderHome(p) {
           <div class="row">
             ${p.unitsDone > 0 ? '<a class="btn" href="#/practice">Practice</a><a class="btn" href="#/cards">Flashcards</a><a class="btn" href="#/read">Read</a>' : ''}
             <a class="btn" href="#/letters">Letters</a>
+            <a class="btn" href="#/progress">Progress</a>
           </div>
         </div>
         <ol class="path">
