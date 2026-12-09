@@ -18,7 +18,7 @@ function eligible(p) {
     w.letters.length >= 2 && w.letters.length <= 5 && w.letters.every(l => [...l].length === 1));
 }
 
-function answerFor(p) {
+export function answerFor(p) {
   const pool = eligible(p);
   if (pool.length < 3) return null;
   // Longer words make better puzzles once there are enough of them.

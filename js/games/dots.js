@@ -9,7 +9,7 @@ import { celebrate as flair } from '../flair.js?v=8982a32d39';
 
 const COUNT = 5;
 
-function puzzle(p) {
+export function puzzle(p) {
   if (p.unitsDone === 0) return null;
   const known = knownLetters(p.unitsDone);
   const pool = wordsUpTo(p.unitsDone - 1)
