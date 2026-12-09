@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node test/content.mjs && node test/sync.mjs",
+    "test": "node test/content.mjs && node test/sync.mjs && node test/puzzles.mjs",
     "serve": "python3 -m http.server 8642",
     "bust": "node scripts/bust.mjs",
     "review": "node scripts/review.mjs"

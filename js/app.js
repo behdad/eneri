@@ -340,6 +340,7 @@ function renderHome(p) {
   wireJumps(p);
   wireInstall();
   wireDrive();
+  $$('.tool.locked', app).forEach(b => b.onclick = () => toast('Finish lesson 1 to open this'));
 }
 
 function wireJumps(p) {
@@ -357,16 +358,18 @@ function toolboxHTML(p) {
   const started = p.unitsDone > 0;
   const n = started ? reviewCount(p) : 0;
   const tools = [
-    started && ['#/practice', '🔁', 'Practice', n ? `<span class="badge">${n}</span>` : ''],
-    started && ['#/cards', '🃏', 'Flashcards', ''],
-    started && ['#/read', '📚', 'Stories', ''],
-    started && ['#/words', '📖', 'Words', ''],
-    ['#/letters', '🔤', 'Letters', ''],
-    ['#/numbers', '🔢', 'Numbers', ''],
-    ['#/progress', '📊', 'Progress', ''],
-  ].filter(Boolean);
+    ['#/practice', '🔁', 'Practice', n ? `<span class="badge">${n}</span>` : '', !started],
+    ['#/cards', '🃏', 'Flashcards', '', !started],
+    ['#/read', '📚', 'Stories', '', !started],
+    ['#/words', '📖', 'Words', '', !started],
+    ['#/letters', '🔤', 'Letters', '', false],
+    ['#/numbers', '🔢', 'Numbers', '', false],
+    ['#/progress', '📊', 'Progress', '', false],
+  ];
   return `<nav class="toolbox" aria-label="More ways to learn">
-    ${tools.map(([href, icon, label, extra]) => `<a class="tool" href="${href}"><span class="tool-icon" aria-hidden="true">${icon}</span><span>${label}</span>${extra}</a>`).join('')}
+    ${tools.map(([href, icon, label, extra, locked]) => locked
+      ? `<button class="tool locked" data-locked="1"><span class="tool-icon" aria-hidden="true">${icon}</span><span>${label}</span><small>after lesson 1</small></button>`
+      : `<a class="tool" href="${href}"><span class="tool-icon" aria-hidden="true">${icon}</span><span>${label}</span>${extra}</a>`).join('')}
   </nav>`;
 }
 
