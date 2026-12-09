@@ -305,8 +305,8 @@ correcting the word's Pinglish.
 | 3 | باد | baad | wind | 🌬️ | nature |
 | 4 | بار | baar | load | — |  |
 | 4 | باران | baaraan | rain | 🌧️ | nature |
-| 4 | آرد | aard | flour | — |  |
-| 4 | انار | anaar | pomegranate | — | food |
+| 4 | آرد | aard | flour | <img class="pic" src="pics/aard.svg?v=a3e726d350" alt="flour"> |  |
+| 4 | انار | anaar | pomegranate | <img class="pic" src="pics/anaar.svg?v=8587dc7e97" alt="pomegranate"> | food |
 | 4 | دارد | daarad | has | — |  |
 | 4 | ندارد | nadaarad | does not have | — |  |
 | 4 | برادر | baraadar | brother | — | people |
@@ -321,18 +321,18 @@ correcting the word's Pinglish.
 | 3 | دندان | dandaan | tooth | 🦷 | body |
 | 5 | آمد | aamad | came | — |  |
 | 3 | دانا | daanaa | wise | — |  |
-| 6 | داس | daas | sickle | — |  |
+| 6 | داس | daas | sickle | <img class="pic" src="pics/daas.svg?v=9f03e0d947" alt="sickle"> |  |
 | 6 | سبد | sabad | basket | 🧺 | things |
 | 6 | اسب | asb | horse | 🐎 | animals |
 | 6 | سرد | sard | cold | 🥶 |  |
 | 7 | است | ast | is | — |  |
 | 7 | دست | dast | hand | ✋ | body |
-| 7 | تاب | taab | swing | — |  |
-| 8 | توت | toot | mulberry | — | food |
+| 7 | تاب | taab | swing | <img class="pic" src="pics/taab.svg?v=339afa3e6c" alt="swing"> |  |
+| 8 | توت | toot | mulberry | <img class="pic" src="pics/toot.svg?v=4ad2007592" alt="mulberry"> | food |
 | 8 | او | oo | he, she | — |  |
 | 8 | دوست | doost | friend | 🧑‍🤝‍🧑 | people |
 | 9 | سیب | sib | apple | 🍎 | food |
-| 9 | سینی | sini | tray | — | things |
+| 9 | سینی | sini | tray | <img class="pic" src="pics/sini.svg?v=c2d998bcc6" alt="tray"> | things |
 | 9 | این | in | this | — |  |
 | 9 | بستنی | bastani | ice cream | 🍦 | food |
 | 10 | سوزن | soozan | needle | 🪡 |  |
@@ -353,8 +353,8 @@ correcting the word's Pinglish.
 | 14 | کشک | kashk | whey | — | food |
 | 15 | کیف | kif | bag | 👜 | school |
 | 15 | دفتر | daftar | notebook | 📓 | school |
-| 16 | میخ | mikh | nail | — |  |
-| 16 | تخته | takhte | board | — |  |
+| 16 | میخ | mikh | nail | <img class="pic" src="pics/mikh.svg?v=57ba7f41d1" alt="nail"> |  |
+| 16 | تخته | takhte | board | <img class="pic" src="pics/takhte.svg?v=ce46e47ed9" alt="board"> |  |
 | 17 | پیچ | pich | screw | 🔩 |  |
 | 17 | آچار | aachaar | wrench | 🔧 |  |
 | 18 | قاشق | ghaashogh | spoon | 🥄 | things |
@@ -367,14 +367,14 @@ correcting the word's Pinglish.
 | 20 | جوجه | jooje | chick | 🐤 | animals |
 | 21 | گل | gol | flower | 🌹 | nature |
 | 21 | لانه | laane | nest | 🪺 |  |
-| 21 | لیوان | livaan | glass | — | things |
+| 21 | لیوان | livaan | glass | <img class="pic" src="pics/livaan.svg?v=7093f991b9" alt="glass"> | things |
 | 23 | صابون | saaboon | soap | 🧼 | things |
-| 24 | حوله | hoole | towel | — | things |
+| 24 | حوله | hoole | towel | <img class="pic" src="pics/hoole.svg?v=1161e451c4" alt="towel"> | things |
 | 25 | طناب | tanaab | rope | 🪢 |  |
 | 26 | ظهر | zohr | noon | 🕛 | time |
 | 27 | ساعت | saa'at | clock | ⏰ | things |
 | 28 | مرغ | morgh | hen | 🐔 | animals |
-| 28 | کلاغ | kalaagh | crow | — | animals |
+| 28 | کلاغ | kalaagh | crow | <img class="pic" src="pics/kalaagh.svg?v=3df2f4f367" alt="crow"> | animals |
 | 29 | مثلث | mosallas | triangle | 🔺 |  |
 | 30 | ذرت | zorrat | corn | 🌽 | food |
 | 30 | کاغذ | kaaghaz | paper | 📄 | school |

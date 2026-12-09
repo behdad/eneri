@@ -20,8 +20,18 @@ export function unitOfText(text) {
   return u;
 }
 
+// Drawn pictures (pics/*.svg) for words that have no emoji.  They are used
+// exactly like emoji: an inline image sized to the surrounding text.
+const PICS = {
+  'انار': 'pics/anaar.svg?v=8587dc7e97', 'توت': 'pics/toot.svg?v=4ad2007592', 'تاب': 'pics/taab.svg?v=339afa3e6c',
+  'داس': 'pics/daas.svg?v=9f03e0d947', 'سینی': 'pics/sini.svg?v=c2d998bcc6', 'میخ': 'pics/mikh.svg?v=57ba7f41d1',
+  'لیوان': 'pics/livaan.svg?v=7093f991b9', 'حوله': 'pics/hoole.svg?v=1161e451c4', 'کلاغ': 'pics/kalaagh.svg?v=3df2f4f367',
+  'آرد': 'pics/aard.svg?v=a3e726d350', 'تخته': 'pics/takhte.svg?v=ce46e47ed9',
+};
+
 export const WORD_LIST = WORDS.map(([fa, pg, en, emoji]) => {
   fa = normalize(fa);
+  if (!emoji && PICS[fa]) emoji = `<img class="pic" src="${PICS[fa]}" alt="${en}">`;
   const voc = vocalize(fa, pg);
   const letters = splitLetters(fa);
   const vletters = voc ? splitLetters(voc) : null;

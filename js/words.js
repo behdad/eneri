@@ -1,7 +1,7 @@
 // Words: a searchable list of every word the player can read, by category.
 
 import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
-import { wordsUpTo, vowelsOn, shown } from './content.js?v=3fb4552c0f';
+import { wordsUpTo, vowelsOn, shown } from './content.js?v=0081451e92';
 import { normalize } from './persian.js?v=03776c05a0';
 import { esc, $ } from './util.js?v=e9388ef1a7';
 

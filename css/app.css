@@ -886,3 +886,7 @@ a.stat { color: var(--ink); text-decoration: none; }
 .badge-pop small { text-transform: uppercase; letter-spacing: .08em; font-size: .7rem; color: #a07a12; font-weight: 700; }
 .badge-pop b { font-size: 1.1rem; }
 .badge-pop span { font-size: .85rem; color: var(--muted); }
+
+/* Drawn pictures behave like emoji: one em tall, inline. */
+img.pic { height: 1em; width: auto; vertical-align: -.12em; display: inline-block; }
+.prompt .emoji img.pic, .choice .emoji img.pic, .pair .emoji img.pic { height: 1.05em; }

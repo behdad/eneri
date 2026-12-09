@@ -1,7 +1,7 @@
 // Read: every sentence the player can read so far, easiest first.  Tap a
 // sentence to reveal its picture and meaning; mark it as read.
 
-import { SENTENCE_LIST, WORD_BY_FA, vowelsOn, shownSentence } from './content.js?v=3fb4552c0f';
+import { SENTENCE_LIST, WORD_BY_FA, vowelsOn, shownSentence } from './content.js?v=0081451e92';
 import { esc, $$ } from './util.js?v=e9388ef1a7';
 import * as store from './store.js?v=7ec8232a25';
 
