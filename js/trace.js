@@ -1,0 +1,179 @@
+// Tracing: write a letter or word with a finger (or mouse) over a faint
+// guide.  Scoring compares the drawn strokes with the glyph's pixels:
+//   coverage  = how much of the glyph the strokes passed over
+//   precision = how much of the drawing stayed near the glyph
+// Both are forgiving; this is practice, not a test.
+
+const FONT = '"Noto Naskh Arabic"';
+
+export async function mountTrace(root, text, { guide = true, onResult } = {}) {
+  root.innerHTML = `
+    <div class="trace">
+      <canvas class="trace-canvas" aria-label="Writing area: trace ${text}"></canvas>
+      <div class="row center trace-actions">
+        <button class="btn clear" type="button">Clear</button>
+        <button class="btn primary done" type="button">Done</button>
+      </div>
+    </div>`;
+  const canvas = root.querySelector('canvas');
+  const wide = [...text].length > 1;
+  const cssW = Math.min(root.clientWidth || 360, wide ? 460 : 320);
+  const cssH = wide ? Math.round(cssW * 0.62) : cssW;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.style.width = cssW + 'px';
+  canvas.style.height = cssH + 'px';
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+  const ctx = canvas.getContext('2d');
+
+  try { await document.fonts.load(`100px ${FONT}`, text); } catch { /* use fallback */ }
+
+  // Fit the text into the canvas.
+  const W = canvas.width, H = canvas.height;
+  let size = H * (wide ? 0.62 : 0.7);
+  ctx.font = `${size}px ${FONT}`;
+  ctx.direction = 'rtl';
+  ctx.textAlign = 'left';
+  let m = ctx.measureText(text);
+  const fit = Math.min(1, (W * 0.86) / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight),
+    (H * 0.86) / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent));
+  size *= fit;
+  const font = `${size}px ${FONT}`;
+  ctx.font = font;
+  m = ctx.measureText(text);
+  const gw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+  const gh = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+  // Centre the ink box.
+  const x = (W - gw) / 2 + m.actualBoundingBoxLeft;
+  const y = (H - gh) / 2 + m.actualBoundingBoxAscent;
+  const strokeW = Math.max(10, size * 0.085);
+
+  function drawGlyph(c, style, extra = 0) {
+    c.font = font;
+    c.direction = 'rtl';
+    c.textAlign = 'left';
+    c.textBaseline = 'alphabetic';
+    c.fillStyle = style;
+    c.strokeStyle = style;
+    c.lineJoin = 'round';
+    c.fillText(text, x, y);
+    if (extra) { c.lineWidth = extra; c.strokeText(text, x, y); }
+  }
+
+  // Glyph masks for scoring.
+  const off = document.createElement('canvas');
+  off.width = W; off.height = H;
+  const octx = off.getContext('2d', { willReadFrequently: true });
+  drawGlyph(octx, '#000');
+  const glyph = octx.getImageData(0, 0, W, H).data;
+  octx.clearRect(0, 0, W, H);
+  drawGlyph(octx, '#000', strokeW * 2.2);
+  const near = octx.getImageData(0, 0, W, H).data;
+
+  const strokes = [];
+  let cur = null;
+
+  function paint(feedback) {
+    ctx.clearRect(0, 0, W, H);
+    // Baseline guide.
+    ctx.strokeStyle = '#ead3d3';
+    ctx.lineWidth = Math.max(1, dpr);
+    ctx.setLineDash([6 * dpr, 6 * dpr]);
+    ctx.beginPath(); ctx.moveTo(W * 0.04, y); ctx.lineTo(W * 0.96, y); ctx.stroke();
+    ctx.setLineDash([]);
+    if (guide || feedback) drawGlyph(ctx, feedback ? 'rgba(79,154,91,.28)' : 'rgba(200,78,78,.16)');
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = strokeW;
+    ctx.strokeStyle = feedback === 'bad' ? '#c84e4e' : '#333';
+    for (const s of strokes) {
+      ctx.beginPath();
+      s.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+      if (s.length === 1) ctx.lineTo(s[0][0] + 0.1, s[0][1]);
+      ctx.stroke();
+    }
+  }
+
+  function pos(e) {
+    const r = canvas.getBoundingClientRect();
+    return [(e.clientX - r.left) * (W / r.width), (e.clientY - r.top) * (H / r.height)];
+  }
+  canvas.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    cur = [pos(e)];
+    strokes.push(cur);
+    paint();
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!cur) return;
+    e.preventDefault();
+    cur.push(pos(e));
+    paint();
+  });
+  const end = () => { cur = null; };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+
+  function score() {
+    const d = document.createElement('canvas');
+    d.width = W; d.height = H;
+    const dctx = d.getContext('2d', { willReadFrequently: true });
+    dctx.lineCap = 'round';
+    dctx.lineJoin = 'round';
+    // Drawn strokes, thick, for coverage of the glyph.
+    dctx.lineWidth = strokeW * 2.4;
+    for (const s of strokes) {
+      dctx.beginPath();
+      s.forEach(([px, py], i) => (i ? dctx.lineTo(px, py) : dctx.moveTo(px, py)));
+      if (s.length === 1) dctx.lineTo(s[0][0] + 0.1, s[0][1]);
+      dctx.stroke();
+    }
+    const thick = dctx.getImageData(0, 0, W, H).data;
+    dctx.clearRect(0, 0, W, H);
+    dctx.lineWidth = strokeW;
+    for (const s of strokes) {
+      dctx.beginPath();
+      s.forEach(([px, py], i) => (i ? dctx.lineTo(px, py) : dctx.moveTo(px, py)));
+      if (s.length === 1) dctx.lineTo(s[0][0] + 0.1, s[0][1]);
+      dctx.stroke();
+    }
+    const thin = dctx.getImageData(0, 0, W, H).data;
+    let g = 0, gc = 0, t = 0, tn = 0;
+    for (let i = 3; i < glyph.length; i += 4 * 2) { // sample every other pixel
+      if (glyph[i] > 128) { g++; if (thick[i] > 0) gc++; }
+      if (thin[i] > 128) { t++; if (near[i] > 0) tn++; }
+    }
+    return { coverage: g ? gc / g : 0, precision: t ? tn / t : 0, ink: t };
+  }
+
+  root.querySelector('.clear').onclick = () => { strokes.length = 0; paint(); };
+  root.querySelector('.done').onclick = () => {
+    if (!strokes.length) return;
+    const s = score();
+    const ok = s.coverage >= 0.6 && s.precision >= 0.65;
+    paint(ok ? 'good' : 'bad');
+    onResult?.(ok, s);
+  };
+  paint();
+  return root._trace = {
+    reset() { strokes.length = 0; paint(); },
+    // For tests: fill strokes from the glyph's own pixels (a "perfect"
+    // tracing), or from an arbitrary list of points.
+    _debug: {
+      score,
+      perfect() {
+        strokes.length = 0;
+        const step = Math.max(2, Math.round(strokeW / 2));
+        for (let yy = 0; yy < H; yy += step) {
+          for (let xx = 0; xx < W; xx += step) {
+            if (glyph[(yy * W + xx) * 4 + 3] > 128) strokes.push([[xx, yy]]);
+          }
+        }
+        paint();
+        return score();
+      },
+      scribble(points) { strokes.length = 0; strokes.push(points.map(([a, b]) => [a * W, b * H])); paint(); return score(); },
+    },
+  };
+}

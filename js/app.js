@@ -4,10 +4,11 @@ import * as store from './store.js?v=8b1f7137d6';
 import { UNITS, LETTERS } from './data/letters.js?v=a7798f0ae3';
 import { WORD_LIST, knownLetters, wordsUpTo } from './content.js?v=7fe6414e1c';
 import { wordHTML, forms } from './persian.js?v=7cd9663f6f';
-import { buildLesson, buildPractice, runLesson } from './learn.js?v=3d3a906160';
+import { mountTrace } from './trace.js?v=556e08ffb3';
+import { buildLesson, buildPractice, runLesson } from './learn.js?v=7a82d15f61';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=edfe242686';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=176b9c70ce';
+import { renderDots, dotsStatus } from './games/dots.js?v=30cd1921e4';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=0b1def61b7';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '⭐', '🚀'];
@@ -211,6 +212,13 @@ function renderLetters(p, sel) {
       ${sel && LETTERS[sel] ? letterDetail(p, sel, known) : ''}
     </main>`;
   $('.letter-detail', app)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  const wb = $('.write-btn', app);
+  if (wb) wb.onclick = () => {
+    wb.hidden = true;
+    mountTrace($('.letter-detail .trace-host', app), sel, {
+      onResult: ok => toast(ok ? 'آفرین! Well written' : 'Try to follow the shape'),
+    });
+  };
 }
 
 function letterDetail(p, l, known) {
@@ -238,7 +246,9 @@ function letterDetail(p, l, known) {
           ${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
           ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''}
           ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}
-        </div>`).join('')}</div>` : '<p class="hint">You’ll learn this letter later.</p>'}
+        </div>`).join('')}</div>
+      <button class="btn write-btn">✍️ Practice writing</button>
+      <div class="trace-host"></div>` : '<p class="hint">You’ll learn this letter later.</p>'}
     </section>`;
 }
 

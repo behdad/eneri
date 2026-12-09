@@ -3,9 +3,10 @@
 import { UNITS, LETTERS } from './data/letters.js?v=a7798f0ae3';
 import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters } from './content.js?v=7fe6414e1c';
 import { wordHTML, forms, position, splitLetters, ZWJ } from './persian.js?v=7cd9663f6f';
-import { esc, shuffle, sample, pick, $, $$ } from './util.js?v=e9388ef1a7';
+import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=e9388ef1a7';
 import * as store from './store.js?v=8b1f7137d6';
 import { PERSIAN_KEYS } from './keyboard.js?v=c14567929d';
+import { mountTrace } from './trace.js?v=556e08ffb3';
 
 // ---- What a profile can be shown -------------------------------------------
 
@@ -101,6 +102,11 @@ export function buildLesson(profile, unit) {
   const sent = sentenceFor(unit, st, pool);
   if (sent) ex.push(sent);
 
+  // Writing: trace the new letter, then (later) a short word with it.
+  ex.push({ type: 'trace', text: pick(newL.filter(l => LETTERS[l].join !== 'U')) ?? newL[0], guide: true });
+  const shortW = pick(focusOrPool.filter(w => w.letters.length >= 2 && w.letters.length <= 4));
+  if (shortW) ex.push({ type: 'trace', text: shortW.fa, word: shortW.fa, guide: true });
+
   return [ex[0], ...shuffle(ex.slice(1))];
 }
 
@@ -142,6 +148,8 @@ export function buildPractice(profile) {
       if (ws.length >= 3) ex.push({ type, words: ws.map(x => x.fa) });
     }
   }
+  const tw = pick(pool.filter(w => w.letters.length >= 2 && w.letters.length <= 4));
+  if (tw) ex.push({ type: 'trace', text: tw.fa, word: tw.fa, guide: true });
   return shuffle(ex);
 }
 
@@ -298,6 +306,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
         return;
       }
       case 'build': return renderBuild(e, w);
+      case 'trace': return renderTrace(e, w);
       case 'pairs': return renderPairs(e);
       case 'blank': {
         const shown = e.sentence.replace(e.word, '＿＿＿');
@@ -415,6 +424,30 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       if (i >= 0) add(i);
     };
     stage._back = () => { if (fb.hidden) { used.pop(); paint(); } };
+  }
+
+  function renderTrace(e, w) {
+    let fails = 0;
+    stage.innerHTML = `
+      <h2 class="q">Trace ${fa(e.text)}</h2>
+      ${w ? promptHTML(w, st) : ''}
+      <p class="hint">Persian is written right to left. Add the dots last.</p>
+      <div class="trace-host"></div>`;
+    mountTrace($('.trace-host', stage), e.text, {
+      guide: e.guide,
+      onResult: (ok) => {
+        if (!fb.hidden) return;
+        if (ok) return answer(e, true, null);
+        fails++;
+        if (fails < 3) {
+          toast(fails === 1 ? 'Try to follow the shape' : 'Almost! Once more');
+          return;
+        }
+        // Practice, not a test: move on without repeating it.
+        retried.add(e);
+        answer(e, false, null);
+      },
+    });
   }
 
   function renderPairs(e) {
