@@ -39,6 +39,8 @@ function route() {
   setTimeout(flushBadges, 600);
   const [, view, arg] = (location.hash || '#/').split('/');
   if (!p && view !== 'new') return renderProfiles();
+  // Opening the app's address (no #…) starts at "Who's playing?".
+  if (!location.hash) return renderProfiles();
   switch (view) {
     case 'profiles': return renderProfiles();
     case 'new': return renderNewProfile();
