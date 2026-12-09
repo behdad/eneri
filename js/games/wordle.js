@@ -4,8 +4,8 @@
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=e911284ada';
 import { SOUND_GROUPS } from '../data/letters.js?v=029b3437cf';
 import { wordHTML } from '../persian.js?v=03776c05a0';
-import { promptHTML } from '../learn.js?v=f3bb56574d';
-import { mountKeyboard } from '../keyboard.js?v=96d9b3c144';
+import { promptHTML } from '../learn.js?v=d62a3b063e';
+import { mountKeyboard } from '../keyboard.js?v=65460bbff9';
 import { esc, rng, pick, $, shareText, toast } from '../util.js?v=e9388ef1a7';
 import * as store from '../store.js?v=6d9de9130d';
 
@@ -184,7 +184,7 @@ export function renderWordle(root, p) {
     onKey: l => { if (!state.done && typed.length < len) { typed.push(l); paintBoard(); } },
     onBackspace: () => { typed.pop(); paintBoard(); },
     onEnter: submit,
-    enterLabel: 'Enter ↵',
+    enterLabel: '↵',
   });
   kb.setState(keyStates());
   return () => kb.destroy();

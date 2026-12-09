@@ -24,8 +24,9 @@ const ISIRI_ROWS = [
 
 function alphaRows(known) {
   const letters = [...ALPHABET_ORDER, 'ء', 'ئ', 'أ', 'ؤ'].filter(l => known.has(l));
-  // Up to 4 rows, no more than 11 keys each.
-  const perRow = Math.max(6, Math.ceil(letters.length / Math.ceil(letters.length / 11)));
+  // Balanced rows: at most 11 keys per row, or 8 on a phone-sized screen.
+  const max = typeof innerWidth === 'number' && innerWidth < 520 ? 8 : 11;
+  const perRow = Math.max(6, Math.ceil(letters.length / Math.ceil(letters.length / max)));
   const rows = [];
   for (let i = 0; i < letters.length; i += perRow) rows.push(letters.slice(i, i + perRow));
   return rows;
@@ -67,7 +68,7 @@ export function mountKeyboard(root, { known, layout = 'alpha', onKey, onBackspac
   rows.forEach((row, ri) => {
     const div = document.createElement('div');
     div.className = 'krow';
-    if (ri === rows.length - 1 && onEnter) div.append(button('enter', enterLabel, onEnter, 'wide'));
+    if (ri === rows.length - 1 && onEnter) div.append(button('enter', enterLabel, onEnter, 'wide', 'Enter'));
     for (const l of row) {
       const locked = !known.has(l);
       const b = button('key', l, () => onKey(l), locked ? 'locked' : '');
