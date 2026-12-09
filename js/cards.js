@@ -3,8 +3,8 @@
 // for this session.  Both update the word's strength.
 
 import { UNITS, LETTERS } from './data/letters.js?v=f2bef00d23';
-import { wordsUpTo } from './content.js?v=3efee6c897';
-import { forms, wordHTML } from './persian.js?v=67a3b34262';
+import { wordsUpTo } from './content.js?v=8de2855a9d';
+import { forms, wordHTML } from './persian.js?v=0a3ae88285';
 import { esc, shuffle, $, $$ } from './util.js?v=e9388ef1a7';
 import * as store from './store.js?v=8b1f7137d6';
 

@@ -1,8 +1,8 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
 import { UNITS, LETTERS } from './data/letters.js?v=f2bef00d23';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters } from './content.js?v=3efee6c897';
-import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf } from './persian.js?v=67a3b34262';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters } from './content.js?v=8de2855a9d';
+import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf } from './persian.js?v=0a3ae88285';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=e9388ef1a7';
 import * as store from './store.js?v=8b1f7137d6';
 import { PERSIAN_KEYS } from './keyboard.js?v=a5a33754a8';

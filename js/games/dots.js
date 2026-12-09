@@ -1,8 +1,8 @@
 // Dots (نقطه): put the dots back on dotless words.  Daily, 5 words.
 
-import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=3efee6c897';
-import { dotSlots, wordHTML, connects, ZWJ } from '../persian.js?v=67a3b34262';
-import { promptHTML } from '../learn.js?v=93033c41d5';
+import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=8de2855a9d';
+import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=0a3ae88285';
+import { promptHTML } from '../learn.js?v=a9b562f38d';
 import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js?v=e9388ef1a7';
 import * as store from '../store.js?v=8b1f7137d6';
 
@@ -83,10 +83,10 @@ export function renderDots(root, p) {
   function paint(w, slots, marks = {}) {
     const letters = current(w, slots);
     $('.dots-word .fa', root).innerHTML = wordHTML(letters, {
-      cls: i => [slots[i] ? 'slot' : '', i === selected ? 'sel' : '', marks[i] ?? ''].join(' '),
+      cls: i => [slots[i] ? 'dslot' : '', i === selected ? 'sel' : '', marks[i] ?? ''].join(' '),
       attrs: i => (slots[i] ? `data-i="${i}" role="button" tabindex="0" aria-label="Letter ${i + 1}"` : ''),
     });
-    $$('.dots-word .slot', root).forEach(s => {
+    $$('.dots-word .dslot', root).forEach(s => {
       const tap = () => { selected = +s.dataset.i; paint(w, slots); };
       s.onclick = tap;
       s.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } };
@@ -95,8 +95,8 @@ export function renderDots(root, p) {
     if (selected >= 0 && slots[selected]) {
       // Show each choice in the same joined form it takes in the word.
       const i = selected;
-      const r = i > 0 && connects(letters[i - 1], letters[i]) ? ZWJ : '';
-      const l = i < letters.length - 1 && connects(letters[i], letters[i + 1]) ? ZWJ : '';
+      const r = i > 0 && connects(letters[i - 1], letters[i]) ? TATWEEL : '';
+      const l = i < letters.length - 1 && connects(letters[i], letters[i + 1]) ? TATWEEL : '';
       picker.innerHTML = slots[i].options.map((o, k) =>
         `<button class="tile ${k === choice[i] ? 'on' : ''}" data-k="${k}"><span class="fa" lang="fa">${r}${esc(o)}${l}</span></button>`).join('');
       $$('.tile', picker).forEach(b => b.onclick = () => {

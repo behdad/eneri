@@ -86,14 +86,19 @@ export function wordHTML(letters, opts = {}) {
   return html;
 }
 
-// The contextual forms of a letter, as display strings.
+export const TATWEEL = '\u0640';
+
+// The contextual forms of a letter, as display strings.  Joined sides are
+// drawn with a tatweel (بـ ـبـ ـب), as textbooks do: with an invisible
+// joiner a lone initial ب or ن is easily misread as د or ذ.
 export function forms(letter) {
   if (LETTERS[base(letter)]?.isolatedOnly) return { isolated: letter };
   const t = joinType(letter);
+  const k = TATWEEL;
   if (t === 'D') {
-    return { isolated: letter, initial: letter + ZWJ, medial: ZWJ + letter + ZWJ, final: ZWJ + letter };
+    return { isolated: letter, initial: letter + k, medial: k + letter + k, final: k + letter };
   }
-  if (t === 'R') return { isolated: letter, final: ZWJ + letter };
+  if (t === 'R') return { isolated: letter, final: k + letter };
   return { isolated: letter };
 }
 

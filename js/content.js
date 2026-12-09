@@ -4,7 +4,7 @@
 import { LETTERS, UNITS } from './data/letters.js?v=f2bef00d23';
 import { WORDS } from './data/words.js?v=d99e16c62d';
 import { SENTENCES } from './data/sentences.js?v=23b23dcee8';
-import { normalize, splitLetters, lettersOf } from './persian.js?v=67a3b34262';
+import { normalize, splitLetters, lettersOf } from './persian.js?v=0a3ae88285';
 
 export const UNIT_OF_LETTER = {};
 UNITS.forEach((u, i) => u.letters.forEach(l => { UNIT_OF_LETTER[l] = i; }));

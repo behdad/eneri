@@ -545,13 +545,23 @@ section:first-child h2 { margin-top: 0; }
 .game-card .lead { margin-bottom: .8rem; }
 
 .dots-word .fa { font-size: clamp(4rem, 20vw, 6.5rem); line-height: 1.8; }
-.dots-word .l.slot {
-  cursor: pointer;
-  border-radius: 10px;
+/* Dottable letters.  The tap target and highlight live on an absolutely
+   positioned ::before, so narrow joined letters (the tooth of an initial ب)
+   are still easy to hit without changing the word's layout. */
+.dots-word .l.dslot { position: relative; cursor: pointer; }
+.dots-word .l.dslot::before {
+  content: '';
+  position: absolute;
+  inset: 18% -.16em 8%;
+  min-width: .5em;
+  border-radius: 12px;
   background: var(--accent-surface);
   box-shadow: inset 0 -3px 0 var(--accent-border);
+  z-index: -1;
 }
-.dots-word .l.sel { color: var(--accent); background: #fbe5e5; box-shadow: inset 0 -3px 0 var(--accent); }
+.dots-word .fa { position: relative; z-index: 0; }
+.dots-word .l.sel { color: var(--accent); }
+.dots-word .l.sel::before { background: #fbe5e5; box-shadow: inset 0 -3px 0 var(--accent); }
 .dots-word .l.good { color: var(--good); }
 .dots-word .l.bad { color: var(--bad); }
 .picker { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; min-height: 4rem; margin: .4rem 0 1rem; }
