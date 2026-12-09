@@ -70,10 +70,10 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
   drawGlyph(octx, '#000', strokeW * 2.2);
   const near = octx.getImageData(0, 0, W, H).data;
 
-  // Where to start: the pen starts at the top right of the letter's main
-  // body (Persian is written right to left).  Find the largest connected
-  // piece of ink on a coarse grid (so dots are ignored), then its most
-  // top-right cell (maximising x - y).
+  // Where to start: Persian is written right to left, so the pen starts at
+  // the top right of the rightmost piece of the word (dots ignored).  Find
+  // connected pieces of ink on a coarse grid, pick the rightmost sizable
+  // one, then the topmost cell in its rightmost band.
   let start = null;
   {
     const cell = Math.max(2, Math.round(strokeW / 3));
@@ -84,6 +84,7 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
     }
     const seen = new Int32Array(gw * gh).fill(-1);
     let best = null;
+    const comps = [];
     for (let i = 0; i < ink.length; i++) {
       if (!ink[i] || seen[i] >= 0) continue;
       const comp = [], stack = [i];
@@ -98,12 +99,24 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
           if (ink[n] && seen[n] < 0) { seen[n] = i; stack.push(n); }
         }
       }
-      if (!best || comp.length > best.length) best = comp;
+      comps.push(comp);
+    }
+    // Ignore small pieces (dots); of the rest, the pen starts on the one
+    // that reaches furthest right (the first letter of the word).
+    const biggest = Math.max(0, ...comps.map(c => c.length));
+    const right = c => Math.max(...c.map(k => k % gw));
+    for (const c of comps) {
+      if (c.length < biggest * 0.2) continue;
+      if (!best || right(c) > right(best)) best = c;
     }
     if (best) {
+      // Within the rightmost band of that piece (about two stroke widths),
+      // the topmost point: the ب tip in با, the top of ل's stem, ع's hook.
+      const band = right(best) - Math.ceil((strokeW * 2.2) / cell);
       let pick = best[0], score = -Infinity;
       for (const k of best) {
-        const sc = (k % gw) - ((k / gw) | 0);
+        if (k % gw < band) continue;
+        const sc = -((k / gw) | 0) * 10 + (k % gw);
         if (sc > score) { score = sc; pick = k; }
       }
       start = [((pick % gw) + 0.5) * cell, (((pick / gw) | 0) + 0.5) * cell];
