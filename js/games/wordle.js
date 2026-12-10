@@ -88,7 +88,7 @@ export function renderWordle(root, p) {
       <ol>
         <li>Guess today’s <b>${len}-letter</b> Persian word in ${TRIES} tries.</li>
         <li>Type any ${len} letters with the keyboard below (or your computer keyboard), then press <b>Enter</b>.</li>
-        <li>The colours show how close you are. Stuck? <b>Show picture</b> gives a hint.</li>
+        <li>The colors show how close you are. Stuck? <b>Show picture</b> gives a hint.</li>
       </ol>
     </details>
     <p class="lead">Guess the ${len}-letter word in ${TRIES} tries.</p>

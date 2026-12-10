@@ -4,7 +4,7 @@ import { UNITS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=e1c43dff45';
 import { esc } from './util.js?v=e9388ef1a7';
 import * as store from './store.js?v=54ce783302';
-import { BADGES } from './badges.js?v=a2e06e7ca6';
+import { BADGES } from './badges.js?v=aebb786749';
 
 export function renderStats(root, p) {
   const letters = UNITS.slice(0, p.unitsDone).flatMap(u => u.letters).length;
@@ -58,5 +58,5 @@ export function renderStats(root, p) {
         <span class="cal-games">${d.games.map(g => ({ dots: '•', vazhe: '▪', groups: '◆' }[g])).join('')}</span>
       </div>`).join('')}
     </div>
-    <p class="hint">✓ = practised that day. • Dots, ▪ Word, ◆ Groups solved. Every 7-day streak earns a freeze (up to 2), which saves your streak if you miss one day.</p>`;
+    <p class="hint">✓ = practiced that day. • Dots, ▪ Word, ◆ Groups solved. Every 7-day streak earns a freeze (up to 2), which saves your streak if you miss one day.</p>`;
 }

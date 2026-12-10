@@ -8,15 +8,15 @@ import { mountTrace } from './trace.js?v=84807ece19';
 import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML } from './learn.js?v=4576fe4de0';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
 import { renderDots, dotsStatus } from './games/dots.js?v=76e6d437ac';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=361b0f5886';
-import { renderGroups, groupsStatus } from './games/groups.js?v=9259d1bf52';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=5e0107c9eb';
+import { renderGroups, groupsStatus } from './games/groups.js?v=c57ed1b5f2';
 import { renderCards } from './cards.js?v=c20497667f';
 import { renderRead } from './read.js?v=410410c2ac';
-import { renderStats } from './stats.js?v=56c7b03f3a';
+import { renderStats } from './stats.js?v=81fd9ac31e';
 import { renderWords } from './words.js?v=2c6e080b96';
 import { digitsExercises } from './digits.js?v=c95351a4f5';
 import * as drive from './drive.js?v=f90a831daf';
-import { award, BADGES } from './badges.js?v=a2e06e7ca6';
+import { award, BADGES } from './badges.js?v=aebb786749';
 import { celebrate as flair } from './flair.js?v=081690e599';
 import * as sound from './sound.js?v=33164f9e04';
 import { CAT_SVG } from './cat-svg.js?v=f2bd5ce075';
@@ -526,7 +526,7 @@ function renderHome(p) {
         <span class="cc-letter">${fa(UNITS[next].letters.slice(0, 2).join(' '))}</span>
         <span class="cc-text"><small>${next === 0 ? 'Start here' : 'Continue'}</small><b>Lesson ${next + 1}: ${UNITS[next].letters.length > 1 ? 'new letters' : 'new letter'} ${UNITS[next].letters.map(l => fa(l)).join(' ')}</b></span>
         <span class="cc-go" aria-hidden="true">→</span>
-      </a>` : `<p class="lead center">🎉 You’ve learned every letter! Keep practising with the daily puzzles, flashcards and Practice.</p>`}
+      </a>` : `<p class="lead center">🎉 You’ve learned every letter! Keep practicing with the daily puzzles, flashcards and Practice.</p>`}
       <section class="today">
         <h2>Today’s puzzles</h2>
         <div class="games">
@@ -586,8 +586,8 @@ function toolboxHTML(p) {
     ['#/numbers', '🔢', 'Numbers', 'Persian digits ۰–۹', false],
     ['#/progress', '📊', 'Progress', 'Streaks and stats', false],
   ];
-  return `<h2>Practise &amp; explore</h2>
-  <nav class="toolbox" aria-label="Practise and explore">
+  return `<h2>Practice &amp; explore</h2>
+  <nav class="toolbox" aria-label="Practice and explore">
     ${tools.map(([href, icon, label, desc, locked]) => locked
       ? `<button class="tool locked" data-locked="1"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${label}</b><small>after lesson 1</small></span></button>`
       : `<a class="tool" href="${href}"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${label}</b><small${href === '#/practice' && n ? ' class="due"' : ''}>${desc}</small></span></a>`).join('')}
@@ -664,7 +664,7 @@ function renderLesson(p, unit) {
           </div>`).join('')}</div>` : ''}
         </div>`;
       app._keyHandler = null;
-      flair({ text: 'آفرین!', sub: typeof unit === 'number' ? 'Meow! Lesson done!' : 'Meow! Well practised!', anchor: $('.done-screen .mascot', root) });
+      flair({ text: 'آفرین!', sub: typeof unit === 'number' ? 'Meow! Lesson done!' : 'Meow! Well practiced!', anchor: $('.done-screen .mascot', root) });
       setTimeout(flushBadges, 2400);
       const pm = $('.practice-missed', root);
       if (pm) pm.onclick = () => renderLesson(store.current(), { focus: missed });

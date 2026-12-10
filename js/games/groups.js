@@ -119,7 +119,7 @@ export function renderGroups(root, p) {
         <ol>
           <li>These 16 words make <b>4 secret groups</b> of 4.</li>
           <li>Tap <b>4 words</b> you think belong together, then press <b>Submit</b>.</li>
-          <li>A group shares a <b>meaning</b> (like 🐾 animals or 🎨 colours) or a <b>letter</b> (like all starting with ن).</li>
+          <li>A group shares a <b>meaning</b> (like 🐾 animals or 🎨 colors) or a <b>letter</b> (like all starting with ن).</li>
           <li>“One away” means 3 of your 4 were right. You can make 4 mistakes.</li>
         </ol>
       </details>
