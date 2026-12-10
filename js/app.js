@@ -293,16 +293,15 @@ function fa(text, cls = '') {
   return `<span class="fa ${cls}" lang="fa" dir="rtl">${esc(text)}</span>`;
 }
 
-// On about one load in three, the logo first reads "irenE" (Eneri
-// backwards) and then its letters hop, one at a time, into "Eneri": a
-// CSS animation (.brand-word.flip).  Its timeline is anchored to the page
-// load, so when the header is redrawn mid-animation the new copy carries
-// on from the same point instead of starting over.
-const LOGO_FLIP = Math.random() < 1 / 3;
-const LOGO_START = 1100, LOGO_END = LOGO_START + 1600;
+// A few seconds after each load (after the front-page cat's intro), the
+// logo's letters sort themselves into "irenE" (Eneri backwards) and back:
+// a CSS animation (.brand-word.flip).  Its timeline is anchored to the
+// page load, so when the header is redrawn mid-animation the new copy
+// carries on from the same point instead of starting over.
+const LOGO_START = 4000, LOGO_END = LOGO_START + 4400;
 function brandWord() {
   const t = performance.now();
-  const flip = LOGO_FLIP && t < LOGO_END;
+  const flip = t < LOGO_END;
   return `<span class="brand-word${flip ? ' flip' : ''}" aria-hidden="true"${flip ? ` style="--flip-delay: ${Math.round(LOGO_START - t)}ms"` : ''}>${[...'Eneri'].map(c => `<span>${c}</span>`).join('')}</span>`;
 }
 
