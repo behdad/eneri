@@ -473,6 +473,9 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     if (done > 0 && queue.length && !confirm('Leave this lesson? Your answers so far won’t count.')) return;
     onQuit();
   };
+  // For scripts/playtest.mjs only (never set in the app): answer the
+  // current exercise right or wrong without solving it.
+  if (globalThis.__eneriTest) root._answer = ok => { if (fb.hidden && root._current) answer(root._current, ok, null); };
   // For the Android back button: is there unfinished work to lose?
   root._inProgress = () => done > 0 && queue.length > 0 && !$('.done-screen', root);
 
@@ -488,6 +491,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     root.dataset.remaining = queue.length;
     if (!e) return finish();
     render(e);
+    if (globalThis.__eneriTest) root._current = e;
   }
 
   function answer(e, ok, shownAnswer) {
