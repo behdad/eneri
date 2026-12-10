@@ -393,7 +393,7 @@ function renderProfiles() {
       ${installHTML()}
       <p class="lead">Learn to read and write Persian, one letter at a time.<br><span class="fa" lang="fa" dir="rtl">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
       <div class="profile-list">
-        ${ps.map(p => `<button class="profile" data-id="${p.id}"><span class="avatar big">${p.avatar}</span><span>${esc(p.name)}</span><small>${p.unitsDone} / ${UNITS.length} lessons</small>${store.liveStreak(p) ? `<small class="pstreak">🔥 ${store.liveStreak(p)} day${store.liveStreak(p) === 1 ? '' : 's'}</small>` : ''}</button>`).join('')}
+        ${ps.map(p => `<button class="profile" data-id="${p.id}"><span class="avatar big">${esc(p.avatar)}</span><span>${esc(p.name)}</span><small>${p.unitsDone} / ${UNITS.length} lessons</small>${store.liveStreak(p) ? `<small class="pstreak">🔥 ${store.liveStreak(p)} day${store.liveStreak(p) === 1 ? '' : 's'}</small>` : ''}</button>`).join('')}
         <a class="profile add" href="#/new"><span class="avatar big">＋</span><span>New player</span></a>
       </div>
       ${ps.length > 1 ? boardHTML(ps) : ''}
@@ -402,7 +402,30 @@ function renderProfiles() {
         : `<p class="hint">Played on another device? <button class="btn small drive-connect">🔗 Restore from Google Drive</button><br><small>Brings back every player saved in that Google account.</small></p>`}
       <p class="hint"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Progress stays on this device unless you connect Google Drive.</p>
     </main>`;
-  $$('.profile[data-id]', app).forEach(b => b.onclick = () => { store.select(b.dataset.id); go('#/'); });
+  $$('.profile[data-id]', app).forEach(b => b.onclick = () => {
+    if (app._picking) return;
+    store.select(b.dataset.id);
+    // The player's emoji grows toward the middle of the screen and fades,
+    // and their home page appears underneath it halfway through.
+    const av = $('.avatar', b);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !av.animate) return go('#/');
+    const r = av.getBoundingClientRect();
+    const fly = document.createElement('span');
+    fly.className = 'avatar-fly';
+    fly.setAttribute('aria-hidden', 'true');
+    fly.textContent = av.textContent;
+    fly.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;font-size:${getComputedStyle(av).fontSize}`;
+    document.body.append(fly);
+    av.style.visibility = 'hidden';
+    const dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight * 0.42 - (r.top + r.height / 2);
+    fly.animate([
+      { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${dx * 0.7}px), calc(-50% + ${dy * 0.7}px)) scale(3.2)`, opacity: 1, offset: 0.45 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(5.5)`, opacity: 0 },
+    ], { duration: 650, easing: 'cubic-bezier(.4, 0, .6, 1)' }).finished.then(() => fly.remove(), () => fly.remove());
+    app._picking = true;
+    setTimeout(() => { app._picking = false; go('#/'); }, 300);
+  });
   // Tap the cat: it swats the dot and meows.  Three quick taps and it
   // spins all the way round instead, chasing its tail.
   const cat = $('.mascot-btn', app);
