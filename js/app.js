@@ -405,7 +405,8 @@ function renderProfiles() {
   $$('.profile[data-id]', app).forEach(b => b.onclick = () => {
     if (app._picking) return;
     store.select(b.dataset.id);
-    // The player's emoji grows toward the middle of the screen and fades,
+    // The player's emoji grows toward the middle of the screen, fading as
+    // soon as it starts to move,
     // and their home page appears underneath it halfway through.
     const av = $('.avatar', b);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !av.animate) return go('#/');
@@ -420,7 +421,7 @@ function renderProfiles() {
     const dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight * 0.42 - (r.top + r.height / 2);
     fly.animate([
       { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
-      { transform: `translate(calc(-50% + ${dx * 0.7}px), calc(-50% + ${dy * 0.7}px)) scale(3.2)`, opacity: 1, offset: 0.45 },
+      { transform: `translate(calc(-50% + ${dx * 0.7}px), calc(-50% + ${dy * 0.7}px)) scale(3.2)`, opacity: 0.45, offset: 0.45 },
       { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(5.5)`, opacity: 0 },
     ], { duration: 650, easing: 'cubic-bezier(.4, 0, .6, 1)' }).finished.then(() => fly.remove(), () => fly.remove());
     app._picking = true;
