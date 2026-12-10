@@ -336,6 +336,7 @@ body.style-vazir .fa { line-height: 1.7; }
 
 .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin: 2rem 0 1rem; }
 .section-head h2 { margin: 0; }
+.section-meta { color: var(--muted); font-size: .9rem; }
 
 .path {
   list-style: none;

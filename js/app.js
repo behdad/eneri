@@ -539,7 +539,8 @@ function renderHome(p) {
       <section class="learn">
         ${toolboxHTML(p)}
         <div class="section-head">
-          <h2>Learn</h2>
+          <h2>Lessons</h2>
+          <span class="section-meta">${Math.min(p.unitsDone, UNITS.length)} of ${UNITS.length} done</span>
         </div>
         <ol class="path">
           ${UNITS.map((u, i) => {
