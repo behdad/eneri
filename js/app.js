@@ -84,18 +84,24 @@ const FUN = [
   ['cheer', '😘', '5 in a row', 'Your emoji dances and gets kisses; the cat in the feedback bar flips.'],
   ['celebrate', '🎉', 'Celebration', 'The cat jumps, “\u2067آفرین!\u2069”, and dots burst out (end of a game).'],
   ['unlock', '🔓', 'Lesson unlocked', 'Home, with the next lesson popping open on the path.'],
-  ['cat', '🐈‍⬛', 'Front-page cat', 'Its intro; tap it once to swat, three times to spin; pick a player to see the emoji fly.'],
 ];
 
 function renderFun(p, what, extra) {
   const letter = decodeURIComponent(extra || '') || pickWriteLetter(p);
   const run = name => {
-    if (name === 'cat') return go('#/profiles');
     if (name === 'unlock') {
-      if (!p) return toast('Make a player first');
-      pendingUnlock = Math.max(1, Math.min(p.unitsDone, UNITS.length - 1));
+      if (!p || p.unitsDone < 1 || p.unitsDone >= UNITS.length) return toast('Needs a player who has done a lesson');
+      pendingUnlock = p.unitsDone;
       go('#/');
-      setTimeout(() => $('.path .node[data-unlock]', app)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 100);
+      // Home renders on hashchange; wait for it, then jump to the bubble
+      // (the path is below the fold), where it plays.
+      let tries = 0;
+      const find = () => {
+        const n = $('.path .node[data-unlock="unlocking"]', app);
+        if (!n && ++tries < 40) return requestAnimationFrame(find);
+        n?.scrollIntoView({ block: 'center' });
+      };
+      requestAnimationFrame(find);
       return;
     }
     if (name === 'celebrate') return flair({ text: 'آفرین!', sub: 'Meow! All dots found!' });
