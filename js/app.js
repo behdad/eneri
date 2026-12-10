@@ -311,17 +311,9 @@ function header(p, { back } = {}) {
 
 // ---- Profiles ------------------------------------------------------------------
 
-// The front-page cat plays an intro (the dot drops in, it swats it) on the
-// first page load of a visit; reloads after that get the usual idle cat.
-// Decided once per load: the front page is drawn more than once at start.
-const INTRO = (() => {
-  try {
-    if (sessionStorage.getItem('eneri-intro')) return false;
-    sessionStorage.setItem('eneri-intro', '1');
-    return true;
-  } catch { return false; }
-})();
-const mascotSrc = () => INTRO ? 'icons/cat-intro.svg?v=7eb5c36ae0' : 'icons/cat.svg?v=0cbecd7a20';
+// The front-page cat plays an intro each time the page is shown (the dot
+// drops in, it swats it, then the idle loop); it doesn't hold anything up.
+const mascotSrc = () => 'icons/cat-intro.svg?v=7eb5c36ae0';
 
 function renderProfiles() {
   const ps = store.profiles();
