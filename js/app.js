@@ -439,7 +439,7 @@ function renderProfiles() {
         const d = dest.getBoundingClientRect(), k = parseFloat(getComputedStyle(dest).fontSize) / px;
         dest.style.fontSize = '0px'; // keep the circle, hide the emoji
         fly.animate([{ transform: at(xc, yc, big) }, { transform: at(d.left + d.width / 2, d.top + d.height / 2, k) }],
-          { duration: 420, delay: 60, easing: 'cubic-bezier(.5, 0, .3, 1)', fill: 'forwards' }).finished.then(() => {
+          { duration: 700, delay: 60, easing: 'cubic-bezier(.5, 0, .3, 1)', fill: 'forwards' }).finished.then(() => {
           dest.style.fontSize = '';
           fly.remove();
           dest.animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
