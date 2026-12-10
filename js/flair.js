@@ -21,7 +21,7 @@ export function celebrate({ text = 'میو!', sub = 'Meow!', meow = true, anchor
   }).join('');
   el.innerHTML = `
     <div class="flair-cat">
-      <div class="flair-bubble"><span lang="fa">${text}</span><small>${sub}</small></div>
+      <div class="flair-bubble"><span lang="fa" dir="rtl">${text}</span><small>${sub}</small></div>
       <img src="icons/cat.svg?v=0cbecd7a20" alt="" width="150" height="150">
       ${dots}
     </div>`;
@@ -46,9 +46,35 @@ function celebrateAt(anchor, { text, sub, meow }) {
     const hue = ['#c84e4e', '#f3c63c', '#4f9a5b', '#4a7fc1'][i % 4];
     return `<i style="--x:${Math.cos(angle) * dist}px;--y:${Math.sin(angle) * dist}px;--s:${size}px;background:${hue}"></i>`;
   }).join('');
-  el.innerHTML = `<div class="flair-bubble"><span lang="fa">${text}</span><small>${sub}</small></div>${dots}`;
+  el.innerHTML = `<div class="flair-bubble"><span lang="fa" dir="rtl">${text}</span><small>${sub}</small></div>${dots}`;
   document.body.append(el);
   anchor.classList.remove('happy'); void anchor.offsetWidth; anchor.classList.add('happy');
   setTimeout(() => el.classList.add('out'), 1800);
+  setTimeout(() => el.remove(), 2300);
+}
+
+// The player's own emoji, big, dancing in the middle of the screen while
+// kisses fly in from all sides and land on it; then it all fades out.
+// Taps go through it (pointer-events: none), so it never gets in the way.
+export function cheer(avatar) {
+  if (!avatar || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelector('.cheer')?.remove();
+  const el = document.createElement('div');
+  el.className = 'cheer';
+  el.setAttribute('aria-hidden', 'true');
+  const KISSES = ['😘', '💋', '❤️', '💕', '😘', '💋', '💖', '❤️'];
+  const kisses = KISSES.map((k, i) => {
+    const angle = (i / KISSES.length) * Math.PI * 2 + Math.random() * 0.5;
+    const dist = 150 + Math.random() * 70;
+    // Land somewhere on the emoji, not all on one spot.
+    const lx = (Math.random() - 0.5) * 70, ly = (Math.random() - 0.5) * 70;
+    return `<i style="--fx:${Math.round(Math.cos(angle) * dist)}px;--fy:${Math.round(Math.sin(angle) * dist)}px;--lx:${Math.round(lx)}px;--ly:${Math.round(ly)}px;--d:${(0.3 + i * 0.11).toFixed(2)}s;--r:${Math.round((Math.random() - 0.5) * 50)}deg">${k}</i>`;
+  }).join('');
+  const span = document.createElement('span');
+  span.className = 'cheer-avatar';
+  span.textContent = avatar;
+  el.innerHTML = `<div class="cheer-stage">${kisses}</div>`;
+  el.firstChild.prepend(span);
+  document.body.append(el);
   setTimeout(() => el.remove(), 2300);
 }

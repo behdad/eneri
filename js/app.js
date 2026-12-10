@@ -5,19 +5,19 @@ import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=e1c43dff45';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=84807ece19';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML } from './learn.js?v=4576fe4de0';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML } from './learn.js?v=7d358756e5';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=76e6d437ac';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=5e0107c9eb';
-import { renderGroups, groupsStatus } from './games/groups.js?v=c57ed1b5f2';
+import { renderDots, dotsStatus } from './games/dots.js?v=bc90d5463c';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=414b1b48e1';
+import { renderGroups, groupsStatus } from './games/groups.js?v=9dd5ba881f';
 import { renderCards } from './cards.js?v=c20497667f';
 import { renderRead } from './read.js?v=410410c2ac';
 import { renderStats } from './stats.js?v=81fd9ac31e';
-import { renderWords } from './words.js?v=2c6e080b96';
+import { renderWords } from './words.js?v=49a42e3974';
 import { digitsExercises } from './digits.js?v=c95351a4f5';
 import * as drive from './drive.js?v=f90a831daf';
 import { award, BADGES } from './badges.js?v=aebb786749';
-import { celebrate as flair } from './flair.js?v=081690e599';
+import { celebrate as flair } from './flair.js?v=3276f84c1c';
 import * as sound from './sound.js?v=33164f9e04';
 import { CAT_SVG } from './cat-svg.js?v=f2bd5ce075';
 
@@ -391,7 +391,7 @@ function renderProfiles() {
       <button class="mascot-btn" aria-label="Pet the cat">${CAT_SVG}</button>
       <h1 class="title">Who’s playing?</h1>
       ${installHTML()}
-      <p class="lead">Learn to read and write Persian, one letter at a time.<br><span class="fa" lang="fa">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
+      <p class="lead">Learn to read and write Persian, one letter at a time.<br><span class="fa" lang="fa" dir="rtl">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
       <div class="profile-list">
         ${ps.map(p => `<button class="profile" data-id="${p.id}"><span class="avatar big">${p.avatar}</span><span>${esc(p.name)}</span><small>${p.unitsDone} / ${UNITS.length} lessons</small>${store.liveStreak(p) ? `<small class="pstreak">🔥 ${store.liveStreak(p)} day${store.liveStreak(p) === 1 ? '' : 's'}</small>` : ''}</button>`).join('')}
         <a class="profile add" href="#/new"><span class="avatar big">＋</span><span>New player</span></a>
@@ -644,7 +644,10 @@ function renderLesson(p, unit) {
       }
       root.innerHTML = `
         <div class="done-screen">
-          <img class="mascot bounce" src="icons/cat.svg?v=0cbecd7a20" alt="" width="140" height="140">
+          <div class="done-pair">
+            <img class="mascot bounce" src="icons/cat.svg?v=0cbecd7a20" alt="" width="140" height="140">
+            ${p.avatar ? `<span class="done-avatar" aria-hidden="true">${esc(p.avatar)}</span>` : ''}
+          </div>
           <h1 class="title">${unit === 'practice' ? 'Practice done!' : unit === 'numbers' ? 'Numbers done!' : 'Lesson complete!'}</h1>
           ${stars ? `<div class="lesson-stars" aria-label="${stars} of 3 stars">${'⭐'.repeat(stars)}<span class="dim">${'⭐'.repeat(3 - stars)}</span></div>
           ${stars < 3 ? '<p class="hint">Get every answer right first time for 3 stars.</p>' : ''}` : ''}
@@ -696,7 +699,7 @@ function renderLetters(p, sel) {
   if (wb) wb.onclick = () => {
     wb.hidden = true;
     mountTrace($('.letter-detail .trace-host', app), sel, {
-      onResult: (ok, sc) => toast(ok ? 'آفرین! Well written' : sc?.message || 'Try to follow the shape'),
+      onResult: (ok, sc) => toast(ok ? '\u2067آفرین!\u2069 Well written' : sc?.message || 'Try to follow the shape'),
     });
   };
 }

@@ -74,7 +74,7 @@ export function renderWords(root, p) {
     panel.querySelector('.close').onclick = () => panel.remove();
     panel.querySelector('.write').onclick = e2 => {
       e2.target.hidden = true;
-      mountTrace(panel.querySelector('.trace-host'), w.fa, { onResult: (ok, sc) => toast(ok ? 'آفرین! Well written' : sc?.message || 'Try to follow the shape') });
+      mountTrace(panel.querySelector('.trace-host'), w.fa, { onResult: (ok, sc) => toast(ok ? '\u2067آفرین!\u2069 Well written' : sc?.message || 'Try to follow the shape') });
     };
   }
 }

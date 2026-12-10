@@ -4,11 +4,11 @@
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=e1c43dff45';
 import { SOUND_GROUPS } from '../data/letters.js?v=029b3437cf';
 import { wordHTML } from '../persian.js?v=03776c05a0';
-import { promptHTML } from '../learn.js?v=4576fe4de0';
+import { promptHTML } from '../learn.js?v=7d358756e5';
 import { mountKeyboard } from '../keyboard.js?v=65460bbff9';
 import { esc, rng, pick, $, shareText, toast } from '../util.js?v=e9388ef1a7';
 import * as store from '../store.js?v=54ce783302';
-import { celebrate as flair } from '../flair.js?v=081690e599';
+import { celebrate as flair } from '../flair.js?v=3276f84c1c';
 
 // Show the how-to box until the player has finished this game once.
 function firstTime(p, key) {
@@ -171,7 +171,7 @@ export function renderWordle(root, p) {
     const grid = state.guesses.map(g => [...score(g, answer)].reverse().map(s => SQUARE[s]).join('')).join('\n');
     const end = $('.end', root);
     end.innerHTML = `
-      <p class="result">${state.won ? pick(['آفرین!', 'Brilliant!', 'عالی!', 'Well done!']) : 'The word was'} <span class="fa big-inline" lang="fa">${esc(w.fa)}</span></p>
+      <p class="result">${state.won ? pick(['<span lang="fa" dir="rtl">آفرین!</span>', 'Brilliant!', '<span lang="fa" dir="rtl">عالی!</span>', 'Well done!']) : 'The word was'} <span class="fa big-inline" lang="fa">${esc(w.fa)}</span></p>
       <div class="row center">
         <button class="btn primary share">Share result 📋</button>
         <a class="btn" href="#/">Home</a>

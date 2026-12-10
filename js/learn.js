@@ -9,6 +9,7 @@ import { PERSIAN_KEYS } from './keyboard.js?v=65460bbff9';
 import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
 import { mountTrace } from './trace.js?v=84807ece19';
 import * as sound from './sound.js?v=33164f9e04';
+import { cheer } from './flair.js?v=3276f84c1c';
 import { DIGITS, toFa } from './digits.js?v=c95351a4f5';
 
 // ---- What a profile can be shown -------------------------------------------
@@ -446,12 +447,12 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     const extra = sentenceLine + (w ? `<div class="fb-word">${faW(w.fa)} ${w.emoji ?? ''} <span class="en">${esc(w.en)}</span> ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>` : '');
     // Every 5 right in a row, the cat does a flip and the praise gets bigger.
     const hot = ok && run % 5 === 0;
-    if (hot) sound.meow({ delay: 0.15, pitch: 1.1 });
+    if (hot) { sound.meow({ delay: 0.15, pitch: 1.1 }); cheer(profile.avatar); }
     fb.classList.toggle('hot', hot);
     fb.innerHTML = `
       ${ok ? '<img class="fb-cat" src="icons/cat.svg?v=0cbecd7a20" alt="" width="56" height="56">' : ''}
       <div class="fb-text">
-        <strong>${hot ? `${run} in a row! <span lang="fa" dir="rtl">آفرین!</span>` : ok ? pick(['Nice!', 'Great!', 'آفرین!', 'Correct!', 'عالی!']) : 'Not quite'}</strong>
+        <strong>${hot ? `${run} in a row! <span lang="fa" dir="rtl">آفرین!</span>` : ok ? pick(['Nice!', 'Great!', '<span lang="fa" dir="rtl">آفرین!</span>', 'Correct!', '<span lang="fa" dir="rtl">عالی!</span>']) : 'Not quite'}</strong>
         ${!ok && shownAnswer ? `<div>Answer: ${shownAnswer}</div>` : ''}
         ${extra}
       </div>
