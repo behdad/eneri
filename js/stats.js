@@ -39,6 +39,15 @@ export function renderStats(root, p) {
       ${tile(p.streak.freezes ?? 0, 2, 'streak freezes 🧊')}
       ${tile(p.xp, null, 'XP ✨')}
     </div>
+    <h2>Last two weeks</h2>
+    <div class="cal">
+      ${days.map(d => `<div class="cal-day ${d.active ? 'on' : ''}" title="${esc(d.iso)}">
+        <small>${esc(d.label)}</small>
+        <span class="cal-dot">${d.active ? '✓' : ''}</span>
+        <span class="cal-games">${d.games.map(g => ({ dots: '•', vazhe: '▪', groups: '◆' }[g])).join('')}</span>
+      </div>`).join('')}
+    </div>
+    <p class="hint">✓ = practiced that day. • Dots, ▪ Word, ◆ Groups solved. Every 7-day streak earns a freeze (up to 2), which saves your streak if you miss one day.</p>
     <h2>Badges</h2>
     <div class="badges">
       ${BADGES.map(b => {
@@ -49,14 +58,5 @@ export function renderStats(root, p) {
           <small>${esc(b.desc)}</small>
         </div>`;
       }).join('')}
-    </div>
-    <h2>Last two weeks</h2>
-    <div class="cal">
-      ${days.map(d => `<div class="cal-day ${d.active ? 'on' : ''}" title="${esc(d.iso)}">
-        <small>${esc(d.label)}</small>
-        <span class="cal-dot">${d.active ? '✓' : ''}</span>
-        <span class="cal-games">${d.games.map(g => ({ dots: '•', vazhe: '▪', groups: '◆' }[g])).join('')}</span>
-      </div>`).join('')}
-    </div>
-    <p class="hint">✓ = practiced that day. • Dots, ▪ Word, ◆ Groups solved. Every 7-day streak earns a freeze (up to 2), which saves your streak if you miss one day.</p>`;
+    </div>`;
 }
