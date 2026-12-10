@@ -293,11 +293,24 @@ function fa(text, cls = '') {
   return `<span class="fa ${cls}" lang="fa" dir="rtl">${esc(text)}</span>`;
 }
 
+// On about one load in three, the logo first reads "irenE" (Eneri
+// backwards) and then spins round like a turntable into "Eneri", a CSS
+// animation (.brand-word.flip).  Its timeline is anchored to the page
+// load, so when the header is redrawn mid-animation the new copy carries
+// on from the same point instead of starting over.
+const LOGO_FLIP = Math.random() < 1 / 3;
+const LOGO_START = 1100, LOGO_END = LOGO_START + 900;
+function brandWord() {
+  const t = performance.now();
+  const flip = LOGO_FLIP && t < LOGO_END;
+  return `<span class="brand-word${flip ? ' flip' : ''}" aria-hidden="true"${flip ? ` style="--flip-delay: ${Math.round(LOGO_START - t)}ms"` : ''}>${[...'Eneri'].map(c => `<span>${c}</span>`).join('')}</span>`;
+}
+
 function header(p, { back } = {}) {
   const streak = p ? store.liveStreak(p) : 0;
   return `
     <header class="top">
-      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : `<a class="brand home-link" href="./"><img class="brand-cat" src="icons/cat.svg?v=0cbecd7a20" alt="">Eneri</a>`}
+      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : `<a class="brand home-link" href="./" aria-label="Eneri"><img class="brand-cat" src="icons/cat.svg?v=0cbecd7a20" alt="">${brandWord()}</a>`}
       ${p ? `<div class="stats">
         <a class="stat" href="#/progress" title="Day streak">🔥 ${streak}</a>
         <a class="stat" href="#/progress" title="Experience">✨ ${p.xp}</a>

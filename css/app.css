@@ -86,6 +86,22 @@ button, input, select { font: inherit; color: inherit; }
 .brand, .brand-fa { text-decoration: none; color: var(--accent); line-height: 1; }
 .brand:hover, .brand-fa:hover { color: var(--accent-dark); }
 .brand { display: inline-flex; align-items: center; gap: .35rem; font-family: 'Anton', sans-serif; font-size: 2rem; letter-spacing: .02em; }
+.brand-word { display: inline-flex; }
+.brand-word > span { display: inline-block; }
+/* "irenE" → "Eneri": the word turns 180° like a turntable while each
+   letter turns back the other way, so the letters keep facing you and
+   swing round through depth into the right order.  Reduced motion turns
+   all animations off, so the logo just reads "Eneri". */
+.brand-word.flip { transform-style: preserve-3d; animation: logo-spin .9s cubic-bezier(.45, 0, .25, 1) var(--flip-delay, 1.1s) backwards; }
+.brand-word.flip > span { animation: logo-face .9s cubic-bezier(.45, 0, .25, 1) var(--flip-delay, 1.1s) backwards; }
+@keyframes logo-spin {
+  from { transform: perspective(14rem) rotateY(180deg); }
+  to { transform: perspective(14rem) rotateY(0deg); }
+}
+@keyframes logo-face {
+  from { transform: rotateY(-180deg); }
+  to { transform: rotateY(0deg); }
+}
 .brand-cat { width: 2.6rem; height: 2.6rem; margin: -.4rem 0; }
 .brand-fa { display: inline-flex; align-items: center; gap: .35rem; font-family: 'Lalezar', var(--vazir); font-size: 2rem; }
 .brand-cat.flip { transform: scaleX(-1); }
