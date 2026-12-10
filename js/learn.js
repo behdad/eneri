@@ -389,6 +389,47 @@ const dotless = text => {
   const joinsOn = text.endsWith('ـ');
   return [...text].map(ch => { const d = DOTLESS[ch]; return !d ? ch : Array.isArray(d) ? d[joinsOn ? 1 : 0] : d; }).join('');
 };
+// Tap a letter of the lesson's strip: a big card with the letter, its
+// forms, its name and its sound ("coming next" for the next lesson's)
+// grows out of it to the middle of the screen, writes itself, stays a
+// while, and shrinks back into it.  One at a time; any tap closes it.
+export function letterTip(el) {
+  document.querySelector('.strip-tip')?.remove();
+  const l = el.dataset.l || el.textContent.trim(), info = LETTERS[l];
+  if (!info) return;
+  const tip = document.createElement('div');
+  tip.className = 'strip-tip';
+  tip.setAttribute('role', 'status');
+  const f = forms(l), shapes = ['final', 'medial', 'initial', 'isolated'].filter(k => f[k]);
+  tip.innerHTML = `<span class="tip-letter">${fa(l)}</span>
+    ${shapes.length > 1 ? `<span class="tip-forms">${shapes.map(k => `<span><span class="fa form">${esc(f[k])}</span><small>${k}</small></span>`).join('')}</span>` : ''}
+    <span class="tip-name">${fa(info.name)} <i>${esc(info.pg)}</i></span>
+    <span class="tip-sound">says <b>${esc(info.sound)}</b></span>
+    ${el.classList.contains('upnext') ? '<small>coming next</small>' : ''}`;
+  document.body.append(tip);
+  // From the letter to the middle of the screen.
+  const r = el.getBoundingClientRect(), t = tip.getBoundingClientRect();
+  const from = `translate(${Math.round(r.left + r.width / 2 - (t.left + t.width / 2))}px, ${Math.round(r.top + r.height / 2 - (t.top + t.height / 2))}px) scale(${Math.max(0.08, r.height / t.height).toFixed(2)})`;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches || !tip.animate;
+  if (!still) tip.animate([{ transform: from, opacity: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2, .9, .3, 1.15)' });
+  // Then it writes itself, as on the new-letter card: the letter, then its
+  // forms, right to left, each body first and its dots last.
+  writeIn([$('.tip-letter .fa', tip), ...[...$$('.tip-forms .form', tip)].reverse()]);
+  let closing = false;
+  const close = () => {
+    if (closing) return;
+    closing = true;
+    clearTimeout(timer);
+    document.removeEventListener('pointerdown', close, true);
+    removeEventListener('hashchange', close);
+    if (still || !el.isConnected) return tip.remove();
+    tip.animate([{ transform: 'none', opacity: 1 }, { transform: from, opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'forwards' }).finished.then(() => tip.remove());
+  };
+  const timer = setTimeout(close, 8000);
+  setTimeout(() => document.addEventListener('pointerdown', close, true));
+  addEventListener('hashchange', close);
+}
+
 export function writeIn(els) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !els[0]?.animate) return;
   let t = 300;
@@ -662,7 +703,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     stage.innerHTML = `
       <div class="strip" dir="rtl" aria-label="Letters so far">
         ${UNITS.slice(0, Math.min(UNITS.length, e.unit + 2)).map((uu, k) => uu.letters.map(l =>
-          `<span class="fa ${k < e.unit ? 'learned' : k === e.unit ? 'current' : 'upnext'}" lang="fa">${esc(l)}</span>`).join(' ')).join(' ')}
+          `<span class="fa ${k < e.unit ? 'learned' : k === e.unit ? 'current' : 'upnext'}" lang="fa" role="button" tabindex="0" data-l="${esc(l)}" aria-label="${esc(LETTERS[l]?.pg ?? l)}">${esc(l)}</span>`).join(' ')).join(' ')}
       </div>
       <h2 class="q">New letter${u.letters.length > 1 ? 's' : ''}</h2>
       <div class="intro-letters">
@@ -690,6 +731,11 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
         </div>`).join('')}
       </div>
       <button class="btn primary start">Start</button>`;
+    // Tap a letter in the strip: a bubble with its name and sound.
+    $$('.strip [data-l]', stage).forEach(el => {
+      el.onclick = () => letterTip(el);
+      el.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); letterTip(el); } };
+    });
     // The big letter writes itself, then its forms, right to left.
     $$('.intro-card', stage).forEach(c => writeIn([$('.intro-big .fa', c), ...[...$$('.intro-forms:not([hidden]) .form', c)].reverse()].filter(Boolean)));
     $('.start', stage).onclick = next;

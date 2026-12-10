@@ -5,10 +5,10 @@ import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=e1c43dff45';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=08fd8c2429';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn } from './learn.js?v=07b4323e76';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip } from './learn.js?v=c10aa6cdcf';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=a3bcada472';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=f99e6be08c';
+import { renderDots, dotsStatus } from './games/dots.js?v=8cec6767b4';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=fee8666c34';
 import { renderGroups, groupsStatus } from './games/groups.js?v=9dd5ba881f';
 import { renderCards } from './cards.js?v=c20497667f';
 import { renderRead } from './read.js?v=410410c2ac';
@@ -81,6 +81,7 @@ function route() {
 
 const FUN = [
   ['write', '✍️', 'A letter writes itself', 'The new-letter card: the body wipes in right to left, then the dots.'],
+  ['card', '🔎', 'Letter card', 'Tap a letter at the top of a lesson: its card grows to the middle and writes itself.'],
   ['cheer', '😘', '5 in a row', 'Your emoji dances and gets kisses; the cat in the feedback bar flips.'],
   ['celebrate', '🎉', 'Celebration', 'The cat jumps, “\u2067آفرین!\u2069”, and dots burst out (end of a game).'],
   ['unlock', '🔓', 'Lesson unlocked', 'Home, with the next lesson popping open on the path.'],
@@ -103,6 +104,11 @@ function renderFun(p, what, extra) {
       };
       requestAnimationFrame(find);
       return;
+    }
+    if (name === 'card') {
+      const a = $('.fun-letter.on', app);
+      a.scrollIntoView({ block: 'center' });
+      return letterTip($('.fa', a));
     }
     if (name === 'celebrate') return flair({ text: 'آفرین!', sub: 'Meow! All dots found!' });
     if (name === 'cheer') {
@@ -130,11 +136,11 @@ function renderFun(p, what, extra) {
     ${p ? header(p, { back: '#/' }) : ''}
     <main class="card fun">
       <h1 class="title">Fun <span class="fa" lang="fa" dir="rtl">بازی</span></h1>
-      <p class="lead">Try the animations without playing for them. Each one also has its own address, like <code>#/fun/cheer</code> or <code>#/fun/write/خ</code>.</p>
+      <p class="lead">Try the animations without playing for them. Each one also has its own address, like <code>#/fun/cheer</code> or <code>#/fun/write/خ</code>. Pick a letter below for the letter ones.</p>
       <div class="fun-list">
         ${FUN.map(([id, icon, name, desc]) => `<button class="tool fun-btn" data-fun="${id}"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${name}</b><small>${esc(desc)}</small></span></button>`).join('')}
       </div>
-      <div class="fun-letters" dir="rtl">${UNITS.flatMap(u => u.letters).map(l => `<a class="fun-letter${l === letter ? ' on' : ''}" href="#/fun/write/${encodeURIComponent(l)}">${fa(l)}</a>`).join(' ')}</div>
+      <div class="fun-letters" dir="rtl">${UNITS.flatMap(u => u.letters).map(l => `<a class="fun-letter${l === letter ? ' on' : ''}" href="#/fun/${what === 'card' ? 'card' : 'write'}/${encodeURIComponent(l)}">${fa(l)}</a>`).join(' ')}</div>
       <div class="fun-write"></div>
       <div class="feedback good fun-fb" hidden><img class="fb-cat" src="icons/cat.svg?v=0cbecd7a20" alt="" width="56" height="56"><div class="fb-text"><strong>5 in a row! <span lang="fa" dir="rtl">آفرین!</span></strong></div></div>
     </main>`;
@@ -806,7 +812,8 @@ function renderLesson(p, unit) {
           ${stars ? `<div class="lesson-stars" aria-label="${stars} of 3 stars">${'⭐'.repeat(stars)}<span class="dim">${'⭐'.repeat(3 - stars)}</span></div>
           ${stars < 3 ? '<p class="hint">Get every answer right first time for 3 stars.</p>' : ''}` : ''}
           ${unlocked ? `<p class="lead">You learned ${unlocked.map(l => fa(l, 'big-inline')).join(' ')}</p>` : ''}
-          <p class="stats-line"><span>✨ +${xp} XP</span><span>✅ ${correct}</span><span>🔁 ${mistakes}</span><span>🔥 ${store.liveStreak(store.current())}</span></p>
+          <p class="stats-line">${[['✨', `+${xp}`, 'XP'], ['✅', correct, 'correct'], ['🔁', mistakes, 'retried'], ['🔥', store.liveStreak(store.current()), 'day streak']]
+            .map(([i, n, label]) => `<span><b><span aria-hidden="true">${i}</span> ${n}</b><small>${label}</small></span>`).join('')}</p>
           <div class="row center">
             <a class="btn" href="#/">Home</a>
             ${typeof unit === 'number' && unit + 1 < UNITS.length ? `<a class="btn primary" href="#/lesson/${unit + 1}">Next lesson</a>` : ''}

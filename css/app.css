@@ -7,12 +7,12 @@
   --page: #fef7f7;
   --surface: #fff;
   --on-accent: #fff;
-  /* Solid fills behind white text: the same as the plain colours in light
-     mode, deeper in dark mode, where the plain colours are lightened for
-     text and would leave white labels too faint. */
+  /* Solid fills behind white text: the plain colours in light mode (but a
+     deeper green, for white labels), deeper in dark mode, where the plain
+     colours are lightened for text and would leave white labels faint. */
   --accent-fill: #c84e4e;
   --accent-fill-hover: #843542;
-  --good-fill: #4f9a5b;
+  --good-fill: #3b8447; /* white text on it: 4.6:1 */
   --warn-fill: #d5a021;
   --sound-fill: #4a7fc1;
   --toast-bg: #333;
@@ -610,7 +610,9 @@ body.style-vazir .fa { line-height: 1.7; }
 /* Done screen */
 .done-screen { text-align: center; padding: 2rem 0; }
 .confetti { font-size: 2rem; letter-spacing: .3rem; animation: pop .6s ease-out; }
-.stats-line { display: flex; justify-content: center; flex-wrap: wrap; gap: 1.2rem; font-weight: 700; font-size: 1.15rem; }
+.stats-line { display: flex; justify-content: center; flex-wrap: wrap; gap: 1.4rem; font-size: 1.15rem; }
+.stats-line > span { display: flex; flex-direction: column; align-items: center; }
+.stats-line small { color: var(--muted); font-size: .8rem; font-weight: 400; }
 @keyframes pop { from { transform: scale(.4); opacity: 0; } }
 
 @keyframes shake {
@@ -908,6 +910,22 @@ body.style-vazir .fa { line-height: 1.7; }
 .strip .learned { color: var(--ink); }
 .strip .current { color: var(--accent); font-weight: 700; font-size: 1.25em; }
 .strip .upnext { color: var(--sound); opacity: .8; }
+.strip [data-l] { cursor: pointer; border-radius: 6px; }
+.strip [data-l]:hover { background: var(--accent-surface); }
+/* Tap a strip letter: a big card with it, its name and its sound, in the
+   middle of the screen (letterTip). */
+.strip-tip { position: fixed; z-index: 35; left: 50%; top: 42%; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; gap: .1rem; min-width: 13rem; padding: .6rem 2rem 1.1rem; border-radius: 24px; background: var(--surface); border: 3px solid var(--accent); box-shadow: 0 16px 44px rgb(0 0 0 / 22%); text-align: center; pointer-events: none; }
+.strip-tip .tip-letter .fa { font-size: 6rem; color: var(--accent); line-height: 1.5; }
+.strip-tip .tip-forms { display: flex; gap: 1rem; direction: ltr; margin: -.6rem 0 .3rem; }
+.strip-tip .tip-forms > span { display: flex; flex-direction: column; align-items: center; }
+.strip-tip .tip-forms .fa { font-size: 2.2rem; line-height: 1.6; color: var(--ink); }
+.strip-tip .tip-forms small { color: var(--muted); font-size: .7rem; }
+.strip-tip .tip-name { font-size: 1.3rem; }
+.strip-tip .tip-name .fa { font-size: 1.7rem; color: var(--accent-dark); line-height: 1.5; }
+.strip-tip .tip-name i { color: var(--accent-dark); margin-inline-start: .3rem; }
+.strip-tip .tip-sound { font-size: 1.2rem; color: var(--muted); }
+.strip-tip .tip-sound b { color: var(--ink); }
+.strip-tip small { margin-top: .3rem; color: var(--sound); font-size: .9rem; font-weight: 700; }
 .form-name { display: block; font-size: .7rem; color: var(--muted); }
 .big-pg { font-size: 1.8rem; font-style: normal; }
 .choices.odd3 { grid-template-columns: repeat(3, 1fr); }
