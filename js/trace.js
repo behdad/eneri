@@ -139,12 +139,9 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
     ctx.beginPath(); ctx.moveTo(W * 0.04, y); ctx.lineTo(W * 0.96, y); ctx.stroke();
     ctx.setLineDash([]);
     if (guide || feedback) drawGlyph(ctx, feedback === 'good' ? '#cde5d1' : '#f4dede');
-    if (guide && start && !strokes.length && !feedback) {
-      ctx.fillStyle = '#4f9a5b';
-      ctx.beginPath(); ctx.arc(start[0], start[1], strokeW * 0.55, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.arc(start[0], start[1], strokeW * 0.2, 0, Math.PI * 2); ctx.fill();
-    }
+    // No start dot: where the pen starts depends on the letter (ف from its
+    // head, ج from the left end of its top stroke, ...), and a rule of thumb
+    // got some wrong.  Better none than a wrong one.
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.lineWidth = strokeW;
@@ -236,7 +233,7 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
     const ok = s.coverage >= 0.6 && s.precision >= 0.65 && !s.missingLetters && !s.missingDots && s.startOk;
     s.message = ok ? null
       : s.precision < 0.65 ? 'Stay on the letters'
-      : !s.startOk && guide ? 'Persian starts on the right: begin at the green dot'
+      : !s.startOk && guide ? 'Persian starts on the right: begin with the rightmost letter'
       : s.missingLetters ? 'You missed a part of it'
       : s.missingDots ? 'Don’t forget the dots!'
       : s.coverage < 0.6 ? 'Trace over all of it'

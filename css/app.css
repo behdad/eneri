@@ -902,7 +902,7 @@ body.style-vazir .fa { line-height: 1.7; }
 .gtile.on .gen { color: #ddd; }
 
 /* Letter strip (as in the modern textbook): learned · current · next */
-.strip { display: flex; flex-wrap: wrap; justify-content: center; gap: .1rem .45rem; margin: -.4rem 0 .6rem; font-size: 1.35rem; }
+.strip { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .1rem .45rem; margin: -.4rem 0 .6rem; font-size: 1.35rem; }
 .strip .fa { line-height: 1.5; }
 .strip .learned { color: var(--ink); }
 .strip .current { color: var(--accent); font-weight: 700; font-size: 1.25em; }
