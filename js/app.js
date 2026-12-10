@@ -294,12 +294,12 @@ function fa(text, cls = '') {
 }
 
 // On about one load in three, the logo first reads "irenE" (Eneri
-// backwards) and then spins round like a turntable into "Eneri", a CSS
-// animation (.brand-word.flip).  Its timeline is anchored to the page
+// backwards) and then its letters hop, one at a time, into "Eneri": a
+// CSS animation (.brand-word.flip).  Its timeline is anchored to the page
 // load, so when the header is redrawn mid-animation the new copy carries
 // on from the same point instead of starting over.
 const LOGO_FLIP = Math.random() < 1 / 3;
-const LOGO_START = 1100, LOGO_END = LOGO_START + 900;
+const LOGO_START = 1100, LOGO_END = LOGO_START + 1600;
 function brandWord() {
   const t = performance.now();
   const flip = LOGO_FLIP && t < LOGO_END;
