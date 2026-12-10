@@ -568,6 +568,23 @@ function renderNewProfile() {
 
 // ---- Home ------------------------------------------------------------------------
 
+// Set when a lesson unlocks the next one: the next time the path is on
+// screen, the finished bubble fills in and the new one pops open (once).
+let pendingUnlock = null;
+
+function animateUnlock() {
+  if (pendingUnlock == null) return;
+  const nodes = [...$$('.path .node[data-unlock]', app)];
+  if (!nodes.length) return;
+  const io = new IntersectionObserver(entries => {
+    if (!entries.some(e => e.isIntersecting)) return;
+    io.disconnect();
+    pendingUnlock = null;
+    nodes.forEach(n => n.classList.add(n.dataset.unlock));
+  }, { threshold: 0.6 });
+  nodes.forEach(n => io.observe(n));
+}
+
 function renderHome(p) {
   app._keyHandler = null;
   const next = p.unitsDone;
@@ -604,7 +621,8 @@ function renderHome(p) {
           ${UNITS.map((u, i) => {
             const state = i < next ? 'done' : i === next ? 'next' : 'locked';
             const label = u.letters.length > 3 ? u.letters.slice(0, 2).join(' ') + ' …' : u.letters.join(' ');
-            return `<li class="node ${state}" style="--i:${i}">
+            const unlock = pendingUnlock == null ? '' : i === pendingUnlock && state === 'next' ? 'unlocking' : i === pendingUnlock - 1 && state === 'done' ? 'just-done' : '';
+            return `<li class="node ${state}" style="--i:${i}"${unlock ? ` data-unlock="${unlock}"` : ''}>
               ${state === 'locked'
                 ? `<button class="bubble jump" data-unit="${i}" aria-label="Locked lesson ${i + 1}: jump ahead?">${fa(label)}</button>`
                 : `<a class="bubble" href="#/lesson/${i}" aria-label="Lesson ${i + 1}: ${u.letters.join(' ')}">${fa(label)}</a>`}
@@ -617,6 +635,7 @@ function renderHome(p) {
       </section>
     </main>`;
   wireJumps(p);
+  animateUnlock();
   wireInstall();
   wireDrive();
   $$('.tool.locked', app).forEach(b => b.onclick = () => toast('Finish lesson 1 to open this'));
@@ -699,6 +718,7 @@ function renderLesson(p, unit) {
       if (typeof unit === 'number' && unit === p.unitsDone) {
         store.update(q => { q.unitsDone = Math.max(q.unitsDone, unit + 1); });
         unlocked = UNITS[unit].letters;
+        pendingUnlock = unit + 1;
       }
       root.innerHTML = `
         <div class="done-screen">
