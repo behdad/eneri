@@ -1,17 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="A mischievous black cat batting a red dot">
+// The front-page cat, inline so a tap can make it swat (see .swat below).
+// It's icons/cat.svg plus a 2.4s intro (the dot drops in and bounces, the
+// cat swats it, then the idle loop), with ids and keyframes prefixed mc-
+// and every rule scoped to .mascot-svg so nothing leaks into the page.
+export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="160" height="160" aria-hidden="true">
   <style>
     /* Intro (2.4s, once): the dot drops in and bounces, the eye follows it,
        the cat winds up and swats it high, it lands; then the idle loop of
        cat.svg takes over (tail sway, paw bat, dot hop, blink).  Each idle
        animation is listed after its intro one and starts when the intro
        ends, so it takes over from the same resting pose. */
-    #tail { transform-origin: 60px 170px; animation: sway 3.2s ease-in-out infinite; }
-    #paw { transform-origin: 118px 128px; animation: paw-in 2.4s ease-in-out, bat 2.4s ease-in-out 2.4s infinite; }
-    #dot { transform-box: fill-box; transform-origin: 70% 30%; animation: dot-in 2.4s linear, hop 2.4s ease-in-out 2.4s infinite; }
-    #pupil { animation: look 2.4s ease-in-out; }
-    #head { transform-origin: 96px 80px; animation: head-in 2.4s ease-in-out; }
-    #eye { transform-box: fill-box; transform-origin: center; animation: blink 4.6s 2.4s infinite; }
-    @keyframes dot-in {
+    .mascot-svg #mc-tail { transform-origin: 60px 170px; animation: mc-sway 3.2s ease-in-out infinite; }
+    .mascot-svg #mc-paw { transform-origin: 118px 128px; animation: mc-paw-in 2.4s ease-in-out, mc-bat 2.4s ease-in-out 2.4s infinite; }
+    .mascot-svg #mc-dot { transform-box: fill-box; transform-origin: 70% 30%; animation: mc-dot-in 2.4s linear, mc-hop 2.4s ease-in-out 2.4s infinite; }
+    .mascot-svg #mc-pupil { animation: mc-look 2.4s ease-in-out; }
+    .mascot-svg #mc-head { transform-origin: 96px 80px; animation: mc-head-in 2.4s ease-in-out; }
+    .mascot-svg #mc-eye { transform-box: fill-box; transform-origin: center; animation: mc-blink 4.6s 2.4s infinite; }
+    @keyframes mc-dot-in {
       /* The whole flight stays inside the 200×200 frame: the dot pops in
          near the top-right corner rather than sliding in through its edge. */
       0% { transform: translate(14px, -54px) scale(.3); opacity: 0; animation-timing-function: ease-in; }
@@ -26,75 +30,96 @@
       92% { transform: translate(1px, -7px); animation-timing-function: ease-in; }
       100% { transform: translate(0, 0); }
     }
-    @keyframes paw-in {
+    @keyframes mc-paw-in {
       0%, 30% { transform: rotate(0deg); }
       46% { transform: rotate(12deg); }
       54% { transform: rotate(-16deg); }
       64% { transform: rotate(5deg); }
       74%, 100% { transform: rotate(0deg); }
     }
-    @keyframes look {
+    @keyframes mc-look {
       0% { transform: translate(3px, -2px); }
       22% { transform: translate(2px, 1px); }
       52% { transform: translate(0, 1px); }
       68% { transform: translate(-1px, -2px); }
       86%, 100% { transform: translate(0, 0); }
     }
-    @keyframes head-in {
+    @keyframes mc-head-in {
       0%, 20% { transform: rotate(0deg); }
       46% { transform: rotate(4deg) translateY(2px); }
       66% { transform: rotate(-3deg) translateY(-3px); }
       86%, 100% { transform: rotate(0deg); }
     }
-    @keyframes sway {
+    @keyframes mc-sway {
       0%, 100% { transform: rotate(0deg); }
       50% { transform: rotate(9deg); }
     }
-    @keyframes bat {
+    @keyframes mc-bat {
       0%, 55%, 100% { transform: rotate(0deg); }
       68% { transform: rotate(-14deg); }
       78% { transform: rotate(6deg); }
     }
-    @keyframes hop {
+    @keyframes mc-hop {
       0%, 66%, 100% { transform: translate(0, 0); }
       76% { transform: translate(4px, -14px); }
       86% { transform: translate(2px, -3px); }
     }
-    @keyframes blink {
+    @keyframes mc-blink {
       0%, 92%, 100% { transform: scaleY(1); }
       95% { transform: scaleY(.1); }
     }
+    /* After a tap the cat is .idle (the loop without the intro, so the
+       intro doesn't replay when .swat comes off) and .swat for one swat:
+       wind up, swat the dot high, watch it come down. */
+    .mascot-svg.idle #mc-paw { animation: mc-bat 2.4s ease-in-out infinite; }
+    .mascot-svg.idle #mc-dot { animation: mc-hop 2.4s ease-in-out infinite; }
+    .mascot-svg.idle #mc-pupil, .mascot-svg.idle #mc-head { animation: none; }
+    .mascot-svg.idle #mc-eye { animation: mc-blink 4.6s infinite; }
+    .mascot-svg.swat #mc-paw { animation: mc-swat .9s ease-in-out; }
+    .mascot-svg.swat #mc-dot { animation: mc-fly .9s linear; }
+    .mascot-svg.swat #mc-pupil { animation: mc-watch .9s ease-in-out; }
+    .mascot-svg.swat #mc-head { animation: mc-nod .9s ease-in-out; }
+    @keyframes mc-swat { 0% { transform: rotate(0deg); } 28% { transform: rotate(12deg); } 46% { transform: rotate(-16deg); } 62% { transform: rotate(5deg); } 80%, 100% { transform: rotate(0deg); } }
+    @keyframes mc-fly {
+      0%, 40% { transform: translate(0, 0); animation-timing-function: ease-out; }
+      66% { transform: translate(-6px, -54px); animation-timing-function: ease-in; }
+      88% { transform: translate(0, 0); animation-timing-function: ease-out; }
+      94% { transform: translate(1px, -6px); animation-timing-function: ease-in; }
+      100% { transform: translate(0, 0); }
+    }
+    @keyframes mc-watch { 0%, 40% { transform: translate(0, 0); } 64% { transform: translate(-1px, -2px); } 90%, 100% { transform: translate(0, 0); } }
+    @keyframes mc-nod { 0%, 40% { transform: rotate(0deg); } 64% { transform: rotate(-3deg) translateY(-3px); } 90%, 100% { transform: rotate(0deg); } }
     @media (prefers-reduced-motion: reduce) {
-      #tail, #paw, #dot, #eye, #pupil, #head { animation: none; }
+      .mascot-svg #mc-tail, #mc-paw, .mascot-svg #mc-dot, .mascot-svg #mc-eye, .mascot-svg #mc-pupil, .mascot-svg #mc-head { animation: none; }
     }
   </style>
   <!-- tail -->
-  <path id="tail" d="M60 170 C 22 170, 10 136, 24 112 C 32 98, 46 102, 42 114" fill="none" stroke="#1d1a1c" stroke-width="13" stroke-linecap="round"/>
+  <path id="mc-tail" d="M60 170 C 22 170, 10 136, 24 112 C 32 98, 46 102, 42 114" fill="none" stroke="#1d1a1c" stroke-width="13" stroke-linecap="round"/>
   <!-- body -->
   <path d="M58 176 C 46 140, 62 108, 100 104 C 138 108, 154 140, 142 176 Z" fill="#1d1a1c"/>
   <!-- back paw -->
   <ellipse cx="80" cy="176" rx="17" ry="8" fill="#1d1a1c"/>
   <!-- raised front paw, batting -->
-  <g id="paw">
+  <g id="mc-paw">
     <path d="M118 128 C 128 116, 138 104, 148 96" fill="none" stroke="#1d1a1c" stroke-width="15" stroke-linecap="round"/>
     <circle cx="150" cy="93" r="9.5" fill="#1d1a1c"/>
   </g>
   <!-- the dot -->
-  <g id="dot">
+  <g id="mc-dot">
     <circle cx="170" cy="70" r="11" fill="#c84e4e"/>
     <path d="M157 82 l -4 4 M 162 86 l -2 5 M 154 76 l -5 1" stroke="#c84e4e" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
   </g>
   <!-- head, tilted (the outer group moves in the intro) -->
-  <g id="head"><g transform="rotate(-10 96 76)">
+  <g id="mc-head"><g transform="rotate(-10 96 76)">
     <path d="M58 62 L 60 24 L 84 46 Z" fill="#1d1a1c"/>
     <path d="M134 62 L 132 24 L 108 46 Z" fill="#1d1a1c"/>
     <path d="M64 52 L 65 34 L 78 46 Z" fill="#e7a1a8"/>
     <path d="M128 52 L 127 34 L 114 46 Z" fill="#e7a1a8"/>
     <ellipse cx="96" cy="74" rx="44" ry="38" fill="#1d1a1c"/>
     <!-- open eye, looking at the dot -->
-    <g id="eye">
+    <g id="mc-eye">
       <path d="M100 70 C 106 60, 122 60, 126 70 C 122 79, 106 79, 100 70 Z" fill="#f3c63c"/>
-      <g id="pupil">
+      <g id="mc-pupil">
         <ellipse cx="118" cy="69.5" rx="3" ry="7.5" fill="#1d1a1c"/>
         <circle cx="121" cy="66" r="1.8" fill="#fff"/>
       </g>
@@ -110,4 +135,4 @@
       <path d="M114 86 L 142 80 M 114 90 L 142 92"/>
     </g>
   </g></g>
-</svg>
+</svg>`;

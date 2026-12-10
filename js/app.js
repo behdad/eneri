@@ -5,10 +5,10 @@ import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=e1c43dff45';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=84807ece19';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML } from './learn.js?v=78bb8bb5d0';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML } from './learn.js?v=4576fe4de0';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=012991360b';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=578d148841';
+import { renderDots, dotsStatus } from './games/dots.js?v=76e6d437ac';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=361b0f5886';
 import { renderGroups, groupsStatus } from './games/groups.js?v=9259d1bf52';
 import { renderCards } from './cards.js?v=c20497667f';
 import { renderRead } from './read.js?v=410410c2ac';
@@ -19,6 +19,7 @@ import * as drive from './drive.js?v=f90a831daf';
 import { award, BADGES } from './badges.js?v=a2e06e7ca6';
 import { celebrate as flair } from './flair.js?v=081690e599';
 import * as sound from './sound.js?v=33164f9e04';
+import { CAT_SVG } from './cat-svg.js?v=f2bd5ce075';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -308,6 +309,61 @@ function brandWord() {
   return `<span class="brand-word${flip ? ' flip' : ''}" aria-hidden="true"${flip ? ` style="--flip-delay: ${Math.round(LOGO_START - t)}ms"` : ''}>${[...'Eneri'].map(c => ALT_CASE[c] ? `<span><span class="base">${c}</span><span class="alt">${ALT_CASE[c]}</span></span>` : `<span>${c}</span>`).join('')}</span>`;
 }
 
+// About 10s after each load (after the logo's round trip), the dot of the
+// ن in اِنِری falls off, bounces and hops back: a nod to the Dots game.
+// Meanwhile the word is spelled with ٮ (dotless beh, which in the middle
+// of a word is ن without its dot) and the dot is a copy of the word
+// clipped to just the dot, so it's all real text.  Where the dot is comes
+// from drawing both spellings on a canvas and keeping what differs.
+function dropTitleDot() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const word = $('.top .brand-fa .fa-word');
+  const text = word?.textContent;
+  if (!text?.includes('ن') || word.querySelector('.fa-dot')) return;
+  const cs = getComputedStyle(word), px = parseFloat(cs.fontSize);
+  const S = 4, W = Math.ceil(word.offsetWidth + px) * S, H = Math.ceil(2 * px) * S, BASE = 1.4 * px * S;
+  const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  g.canvas.width = W; g.canvas.height = H;
+  const draw = t => {
+    g.clearRect(0, 0, W, H);
+    g.font = `${cs.fontWeight} ${px * S}px ${cs.fontFamily}`;
+    g.direction = 'rtl'; g.textAlign = 'right';
+    g.fillText(t, W, BASE);
+    return g.getImageData(0, 0, W, H).data;
+  };
+  const dotless = text.replace('ن', 'ٮ');
+  const a = draw(text), b = draw(dotless);
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let i = 3; i < a.length; i += 4) {
+    if (a[i] - b[i] < 20) continue;
+    const p = (i - 3) / 4, x = p % W, y = (p / W) | 0;
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  if (x1 < 0 || x1 - x0 > px * S / 2 || y1 > BASE) return; // not the font we expect
+  // In em, from the word's right edge and from its baseline.
+  const em = v => v / (px * S);
+  const pad = 0.05, right = em(W - x1 - 1) - pad, left = em(W - x0) + pad, top = em(BASE - y0) + pad, bottom = em(BASE - y1 - 1) - pad;
+  const probe = document.createElement('span');
+  probe.style.cssText = 'display:inline-block;width:0;height:0';
+  word.append(probe);
+  const baseline = (probe.getBoundingClientRect().bottom - word.getBoundingClientRect().top) / px;
+  probe.remove();
+  const h = word.offsetHeight / px, w = word.offsetWidth / px;
+  const dot = document.createElement('span');
+  dot.className = 'fa-dot';
+  dot.setAttribute('aria-hidden', 'true');
+  dot.textContent = text;
+  dot.style.clipPath = `inset(${(baseline - top).toFixed(3)}em ${right.toFixed(3)}em ${(h - baseline + bottom).toFixed(3)}em ${(w - left).toFixed(3)}em)`;
+  // Land below the line, clear of the kasra under the ن.
+  dot.style.setProperty('--fall', `${(bottom + 0.42).toFixed(3)}em`);
+  word.textContent = dotless;
+  word.append(dot);
+  const done = () => { if (dot.isConnected) { dot.remove(); word.textContent = text; } };
+  dot.addEventListener('animationend', done);
+  setTimeout(done, 2500);
+}
+setTimeout(dropTitleDot, 10000);
+
 function header(p, { back } = {}) {
   const streak = p ? store.liveStreak(p) : 0;
   return `
@@ -320,15 +376,11 @@ function header(p, { back } = {}) {
         ${themeButtonHTML()}
         <button class="avatar player-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(p.name)}: switch player or settings">${p.avatar}</button>
       </div>` : `<div class="stats">${themeButtonHTML()}</div>`}
-      <a class="brand-fa home-link" href="./" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg?v=0cbecd7a20" alt="">اِنِری</a>
+      <a class="brand-fa home-link" href="./" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg?v=0cbecd7a20" alt=""><span class="fa-word">اِنِری</span></a>
     </header>`;
 }
 
 // ---- Profiles ------------------------------------------------------------------
-
-// The front-page cat plays an intro each time the page is shown (the dot
-// drops in, it swats it, then the idle loop); it doesn't hold anything up.
-const mascotSrc = () => 'icons/cat-intro.svg?v=7d3afa7f16';
 
 function renderProfiles() {
   const ps = store.profiles();
@@ -336,7 +388,7 @@ function renderProfiles() {
   app.innerHTML = `
     ${header(null)}
     <main class="card center">
-      <img class="mascot" src="${mascotSrc()}" alt="A mischievous black cat batting a red dot" width="160" height="160">
+      <button class="mascot-btn" aria-label="Pet the cat">${CAT_SVG}</button>
       <h1 class="title">Who’s playing?</h1>
       ${installHTML()}
       <p class="lead">Learn to read and write Persian, one letter at a time.<br><span class="fa" lang="fa">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
@@ -351,6 +403,17 @@ function renderProfiles() {
       <p class="hint"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Progress stays on this device unless you connect Google Drive.</p>
     </main>`;
   $$('.profile[data-id]', app).forEach(b => b.onclick = () => { store.select(b.dataset.id); go('#/'); });
+  // Tap the cat: it swats the dot and meows.
+  const cat = $('.mascot-btn', app);
+  cat.onclick = () => {
+    const svg = $('svg', cat);
+    svg.classList.remove('swat');
+    void svg.getBoundingClientRect();
+    svg.classList.add('idle', 'swat');
+    clearTimeout(cat._t);
+    cat._t = setTimeout(() => svg.classList.remove('swat'), 900);
+    sound.meow({ pitch: 0.9 + Math.random() * 0.3 });
+  };
   wireInstall();
   wireDrive();
 }

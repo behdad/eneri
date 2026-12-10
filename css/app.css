@@ -116,6 +116,18 @@ button, input, select { font: inherit; color: inherit; }
 .brand-cat { width: 2.6rem; height: 2.6rem; margin: -.4rem 0; }
 .brand-fa { display: inline-flex; align-items: center; gap: .35rem; font-family: 'Lalezar', var(--vazir); font-size: 2rem; }
 .brand-cat.flip { transform: scaleX(-1); }
+/* The falling dot of the Persian title (dropTitleDot): a copy of the word
+   clipped to the ن's dot.  It drops, bounces once, rests, hops back. */
+.fa-word { position: relative; }
+.fa-dot { position: absolute; inset: 0; pointer-events: none; animation: fa-dot 1.6s both; }
+@keyframes fa-dot {
+  0% { transform: translateY(0); animation-timing-function: cubic-bezier(.5, 0, 1, .6); }
+  26% { transform: translateY(var(--fall)); animation-timing-function: cubic-bezier(0, .5, .5, 1); }
+  36% { transform: translateY(calc(var(--fall) - .14em)); animation-timing-function: cubic-bezier(.5, 0, 1, .5); }
+  46%, 60% { transform: translateY(var(--fall)); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  82% { transform: translateY(-.16em); animation-timing-function: cubic-bezier(.6, 0, .8, .6); }
+  100% { transform: translateY(0); }
+}
 .top > :first-child { justify-self: start; }
 .top .brand-fa { justify-self: end; }
 
@@ -770,8 +782,15 @@ body.style-vazir .fa { line-height: 1.7; }
 
 /* Mascot */
 .mascot { display: block; margin: 0 auto .4rem; width: 160px; height: auto; }
+.mascot-btn { display: block; margin: 0 auto .4rem; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
+.mascot-btn .mascot { margin: 0; }
 .done-screen .mascot { width: 140px; }
 .mascot.bounce { animation: catpop .7s ease-out; }
+/* Five right in a row: the cat flips and the praise grows. */
+.feedback.hot .fb-cat { animation: cat-flip .8s cubic-bezier(.3, 1.4, .5, 1); }
+.feedback.hot strong { font-size: 1.35em; }
+.feedback.hot strong [lang=fa] { font-family: 'Lalezar', var(--vazir); font-weight: 400; }
+@keyframes cat-flip { 0% { transform: translateY(0) rotate(0); } 45% { transform: translateY(-28px) rotate(-200deg); } 75% { transform: translateY(0) rotate(-360deg); } 88% { transform: translateY(-5px) rotate(-360deg); } 100% { transform: rotate(-360deg); } }
 @keyframes catpop {
   0% { transform: translateY(20px) scale(.6) rotate(-8deg); opacity: 0; }
   60% { transform: translateY(-6px) scale(1.05) rotate(4deg); opacity: 1; }

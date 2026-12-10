@@ -2,7 +2,7 @@
 
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=e1c43dff45';
 import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=03776c05a0';
-import { promptHTML } from '../learn.js?v=78bb8bb5d0';
+import { promptHTML } from '../learn.js?v=4576fe4de0';
 import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js?v=e9388ef1a7';
 import * as store from '../store.js?v=54ce783302';
 import { celebrate as flair } from '../flair.js?v=081690e599';

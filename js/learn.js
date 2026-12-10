@@ -387,6 +387,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
   const queue = exercises.slice();
   const total = queue.filter(e => e.type !== 'intro').length;
   let done = 0, correct = 0, mistakes = 0;
+  let run = 0; // right answers in a row
   const missed = new Set();
   const retried = new Set();
 
@@ -426,12 +427,12 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     const w = e.word && WORD_BY_FA[e.word];
     store.update(p => store.recordAnswer(p, e.word, ok));
     if (ok) {
-      done++; correct++;
+      done++; correct++; run++;
       sound.ding();
     } else {
       sound.bonk();
       if (e.word && WORD_BY_FA[e.word]) missed.add(e.word);
-      mistakes++;
+      mistakes++; run = 0;
       if (!retried.has(e)) { retried.add(e); queue.push(e); } else done++;
     }
     progress();
@@ -443,10 +444,14 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       sentenceLine = `<div class="fb-sentence">${cat.emoji} ${e.choices.filter(c => c !== e.word).map(c => `${fa(c)} ${WORD_BY_FA[c].emoji ?? ''}`).join(' · ')}${st.english ? ` are ${esc(cat.en.toLowerCase())}` : ''}</div>`;
     }
     const extra = sentenceLine + (w ? `<div class="fb-word">${faW(w.fa)} ${w.emoji ?? ''} <span class="en">${esc(w.en)}</span> ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>` : '');
+    // Every 5 right in a row, the cat does a flip and the praise gets bigger.
+    const hot = ok && run % 5 === 0;
+    if (hot) sound.meow({ delay: 0.15, pitch: 1.1 });
+    fb.classList.toggle('hot', hot);
     fb.innerHTML = `
       ${ok ? '<img class="fb-cat" src="icons/cat.svg?v=0cbecd7a20" alt="" width="56" height="56">' : ''}
       <div class="fb-text">
-        <strong>${ok ? pick(['Nice!', 'Great!', 'آفرین!', 'Correct!', 'عالی!']) : 'Not quite'}</strong>
+        <strong>${hot ? `${run} in a row! <span lang="fa" dir="rtl">آفرین!</span>` : ok ? pick(['Nice!', 'Great!', 'آفرین!', 'Correct!', 'عالی!']) : 'Not quite'}</strong>
         ${!ok && shownAnswer ? `<div>Answer: ${shownAnswer}</div>` : ''}
         ${extra}
       </div>
