@@ -6,7 +6,7 @@ import { WORDS } from './data/words.js?v=a72647e925';
 import { STORIES } from './data/stories.js?v=2d02445647';
 import { SENTENCES } from './data/sentences.js?v=bc47e424b3';
 import { vocalize } from './vowels.js?v=09997f61a5';
-import { normalize, splitLetters, lettersOf } from './persian.js?v=03776c05a0';
+import { normalize, splitLetters, lettersOf } from './persian.js?v=d25a07e14c';
 
 export const UNIT_OF_LETTER = {};
 UNITS.forEach((u, i) => u.letters.forEach(l => { UNIT_OF_LETTER[l] = i; }));

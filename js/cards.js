@@ -3,8 +3,8 @@
 // for this session.  Both update the word's strength.
 
 import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=029b3437cf';
-import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=e1c43dff45';
-import { forms, wordHTML } from './persian.js?v=03776c05a0';
+import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=f99233250d';
+import { forms, wordHTML, alone } from './persian.js?v=d25a07e14c';
 import { esc, shuffle, $, $$ } from './util.js?v=e9388ef1a7';
 import * as store from './store.js?v=54ce783302';
 
@@ -37,7 +37,7 @@ export function renderCards(root, p) {
   function front(c) {
     if (c.kind === 'letter') {
       if (reverse) return `<div class="card-hint">Which letter says…</div><div class="pg huge">${esc(LETTERS[c.l].sound)}</div><div class="hint">${esc(LETTERS[c.l].pg)}</div>`;
-      return `<div class="fa huge" lang="fa">${esc(c.l)}</div>`;
+      return `<div class="fa huge" lang="fa">${esc(alone(c.l))}</div>`;
     }
     const w = c.w;
     if (reverse) {
@@ -51,10 +51,10 @@ export function renderCards(root, p) {
       const info = LETTERS[c.l];
       const f = forms(c.l);
       return `
-        <div class="fa huge" lang="fa">${esc(c.l)}</div>
+        <div class="fa huge" lang="fa">${esc(alone(c.l))}</div>
         <div class="lname">name: <span class="fa" lang="fa">${esc(info.name)}</span> <i class="pg">${esc(info.pg)}</i> · says <b>${esc(info.sound)}</b></div>
         ${reverse && SOUND_GROUPS.some(g => g.includes(c.l)) ? `<div class="hint">Same sound: ${SOUND_GROUPS.find(g => g.includes(c.l)).map(x => `<span class="fa" lang="fa">${esc(x)}</span>`).join(' ')}</div>` : ''}
-        <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(f[x])}</span><small>${x}</small></div>`).join('')}</div>`;
+        <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(alone(f[x]))}</span><small>${x}</small></div>`).join('')}</div>`;
     }
     const w = c.w;
     return `

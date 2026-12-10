@@ -1,10 +1,10 @@
 // Words: a searchable list of every word the player can read, by category.
 
 import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
-import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=e1c43dff45';
-import { normalize, wordHTML } from './persian.js?v=03776c05a0';
+import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=f99233250d';
+import { normalize, wordHTML } from './persian.js?v=d25a07e14c';
 import { LETTERS } from './data/letters.js?v=029b3437cf';
-import { mountTrace } from './trace.js?v=08fd8c2429';
+import { mountTrace } from './trace.js?v=bacae8ac97';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
 
 export function renderWords(root, p) {

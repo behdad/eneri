@@ -8,13 +8,21 @@ export const ZWNJ = '‌';
 
 const HARAKAT = /[ً-ْٰ]/;
 
+// A lone ه: Noto Naskh draws an isolated ه standing by itself with the
+// knotted shape (like its initial form); the round one, which Persian
+// uses, is what it draws for U+FEE9 (ARABIC LETTER HEH ISOLATED FORM),
+// and for ه at the end of a word after a non-joining letter (راه).  So a
+// ه shown on its own is shown as U+FEE9.  Display only.
+export const alone = s => s.replace(/^ه(?=[\u064B-\u0652]*$)/, '\uFEE9'); // with any vowel marks
+
 export function normalize(s) {
   return s
     .normalize('NFC')
     .replace(/ي/g, 'ی')
     .replace(/ى/g, 'ی')
     .replace(/ك/g, 'ک')
-    .replace(/ە/g, 'ه');
+    .replace(/ە/g, 'ه')
+    .replace(/\uFEE9/g, 'ه');
 }
 
 export function isLetter(ch) {

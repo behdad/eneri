@@ -1,11 +1,11 @@
 // Word (واژه): a daily Wordle-style game in Persian.
 // Feedback adds a fourth colour: “right sound, wrong letter”.
 
-import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=e1c43dff45';
+import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=f99233250d';
 import { SOUND_GROUPS } from '../data/letters.js?v=029b3437cf';
-import { wordHTML } from '../persian.js?v=03776c05a0';
-import { promptHTML } from '../learn.js?v=c10aa6cdcf';
-import { mountKeyboard } from '../keyboard.js?v=65460bbff9';
+import { wordHTML, alone } from '../persian.js?v=d25a07e14c';
+import { promptHTML } from '../learn.js?v=952c30f7a8';
+import { mountKeyboard } from '../keyboard.js?v=08fd839c8c';
 import { esc, rng, pick, $, shareText, toast } from '../util.js?v=e9388ef1a7';
 import * as store from '../store.js?v=54ce783302';
 import { celebrate as flair } from '../flair.js?v=3276f84c1c';
@@ -112,7 +112,7 @@ export function renderWordle(root, p) {
       const sc = g ? score(g, answer) : null;
       html += `<div class="brow ${g ? 'scored' : ''}" dir="rtl">`;
       for (let i = 0; i < len; i++) {
-        html += `<span class="cell ${sc ? sc[i] : letters[i] ? 'filled' : ''}" style="--d:${i}">${letters[i] ? `<span class="fa" lang="fa">${esc(letters[i])}</span>` : ''}</span>`;
+        html += `<span class="cell ${sc ? sc[i] : letters[i] ? 'filled' : ''}" style="--d:${i}">${letters[i] ? `<span class="fa" lang="fa">${esc(alone(letters[i]))}</span>` : ''}</span>`;
       }
       html += `<span class="joined fa" lang="fa">${letters.length ? wordHTML(letters) : ''}</span></div>`;
     }

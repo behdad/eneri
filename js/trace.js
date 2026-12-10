@@ -7,6 +7,7 @@
 const FONT = '"Noto Naskh Arabic"';
 
 export async function mountTrace(root, text, { guide = true, onResult } = {}) {
+  if (text === 'ه') text = '\uFEE9'; // the round ه (see alone() in persian.js)
   root.innerHTML = `
     <div class="trace">
       <canvas class="trace-canvas" aria-label="Writing area: trace ${text}"></canvas>

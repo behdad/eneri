@@ -1,16 +1,16 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
 import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=029b3437cf';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=e1c43dff45';
-import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf } from './persian.js?v=03776c05a0';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=f99233250d';
+import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=d25a07e14c';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=e9388ef1a7';
 import * as store from './store.js?v=54ce783302';
-import { PERSIAN_KEYS } from './keyboard.js?v=65460bbff9';
+import { PERSIAN_KEYS } from './keyboard.js?v=08fd839c8c';
 import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
-import { mountTrace } from './trace.js?v=08fd8c2429';
+import { mountTrace } from './trace.js?v=bacae8ac97';
 import * as sound from './sound.js?v=33164f9e04';
 import { cheer } from './flair.js?v=3276f84c1c';
-import { DIGITS, toFa } from './digits.js?v=c95351a4f5';
+import { DIGITS, toFa } from './digits.js?v=766e968240';
 
 // ---- What a profile can be shown -------------------------------------------
 
@@ -50,7 +50,7 @@ export function faRuns(text) {
 }
 
 function fa(text, cls = '') {
-  return `<span class="fa ${cls}" lang="fa" dir="rtl">${esc(text)}</span>`;
+  return `<span class="fa ${cls}" lang="fa" dir="rtl">${esc(alone(text))}</span>`;
 }
 
 // ---- Building lessons ----------------------------------------------------------
@@ -402,7 +402,7 @@ export function letterTip(el) {
   tip.setAttribute('role', 'status');
   const f = forms(l), shapes = ['final', 'medial', 'initial', 'isolated'].filter(k => f[k]);
   tip.innerHTML = `<span class="tip-letter">${fa(l)}</span>
-    ${shapes.length > 1 ? `<span class="tip-forms">${shapes.map(k => `<span><span class="fa form">${esc(f[k])}</span><small>${k}</small></span>`).join('')}</span>` : ''}
+    ${shapes.length > 1 ? `<span class="tip-forms">${shapes.map(k => `<span><span class="fa form">${esc(alone(f[k]))}</span><small>${k}</small></span>`).join('')}</span>` : ''}
     <span class="tip-name">${fa(info.name)} <i>${esc(info.pg)}</i></span>
     <span class="tip-sound">says <b>${esc(info.sound)}</b></span>
     ${el.classList.contains('upnext') ? '<small>coming next</small>' : ''}`;
@@ -703,7 +703,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     stage.innerHTML = `
       <div class="strip" dir="rtl" aria-label="Letters so far">
         ${UNITS.slice(0, Math.min(UNITS.length, e.unit + 2)).map((uu, k) => uu.letters.map(l =>
-          `<span class="fa ${k < e.unit ? 'learned' : k === e.unit ? 'current' : 'upnext'}" lang="fa" role="button" tabindex="0" data-l="${esc(l)}" aria-label="${esc(LETTERS[l]?.pg ?? l)}">${esc(l)}</span>`).join(' ')).join(' ')}
+          `<span class="fa ${k < e.unit ? 'learned' : k === e.unit ? 'current' : 'upnext'}" lang="fa" role="button" tabindex="0" data-l="${esc(l)}" aria-label="${esc(LETTERS[l]?.pg ?? l)}">${esc(alone(l))}</span>`).join(' ')).join(' ')}
       </div>
       <h2 class="q">New letter${u.letters.length > 1 ? 's' : ''}</h2>
       <div class="intro-letters">
@@ -716,7 +716,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
             <div class="intro-sound">says <b>${esc(info.sound)}</b></div>
             ${whereHTML(info, knownLetters(e.unit + 1))}
             <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>
-              ${['final', 'medial', 'initial', 'isolated'].filter(p => f[p]).map(p => `<div><span class="fa form">${esc(f[p])}</span><small>${p}</small></div>`).join('')}
+              ${['final', 'medial', 'initial', 'isolated'].filter(p => f[p]).map(p => `<div><span class="fa form">${esc(alone(f[p]))}</span><small>${p}</small></div>`).join('')}
             </div>
           </div>`;
         }).join('')}
