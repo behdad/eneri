@@ -380,6 +380,31 @@ function sentenceFor(unit, st, pool, any = false) {
 
 const POS_NAME = { isolated: 'on its own', initial: 'at the start of a word', medial: 'in the middle of a word', final: 'at the end of a word' };
 
+// "Writing" a letter on the new-letter card: its body, without dots, is
+// wiped in from right to left, then the dots arrive (as children are
+// taught: dots last).  The dotless body is a real letter: ٮ for ب, ح for
+// ج/خ, ڡ for ف, ...; [isolated/final, initial/medial] where they differ.
+const DOTLESS = { 'ب': 'ٮ', 'پ': 'ٮ', 'ت': 'ٮ', 'ث': 'ٮ', 'ن': ['ں', 'ٮ'], 'ی': ['ی', 'ٮ'], 'ج': 'ح', 'چ': 'ح', 'خ': 'ح', 'ذ': 'د', 'ز': 'ر', 'ژ': 'ر', 'ش': 'س', 'ض': 'ص', 'ظ': 'ط', 'غ': 'ع', 'ف': 'ڡ', 'ق': ['ٯ', 'ڡ'] };
+const dotless = text => {
+  const joinsOn = text.endsWith('ـ');
+  return [...text].map(ch => { const d = DOTLESS[ch]; return !d ? ch : Array.isArray(d) ? d[joinsOn ? 1 : 0] : d; }).join('');
+};
+export function writeIn(els) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !els[0]?.animate) return;
+  let t = 300;
+  els.forEach((el, i) => {
+    const text = el.textContent, body = dotless(text), dur = i ? 450 : 900;
+    el.style.display = 'inline-block';
+    el.textContent = body;
+    // From the right edge to the left (overhanging a little on every side,
+    // so nothing of the glyph is cut once it's all in).
+    el.animate([{ clipPath: 'inset(-50% -30% -50% 100%)' }, { clipPath: 'inset(-50% -30% -50% -30%)' }],
+      { duration: dur, delay: t, easing: 'cubic-bezier(.4, 0, .6, 1)', fill: 'backwards' })
+      .finished.then(() => setTimeout(() => { el.textContent = text; }, 120), () => { el.textContent = text; });
+    t += dur + (i ? 200 : 350);
+  });
+}
+
 export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
   const st = profile.settings;
   const V = vowelsOn(profile);
@@ -665,6 +690,8 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
         </div>`).join('')}
       </div>
       <button class="btn primary start">Start</button>`;
+    // The big letter writes itself, then its forms, right to left.
+    $$('.intro-card', stage).forEach(c => writeIn([$('.intro-big .fa', c), ...[...$$('.intro-forms:not([hidden]) .form', c)].reverse()].filter(Boolean)));
     $('.start', stage).onclick = next;
     $('.start', stage).focus();
   }

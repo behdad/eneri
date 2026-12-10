@@ -5,10 +5,10 @@ import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=e1c43dff45';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=08fd8c2429';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML } from './learn.js?v=dd70a8ed3d';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn } from './learn.js?v=3c0b3e121d';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=1717e3746e';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=f2ddfb6c07';
+import { renderDots, dotsStatus } from './games/dots.js?v=62c4169a2a';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=37c2644175';
 import { renderGroups, groupsStatus } from './games/groups.js?v=9dd5ba881f';
 import { renderCards } from './cards.js?v=c20497667f';
 import { renderRead } from './read.js?v=410410c2ac';
@@ -17,7 +17,7 @@ import { renderWords } from './words.js?v=b335a71ceb';
 import { digitsExercises } from './digits.js?v=c95351a4f5';
 import * as drive from './drive.js?v=f90a831daf';
 import { award, BADGES } from './badges.js?v=aebb786749';
-import { celebrate as flair } from './flair.js?v=3276f84c1c';
+import { celebrate as flair, cheer } from './flair.js?v=3276f84c1c';
 import * as sound from './sound.js?v=33164f9e04';
 import { CAT_SVG } from './cat-svg.js?v=f2bd5ce075';
 
@@ -39,6 +39,7 @@ function route() {
   applyTheme(p);
   setTimeout(flushBadges, 600);
   const [, view, arg] = (location.hash || '#/').split('/');
+  if (view === 'fun') return renderFun(p, arg, (location.hash.split('/')[3] ?? ''));
   if (!p && view !== 'new') return renderProfiles();
   // Opening the app's address (no #…) starts at "Who's playing?".
   if (!location.hash) return renderProfiles();
@@ -70,6 +71,86 @@ function route() {
     case 'settings': return renderSettings(p);
     default: return renderHome(p);
   }
+}
+
+// ---- #/fun: try the animations without playing for them ---------------------
+// A hidden page (not linked from the app).  Each one also has its own
+// address, to run it straight away: #/fun/cheer, #/fun/write/خ, ...
+
+const FUN = [
+  ['write', '✍️', 'A letter writes itself', 'The new-letter card: the body wipes in right to left, then the dots.'],
+  ['cheer', '😘', '5 in a row', 'Your emoji dances and gets kisses; the cat in the feedback bar flips.'],
+  ['celebrate', '🎉', 'Celebration', 'The cat jumps, “\u2067آفرین!\u2069”, and dots burst out (end of a game).'],
+  ['logo', '🔤', 'Eneri ↔ Irene', 'The logo sorts its letters into “Irene” and back.'],
+  ['dot', '•', 'Falling dot', 'The dot of the ن in اِنِری falls off and hops back.'],
+  ['unlock', '🔓', 'Lesson unlocked', 'Home, with the next lesson popping open on the path.'],
+  ['cat', '🐈‍⬛', 'Front-page cat', 'Its intro; tap it once to swat, three times to spin; pick a player to see the emoji fly.'],
+];
+
+function replayLogo() {
+  const w = $('.top .brand-word');
+  if (!w) return;
+  w.classList.remove('flip');
+  w.style.setProperty('--flip-delay', '0ms');
+  void w.offsetWidth;
+  w.classList.add('flip');
+}
+
+function renderFun(p, what, extra) {
+  const letter = decodeURIComponent(extra || '') || pickWriteLetter(p);
+  const run = name => {
+    if (name === 'cat') return go('#/profiles');
+    if (name === 'unlock') {
+      if (!p) return toast('Make a player first');
+      pendingUnlock = Math.max(1, Math.min(p.unitsDone, UNITS.length - 1));
+      go('#/');
+      setTimeout(() => $('.path .node[data-unlock]', app)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 100);
+      return;
+    }
+    if (name === 'logo') return replayLogo();
+    if (name === 'dot') return dropTitleDot();
+    if (name === 'celebrate') return flair({ text: 'آفرین!', sub: 'Meow! All dots found!' });
+    if (name === 'cheer') {
+      const fb = $('.fun-fb', app);
+      fb.hidden = false;
+      fb.scrollIntoView({ block: 'nearest' });
+      fb.classList.remove('hot'); void fb.offsetWidth; fb.classList.add('hot');
+      sound.meow({ delay: 0.15, pitch: 1.1 });
+      return cheer(p?.avatar || '🐱');
+    }
+    if (name === 'write') {
+      const box = $('.fun-write', app);
+      const f = forms(letter);
+      box.innerHTML = `<div class="intro-card">
+        <div class="intro-big">${fa(letter)}</div>
+        <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>
+          ${['final', 'medial', 'initial', 'isolated'].filter(k => f[k]).map(k => `<div><span class="fa form">${esc(f[k])}</span><small>${k}</small></div>`).join('')}
+        </div></div>`;
+      const c = $('.intro-card', box);
+      c.scrollIntoView({ block: 'center' });
+      writeIn([$('.intro-big .fa', c), ...[...$$('.intro-forms:not([hidden]) .form', c)].reverse()]);
+    }
+  };
+  app.innerHTML = `
+    ${p ? header(p, { back: '#/' }) : ''}
+    <main class="card fun">
+      <h1 class="title">Fun <span class="fa" lang="fa" dir="rtl">بازی</span></h1>
+      <p class="lead">Try the animations without playing for them. Each one also has its own address, like <code>#/fun/cheer</code> or <code>#/fun/write/خ</code>.</p>
+      <div class="fun-list">
+        ${FUN.map(([id, icon, name, desc]) => `<button class="tool fun-btn" data-fun="${id}"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${name}</b><small>${esc(desc)}</small></span></button>`).join('')}
+      </div>
+      <div class="fun-letters" dir="rtl">${UNITS.flatMap(u => u.letters).map(l => `<a class="fun-letter${l === letter ? ' on' : ''}" href="#/fun/write/${encodeURIComponent(l)}">${fa(l)}</a>`).join('')}</div>
+      <div class="fun-write"></div>
+      <div class="feedback good fun-fb" hidden><img class="fb-cat" src="icons/cat.svg?v=0cbecd7a20" alt="" width="56" height="56"><div class="fb-text"><strong>5 in a row! <span lang="fa" dir="rtl">آفرین!</span></strong></div></div>
+    </main>`;
+  $$('.fun-btn', app).forEach(b => b.onclick = () => run(b.dataset.fun));
+  if (what) setTimeout(() => run(what), what === 'logo' || what === 'dot' ? 300 : 50);
+}
+
+// The letter to write: the player's newest, or a nice one with dots.
+function pickWriteLetter(p) {
+  const learned = p ? UNITS.slice(0, Math.max(1, p.unitsDone)).flatMap(u => u.letters) : [];
+  return learned.at(-1) || 'خ';
 }
 
 // Leaving a lesson half-way (Android back button/gesture) asks first.
