@@ -83,6 +83,17 @@ window.addEventListener('hashchange', () => {
   route();
 });
 
+// The names in the top row go to the app's plain address ("Who's
+// playing?"), without a #… and without reloading the page.
+document.addEventListener('click', e => {
+  const a = e.target.closest('a.home-link');
+  if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  if (location.hash) history.pushState(null, '', location.pathname + location.search);
+  currentHash = '';
+  route();
+});
+
 // Player menu: tap your avatar to switch player, add one, or open Settings.
 document.addEventListener('click', e => {
   const btn = e.target.closest('.player-menu-btn');
@@ -286,7 +297,7 @@ function header(p, { back } = {}) {
   const streak = p ? store.liveStreak(p) : 0;
   return `
     <header class="top">
-      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : `<a class="brand" href="#/profiles"><img class="brand-cat" src="icons/cat.svg?v=0cbecd7a20" alt="">Eneri</a>`}
+      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : `<a class="brand home-link" href="./"><img class="brand-cat" src="icons/cat.svg?v=0cbecd7a20" alt="">Eneri</a>`}
       ${p ? `<div class="stats">
         <a class="stat" href="#/progress" title="Day streak">🔥 ${streak}</a>
         <a class="stat" href="#/progress" title="Experience">✨ ${p.xp}</a>
@@ -294,11 +305,23 @@ function header(p, { back } = {}) {
         ${themeButtonHTML()}
         <button class="avatar player-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(p.name)}: switch player or settings">${p.avatar}</button>
       </div>` : `<div class="stats">${themeButtonHTML()}</div>`}
-      <a class="brand-fa" href="#/profiles" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg?v=0cbecd7a20" alt="">اِنِری</a>
+      <a class="brand-fa home-link" href="./" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg?v=0cbecd7a20" alt="">اِنِری</a>
     </header>`;
 }
 
 // ---- Profiles ------------------------------------------------------------------
+
+// The front-page cat plays an intro (the dot drops in, it swats it) on the
+// first page load of a visit; reloads after that get the usual idle cat.
+// Decided once per load: the front page is drawn more than once at start.
+const INTRO = (() => {
+  try {
+    if (sessionStorage.getItem('eneri-intro')) return false;
+    sessionStorage.setItem('eneri-intro', '1');
+    return true;
+  } catch { return false; }
+})();
+const mascotSrc = () => INTRO ? 'icons/cat-intro.svg?v=7eb5c36ae0' : 'icons/cat.svg?v=0cbecd7a20';
 
 function renderProfiles() {
   const ps = store.profiles();
@@ -306,7 +329,7 @@ function renderProfiles() {
   app.innerHTML = `
     ${header(null)}
     <main class="card center">
-      <img class="mascot" src="icons/cat.svg?v=0cbecd7a20" alt="A mischievous black cat batting a red dot" width="160" height="160">
+      <img class="mascot" src="${mascotSrc()}" alt="A mischievous black cat batting a red dot" width="160" height="160">
       <h1 class="title">Who’s playing?</h1>
       ${installHTML()}
       <p class="lead">Learn to read and write Persian, one letter at a time.<br><span class="fa" lang="fa">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
