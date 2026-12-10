@@ -76,25 +76,16 @@ function route() {
 // ---- #/fun: try the animations without playing for them ---------------------
 // A hidden page (not linked from the app).  Each one also has its own
 // address, to run it straight away: #/fun/cheer, #/fun/write/خ, ...
+// (The logo's round trip and the title's falling dot play on their own a
+// few seconds after any page load.)
 
 const FUN = [
   ['write', '✍️', 'A letter writes itself', 'The new-letter card: the body wipes in right to left, then the dots.'],
   ['cheer', '😘', '5 in a row', 'Your emoji dances and gets kisses; the cat in the feedback bar flips.'],
   ['celebrate', '🎉', 'Celebration', 'The cat jumps, “\u2067آفرین!\u2069”, and dots burst out (end of a game).'],
-  ['logo', '🔤', 'Eneri ↔ Irene', 'The logo sorts its letters into “Irene” and back.'],
-  ['dot', '•', 'Falling dot', 'The dot of the ن in اِنِری falls off and hops back.'],
   ['unlock', '🔓', 'Lesson unlocked', 'Home, with the next lesson popping open on the path.'],
   ['cat', '🐈‍⬛', 'Front-page cat', 'Its intro; tap it once to swat, three times to spin; pick a player to see the emoji fly.'],
 ];
-
-function replayLogo() {
-  const w = $('.top .brand-word');
-  if (!w) return;
-  w.classList.remove('flip');
-  w.style.setProperty('--flip-delay', '0ms');
-  void w.offsetWidth;
-  w.classList.add('flip');
-}
 
 function renderFun(p, what, extra) {
   const letter = decodeURIComponent(extra || '') || pickWriteLetter(p);
@@ -107,8 +98,6 @@ function renderFun(p, what, extra) {
       setTimeout(() => $('.path .node[data-unlock]', app)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 100);
       return;
     }
-    if (name === 'logo') return replayLogo();
-    if (name === 'dot') return dropTitleDot();
     if (name === 'celebrate') return flair({ text: 'آفرین!', sub: 'Meow! All dots found!' });
     if (name === 'cheer') {
       const fb = $('.fun-fb', app);
@@ -144,7 +133,7 @@ function renderFun(p, what, extra) {
       <div class="feedback good fun-fb" hidden><img class="fb-cat" src="icons/cat.svg?v=0cbecd7a20" alt="" width="56" height="56"><div class="fb-text"><strong>5 in a row! <span lang="fa" dir="rtl">آفرین!</span></strong></div></div>
     </main>`;
   $$('.fun-btn', app).forEach(b => b.onclick = () => run(b.dataset.fun));
-  if (what) setTimeout(() => run(what), what === 'logo' || what === 'dot' ? 300 : 50);
+  if (what) setTimeout(() => run(what), 50);
 }
 
 // The letter to write: the player's newest, or a nice one with dots.
