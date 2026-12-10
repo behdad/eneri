@@ -294,15 +294,18 @@ function fa(text, cls = '') {
 }
 
 // A few seconds after each load (after the front-page cat's intro), the
-// logo's letters sort themselves into "irenE" (Eneri backwards) and back:
+// logo's letters sort themselves into "Irene" (Eneri backwards) and back:
 // a CSS animation (.brand-word.flip).  Its timeline is anchored to the
 // page load, so when the header is redrawn mid-animation the new copy
 // carries on from the same point instead of starting over.
 const LOGO_START = 4000, LOGO_END = LOGO_START + 4400;
+// The first letter is always the capital: E becomes e as it hops to the
+// end, i becomes I as it reaches the front, so the far end reads "Irene".
+const ALT_CASE = { E: 'e', i: 'I' };
 function brandWord() {
   const t = performance.now();
   const flip = t < LOGO_END;
-  return `<span class="brand-word${flip ? ' flip' : ''}" aria-hidden="true"${flip ? ` style="--flip-delay: ${Math.round(LOGO_START - t)}ms"` : ''}>${[...'Eneri'].map(c => `<span>${c}</span>`).join('')}</span>`;
+  return `<span class="brand-word${flip ? ' flip' : ''}" aria-hidden="true"${flip ? ` style="--flip-delay: ${Math.round(LOGO_START - t)}ms"` : ''}>${[...'Eneri'].map(c => ALT_CASE[c] ? `<span><span class="base">${c}</span><span class="alt">${ALT_CASE[c]}</span></span>` : `<span>${c}</span>`).join('')}</span>`;
 }
 
 function header(p, { back } = {}) {
