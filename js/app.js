@@ -374,7 +374,7 @@ function header(p, { back } = {}) {
         <a class="stat" href="#/progress" title="Experience">✨ ${p.xp}</a>
         ${drive.connected() ? `<a class="cloud ${cloudClass()}" href="#/settings" title="${esc(driveStatusText(drive.getStatus()))}" aria-label="${esc(driveStatusText(drive.getStatus()))}">☁️</a>` : ''}
         ${themeButtonHTML()}
-        <button class="avatar player-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(p.name)}: switch player or settings">${p.avatar}</button>
+        <button class="avatar player-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(p.name)}: switch player or settings">${esc(p.avatar)}</button>
       </div>` : `<div class="stats">${themeButtonHTML()}</div>`}
       <a class="brand-fa home-link" href="./" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg?v=0cbecd7a20" alt=""><span class="fa-word">اِنِری</span></a>
     </header>`;
@@ -405,27 +405,48 @@ function renderProfiles() {
   $$('.profile[data-id]', app).forEach(b => b.onclick = () => {
     if (app._picking) return;
     store.select(b.dataset.id);
-    // The player's emoji grows toward the middle of the screen, fading as
-    // soon as it starts to move,
-    // and their home page appears underneath it halfway through.
+    // The player's emoji flies up big to the middle of the screen, their
+    // home page opens underneath it, and it shrinks into its place in the
+    // top bar.
     const av = $('.avatar', b);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !av.animate) return go('#/');
-    const r = av.getBoundingClientRect();
+    const r = av.getBoundingClientRect(), px = parseFloat(getComputedStyle(av).fontSize);
+    const x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
     const fly = document.createElement('span');
     fly.className = 'avatar-fly';
     fly.setAttribute('aria-hidden', 'true');
     fly.textContent = av.textContent;
-    fly.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;font-size:${getComputedStyle(av).fontSize}`;
+    fly.style.cssText = `left:${x0}px;top:${y0}px;font-size:${px}px`;
     document.body.append(fly);
     av.style.visibility = 'hidden';
-    const dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight * 0.42 - (r.top + r.height / 2);
-    fly.animate([
-      { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
-      { transform: `translate(calc(-50% + ${dx * 0.7}px), calc(-50% + ${dy * 0.7}px)) scale(3.2)`, opacity: 0.45, offset: 0.45 },
-      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(5.5)`, opacity: 0 },
-    ], { duration: 650, easing: 'cubic-bezier(.4, 0, .6, 1)' }).finished.then(() => fly.remove(), () => fly.remove());
     app._picking = true;
-    setTimeout(() => { app._picking = false; go('#/'); }, 300);
+    const at = (x, y, k) => `translate(calc(-50% + ${x - x0}px), calc(-50% + ${y - y0}px)) scale(${k})`;
+    const xc = innerWidth / 2, yc = innerHeight * 0.42, big = Math.min(innerWidth * 0.42, 170) / px;
+    fly.animate([{ transform: at(x0, y0, 1) }, { transform: at(xc, yc, big) }],
+      { duration: 380, easing: 'cubic-bezier(.3, 0, .2, 1)', fill: 'forwards' }).finished.then(() => {
+      app._picking = false;
+      go('#/');
+      // The home page renders on hashchange, a moment later: wait for its
+      // top-bar avatar (a few frames at most), then land on it.
+      let tries = 0;
+      const land = () => {
+        const dest = $('.top .avatar');
+        if (!dest && ++tries < 20) return requestAnimationFrame(land);
+        if (!dest) {
+          fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }).finished.then(() => fly.remove());
+          return;
+        }
+        const d = dest.getBoundingClientRect(), k = parseFloat(getComputedStyle(dest).fontSize) / px;
+        dest.style.fontSize = '0px'; // keep the circle, hide the emoji
+        fly.animate([{ transform: at(xc, yc, big) }, { transform: at(d.left + d.width / 2, d.top + d.height / 2, k) }],
+          { duration: 420, delay: 60, easing: 'cubic-bezier(.5, 0, .3, 1)', fill: 'forwards' }).finished.then(() => {
+          dest.style.fontSize = '';
+          fly.remove();
+          dest.animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
+        });
+      };
+      requestAnimationFrame(land);
+    });
   });
   // Tap the cat: it swats the dot and meows.  Three quick taps and it
   // spins all the way round instead, chasing its tail.
