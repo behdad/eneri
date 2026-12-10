@@ -1106,10 +1106,10 @@ img.pic { height: 1em; width: auto; vertical-align: -.12em; display: inline-bloc
 .fun-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .45rem; margin: 1rem 0; }
 .fun .tool { flex-direction: row; gap: .75rem; padding: .55rem .8rem; text-align: start; font: inherit; cursor: pointer; }
 .fun .tool-text { gap: .1rem; }
-.fun-letters { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem .5rem; margin: .8rem 0; font-size: 1.4rem; }
+.fun-letters { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .2rem .5rem; margin: .8rem 0; font-size: 1.4rem; }
 .fun-letter { text-decoration: none; color: var(--muted); padding: 0 .2rem; border-radius: 8px; }
 .fun-letter.on { color: var(--accent); background: var(--accent-surface); }
-.fun-write { display: flex; justify-content: center; min-height: 1rem; }
+.fun-write { display: flex; justify-content: center; min-height: 1rem; text-align: center; }
 .fun-fb { position: static; margin-top: 1rem; border-radius: var(--radius); }
 /* Phones: a compact list, icon beside the name and what it's for. */
 @media (max-width: 520px) {
