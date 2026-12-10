@@ -7,18 +7,21 @@
        ends, so it takes over from the same resting pose. */
     #tail { transform-origin: 60px 170px; animation: sway 3.2s ease-in-out infinite; }
     #paw { transform-origin: 118px 128px; animation: paw-in 2.4s ease-in-out, bat 2.4s ease-in-out 2.4s infinite; }
-    #dot { animation: dot-in 2.4s linear, hop 2.4s ease-in-out 2.4s infinite; }
+    #dot { transform-box: fill-box; transform-origin: 70% 30%; animation: dot-in 2.4s linear, hop 2.4s ease-in-out 2.4s infinite; }
     #pupil { animation: look 2.4s ease-in-out; }
     #head { transform-origin: 96px 80px; animation: head-in 2.4s ease-in-out; }
     #eye { transform-box: fill-box; transform-origin: center; animation: blink 4.6s 2.4s infinite; }
     @keyframes dot-in {
-      0% { transform: translate(46px, -110px); animation-timing-function: ease-in; }
+      /* The whole flight stays inside the 200×200 frame: the dot pops in
+         near the top-right corner rather than sliding in through its edge. */
+      0% { transform: translate(14px, -54px) scale(.3); opacity: 0; animation-timing-function: ease-in; }
+      9% { transform: translate(13px, -44px) scale(1); opacity: 1; animation-timing-function: ease-in; }
       22% { transform: translate(12px, 0); animation-timing-function: ease-out; }
       31% { transform: translate(16px, -22px); animation-timing-function: ease-in; }
       40% { transform: translate(8px, 0); animation-timing-function: ease-out; }
       46% { transform: translate(6px, -6px); animation-timing-function: ease-in; }
       52% { transform: translate(0, 0); animation-timing-function: ease-out; }
-      70% { transform: translate(-8px, -62px); animation-timing-function: ease-in; }
+      70% { transform: translate(-8px, -54px); animation-timing-function: ease-in; }
       86% { transform: translate(0, 0); animation-timing-function: ease-out; }
       92% { transform: translate(1px, -7px); animation-timing-function: ease-in; }
       100% { transform: translate(0, 0); }

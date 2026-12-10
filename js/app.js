@@ -313,7 +313,7 @@ function header(p, { back } = {}) {
 
 // The front-page cat plays an intro each time the page is shown (the dot
 // drops in, it swats it, then the idle loop); it doesn't hold anything up.
-const mascotSrc = () => 'icons/cat-intro.svg?v=7eb5c36ae0';
+const mascotSrc = () => 'icons/cat-intro.svg?v=7d3afa7f16';
 
 function renderProfiles() {
   const ps = store.profiles();
