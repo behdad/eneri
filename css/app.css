@@ -1018,7 +1018,7 @@ img.pic { height: 1em; width: auto; vertical-align: -.12em; display: inline-bloc
 @keyframes flair-dot { 0% { transform: translate(0, 0) scale(.2); opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(1); opacity: 0; } }
 
 /* Toolbox */
-.toolbox { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: .45rem; margin: 1.6rem 0 .4rem; }
+.toolbox { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: .45rem; margin: .4rem 0 .4rem; }
 .tool { position: relative; display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .6rem .2rem .5rem; text-align: center; line-height: 1.2; border-radius: var(--radius); background: var(--accent-surface); border: 1px solid var(--accent-border); color: var(--ink); text-decoration: none; font-weight: 700; font-size: .9rem; }
 .tool:hover { border-color: var(--accent); color: var(--accent-dark); }
 .tool-icon { font-size: 1.7rem; line-height: 1.2; }
@@ -1066,7 +1066,17 @@ img.pic { height: 1em; width: auto; vertical-align: -.12em; display: inline-bloc
 
 .tool.locked { opacity: .55; cursor: pointer; font: inherit; font-weight: 700; font-size: .9rem; }
 .tool.locked .tool-icon { filter: grayscale(.6); }
-.tool small { font-weight: 400; font-size: .7rem; color: var(--muted); }
+.tool small { font-weight: 400; font-size: .75rem; line-height: 1.25; color: var(--muted); }
+.tool-text { display: flex; flex-direction: column; gap: .15rem; }
+.tool small.due { color: var(--accent-dark); font-weight: 700; }
+/* Phones: a compact list, icon beside the name and what it's for. */
+@media (max-width: 520px) {
+  .toolbox { grid-template-columns: 1fr; gap: .35rem; }
+  .tool { flex-direction: row; gap: .75rem; padding: .45rem .8rem; text-align: start; }
+  .tool-text { gap: 0; }
+  .tool-icon { font-size: 1.5rem; }
+  .tool small { font-size: .8rem; }
+}
 
 /* ---- Dark mode (follows the phone or computer setting) ---- */
 /* ---- Dark theme: html.dark, set from Settings → Theme (Automatic follows

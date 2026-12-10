@@ -578,18 +578,19 @@ function toolboxHTML(p) {
   const started = p.unitsDone > 0;
   const n = started ? reviewCount(p) : 0;
   const tools = [
-    ['#/practice', '🔁', 'Practice', n ? `<span class="badge">${n}</span>` : '', !started],
-    ['#/cards', '🃏', 'Flashcards', '', !started],
-    ['#/read', '📚', 'Stories', '', !started],
-    ['#/words', '📖', 'Words', '', !started],
-    ['#/letters', '🔤', 'Letters', '', false],
-    ['#/numbers', '🔢', 'Numbers', '', false],
-    ['#/progress', '📊', 'Progress', '', false],
+    ['#/practice', '🔁', 'Practice', n ? `${n} words to review` : 'Review your words', !started],
+    ['#/cards', '🃏', 'Flashcards', 'Flip words and letters', !started],
+    ['#/read', '📚', 'Stories', 'Short stories to read', !started],
+    ['#/words', '📖', 'Words', 'Every word you can read', !started],
+    ['#/letters', '🔤', 'Letters', 'The alphabet and its shapes', false],
+    ['#/numbers', '🔢', 'Numbers', 'Persian digits ۰–۹', false],
+    ['#/progress', '📊', 'Progress', 'Streaks and stats', false],
   ];
-  return `<nav class="toolbox" aria-label="More ways to learn">
-    ${tools.map(([href, icon, label, extra, locked]) => locked
-      ? `<button class="tool locked" data-locked="1"><span class="tool-icon" aria-hidden="true">${icon}</span><span>${label}</span><small>after lesson 1</small></button>`
-      : `<a class="tool" href="${href}"><span class="tool-icon" aria-hidden="true">${icon}</span><span>${label}</span>${extra}</a>`).join('')}
+  return `<h2>Practise &amp; explore</h2>
+  <nav class="toolbox" aria-label="Practise and explore">
+    ${tools.map(([href, icon, label, desc, locked]) => locked
+      ? `<button class="tool locked" data-locked="1"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${label}</b><small>after lesson 1</small></span></button>`
+      : `<a class="tool" href="${href}"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${label}</b><small${href === '#/practice' && n ? ' class="due"' : ''}>${desc}</small></span></a>`).join('')}
   </nav>`;
 }
 
