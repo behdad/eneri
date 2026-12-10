@@ -785,6 +785,15 @@ body.style-vazir .fa { line-height: 1.7; }
 .mascot { display: block; margin: 0 auto .4rem; width: 160px; height: auto; }
 .mascot-btn { display: block; margin: 0 auto .4rem; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; }
 .mascot-btn .mascot { margin: 0; }
+/* Three quick taps: the cat hops and spins all the way round. */
+.mascot-svg.spin { transform-origin: 50% 60%; animation: cat-spin 1.1s cubic-bezier(.45, 0, .3, 1); }
+@keyframes cat-spin {
+  0% { transform: translateY(0) rotate(0) scale(1); }
+  12% { transform: translateY(6px) rotate(-12deg) scale(1.04, .94); }
+  55% { transform: translateY(-26px) rotate(200deg) scale(1); }
+  85% { transform: translateY(0) rotate(372deg) scale(1.03, .96); }
+  100% { transform: translateY(0) rotate(360deg) scale(1); }
+}
 .done-screen .mascot { width: 140px; }
 .mascot.bounce { animation: catpop .7s ease-out; }
 /* Five right in a row: the cat flips and the praise grows. */

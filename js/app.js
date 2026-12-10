@@ -403,10 +403,23 @@ function renderProfiles() {
       <p class="hint"><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · Progress stays on this device unless you connect Google Drive.</p>
     </main>`;
   $$('.profile[data-id]', app).forEach(b => b.onclick = () => { store.select(b.dataset.id); go('#/'); });
-  // Tap the cat: it swats the dot and meows.
+  // Tap the cat: it swats the dot and meows.  Three quick taps and it
+  // spins all the way round instead, chasing its tail.
   const cat = $('.mascot-btn', app);
+  let taps = [];
   cat.onclick = () => {
-    const svg = $('svg', cat);
+    const svg = $('svg', cat), now = performance.now();
+    taps = [...taps.filter(t => now - t < 1000), now];
+    if (taps.length >= 3 && !svg.classList.contains('spin')) {
+      taps = [];
+      svg.classList.remove('swat');
+      svg.classList.add('idle', 'spin');
+      setTimeout(() => svg.classList.remove('spin'), 1100);
+      sound.meow({ pitch: 1.25 });
+      sound.meow({ delay: 0.55, pitch: 1.4 });
+      return;
+    }
+    if (svg.classList.contains('spin')) return;
     svg.classList.remove('swat');
     void svg.getBoundingClientRect();
     svg.classList.add('idle', 'swat');
