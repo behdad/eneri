@@ -5,10 +5,10 @@ import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=e1c43dff45';
 import { wordHTML, forms } from './persian.js?v=03776c05a0';
 import { mountTrace } from './trace.js?v=08fd8c2429';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn } from './learn.js?v=3c0b3e121d';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn } from './learn.js?v=07b4323e76';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=62c4169a2a';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=37c2644175';
+import { renderDots, dotsStatus } from './games/dots.js?v=a3bcada472';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=f99e6be08c';
 import { renderGroups, groupsStatus } from './games/groups.js?v=9dd5ba881f';
 import { renderCards } from './cards.js?v=c20497667f';
 import { renderRead } from './read.js?v=410410c2ac';
@@ -134,7 +134,7 @@ function renderFun(p, what, extra) {
       <div class="fun-list">
         ${FUN.map(([id, icon, name, desc]) => `<button class="tool fun-btn" data-fun="${id}"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${name}</b><small>${esc(desc)}</small></span></button>`).join('')}
       </div>
-      <div class="fun-letters" dir="rtl">${UNITS.flatMap(u => u.letters).map(l => `<a class="fun-letter${l === letter ? ' on' : ''}" href="#/fun/write/${encodeURIComponent(l)}">${fa(l)}</a>`).join('')}</div>
+      <div class="fun-letters" dir="rtl">${UNITS.flatMap(u => u.letters).map(l => `<a class="fun-letter${l === letter ? ' on' : ''}" href="#/fun/write/${encodeURIComponent(l)}">${fa(l)}</a>`).join(' ')}</div>
       <div class="fun-write"></div>
       <div class="feedback good fun-fb" hidden><img class="fb-cat" src="icons/cat.svg?v=0cbecd7a20" alt="" width="56" height="56"><div class="fb-text"><strong>5 in a row! <span lang="fa" dir="rtl">آفرین!</span></strong></div></div>
     </main>`;

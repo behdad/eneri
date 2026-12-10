@@ -902,7 +902,8 @@ body.style-vazir .fa { line-height: 1.7; }
 .gtile.on .gen { color: #ddd; }
 
 /* Letter strip (as in the modern textbook): learned · current · next */
-.strip { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .1rem .45rem; margin: -.4rem 0 .6rem; font-size: 1.35rem; }
+/* Plain text, not flex, so its lines can be balanced (and share a baseline). */
+.strip { text-align: center; text-wrap: balance; word-spacing: .3em; margin: -.4rem 0 .6rem; font-size: 1.35rem; line-height: 1.9; }
 .strip .fa { line-height: 1.5; }
 .strip .learned { color: var(--ink); }
 .strip .current { color: var(--accent); font-weight: 700; font-size: 1.25em; }
@@ -1106,7 +1107,7 @@ img.pic { height: 1em; width: auto; vertical-align: -.12em; display: inline-bloc
 .fun-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .45rem; margin: 1rem 0; }
 .fun .tool { flex-direction: row; gap: .75rem; padding: .55rem .8rem; text-align: start; font: inherit; cursor: pointer; }
 .fun .tool-text { gap: .1rem; }
-.fun-letters { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: .2rem .5rem; margin: .8rem 0; font-size: 1.4rem; }
+.fun-letters { text-align: center; text-wrap: balance; word-spacing: .4em; margin: .8rem 0; font-size: 1.4rem; line-height: 2; }
 .fun-letter { text-decoration: none; color: var(--muted); padding: 0 .2rem; border-radius: 8px; }
 .fun-letter.on { color: var(--accent); background: var(--accent-surface); }
 .fun-write { display: flex; justify-content: center; min-height: 1rem; text-align: center; }

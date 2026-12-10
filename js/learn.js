@@ -662,7 +662,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     stage.innerHTML = `
       <div class="strip" dir="rtl" aria-label="Letters so far">
         ${UNITS.slice(0, Math.min(UNITS.length, e.unit + 2)).map((uu, k) => uu.letters.map(l =>
-          `<span class="fa ${k < e.unit ? 'learned' : k === e.unit ? 'current' : 'upnext'}" lang="fa">${esc(l)}</span>`).join('')).join('')}
+          `<span class="fa ${k < e.unit ? 'learned' : k === e.unit ? 'current' : 'upnext'}" lang="fa">${esc(l)}</span>`).join(' ')).join(' ')}
       </div>
       <h2 class="q">New letter${u.letters.length > 1 ? 's' : ''}</h2>
       <div class="intro-letters">
