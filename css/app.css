@@ -534,6 +534,13 @@ body.style-vazir .fa { line-height: 1.7; }
 /* Up to three letters share one row, in equal columns, tops aligned. */
 .intro-letters:not(:has(> :nth-child(4))) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
 .intro-letters:not(:has(> :nth-child(4))) > .intro-card { min-width: 0; max-width: none; }
+/* They read right to left, like everything Persian here: a small ← in each
+   gap says so (phones stack them instead). */
+.intro-card { position: relative; }
+.intro-letters:not(:has(> :nth-child(4))) > .intro-card + .intro-card::after {
+  content: '←'; position: absolute; right: -.5rem; top: 2.4rem; transform: translateX(50%);
+  color: var(--accent); font-size: .95rem; font-weight: 700; line-height: 1; pointer-events: none;
+}
 .intro-about { color: var(--muted); font-size: .9rem; margin-top: .2rem; }
 .intro-card {
   border: 1px solid var(--accent-border);
@@ -553,6 +560,7 @@ body.style-vazir .fa { line-height: 1.7; }
 .intro-card .where > div { display: contents; }
 @media (max-width: 520px) {
   .intro-letters { flex-direction: column; align-items: stretch; width: 100%; }
+  .intro-letters:not(:has(> :nth-child(4))) > .intro-card + .intro-card::after { content: none; }
   /* The letter and its name side by side, the pair centered (flexible
      columns either side), the forms underneath: compact, so Start is in
      view. */
