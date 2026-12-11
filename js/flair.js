@@ -3,7 +3,7 @@
 
 import { avatarHTML } from './util.js?v=b1ac47734a';
 import * as sound from './sound.js?v=1d0d7b2025';
-import { tr } from './i18n.js?v=a3746c9763';
+import { tr } from './i18n.js?v=c2b8801cd1';
 
 export function celebrate({ text = 'میو!', sub = tr('Meow!'), meow = true, anchor = null } = {}) {
   // With an anchor (a cat already on screen), that cat does the jump and
