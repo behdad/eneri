@@ -535,3 +535,13 @@ page leaves a note in the Cache API (`eneri-note`: on, last day played, that
 player's name and streak); after 4pm on a day nobody has played, the worker
 shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
 5-day streak."). Settings → Reminders appears only where it's supported.
+
+## Small teaching touches
+
+- Lesson complete → "📖 Now you can read": one of the sentences this lesson
+  made readable, big (tap for its meaning), a link to the rest, and a button
+  for each new story (#/read/stories/<n> opens it).
+- A wrong pick one look-alike letter away (same body, other dots) or one
+  sound-alike away (ت / ط): the feedback shows both, the letter highlighted,
+  and what tells them apart (learn.js confusionHTML).
+- The word tip shows the word with its vowel marks when they're hidden.

@@ -396,6 +396,28 @@ const dotless = text => {
 // data-l on each letter of a word, so a tap on it can open its card.
 export const letterAttr = w => i => `data-l="${esc([...w.letters[i]][0])}"`;
 
+// A wrong pick that was a look-alike (the same letter body, other dots) or
+// a sound-alike (ت / ط) of the answer: the two side by side, the letter
+// that differs highlighted, and what tells them apart.
+const BODIES = ['بپتثنی', 'جچحخ', 'دذ', 'رزژ', 'سش', 'صض', 'طظ', 'عغ', 'فق', 'کگ'];
+const sameBody = (a, b) => a !== b && BODIES.some(g => g.includes(a) && g.includes(b));
+const sameSound = (a, b) => a !== b && SOUND_GROUPS.some(g => g.includes(a) && g.includes(b));
+export function confusionHTML(right, picked) {
+  if (typeof right !== 'string' || typeof picked !== 'string' || right === picked) return '';
+  const r = WORD_BY_FA[right]?.letters ?? (LETTERS[right] ? [right] : null);
+  const q = WORD_BY_FA[picked]?.letters ?? (LETTERS[picked] ? [picked] : null);
+  if (!r || !q || r.length !== q.length) return '';
+  const diff = r.map((l, i) => (l === q[i] ? -1 : i)).filter(i => i >= 0);
+  if (diff.length !== 1) return ''; // one letter apart: the clearest lesson
+  const pairs = diff.map(i => [r[i], q[i]]);
+  const dots = pairs.every(([a, b]) => sameBody(a, b)), sounds = pairs.every(([a, b]) => sameSound(a, b));
+  if (!dots && !sounds) return '';
+  const show = (ls, cls) => `<span class="fa" lang="fa" dir="rtl">${wordHTML(ls, { cls: i => (diff.includes(i) ? cls : '') })}</span>`;
+  const [a, b] = pairs[0];
+  const why = dots ? `${fa(a)} and ${fa(b)} differ only in their dots.` : `${fa(a)} and ${fa(b)} sound the same: you just have to know which one a word uses.`;
+  return `<div class="fb-confuse">${show(r, 'hl-right')} <span class="vs">not</span> ${show(q, 'hl-wrong')}<br>${why}</div>`;
+}
+
 export function letterTip(el) {
   document.querySelector('.strip-tip')?.remove();
   const l = el.dataset.l || el.textContent.trim(), info = LETTERS[l];
@@ -497,7 +519,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     if (globalThis.__eneriTest) root._current = e;
   }
 
-  function answer(e, ok, shownAnswer) {
+  function answer(e, ok, shownAnswer, picked) {
     const w = e.word && WORD_BY_FA[e.word];
     store.update(p => store.recordAnswer(p, e.word, ok));
     if (ok) {
@@ -517,6 +539,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       const cat = CATEGORIES.find(c => c.key === e.cat);
       sentenceLine = `<div class="fb-sentence">${cat.emoji} ${e.choices.filter(c => c !== e.word).map(c => `${fa(c)} ${WORD_BY_FA[c].emoji ?? ''}`).join(' · ')}${st.english ? ` are ${esc(cat.en.toLowerCase())}` : ''}</div>`;
     }
+    if (!ok) sentenceLine += confusionHTML(e.word ?? e.letter, picked);
     const extra = sentenceLine + (w ? `<div class="fb-word">${faW(w.fa)} ${w.emoji ?? ''} <span class="en">${esc(w.en)}</span> ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>` : '');
     // Every 5 right in a row, the cat does a flip and the praise gets bigger.
     const hot = ok && run % 5 === 0;
@@ -554,7 +577,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
         const ok = isRight(c);
         b.classList.add(ok ? 'right' : 'wrong');
         if (!ok) $$('.choice', stage).forEach(x => { if (isRight(choices[+x.dataset.i])) x.classList.add('right'); });
-        answer(e, ok, answerHTML);
+        answer(e, ok, answerHTML, c);
       };
     });
   }

@@ -1509,3 +1509,19 @@ html.dark .path-cat { filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 70%)); }
 /* On #/fun, where playing with the window is the point: as big as fits. */
 .fun-demo .sill { width: min(100%, 600px); }
 @media (min-width: 1000px) and (min-height: 700px) { .fun-demo .sill { width: min(100%, 800px); } }
+/* Lesson complete → "Now you can read" (app.js canReadHTML). */
+.can-read { margin: 1.4rem auto .6rem; max-width: 34rem; }
+.can-read h2 { margin-bottom: .5rem; }
+.can-read-sent { display: flex; flex-direction: column; align-items: center; gap: .3rem; width: 100%; padding: .9rem 1rem; border: 1px solid var(--accent-border);
+  border-radius: var(--radius); background: var(--accent-surface); color: var(--ink); font: inherit; cursor: pointer; }
+.can-read-sent .fa { font-size: 1.9rem; line-height: 1.6; }
+.can-read-sent .en { color: var(--muted); }
+.can-read .btn .fa { font-size: 1.15em; }
+/* Lessons: a look-alike / sound-alike mistake, side by side (learn.js confusionHTML). */
+.fb-confuse { margin-top: .35rem; }
+.fb-confuse .fa { font-size: 1.6rem; }
+.fb-confuse .vs { color: var(--muted); margin: 0 .3rem; }
+.fb-confuse .hl-right { color: #2f8a45; }
+.fb-confuse .hl-wrong { color: var(--accent); text-decoration: line-through; text-decoration-thickness: 2px; }
+html.dark .fb-confuse .hl-right { color: #7fd08f; }
+.word-tip .tip-voc { font-size: 1.35em; margin-inline-end: .15em; vertical-align: -.1em; }

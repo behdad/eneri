@@ -2,18 +2,18 @@
 
 import * as store from './store.js?v=54ce783302';
 import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=029b3437cf';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=f99233250d';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=f99233250d';
 import { wordHTML, forms, alone } from './persian.js?v=d25a07e14c';
 import { mountTrace } from './trace.js?v=bacae8ac97';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=ac621b1bb8';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=766acef0fd';
 import { card as shareCard, share, shareLabel } from './share.js?v=4d18881ab9';
 import { photobooth } from './photobooth.js?v=6c8ef0fbb3';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=629645faed';
-import { renderDots, dotsStatus } from './games/dots.js?v=c7ba682431';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=b1daddb4cd';
+import { renderDots, dotsStatus } from './games/dots.js?v=acdda75652';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=a05b773953';
 import { renderGroups, groupsStatus } from './games/groups.js?v=bd03010673';
 import { renderCards } from './cards.js?v=324f52a1fa';
-import { renderRead } from './read.js?v=4f281777c2';
+import { renderRead } from './read.js?v=54f4fc84d3';
 import { renderStats } from './stats.js?v=178573eb54';
 import { renderWords } from './words.js?v=2668bb15a9';
 import { digitsExercises } from './digits.js?v=a1dd6ba45a';
@@ -62,7 +62,8 @@ function route() {
     case 'words': return mountGame(p, renderWords);
     case 'read': {
       if (p.unitsDone === 0) return go('#/');
-      return mountGame(p, (root, q) => renderRead(root, q, arg === 'sentences' ? 'sentences' : 'stories'));
+      const n = parseInt(location.hash.split('/')[3], 10);
+      return mountGame(p, (root, q) => renderRead(root, q, arg === 'sentences' ? 'sentences' : 'stories', Number.isNaN(n) ? null : n));
     }
     case 'cards': {
       if (p.unitsDone === 0) return go('#/');
@@ -342,7 +343,12 @@ document.addEventListener('click', e => {
   const tip = document.createElement('div');
   tip.className = 'word-tip';
   tip.setAttribute('role', 'status');
-  tip.innerHTML = `<b>${esc(ex.dataset.en)}</b> <i>${esc(ex.dataset.pg)}</i>`;
+  // With the vowel marks, when the word is shown without them.
+  const shownFa = ($('.fa', ex)?.textContent ?? '').replace(/[\u200c\u200d]/g, (c) => (c === '\u200c' ? c : ''));
+  const bare = shownFa.replace(/[\u064b-\u0652\u0670]/g, '');
+  const w = WORD_BY_FA[bare];
+  const voc = w?.voc && w.voc !== shownFa ? `<span class="fa tip-voc" lang="fa" dir="rtl">${esc(w.voc)}</span> ` : '';
+  tip.innerHTML = `${voc}<b>${esc(ex.dataset.en)}</b> <i>${esc(ex.dataset.pg)}</i>`;
   document.body.append(tip);
   const r = ex.getBoundingClientRect();
   const left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left + r.width / 2 - tip.offsetWidth / 2));
@@ -1053,6 +1059,23 @@ function animateUnlock() {
   nodes.forEach(n => io.observe(n));
 }
 
+// "Now you can read": the sentences and stories this lesson's letters
+// made readable (their last new letter is in it).  One sentence, big, to
+// read right there (a tap shows its meaning), and the new stories, each a
+// link that opens it.
+function canReadHTML(unit, vowels) {
+  const sents = SENTENCE_LIST.filter(s => s.unit === unit);
+  const stories = STORY_LIST.map((st, i) => [st, i]).filter(([st]) => st.unit === unit);
+  if (!sents.length && !stories.length) return '';
+  const s = sents.length ? sents[Math.floor(Math.random() * sents.length)] : null;
+  return `<section class="can-read">
+    <h2>📖 Now you can read</h2>
+    ${s ? `<button class="can-read-sent" aria-expanded="false"><span class="fa" lang="fa" dir="rtl">${esc(shownSentence(s.fa, vowels))}</span><span class="en" hidden>${esc(s.en)}</span></button>
+    <p class="hint">Read it out loud, then tap it to check.${sents.length > 1 ? ` <a href="#/read/sentences">${sents.length - 1} more new sentence${sents.length > 2 ? 's' : ''}</a>` : ''}</p>` : ''}
+    ${stories.length ? `<div class="row center">${stories.map(([st, i]) => `<a class="btn primary" href="#/read/stories/${i}">${st.emoji} A new story: <span class="fa" lang="fa" dir="rtl">${esc(st.title)}</span></a>`).join('')}</div>` : ''}
+  </section>`;
+}
+
 // The little cat on the path trots from the lesson just done to the one
 // it unlocked, in a few hops, and sits on it.
 function walkCat() {
@@ -1347,6 +1370,7 @@ function renderLesson(p, unit) {
           ${stars ? `<div class="lesson-stars" aria-label="${stars} of 3 stars">${'⭐'.repeat(stars)}<span class="dim">${'⭐'.repeat(3 - stars)}</span></div>
           ${stars < 3 ? '<p class="hint">Get every answer right first time for 3 stars.</p>' : ''}` : ''}
           ${unlocked ? `<p class="lead">You learned ${unlocked.map(l => fa(l, 'big-inline')).join(' ')}</p>` : ''}
+          ${typeof unit === 'number' ? canReadHTML(unit, vowels) : ''}
           <p class="stats-line">${statHTML('✨', `+${xp}`, 'XP')}${statHTML('✅', correct, 'correct')}${statHTML('🔁', mistakes, 'retried')}${statHTML('🔥', streakNow, 'day streak', 'streak')}</p>
           ${freezeEarned ? `<p class="freeze-earned">🧊 <b>${streakNow} days in a row: you earned a streak freeze!</b> If you miss a day, it keeps your streak going.</p>` : ''}
           <div class="row center">
@@ -1365,6 +1389,8 @@ function renderLesson(p, unit) {
           </div>`).join('')}</div>` : ''}
         </div>`;
       app._keyHandler = null;
+      const crs = $('.can-read-sent', root);
+      if (crs) crs.onclick = () => { const en = $('.en', crs); en.hidden = !en.hidden; crs.setAttribute('aria-expanded', String(!en.hidden)); };
       // A lesson: the letters learned so far circle the player's emoji.
       if (typeof unit === 'number') {
         const known = UNITS.slice(0, Math.max(unit + 1, store.current().unitsDone)).flatMap(u => u.letters);

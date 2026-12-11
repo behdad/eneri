@@ -4,7 +4,7 @@
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=f99233250d';
 import { SOUND_GROUPS } from '../data/letters.js?v=029b3437cf';
 import { wordHTML, alone } from '../persian.js?v=d25a07e14c';
-import { promptHTML, letterTip } from '../learn.js?v=ac621b1bb8';
+import { promptHTML, letterTip } from '../learn.js?v=766acef0fd';
 import { mountKeyboard } from '../keyboard.js?v=5332e640f5';
 import { esc, rng, pick, $, toast } from '../util.js?v=629645faed';
 import * as store from '../store.js?v=54ce783302';

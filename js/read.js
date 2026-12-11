@@ -5,8 +5,8 @@ import { SENTENCE_LIST, STORY_LIST, WORD_BY_FA, vowelsOn, shownSentence } from '
 import { esc, $$ } from './util.js?v=629645faed';
 import * as store from './store.js?v=54ce783302';
 
-export function renderRead(root, p, tab = 'stories') {
-  if (tab === 'stories') return renderStories(root, p);
+export function renderRead(root, p, tab = 'stories', openStory = null) {
+  if (tab === 'stories') return renderStories(root, p, openStory);
   const V = vowelsOn(p);
   const list = SENTENCE_LIST.filter(s => s.unit < p.unitsDone).sort((a, b) => a.unit - b.unit);
   const read = new Set(p.read ?? []);
@@ -61,10 +61,13 @@ function tabs(active) {
   </div>`;
 }
 
-function renderStories(root, p) {
+function renderStories(root, p, openStory = null) {
   const V = vowelsOn(p);
   const read = new Set(p.storiesRead ?? []);
   const open = new Set();
+  // #/read/stories/<n> (from the lesson-complete screen): that one, open.
+  const first = Number.isInteger(openStory) && STORY_LIST[openStory] && STORY_LIST[openStory].unit < p.unitsDone ? openStory : null;
+  if (first != null) open.add(first);
   function render() {
     root.innerHTML = `
       <h1 class="title">Read <span class="fa" lang="fa">بخوان</span></h1>
@@ -106,4 +109,5 @@ function renderStories(root, p) {
     });
   }
   render();
+  if (first != null) root.querySelectorAll('.story')[first]?.scrollIntoView({ block: 'start' });
 }
