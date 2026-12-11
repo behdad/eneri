@@ -1,7 +1,7 @@
 // The photobooth: the front camera in a circle; tap the shutter, 3-2-1,
 // flash, and keep the picture or take it again.  Or upload a picture, or
 // paste one.  photobooth() resolves to a small JPEG data: URL (the middle
-// square, 160×160; camera shots mirrored as the player saw themselves), or
+// square, 160×160, taken bigger and shrunk at the end; camera shots mirrored as the player saw themselves), or
 // null if they closed it.  The camera stream never leaves the device, and
 // stops when the booth closes.
 
@@ -19,14 +19,20 @@ const EARS = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" widt
 </svg>`;
 let ears = false; // remembered while the page is open
 const load = src => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
-async function withEars(url, size) {
+// The kept picture: the big one shrunk to size (which also smooths an
+// effect's hard edges), and the ears on top.
+async function finish(url, size, ears) {
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high';
   g.drawImage(await load(url), 0, 0, size, size);
-  g.drawImage(await load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(EARS)), 0, 0, size, size);
+  if (ears) g.drawImage(await load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(EARS)), 0, 0, size, size);
   return c.toDataURL('image/jpeg', 0.85);
 }
+// In the booth the picture is bigger than the one kept, so the big circle
+// (and the effects) look sharp.
+const BIG = 560;
 
 // Effects, picked after the shot: each maps a pixel's colour (0–255) to a
 // new one.  Poster: three inks, navy, Eneri red and cream.  Psychedelic: the picture's light and shade become bands of
@@ -170,7 +176,8 @@ export function photobooth({ size = 160 } = {}) {
       // Each effect's preview, at the size the picture will be.
       for (const e of EFFECTS) {
         const b = o.querySelector(`.booth-fx [data-fx="${e.key}"]`);
-        try { looks[e.key] = await withEffect(url, e.key, size); } catch { looks[e.key] = url; }
+        try { looks[e.key] = await withEffect(url, e.key, Math.max(size, BIG)); } catch { looks[e.key] = url; }
+        await new Promise(r => setTimeout(r)); // let the page breathe between effects
         if (shot !== url) return; // taken again meanwhile
         b.querySelector('img').src = looks[e.key];
         if (e.key === effect) still.src = looks[e.key];
@@ -182,7 +189,7 @@ export function photobooth({ size = 160 } = {}) {
       $('.booth-keep').hidden = false;
     };
     const take = async file => {
-      try { show(await fromFile(file, size)); } catch { msg.textContent = 'That isn’t a picture Eneri can read. Try another one.'; }
+      try { show(await fromFile(file, Math.max(size, BIG))); } catch { msg.textContent = 'That isn’t a picture Eneri can read. Try another one.'; }
     };
     const upload = $('.booth-upload input');
     upload.onchange = () => { const f = upload.files?.[0]; upload.value = ''; if (f) take(f); };
@@ -209,7 +216,7 @@ export function photobooth({ size = 160 } = {}) {
       count.textContent = '';
       sound.shutter();
       $('.booth-flash').animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-out' });
-      show(square(video, video.videoWidth, video.videoHeight, size, true)); // mirrored, as seen
+      show(square(video, video.videoWidth, video.videoHeight, Math.max(size, BIG), true)); // mirrored, as seen
       busy = false;
     };
     $('.booth-again').onclick = () => {
@@ -229,8 +236,7 @@ export function photobooth({ size = 160 } = {}) {
     earsBtn.onclick = () => { setEars(!ears); if (ears) $('.booth-ears-on').animate?.([{ transform: 'translateY(-18%) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.3, 1.5, .5, 1)' }); };
     $('.booth-use').onclick = async () => {
       const pic = looks[effect] ?? shot;
-      if (!ears) return close(pic);
-      try { close(await withEars(pic, size)); } catch { close(pic); }
+      try { close(await finish(pic, size, ears)); } catch { close(await finish(pic, size, false).catch(() => null)); }
     };
   });
 }
