@@ -1680,3 +1680,25 @@ html.dark .sill-mouse { filter: brightness(.8); }
 .page-butterfly.startled .bw { animation-duration: .07s; }
 @keyframes bw-flap { to { transform: scaleX(.3); } }
 .fun-demo { position: relative; }
+
+/* Exercises on screens with room: the Persian larger.  (Phones keep the
+   sizes above; their columns are already full with the longest words.) */
+@media (min-width: 700px) {
+  .choices { max-width: 620px; }
+  .choice { min-height: 5rem; }
+  .choice .fa { font-size: 2.8rem; }
+  .choices.letters .choice .fa { font-size: 3.4rem; }
+  .choice .emoji { font-size: 3.2rem; }
+  .big-letter .fa { font-size: 7.5rem; }
+  .big-letter .big-digit { font-size: 6.5rem; }
+  .sentence .fa { font-size: 2.9rem; }
+  .tiles { max-width: 640px; }
+  .tile { min-width: 4.2rem; height: 4.8rem; }
+  .tile .fa { font-size: 2.6rem; }
+  .wtile { min-height: 4.4rem; }
+  .wtile .fa { font-size: 2.3rem; }
+  .order-out { max-width: 640px; min-height: 5rem; }
+  .pairs { max-width: 560px; }
+  .pair .fa { font-size: 2.4rem; }
+  .pair .emoji { font-size: 2.8rem; }
+}

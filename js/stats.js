@@ -1,15 +1,15 @@
 // Progress: letters, words, sentences, streaks and the last two weeks, and
 // at the end every word you can read (words.js).
 
-import { UNITS } from './data/letters.js?v=5045185f98';
-import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=0a8d12a822';
+import { UNITS } from './data/letters.js?v=a54504f9fd';
+import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=0163a6879e';
 import { esc, toast } from './util.js?v=629645faed';
 import * as store from './store.js?v=54ce783302';
 import * as sound from './sound.js?v=b650d926ee';
-import { card, share, shareLabel } from './share.js?v=eee31bd643';
-import { renderWords } from './words.js?v=e01412577f';
-import { BADGES } from './badges.js?v=8f044e05d5';
-import { tr, fmtDate } from './i18n.js?v=9e1e90d2e2';
+import { canShare, card, share, shareLabel } from './share.js?v=ac7aeac4b8';
+import { renderWords } from './words.js?v=4fb1cbd356';
+import { BADGES } from './badges.js?v=255fc89322';
+import { tr, fmtDate } from './i18n.js?v=3452bdb6a8';
 
 export function renderStats(root, p) {
   const letters = UNITS.slice(0, p.unitsDone).flatMap(u => u.letters).length;
@@ -78,7 +78,7 @@ export function renderStats(root, p) {
         el.classList.remove('shine'); void el.offsetWidth; el.classList.add('shine');
         sound.ding();
         // And a button to share it, for a few seconds.
-        if (b && !el.querySelector('.badge-share')) {
+        if (b && canShare() && !el.querySelector('.badge-share')) {
           const pic = card({ title: b.name, big: b.icon, line: tr('{name} earned a new badge!', { name: p.name }), sub: b.desc, avatar: p.avatar });
           pic.catch(() => {});
           const btn = document.createElement('button');

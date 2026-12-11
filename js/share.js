@@ -1,19 +1,17 @@
-// Share a picture of what you did (a lesson, a badge), to send to family:
-// on phones and tablets the share sheet (Messages, WhatsApp…); on a
-// computer the picture is copied, to paste into a chat or an email; where
-// neither works, it's saved as a file.  The picture is drawn here, on a
-// canvas: nothing is uploaded anywhere.
+// Share a picture of what you did (a lesson, a badge), to send to family,
+// through the system's share sheet (Messages, WhatsApp…).  Where there is
+// none, no share button: copying or saving the picture wasn't much use.
+// The picture is drawn here, on a canvas: nothing is uploaded anywhere.
 
 import { isPhoto } from './util.js?v=629645faed';
-import { tr } from './i18n.js?v=9e1e90d2e2';
+import { tr } from './i18n.js?v=3452bdb6a8';
 
 const SITE = 'https://behdad.org/eneri/';
 const TAG = '#eneri';
 const EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
 
-const mode = () => matchMedia('(pointer: coarse)').matches && navigator.canShare ? 'share'
-  : navigator.clipboard?.write && window.ClipboardItem ? 'copy' : 'save';
-export const shareLabel = () => ({ share: tr('📤 Share'), copy: tr('📋 Copy picture'), save: tr('⬇️ Save picture') })[mode()];
+export const canShare = () => !!navigator.canShare;
+export const shareLabel = () => tr('📤 Share');
 
 const load = src => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
 
@@ -128,28 +126,12 @@ export async function card({ title, big, bigFa = false, line = '', sub = '', ava
 // where the share sheet takes text.  Call it from the tap itself: the
 // share sheet and the clipboard need the tap's permission.
 export async function share(blob, text, toast) {
-  const m = mode(), msg = `${text} ${TAG} ${SITE}`;
+  const msg = `${text} ${TAG} ${SITE}`;
   try {
-    if (m === 'share') {
-      const file = new File([await blob], 'eneri.png', { type: 'image/png' });
-      if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file], text: msg });
-      else await navigator.share({ text: msg });
-      return;
-    }
-    if (m === 'copy') {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': Promise.resolve(blob) })]);
-      toast?.(tr('📋 Picture copied: paste it in a message'));
-      return;
-    }
+    const file = new File([await blob], 'eneri.png', { type: 'image/png' });
+    if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file], text: msg });
+    else await navigator.share({ text: msg });
   } catch (e) {
-    if (e?.name === 'AbortError') return; // closed the share sheet
-    if (m === 'share') return toast?.(tr('Couldn’t share that'));
+    if (e?.name !== 'AbortError') toast?.(tr('Couldn’t share that')); // (AbortError: closed the share sheet)
   }
-  // Save it as a file.
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(await blob);
-  a.download = 'eneri.png';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  toast?.(tr('⬇️ Picture saved'));
 }

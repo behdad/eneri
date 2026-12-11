@@ -1,31 +1,31 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=54ce783302';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=5045185f98';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=0a8d12a822';
-import { wordHTML, forms, alone } from './persian.js?v=c69717bfab';
-import { mountTrace } from './trace.js?v=25ab2c9d7a';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=0013280d25';
-import { card as shareCard, share, shareLabel } from './share.js?v=eee31bd643';
-import { photobooth } from './photobooth.js?v=f3d82137d6';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=a54504f9fd';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=0163a6879e';
+import { wordHTML, forms, alone } from './persian.js?v=f0b5bfcf8f';
+import { mountTrace } from './trace.js?v=d20e3f059a';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=c5386f2adf';
+import { card as shareCard, canShare, share, shareLabel } from './share.js?v=ac7aeac4b8';
+import { photobooth } from './photobooth.js?v=0c8afa5129';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=629645faed';
-import { renderDots, dotsStatus } from './games/dots.js?v=6e042792c7';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=08ff33c263';
-import { renderGroups, groupsStatus } from './games/groups.js?v=907a0fc27a';
-import { renderCards } from './cards.js?v=b6f1fe930d';
-import { renderRead } from './read.js?v=d84f4b50a0';
-import { renderStats } from './stats.js?v=3e4b18d75a';
-import { digitsExercises, DIGITS } from './digits.js?v=22b4280368';
-import * as drive from './drive.js?v=0e1e934fb4';
-import { award, BADGES } from './badges.js?v=8f044e05d5';
-import { celebrate as flair, cheer, finale } from './flair.js?v=a419615ed6';
+import { renderDots, dotsStatus } from './games/dots.js?v=8b378ba4e2';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=a09d2f8a11';
+import { renderGroups, groupsStatus } from './games/groups.js?v=5ecc5e4550';
+import { renderCards } from './cards.js?v=5ab5eeeaf1';
+import { renderRead } from './read.js?v=82bb0c2958';
+import { renderStats } from './stats.js?v=e58479f39f';
+import { digitsExercises, DIGITS } from './digits.js?v=7d19828c61';
+import * as drive from './drive.js?v=38029dc2b3';
+import { award, BADGES } from './badges.js?v=255fc89322';
+import { celebrate as flair, cheer, finale } from './flair.js?v=d58aeae24f';
 import * as sound from './sound.js?v=b650d926ee';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=511ac64897';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=0a91579585';
-import { flutter } from './butterfly.js?v=3a244a946c';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=58eb5aa919';
+import { flutter } from './butterfly.js?v=b8f954ca30';
 import { riddle } from './riddles.js?v=16b6e035e1';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=9e1e90d2e2';
-import * as remind from './remind.js?v=c0e8968d97';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=3452bdb6a8';
+import * as remind from './remind.js?v=5a13914e2a';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -1524,7 +1524,7 @@ function renderLesson(p, unit) {
             <a class="btn" href="#/">${tr('Home')}</a>
             ${typeof unit === 'number' && unit + 1 < UNITS.length ? `<a class="btn primary" href="#/lesson/${unit + 1}">${tr('Next lesson')}</a>` : ''}
           </div>
-          ${typeof unit === 'number' ? `<div class="row center"><button class="btn share-btn">${shareLabel()}</button></div>` : ''}
+          ${typeof unit === 'number' && canShare() ? `<div class="row center"><button class="btn share-btn">${shareLabel()}</button></div>` : ''}
           ${words.length ? `<h2>${tr('Words in this lesson')}</h2>
           ${missed.length && buildFocused(p, missed).length ? `<p class="hint">${tr('Words you missed are marked in red.')}</p>
           <div class="row center"><button class="btn primary practice-missed">🔁 ${tr('Practice these {n}', { n: missed.length })}</button></div>` : ''}
@@ -1881,7 +1881,7 @@ store.onChange(() => {
   let fresh = [];
   store.update(q => { fresh = award(q); });
   awarding = false;
-  // After the finishing celebration (about 2 s), so the two don't overlap.
+  // After the finishing celebration, so the two don't overlap.
   if (fresh.length) { pendingBadges.push(...fresh); setTimeout(flushBadges, 2400); }
 });
 
@@ -1892,6 +1892,8 @@ function flushBadges() {
   if (!pendingBadges.length) return;
   const midQuestion = $('.lesson .stage') && !$('.done-screen');
   if (midQuestion) return;
+  // Not over the lesson's finale or a flair: just after it.
+  if ($('.finale, .flair, .flair-anchored')) return setTimeout(flushBadges, 400);
   celebrate(pendingBadges.splice(0));
 }
 
