@@ -571,7 +571,7 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   carried; tapping it wakes a sleeping cat; sill.js riddleHint).  Tap it: the cat leaves the window and asks a riddle from a popup (the
   whole cat under a speech bubble; it swats at the answer, then goes back) ("What do
   you call a cat with a thousand feet?" → "A caterpillar!"); "Another
-  one!" for the next.  `js/riddles.js`: 16 of
+  one!" for the next.  `js/riddles.js`: 17 of
   them, in a shuffled order that carries on across visits (#/fun/riddle).
 - Before it dozes off, the windowsill cat says "Time for me to take a
   nap!" in a little bubble for about three seconds, a nod to a certain

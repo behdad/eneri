@@ -22,6 +22,7 @@ export const RIDDLES = [
   ['What is a cat’s favorite button on the remote?', 'Paws!'],
   ['How does a cat bake a cake?', 'From scratch!'],
   ['Why is Eneri’s cat so good at Persian?', 'It’s a Purr-sian cat!'],
+  ['What do you call a cat with eight legs that loves computers?', 'An Octocat! 🐙'],
   ['What did the cat say when it got a new ball of yarn?', '“That’s sew purr-fect!”'],
 ];
 
