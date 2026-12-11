@@ -54,7 +54,7 @@ function route() {
     case 'profiles': return renderProfiles();
     case 'new': return renderNewProfile();
     case 'lesson': return renderLesson(p, Number(arg));
-    case 'practice': return renderLesson(p, 'practice');
+    case 'practice': return renderLesson(p, arg ? { only: arg } : 'practice'); // (#/practice/find: just that kind, to try it)
     case 'numbers': return renderLesson(p, 'numbers');
     case 'letters': return renderLetters(p, arg);
     case 'dots': return mountGame(p, renderDots);
@@ -1482,14 +1482,32 @@ function gameCard(href, en, faName, desc, status) {
 
 // ---- Lessons ------------------------------------------------------------------------
 
+// #/practice/<type> (find, build, trace…): a few exercises of just that
+// kind, from the lessons this player has reached, to try one out.
+function onlyExercises(p, type, n = 6) {
+  const out = [], seen = new Set();
+  const units = [...Array(Math.max(1, p.unitsDone)).keys()];
+  for (let tries = 0; tries < 30 && out.length < n; tries++) {
+    const pool = [...buildLesson(p, units[Math.floor(Math.random() * units.length)]), ...(p.unitsDone ? buildPractice(p) : []), ...digitsExercises(p)];
+    for (const e of pool) {
+      const key = JSON.stringify(e);
+      if (e.type === type && !seen.has(key) && out.length < n) { seen.add(key); out.push(e); }
+    }
+  }
+  return out;
+}
+
 function renderLesson(p, unit) {
   const focus = unit && typeof unit === 'object' ? unit.focus : null;
-  if (focus) unit = 'practice';
+  const only = unit && typeof unit === 'object' ? unit.only : null;
+  if (focus || only) unit = 'practice';
   if (unit !== 'practice' && unit !== 'numbers' && (!(unit >= 0) || unit > p.unitsDone || unit >= UNITS.length)) return go('#/');
-  if (unit === 'practice' && p.unitsDone === 0) return go('#/');
+  if (unit === 'practice' && p.unitsDone === 0 && !only) return go('#/');
+  const picked = only ? onlyExercises(p, only) : null;
+  if (only && !picked.length) return go('#/');
   const streakBefore = store.liveStreak(p);
   const freezesBefore = p.streak.freezes ?? 0;
-  const exercises = focus ? buildFocused(p, focus) : unit === 'practice' ? buildPractice(p) : unit === 'numbers' ? digitsExercises(p) : buildLesson(p, unit);
+  const exercises = picked ?? (focus ? buildFocused(p, focus) : unit === 'practice' ? buildPractice(p) : unit === 'numbers' ? digitsExercises(p) : buildLesson(p, unit));
   app.innerHTML = `<main class="card lesson-card"></main>`;
   const root = $('main', app);
   runLesson(root, p, exercises, {

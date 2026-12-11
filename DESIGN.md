@@ -329,6 +329,10 @@ Small things to tap and drag; each one is on the **#/fun** page too (open
 it from the address, or with three quick taps on either title), and each
 has its own address, like `#/fun/cheer` or `#/fun/write/خ`.
 
+To try one kind of exercise, **`#/practice/<type>`** (`find`, `build`,
+`trace`, `pairs`, `digit-count`…, the `type`s in learn.js) runs a short
+practice of just that kind, from the lessons the player has reached.
+
 - **Letters write themselves** (`writeIn`): the body wipes in right to
   left, then the dots; on the new-letter card, the Letters page and the
   letter card.
