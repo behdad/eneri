@@ -49,7 +49,7 @@ export function riddle(from = null) {
   o.className = 'riddle';
   o.setAttribute('role', 'dialog');
   o.setAttribute('aria-modal', 'true');
-  o.setAttribute('aria-label', 'A riddle from the cat');
+  o.setAttribute('aria-label', 'A riddle from Pishi, the cat');
   document.body.append(o);
   from?.classList.add('riddling');
   const close = () => {

@@ -586,3 +586,5 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   yarn (it bounces on the sill) and watches it; the mouse sniffs and
   squeaks, the cat swats, the mouse dashes back, and the cat scoops its
   yarn back up (sill.js mouse(), #/fun/mouse).
+- The cat is Pishi (پیشی, what Persian-speaking kids call a kitty): named
+  only on the About page and in the riddle's labels, not all over.

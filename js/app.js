@@ -21,8 +21,8 @@ import { award, BADGES } from './badges.js?v=4b765af291';
 import { celebrate as flair, cheer, finale } from './flair.js?v=6eaf1735ef';
 import * as sound from './sound.js?v=b650d926ee';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=511ac64897';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=01ab2f4fba';
-import { riddle } from './riddles.js?v=192eb6e052';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=8d273d89d7';
+import { riddle } from './riddles.js?v=16b6e035e1';
 import * as remind from './remind.js?v=86267336c9';
 
 const app = document.getElementById('app');

@@ -596,7 +596,7 @@ export function riddleHint(cat, onAsk, { first = 10000, again = 25000 } = {}) {
   b.type = 'button';
   b.className = 'sill-hint';
   b.hidden = true;
-  b.setAttribute('aria-label', 'The cat has a riddle for you');
+  b.setAttribute('aria-label', 'Pishi the cat has a riddle for you');
   b.textContent = '?';
   sill.append(b);
   let t;
