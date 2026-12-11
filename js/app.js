@@ -1558,13 +1558,13 @@ function renderSettings(p) {
           <small class="hint">For everyone on this device. The ${MOON.replace('width="20" height="20"', 'width="14" height="14" style="vertical-align:-2px"')} button on “Who’s playing?” switches it too.</small>
         </fieldset>
       </form>
-      <h2>Google Drive sync</h2>
-      ${driveSettingsHTML()}
       <h2>Install</h2>
       ${installSettingsHTML()}
       ${remind.supported() ? `<h2>Reminders</h2>
       <label class="check"><input type="checkbox" id="remind" ${remind.isOn() ? 'checked' : ''}> <span>Remind me in the evening if nobody has played that day</span></label>
       <p class="hint">On Android, with Eneri installed. Chrome decides exactly when it checks, about once a day. <span class="remind-status"></span></p>` : ''}
+      <h2>Google Drive sync</h2>
+      ${driveSettingsHTML()}
       <h2>Backup</h2>
       <p class="hint">Progress is saved in this browser only. Save a backup to keep it safe or to move it to another device. On a phone, <b>Save backup</b> opens the share sheet, so you can pick <b>Google Drive</b>; <b>Restore backup</b> can open files from Drive too.</p>
       <div class="row">
