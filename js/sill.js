@@ -238,8 +238,8 @@ export function strokeable(cat) {
 // The window's toys (on "Who's playing?" and #/fun): tap a snowflake and the
 // cat swats at it (sometimes it catches one, which melts); a star chimes
 // its note; the moon: the cat looks up at it; a shutter swings shut (both
-// shut, the cat pushes them open again); the basil wiggles, and the cat
-// knocks it off the sill.  A tap on the cat itself, or
+// shut, the cat pushes them open again); the basil wiggles (sometimes it
+// drops a leaf), and the cat knocks it off the sill.  A tap on the cat itself, or
 // near its dot, is still the cat's.
 export function sillToys(sill) {
   if (!sill || sill._toys || !sill.animate) return;
@@ -313,10 +313,31 @@ export function sillToys(sill) {
     m.animate([{ transform: 'scale(1)', filter: 'none' }, { transform: 'scale(1.15)', filter: 'drop-shadow(0 0 4px #fff6c8)', offset: .3 }, { transform: 'scale(1)', filter: 'none' }], { duration: 1400 });
     sound.chime(0); sound.chime(4);
   };
-  // A tap on the basil: it wiggles, the cat gives it a long look, turns
+  // A tap on the basil: it wiggles (maybe a leaf falls), the cat gives it a long look, turns
   // around, shuffles over and pushes the pot off the sill; a crash from
   // below; a new pot pops up, and the cat pretends nothing happened.
   let knocking = false;
+  // Shaken, the basil sometimes drops a leaf, which flutters down to the sill.
+  const dropLeaf = b => {
+    const src = [...b.querySelectorAll('.sill-leaves ellipse')][Math.floor(Math.random() * 4)];
+    if (!src) return;
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('stroke', '#57765c'); g.setAttribute('stroke-width', '2.2'); g.setAttribute('fill', '#7f9271');
+    g.append(src.cloneNode());
+    // Placed like the basil, but outside the pot: it stays when the pot goes.
+    const at = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    at.setAttribute('transform', b.getAttribute('transform') || '');
+    at.append(g);
+    b.closest('.sill-pot').after(at);
+    const dx = -8 - Math.random() * 10;
+    g.animate([
+      { transform: 'translate(0, 0) rotate(0)' },
+      { transform: `translate(${dx * .5}px, 18px) rotate(40deg)`, offset: .45 },
+      { transform: `translate(${dx}px, 40px) rotate(-10deg)`, offset: .75 },
+      { transform: `translate(${dx}px, 40px) rotate(-10deg)`, opacity: 1, offset: .9 },
+      { transform: `translate(${dx}px, 40px) rotate(-10deg)`, opacity: 0 },
+    ], { duration: 2600, easing: 'ease-in-out' }).finished.then(() => at.remove());
+  };
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const tween = (el, dur, f, ease = t => t) => new Promise(done => {
     const t0 = performance.now();
@@ -329,6 +350,7 @@ export function sillToys(sill) {
     knocking = true;
     wake();
     $('.sill-leaves', pot)?.animate([{ transform: 'none' }, { transform: 'rotate(-12deg)' }, { transform: 'rotate(9deg)' }, { transform: 'rotate(-5deg)' }, { transform: 'none' }], { duration: 900, easing: 'ease-in-out' });
+    if (Math.random() < 0.6) dropLeaf($('.sill-basil', pot));
     // The look.
     pupil?.animate([{ transform: 'none' }, { transform: 'translate(-2px, 1px)', offset: .15 }, { transform: 'translate(-2px, 1px)', offset: .85 }, { transform: 'none' }], { duration: 1300 });
     head?.animate([{ transform: 'none' }, { transform: 'rotate(5deg)', offset: .2 }, { transform: 'rotate(5deg)', offset: .8 }, { transform: 'none' }], { duration: 1300 });

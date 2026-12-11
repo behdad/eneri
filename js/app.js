@@ -22,7 +22,7 @@ import { award, BADGES } from './badges.js?v=4b765af291';
 import { celebrate as flair, cheer, finale } from './flair.js?v=c9edfed500';
 import * as sound from './sound.js?v=37b0d5b36e';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=1b01437893';
-import { windowCat, sillToys } from './sill.js?v=87dabf47e4';
+import { windowCat, sillToys } from './sill.js?v=b3738f2836';
 import * as remind from './remind.js?v=86267336c9';
 
 const app = document.getElementById('app');
