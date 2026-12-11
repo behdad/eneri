@@ -102,19 +102,24 @@ export function renderWordle(root, p) {
 
   const board = $('.board', root);
 
+  // Every key re-renders the board: only the row just checked flips, and
+  // only the letter just typed pops.
+  let flipRow = -1, popAt = -1;
   function paintBoard() {
     let html = '';
     for (let r = 0; r < TRIES; r++) {
       const g = state.guesses[r];
       const letters = g ?? (r === state.guesses.length && !state.done ? typed : []);
       const sc = g ? score(g, answer) : null;
-      html += `<div class="brow ${g ? 'scored' : ''}" dir="rtl">`;
+      html += `<div class="brow ${g ? 'scored' : ''}${r === flipRow ? ' flip' : ''}" dir="rtl">`;
       for (let i = 0; i < len; i++) {
-        html += `<span class="cell ${sc ? sc[i] : letters[i] ? 'filled' : ''}" style="--d:${i}">${letters[i] ? `<span class="fa" lang="fa">${esc(alone(letters[i]))}</span>` : ''}</span>`;
+        const isNew = !g && r === state.guesses.length && i === popAt;
+        html += `<span class="cell ${sc ? sc[i] : letters[i] ? 'filled' : ''}${isNew ? ' new' : ''}" style="--d:${i}">${letters[i] ? `<span class="fa" lang="fa">${esc(alone(letters[i]))}</span>` : ''}</span>`;
       }
       html += `<span class="joined fa" lang="fa">${letters.length ? wordHTML(letters) : ''}</span></div>`;
     }
     board.innerHTML = html;
+    flipRow = popAt = -1;
     // Check is outlined while typing, filled once the row is full.
     const check = $('.check-guess', root);
     if (check) check.classList.toggle('primary', typed.length === len);
@@ -154,6 +159,7 @@ export function renderWordle(root, p) {
     if (state.done) return;
     if (typed.length < len) { toast(`The word has ${len} letters`); board.children[state.guesses.length]?.classList.add('shake'); setTimeout(() => board.children[state.guesses.length]?.classList.remove('shake'), 400); return; }
     state.guesses.push(typed);
+    flipRow = state.guesses.length - 1;
     typed = [];
     const won = state.guesses.at(-1).join('') === answer.join('');
     if (won || state.guesses.length >= TRIES) {
@@ -193,6 +199,7 @@ export function renderWordle(root, p) {
     onKey: l => {
       if (state.done || typed.length >= len) return;
       typed.push(l);
+      popAt = typed.length - 1;
       paintBoard();
       // Keep the board's Check button in view while typing.
       $('.check-guess', root)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });

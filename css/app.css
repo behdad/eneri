@@ -719,8 +719,10 @@ body.style-vazir .fa { line-height: 1.7; }
   background: var(--surface);
 }
 .cell .fa { font-size: clamp(1.5rem, 7vw, 1.9rem); line-height: 1; }
-.cell.filled { border-color: var(--absent); animation: pop .12s; }
-.brow.scored .cell { color: #fff; animation: flip .5s calc(var(--d) * .12s) both; }
+.cell.filled { border-color: var(--absent); }
+.cell.filled.new { animation: pop .12s; }
+.brow.scored .cell { color: #fff; }
+.brow.flip .cell { animation: flip .5s calc(var(--d) * .12s) both; }
 .cell.correct { background: var(--good-fill); border-color: var(--good-fill); }
 .cell.present { background: var(--warn-fill); border-color: var(--warn-fill); }
 .cell.sound { background: var(--sound-fill); border-color: var(--sound-fill); }
