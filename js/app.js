@@ -5,25 +5,25 @@ import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=046cc7781b';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=e17b95cf6c';
 import { wordHTML, forms, alone } from './persian.js?v=8f616703d6';
 import { mountTrace } from './trace.js?v=c52e3f9ca5';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=d5acb35f85';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=79a302be77';
 import { card as shareCard, canShare, share, shareLabel } from './share.js?v=61a65e9bca';
-import { photobooth } from './photobooth.js?v=0e17d0bf77';
+import { photobooth } from './photobooth.js?v=aceb8f68dd';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=629645faed';
-import { renderDots, dotsStatus } from './games/dots.js?v=f4072e724b';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=d9e87918b8';
-import { renderGroups, groupsStatus } from './games/groups.js?v=043aacd741';
+import { renderDots, dotsStatus } from './games/dots.js?v=e9af48a9bb';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=489dbe9ff0';
+import { renderGroups, groupsStatus } from './games/groups.js?v=be0a6dbf91';
 import { renderCards } from './cards.js?v=1ff146c04a';
 import { renderRead } from './read.js?v=7270d975a0';
-import { renderStats } from './stats.js?v=a981ce47f2';
+import { renderStats } from './stats.js?v=cd8d84d905';
 import { digitsExercises, DIGITS } from './digits.js?v=50df2b82fa';
 import * as drive from './drive.js?v=dc2a17cc9c';
 import { award, BADGES } from './badges.js?v=3edae0d033';
-import { celebrate as flair, cheer, finale } from './flair.js?v=047479c8a5';
-import * as sound from './sound.js?v=543e24b1c8';
+import { celebrate as flair, cheer, finale } from './flair.js?v=a6cdd05f83';
+import * as sound from './sound.js?v=c60dea14c7';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=511ac64897';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=4650ce4a92';
-import { flutter } from './butterfly.js?v=362e820530';
-import { riddle } from './riddles.js?v=d414c735e9';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=ba588a99d9';
+import { flutter } from './butterfly.js?v=f113799850';
+import { riddle } from './riddles.js?v=14e15d3625';
 import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=f14538aac2';
 import * as remind from './remind.js?v=7b34672e65';
 
@@ -110,6 +110,7 @@ const FUN = [
   ['riddle', '🤔', tr('A riddle'), tr('“Who’s playing?”: after a few seconds a ? pops up beside the window; tap it for a cat riddle.')],
   ['mouse', '🐭', tr('A mouse!'), tr('A few seconds into the cat’s nap, now and then, a mouse runs along the sill: the cat wakes, drops its yarn, and swats.')],
   ['butterfly', '🦋', tr('A butterfly'), tr('“Who’s playing?”: the shutters’ butterfly flutters around the page; tap it and it startles off. Near the window, Pishi watches it, and swats.')],
+  ['fishu', '🐡', 'Fishu', ''], // (no words: a name, and a fish to tap)
 ];
 
 const FORM_NAME = { final: tr('final'), medial: tr('medial'), initial: tr('initial'), isolated: tr('isolated') };
@@ -159,7 +160,17 @@ function renderFun(p, what, extra) {
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
-      flutter(box, { cat, delay: 300 });
+      flutter(box, { cat, delay: 300, fishu: 0 });
+      box.scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (name === 'fishu') {
+      const box = $('.fun-write', app);
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="${tr('The cat')}">${CAT_SVG}</button></div></div>`;
+      const cat = $('.mascot-btn', box);
+      $('svg', cat).classList.add('idle');
+      windowCat(cat, { sleepAfter: 60000 });
+      flutter(box, { cat, delay: 300, fishu: 1 });
       box.scrollIntoView({ block: 'center' });
       return;
     }
@@ -345,7 +356,7 @@ function renderFun(p, what, extra) {
       <h1 class="title">${tr('Fun')} <span class="fa" lang="fa" dir="rtl">بازی</span></h1>
       <p class="lead">${tr('Try the animations without playing for them.')}</p>
       <div class="fun-list">
-        ${FUN.filter(([id]) => id !== 'riddle' || lang === 'en').map(([id, icon, name, desc]) => `<button class="tool fun-btn" data-fun="${id}"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${name}</b><small>${esc(desc)}</small></span></button>`).join('')}
+        ${FUN.filter(([id]) => id !== 'riddle' || lang === 'en').map(([id, icon, name, desc]) => `<button class="tool fun-btn" data-fun="${id}"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${name}</b>${desc ? `<small>${esc(desc)}</small>` : ''}</span></button>`).join('')}
       </div>
       <div class="fun-letters" dir="rtl">${UNITS.flatMap(u => u.letters).map(l => `<a class="fun-letter${l === letter ? ' on' : ''}" href="#/fun/${what === 'card' ? 'card' : 'write'}/${encodeURIComponent(l)}">${fa(l)}</a>`).join(' ')}</div>
       <div class="fun-write"></div>

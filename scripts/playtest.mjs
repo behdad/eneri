@@ -273,7 +273,7 @@ const sweep = async (where, before = '') => {
     const cats = (await import(performance.getEntriesByType('resource').map(e => e.name).find(n => /\\/js\\/data\\/categories\\.js\\?v=/.test(n)))).CATEGORIES;
     const L = (await import(performance.getEntriesByType('resource').map(e => e.name).find(n => /\\/js\\/data\\/letters\\.js\\?v=/.test(n)))).LETTERS;
     const data = [...Object.values(L).flatMap(l => [l.pg, l.sound]), ...c.WORD_LIST.flatMap(w => [w.en, w.pg]), ...c.SENTENCE_LIST.map(s => s.en), ...c.STORY_LIST.flatMap(s => [s.en, ...s.lines.map(l => l.en)]), ...cats.map(k => k.en),
-      'Eneri', 'Pinglish', 'Pishi', 'Google Drive', 'Google', 'GitHub', 'Test', 'XX', 'EN', 'DE', 'NL', 'English', 'Deutsch', 'Nederlands', 'Xx', 'Vazirmatn', 'Noto Naskh']
+      'Eneri', 'Pinglish', 'Pishi', 'Fishu', 'Google Drive', 'Google', 'GitHub', 'Test', 'XX', 'EN', 'DE', 'NL', 'English', 'Deutsch', 'Nederlands', 'Xx', 'Vazirmatn', 'Noto Naskh']
       .filter(Boolean).sort((a, b) => b.length - a.length);
     const strip = s => { s = s.replace(new RegExp(A + '[^' + B + ']*' + B, 'g'), ' '); for (const d of data) s = s.split(d).join(' '); return s; };
     const found = new Set();

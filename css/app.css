@@ -1678,6 +1678,11 @@ html.dark .sill-mouse { filter: brightness(.8); }
 .page-butterfly .bw-r { transform-origin: 0% 50%; }
 .page-butterfly.resting .bw { animation-duration: .9s; }
 .page-butterfly.startled .bw { animation-duration: .07s; }
+.page-fishu { width: 60px; height: 44px; margin: -22px 0 0 -30px; filter: drop-shadow(0 3px 3px rgb(69 58 49 / 15%)); }
+.page-fishu .fishu-fill { animation: fishu-color 9s ease-in-out infinite; }
+.page-fishu .fishu-squeeze.squeezing { transform-box: fill-box; transform-origin: center; animation: fishu-squeeze .55s ease-out; }
+@keyframes fishu-color { 50% { fill: #d9a6a6; } }
+@keyframes fishu-squeeze { 45% { scale: 1.28 .82; } 70% { scale: .92 1.12; } }
 @keyframes bw-flap { to { transform: scaleX(.3); } }
 .fun-demo { position: relative; }
 

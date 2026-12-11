@@ -35,6 +35,17 @@ function tone(a, { freq, type = 'sine', start = 0, dur = 0.15, vol = 0.2, to = n
   o.stop(t + dur + 0.02);
 }
 
+// Say a word out loud (the browser's voice), under the same switch.
+export function say(text, { rate = 1, pitch = 1, lang = 'en-US' } = {}) {
+  if (!anyone && store.current()?.settings?.sound === false) return;
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    Object.assign(u, { rate, pitch, lang });
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  } catch { /* no speech here */ }
+}
+
 export function ding() {
   const a = audio(); if (!a) return;
   tone(a, { freq: 880, dur: 0.12, vol: 0.12 });

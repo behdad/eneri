@@ -7,8 +7,13 @@
 // other side.  When it flies near the window, Pishi's eye follows it, and
 // if it comes close, the cat swats.  Only the butterfly itself takes taps.
 // Not under reduced motion.
+//
+// Every other visit or so it's Fishu instead, the puffer fish from
+// behdad.org: drifting slowly through the air, facing its way; tap it and
+// it squeezes and says "Fishu".
 
 import { tr } from './i18n.js?v=f14538aac2';
+import * as sound from './sound.js?v=c60dea14c7';
 
 const SVG = `<svg viewBox="-20 -20 40 40" aria-hidden="true">
   <g class="bw bw-l">
@@ -27,13 +32,33 @@ const SVG = `<svg viewBox="-20 -20 40 40" aria-hidden="true">
   <ellipse cx="0" cy="2" rx="1.7" ry="8.5" fill="#2b2430"/><circle cx="0" cy="-6" r="2.1" fill="#2b2430"/>
 </svg>`;
 
-export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000], away = [60000, 120000] } = {}) {
+// Fishu (art from behdad.org), facing right.
+const FISHU = `<svg viewBox="-35 -25 70 50" aria-hidden="true"><g class="fishu-squeeze">
+  <g fill="#6f9caa">
+    <path d="M-3 -13.5 L3 -13.5 L0 -20 Z"/><path d="M8.5 -11.8 L13.5 -9.2 L15 -18 Z"/>
+    <path d="M16.5 -3 L16.5 3 L24 0 Z"/><path d="M13.5 9.2 L8.5 11.8 L15 18 Z"/>
+    <path d="M-3 13.5 L3 13.5 L0 20 Z"/><path d="M-8.5 11.8 L-13.5 9.2 L-15 18 Z"/>
+    <path d="M-13.5 -9.2 L-8.5 -11.8 L-15 -18 Z"/>
+  </g>
+  <path d="M-15 -2 Q-24 -9 -26 -6 Q-29 1 -26 5 Q-24 10 -15 4 Z" fill="#9cc4d1" stroke="#5c8797"/>
+  <ellipse class="fishu-fill" cx="0" cy="0" rx="18" ry="14" fill="#8bb3c2" stroke="#5c8797" stroke-width="1.5"/>
+  <ellipse cx="2" cy="5.5" rx="12.5" ry="7.5" fill="#eef5ef" opacity=".9"/>
+  <path d="M3 6 Q12 8 7 13 Q3 10 3 6 Z" fill="#9cc4d1" stroke="#5c8797" stroke-width=".7"/>
+  <circle cx="9" cy="-4" r="3.6" fill="#fffdf8"/><circle cx="9.9" cy="-3.4" r="2.1" fill="#453a31"/><circle cx="9" cy="-4.9" r=".85" fill="#fff"/>
+  <path d="M14 1.6 Q16.6 4.2 19.2 1.8" fill="none" stroke="#4a6b74" stroke-linecap="round"/>
+</g></svg>`;
+
+export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000], away = [60000, 120000], fishu = 0.5 } = {}) {
   if (!host || matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
   const el = document.createElement('button');
   el.type = 'button';
-  el.className = 'page-butterfly';
-  el.setAttribute('aria-label', tr('A butterfly'));
-  el.innerHTML = SVG;
+  let fish = false; // this visit's visitor: the butterfly or Fishu
+  const dress = () => {
+    fish = Math.random() < fishu;
+    el.className = fish ? 'page-butterfly page-fishu' : 'page-butterfly';
+    el.setAttribute('aria-label', fish ? 'Fishu' : tr('A butterfly'));
+    el.innerHTML = fish ? FISHU : SVG;
+  };
   const W = () => innerWidth, H = () => innerHeight, M = 28;
   const pick = (far = false) => {
     let x, y, tries = 0;
@@ -42,7 +67,7 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
     return [x, y];
   };
   const pos = [0, 0], span = ([a, b]) => a + Math.random() * (b - a);
-  let head = 0, target = [0, 0], speed = 70, boost = 0, restUntil = 0, last = 0, leaveAt = 0, leaving = false;
+  let head = 0, target = [0, 0], speed = 70, boost = 0, restUntil = 0, last = 0, leaveAt = 0, leaving = false, facing = 1;
   let watchUntil = 0, nextWatch = 0, swatted = 0;
   const pupil = cat?.querySelector('#mc-pupil'), csvg = cat?.querySelector('svg');
   // The pointer comes first: for a couple of seconds after it moves, the eye is its (sill.js eyesFollow).
@@ -64,8 +89,9 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
       // Turn toward the target, at most so fast: curves, not corners.
       let turn = Math.atan2(dy, dx) - head;
       turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-      head += Math.max(-2.4 * dt, Math.min(2.4 * dt, turn)) + Math.sin(now / 430) * 0.6 * dt;
-      const v = speed + boost;
+      const tr8 = fish ? 1.1 : 2.4; // (Fishu turns lazily)
+      head += Math.max(-tr8 * dt, Math.min(tr8 * dt, turn)) + Math.sin(now / 430) * (fish ? 0.2 : 0.6) * dt;
+      const v = (fish ? 38 : speed) + boost;
       boost *= Math.pow(0.25, dt);
       pos[0] += Math.cos(head) * v * dt;
       pos[1] += Math.sin(head) * v * dt;
@@ -77,9 +103,17 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
         else target = pick();
       }
     }
-    const bob = restUntil ? 0 : Math.sin(now / 240) * 5;
-    const lean = restUntil ? 0 : Math.cos(head) * 16 + Math.sin(now / 520) * 5; // degrees: upright, leaning into its way
-    el.style.transform = `translate(${pos[0].toFixed(1)}px, ${(pos[1] + bob).toFixed(1)}px) rotate(${lean.toFixed(1)}deg)`;
+    if (fish) {
+      // Fishu: a slow bob, facing its way (turning round only when it's
+      // clearly going the other way), nose a little up or down.
+      if (Math.cos(head) > 0.3) facing = 1; else if (Math.cos(head) < -0.3) facing = -1;
+      const bob = Math.sin(now / 900) * 6, tilt = restUntil ? Math.sin(now / 700) * 4 : Math.sin(head) * facing * 14;
+      el.style.transform = `translate(${pos[0].toFixed(1)}px, ${(pos[1] + bob).toFixed(1)}px) scaleX(${facing}) rotate(${tilt.toFixed(1)}deg)`;
+    } else {
+      const bob = restUntil ? 0 : Math.sin(now / 240) * 5;
+      const lean = restUntil ? 0 : Math.cos(head) * 16 + Math.sin(now / 520) * 5; // degrees: upright, leaning into its way
+      el.style.transform = `translate(${pos[0].toFixed(1)}px, ${(pos[1] + bob).toFixed(1)}px) rotate(${lean.toFixed(1)}deg)`;
+    }
     // Pishi watches it near the window, now and then.
     if (cat?.isConnected && pupil) {
       const r = csvg.getBoundingClientRect(), k = 200 / r.width;
@@ -110,8 +144,14 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
     el.classList.remove('resting');
     el.classList.add('startled');
     setTimeout(() => el.classList.remove('startled'), 900);
-    boost = quiet ? 120 : 200;
+    boost = fish ? (quiet ? 60 : 45) : quiet ? 120 : 200;
     if (!leaving) target = pick(true);
+  };
+  // Tap Fishu: it squeezes and says its name, and drifts off a little.
+  const squeeze = () => {
+    const g = el.querySelector('.fishu-squeeze');
+    g.classList.remove('squeezing'); void el.offsetWidth; g.classList.add('squeezing');
+    setTimeout(() => sound.say('Fishu', { rate: 0.85, pitch: 1.15 }), 200);
   };
   const release = () => {
     if (watchUntil && pupil) { pupil.style.transition = 'transform .6s ease-in-out'; pupil.style.transform = ''; }
@@ -124,14 +164,15 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
     if (document.hidden) { setTimeout(enter, 5000); return; }
     const fromLeft = Math.random() < 0.5;
     pos[0] = fromLeft ? -30 : W() + 30; pos[1] = H() * (0.1 + Math.random() * 0.2);
-    head = fromLeft ? 0 : Math.PI; target = pick(); boost = 0; restUntil = 0; last = 0;
+    dress();
+    head = fromLeft ? 0 : Math.PI; facing = fromLeft ? 1 : -1; target = pick(); boost = 0; restUntil = 0; last = 0;
     leaving = false; leaveAt = performance.now() + span(stay);
     el.classList.remove('resting', 'startled');
     host.querySelectorAll('.page-butterfly').forEach(b => b.remove());
     host.append(el);
     requestAnimationFrame(frame);
   };
-  el.addEventListener('click', e => { e.stopPropagation(); startle(); });
+  el.addEventListener('click', e => { e.stopPropagation(); if (fish) squeeze(); startle(); });
   const first = setTimeout(enter, delay);
   host._flutterNow = () => { clearTimeout(first); if (!el.isConnected) enter(); }; // (for the playtest)
   return el;
