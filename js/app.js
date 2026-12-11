@@ -547,13 +547,19 @@ function dropTitleDot() {
 }
 setTimeout(dropTitleDot, 10000);
 
+// "Day streak", and the streak freezes saved up (each covers one missed day).
+function freezeTitle(p, streak) {
+  const f = p.streak.freezes ?? 0;
+  return `${streak} day streak${f ? ` · ${f} streak freeze${f > 1 ? 's' : ''} 🧊 saved: ${f > 1 ? 'each covers' : 'it covers'} a missed day` : ''}`;
+}
+
 function header(p, { back } = {}) {
   const streak = p ? store.liveStreak(p) : 0;
   return `
     <header class="top">
       ${back ? `<a class="icon-btn" href="${back}" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : `<a class="brand home-link" href="./" aria-label="Eneri"><img class="brand-cat" src="icons/cat.svg?v=0cbecd7a20" alt="">${brandWord()}</a>`}
       ${p ? `<div class="stats">
-        <a class="stat" href="#/progress" title="Day streak">🔥 ${streak}</a>
+        <a class="stat" href="#/progress" title="${freezeTitle(p, streak)}">🔥 ${streak}${p.streak.freezes ? `<span class="freezes" aria-hidden="true">${'🧊'.repeat(p.streak.freezes)}</span>` : ''}</a>
         <a class="stat" href="#/progress" title="Experience">✨ ${p.xp}</a>
         ${drive.connected() ? `<a class="cloud ${cloudClass()}" href="#/settings" title="${esc(driveStatusText(drive.getStatus()))}" aria-label="${esc(driveStatusText(drive.getStatus()))}">☁️</a>` : ''}
         ${themeButtonHTML()}
@@ -1142,6 +1148,7 @@ function renderLesson(p, unit) {
   if (unit !== 'practice' && unit !== 'numbers' && (!(unit >= 0) || unit > p.unitsDone || unit >= UNITS.length)) return go('#/');
   if (unit === 'practice' && p.unitsDone === 0) return go('#/');
   const streakBefore = store.liveStreak(p);
+  const freezesBefore = p.streak.freezes ?? 0;
   const exercises = focus ? buildFocused(p, focus) : unit === 'practice' ? buildPractice(p) : unit === 'numbers' ? digitsExercises(p) : buildLesson(p, unit);
   app.innerHTML = `<main class="card lesson-card"></main>`;
   const root = $('main', app);
@@ -1157,6 +1164,7 @@ function renderLesson(p, unit) {
         store.update(q => { (q.stars ??= {})[unit] = Math.max(q.stars[unit] ?? 0, stars); });
       }
       const streakNow = store.liveStreak(store.current());
+      const freezeEarned = (store.current().streak.freezes ?? 0) > freezesBefore;
       const last = unlocked => unlocked && store.current().unitsDone >= UNITS.length;
       if (typeof unit === 'number' && unit === p.unitsDone) {
         store.update(q => { q.unitsDone = Math.max(q.unitsDone, unit + 1); });
@@ -1174,6 +1182,7 @@ function renderLesson(p, unit) {
           ${stars < 3 ? '<p class="hint">Get every answer right first time for 3 stars.</p>' : ''}` : ''}
           ${unlocked ? `<p class="lead">You learned ${unlocked.map(l => fa(l, 'big-inline')).join(' ')}</p>` : ''}
           <p class="stats-line">${statHTML('✨', `+${xp}`, 'XP')}${statHTML('✅', correct, 'correct')}${statHTML('🔁', mistakes, 'retried')}${statHTML('🔥', streakNow, 'day streak', 'streak')}</p>
+          ${freezeEarned ? `<p class="freeze-earned">🧊 <b>${streakNow} days in a row: you earned a streak freeze!</b> If you miss a day, it keeps your streak going.</p>` : ''}
           <div class="row center">
             <a class="btn" href="#/">Home</a>
             ${typeof unit === 'number' && unit + 1 < UNITS.length ? `<a class="btn primary" href="#/lesson/${unit + 1}">Next lesson</a>` : ''}
