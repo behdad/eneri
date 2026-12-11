@@ -54,7 +54,7 @@ body {
   color: var(--ink);
   background: var(--page);
   font-family: 'PT Sans', var(--vazir);
-  font-size: 18px;
+  font-size: 1.125rem; /* 18px, scaling with the root on big screens (below) */
   line-height: 1.5;
   -webkit-tap-highlight-color: transparent;
 }
@@ -63,6 +63,14 @@ a { color: var(--accent-link); }
 a:hover { color: var(--accent-dark); }
 button, input, select { font: inherit; color: inherit; }
 ::selection { background: var(--accent-border); }
+
+/* Big screens, wide and tall (not a laptop's short window, where lesson 1
+   should still fit with Start in view): everything a little larger, the
+   page wider, to breathe. */
+@media (min-width: 1200px) and (min-height: 860px) {
+  html { font-size: 112.5%; }
+  html #app { max-width: 1060px; }
+}
 
 #app {
   max-width: 900px;
@@ -817,7 +825,7 @@ body.style-vazir .fa { line-height: 1.7; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 @media (max-width: 520px) {
-  body { font-size: 17px; }
+  body { font-size: 1.0625rem; }
   #app { padding: .6rem .6rem 2rem; }
   .brand, .brand-fa { font-size: 1.6rem; }
   .stats { gap: .5rem; }
