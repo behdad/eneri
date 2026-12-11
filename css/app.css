@@ -514,7 +514,12 @@ body.style-vazir .fa { line-height: 1.7; }
 .q .find-target .fa { font-size: 1.9rem; line-height: 1; }
 .big-word.find .fa { position: relative; z-index: 0; font-size: clamp(4.4rem, 24vw, 8.5rem); line-height: 1.8; }
 .find .l[tabindex] { position: relative; cursor: pointer; transition: color .15s; }
-.find .l[tabindex]::before { content: ''; position: absolute; inset: 0 -.1em; min-width: .5em; }
+.big-word.find { cursor: pointer; } /* (the whole word takes the tap: the nearest letter) */
+/* With a mouse, the letter a click would pick: a soft box behind it. */
+.find .l[tabindex] { transition: color .15s, font-size .18s ease-out; }
+.find .l.hover { color: var(--accent); font-size: 1.18em; }
+.find .l.hover::before { content: ''; position: absolute; z-index: -1; inset: .42em -.03em .5em; background: var(--accent-surface); border-radius: .12em; box-shadow: 0 0 0 .03em var(--accent-border); pointer-events: none; }
+.find .l.hover.hl { color: var(--good); }
 .find .l[tabindex]::after {
   content: ''; position: absolute; left: 50%; bottom: .16em;
   width: .14em; height: .14em; margin-left: -.07em; border-radius: 50%;

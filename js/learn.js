@@ -828,7 +828,26 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       $('.find-count > span:last-child', stage).textContent = tr('{n} of {total} found', { n: found.size, total: targets.length });
     };
     paintCount();
-    $$('.l', stage).forEach(span => {
+    // Letters are as wide as their glyphs (a joined ا is a sliver beside
+    // ب), so a tap anywhere on the word picks the letter whose centre is
+    // nearest, and with a mouse the one it would pick is tinted.
+    const letters = $$('.l', stage), word = $('.big-word.find', stage);
+    const nearest = ev => {
+      const r = word.getBoundingClientRect(), t = $('.fa', word).getBoundingClientRect(), m = t.height * 0.15;
+      if (ev.clientY < r.top || ev.clientY > r.bottom || ev.clientX < t.left - m || ev.clientX > t.right + m) return null;
+      let best = null, bd = Infinity;
+      for (const span of letters) {
+        const b = span.getBoundingClientRect(), d = Math.abs(ev.clientX - (b.left + b.right) / 2);
+        if (d < bd) { bd = d; best = span; }
+      }
+      return best;
+    };
+    let hovered = null;
+    const hover = span => { if (span === hovered) return; hovered?.classList.remove('hover'); hovered = span; span?.classList.add('hover'); };
+    word.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse') hover(nearest(ev)); });
+    word.addEventListener('pointerleave', () => hover(null));
+    word.addEventListener('click', ev => { const span = nearest(ev); if (span) span._tap(); });
+    letters.forEach(span => {
       const tap = () => {
         if (!fb.hidden) return;
         const i = +span.dataset.i;
@@ -845,7 +864,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
           setTimeout(() => span.classList.remove('shake'), 500);
         }
       };
-      span.onclick = tap;
+      span._tap = tap;
       span.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tap(); } };
     });
   }
