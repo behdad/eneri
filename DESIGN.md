@@ -384,6 +384,11 @@ comes next, then Swedish).
 - **Not translated:** the riddles (English puns: no ? bubble in other
   languages), About / Privacy / Terms (machine-translated legal text is worse
   than none), Pinglish, and the developer's lines in the feedback mail.
+- **Pinglish stays as it is** in every language: it's what Iranians
+  type, abroad too.  For German, whose letters say other sounds (j, z, v,
+  sch…), a collapsed "So liest du Pinglish" key with an example word per
+  sound, on the Letters page and under the Pinglish setting (`PINGLISH` in
+  de.js; the test checks each example is a word with that sound in it).
 - The evening reminder's texts are left translated in the note the page
   writes for the service worker (`remind.js`), which can't load i18n.js.
 

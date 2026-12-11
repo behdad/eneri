@@ -1307,6 +1307,12 @@ button.avatar { cursor: pointer; padding: 0; font: inherit; font-size: 1.4rem; }
 .pm-check { margin-inline-start: auto; color: var(--accent); }
 .lang-btn { font: 700 .8rem/1 'PT Sans', sans-serif; letter-spacing: .04em; }
 .lang-menu { min-width: 10rem; }
+.pg-key { margin: .6rem 0 1rem; }
+.pg-key summary { cursor: pointer; font-weight: 700; color: var(--accent); }
+.pg-key table { border-collapse: collapse; margin-top: .3rem; font-size: .95rem; }
+.pg-key th { text-align: start; vertical-align: baseline; padding: .25rem .8rem .25rem 0; font-family: ui-monospace, Menlo, monospace; white-space: nowrap; }
+.pg-key td { padding: .25rem .8rem .25rem 0; vertical-align: baseline; }
+.pg-key td small { color: var(--muted, #888); }
 .lang-menu .pm-avatar { font-size: .75rem; font-weight: 700; }
 .player-menu hr { border: 0; border-top: 1px solid var(--accent-border); margin: .3rem 0; }
 

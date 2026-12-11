@@ -1,31 +1,31 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=54ce783302';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=98c0d3efb0';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=5db14b4e45';
-import { wordHTML, forms, alone } from './persian.js?v=16435533cd';
-import { mountTrace } from './trace.js?v=38f0fee93f';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=297e423eca';
-import { card as shareCard, share, shareLabel } from './share.js?v=f42a0ac06e';
-import { photobooth } from './photobooth.js?v=6bd21297ee';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=94427d012a';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=458d86cc33';
+import { wordHTML, forms, alone } from './persian.js?v=465f765693';
+import { mountTrace } from './trace.js?v=bfdf9f7f71';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=e8cdb4d1ec';
+import { card as shareCard, share, shareLabel } from './share.js?v=c9c881d9e6';
+import { photobooth } from './photobooth.js?v=c3ccfff0b7';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=629645faed';
-import { renderDots, dotsStatus } from './games/dots.js?v=e304880731';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=718f74dbb9';
-import { renderGroups, groupsStatus } from './games/groups.js?v=9eadfbd9c3';
-import { renderCards } from './cards.js?v=46869f1126';
-import { renderRead } from './read.js?v=4fcf6469a4';
-import { renderStats } from './stats.js?v=d6349e7f02';
-import { digitsExercises, DIGITS } from './digits.js?v=0ca92f6781';
-import * as drive from './drive.js?v=a90b26678a';
-import { award, BADGES } from './badges.js?v=01ccc5e439';
-import { celebrate as flair, cheer, finale } from './flair.js?v=8866459344';
+import { renderDots, dotsStatus } from './games/dots.js?v=35c47acbfb';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=c6de014b58';
+import { renderGroups, groupsStatus } from './games/groups.js?v=2da9f20bd7';
+import { renderCards } from './cards.js?v=58afec9229';
+import { renderRead } from './read.js?v=71a47f89f9';
+import { renderStats } from './stats.js?v=e23e009150';
+import { digitsExercises, DIGITS } from './digits.js?v=3ef75107d4';
+import * as drive from './drive.js?v=9a8b3219a4';
+import { award, BADGES } from './badges.js?v=052eb186dd';
+import { celebrate as flair, cheer, finale } from './flair.js?v=e3c724cf0b';
 import * as sound from './sound.js?v=b650d926ee';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=511ac64897';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=5cb0a64d6e';
-import { flutter } from './butterfly.js?v=6425705ca7';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=587b59a185';
+import { flutter } from './butterfly.js?v=c4abde4b7f';
 import { riddle } from './riddles.js?v=16b6e035e1';
-import { tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=70d22229ac';
-import * as remind from './remind.js?v=389ca9242f';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=fade6ed1fd';
+import * as remind from './remind.js?v=6c4fa992b9';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -1583,6 +1583,19 @@ function renderLesson(p, unit) {
 
 // ---- Letters --------------------------------------------------------------------------
 
+// Pinglish is spelled the English way; for a language whose letters say
+// other sounds (German), a key: a collapsed table on the Letters page and
+// under the Pinglish setting (i18n.js pinglishKey).
+function pinglishKeyHTML() {
+  if (!pinglishKey) return '';
+  return `<details class="pg-key"><summary>${tr('How to read Pinglish')}</summary>
+    <p class="hint">${tr('Pinglish is spelled the English way. Say it like this:')}</p>
+    <table>${pinglishKey.map(([pg, say, ex]) => {
+      const w = WORD_BY_FA[ex];
+      return `<tr><th translate="no">${esc(pg)}</th><td>${esc(say)}</td><td>${w ? `<span translate="no">${esc(w.pg)}</span> ${fa(w.fa)} <small>${esc(w.en)}</small>` : ''}</td></tr>`;
+    }).join('')}</table></details>`;
+}
+
 function renderLetters(p, sel) {
   app._keyHandler = null;
   const known = knownLetters(p.unitsDone);
@@ -1593,6 +1606,7 @@ function renderLetters(p, sel) {
     <main class="card">
       <h1 class="title">${tr('Letters')} <span class="fa" lang="fa">الفبا</span></h1>
       <p class="lead">${tr('{known} of {total} learned. Tap a letter to see its shapes; in the words, tap any letter to see which it is.', { known: known.size, total: all.length })}</p>
+      ${pinglishKeyHTML()}
       <div class="letter-grid" dir="rtl">
         ${all.map(l => `<a class="letter ${known.has(l) ? 'known' : ''} ${l === sel ? 'sel' : ''}" href="#/letters/${encodeURIComponent(l)}">${fa(l)}<small>${esc(LETTERS[l].pg)}</small></a>`).join('')}
       </div>
@@ -1701,6 +1715,7 @@ function renderSettings(p) {
         <fieldset><legend>${tr('Show with each word')}</legend>
           <label class="check"><input type="checkbox" name="english" ${st.english ? 'checked' : ''}><span>${tr('English meaning')}</span></label>
           <label class="check"><input type="checkbox" name="pinglish" ${st.pinglish ? 'checked' : ''}><span>${tr('Pinglish spelling')} <small>(naan, khaane…)</small></span></label>
+          ${pinglishKeyHTML()}
         </fieldset>
         <fieldset><legend>${tr('Vowel marks')} (اِعراب)</legend>
           <label class="radio"><input type="radio" name="vowels" value="auto" ${(st.vowels ?? 'auto') === 'auto' ? 'checked' : ''}><span>${tr('Automatic <small>(shown in early lessons, then faded out, as in school books)</small>')}</span></label>

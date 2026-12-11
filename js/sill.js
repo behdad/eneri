@@ -5,7 +5,7 @@
 // tapped.  windowCat() wires all of it; the window itself is cat-svg.js.
 import { $ } from './util.js?v=629645faed';
 import * as sound from './sound.js?v=b650d926ee';
-import { tr } from './i18n.js?v=70d22229ac';
+import { tr } from './i18n.js?v=fade6ed1fd';
 
 // Everything, for the cat in a .sill (sleepAfter: ms of quiet before it dozes).
 export function windowCat(cat, { sleepAfter = 30000 } = {}) {

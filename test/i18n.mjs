@@ -99,6 +99,13 @@ for (const code of LANGS.filter(l => l !== 'en')) {
     for (const k of Object.keys(have)) if (!need.has(k)) problems.push(`${code}: ${part} has unused ${JSON.stringify(k)}`);
     for (const [k, v] of Object.entries(have)) if (typeof v !== 'string' || !v.trim()) problems.push(`${code}: ${part} ${JSON.stringify(k)} is empty`);
   }
+  // The Pinglish key's examples: real words, with the sound in them.
+  for (const [pg, say, ex] of d.PINGLISH ?? []) {
+    const w = WORDS.find(w => w[0] === ex);
+    if (!w) problems.push(`${code}: PINGLISH example ${ex} is not in WORDS`);
+    else if (!w[1].includes(pg)) problems.push(`${code}: PINGLISH example ${ex} (${w[1]}) has no "${pg}"`);
+    if (!say?.trim()) problems.push(`${code}: PINGLISH "${pg}" says nothing`);
+  }
 }
 
 if (problems.length) {

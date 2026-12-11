@@ -251,6 +251,7 @@ export const UI = {
   'How does the red {letter} sound in this word?': 'Wie klingt das rote {letter} in diesem Wort?',
   'How many?': 'Wie viele?',
   'How to play': 'So geht’s',
+  'How to read Pinglish': 'So liest du Pinglish',
   'Howdy, {n}! 🤠': 'Howdy, {n}! 🤠',
   'I read it ✓': 'Hab ich gelesen ✓',
   'I’m learning the language too <small>(adds English and Pinglish)</small>': 'Ich lerne die Sprache auch <small>(mit Deutsch und Pinglish)</small>',
@@ -374,6 +375,7 @@ export const UI = {
   'Pet the cat': 'Streichle die Katze',
   'Pick an avatar': 'Wähle einen Avatar',
   'Picture first': 'Bild zuerst',
+  'Pinglish is spelled the English way. Say it like this:': 'Pinglish schreibt man wie im Englischen. So sprichst du es aus:',
   'Pinglish spelling': 'Pinglish-Schreibweise',
   'Pishi the cat has a riddle for you': 'Die Katze Pishi hat ein Rätsel für dich',
   'Play': 'Spielen',
@@ -1110,3 +1112,20 @@ export const NOTES = {
   'i or y': 'i oder y',
   'i, or y after a vowel': 'i, oder y nach einem Vokal',
 };
+
+// How to say Pinglish (spelled the English way): [spelling, say it like, an example word (Persian, from WORDS)].
+export const PINGLISH = [
+  ['aa', 'ein langes a, wie in „Vater“', 'نان'],
+  ['oo', 'u, wie in „gut“', 'توپ'],
+  ['sh', 'sch', 'شب'],
+  ['ch', 'tsch', 'چای'],
+  ['j', 'dsch, wie in „Dschungel“', 'جوجه'],
+  ['kh', 'ch, wie in „Bach“', 'خانه'],
+  ['gh', 'tief im Hals, fast wie ein französisches r', 'مرغ'],
+  ['zh', 'wie das g in „Garage“', 'ژاکت'],
+  ['z', 'ein weiches s, wie in „Sonne“', 'زن'],
+  ['s', 'ein scharfes s, wie in „Wasser“', 'سیب'],
+  ['v', 'w', 'گاو'],
+  ['y', 'j', 'دریا'],
+  ['\'', 'ein kurzes Stocken in der Stimme', 'ساعت'],
+];

@@ -40,7 +40,7 @@ function pick() {
 }
 
 export const lang = pick();
-const LOAD = { de: () => import('./i18n/de.js?v=ad379fbbb5') };
+const LOAD = { de: () => import('./i18n/de.js?v=145fdbbb0e') };
 let dict = {};
 if (LOAD[lang]) {
   try { dict = await LOAD[lang](); } catch (e) { console.warn('Eneri: no dictionary for', lang, e); }
@@ -71,6 +71,11 @@ export const meaning = {
   category: (key, en) => dict.CATEGORIES?.[key] ?? en,
   note: en => dict.NOTES?.[en] ?? en, // a letter's notes, keyed by the English
 };
+
+// How to read Pinglish, for languages whose letters say other sounds than
+// English's (German j, z, v…): [spelling, say it like, example word]; null
+// where Pinglish needs no key.
+export const pinglishKey = dict.PINGLISH ?? null;
 
 // The browser translates dates, lists and language names itself.
 const loc = lang === 'xx' ? 'en' : lang;

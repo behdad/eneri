@@ -5,7 +5,7 @@
 // canvas: nothing is uploaded anywhere.
 
 import { isPhoto } from './util.js?v=629645faed';
-import { tr } from './i18n.js?v=70d22229ac';
+import { tr } from './i18n.js?v=fade6ed1fd';
 
 const SITE = 'https://behdad.org/eneri/';
 const TAG = '#eneri';
