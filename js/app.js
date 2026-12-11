@@ -5,11 +5,11 @@ import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=f99233250d';
 import { wordHTML, forms, alone } from './persian.js?v=d25a07e14c';
 import { mountTrace } from './trace.js?v=bacae8ac97';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip } from './learn.js?v=cc2a676fd0';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip } from './learn.js?v=2680cbdde5';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=ff3ce752a0';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=1164333ce7';
-import { renderGroups, groupsStatus } from './games/groups.js?v=ce08ed81f1';
+import { renderDots, dotsStatus } from './games/dots.js?v=e8762b1f70';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=3018148365';
+import { renderGroups, groupsStatus } from './games/groups.js?v=730a773f97';
 import { renderCards } from './cards.js?v=a52e820285';
 import { renderRead } from './read.js?v=72d3d59688';
 import { renderStats } from './stats.js?v=b80ad90569';
@@ -17,7 +17,7 @@ import { renderWords } from './words.js?v=9222d671c7';
 import { digitsExercises } from './digits.js?v=766e968240';
 import * as drive from './drive.js?v=f90a831daf';
 import { award, BADGES } from './badges.js?v=aebb786749';
-import { celebrate as flair, cheer, finale } from './flair.js?v=8504bac13b';
+import { celebrate as flair, cheer, finale } from './flair.js?v=abf6d85725';
 import * as sound from './sound.js?v=33164f9e04';
 import { CAT_SVG } from './cat-svg.js?v=bc4874bf40';
 
@@ -83,13 +83,14 @@ const FUN = [
   ['write', '✍️', 'A letter writes itself', 'The new-letter card: the body wipes in right to left, then the dots.'],
   ['card', '🔎', 'Letter card', 'Tap a letter at the top of a lesson: its card grows to the middle and writes itself.'],
   ['cheer', '😘', '5 in a row', 'Your emoji dances and gets kisses; the cat in the feedback bar flips.'],
-  ['celebrate', '🎉', 'Celebration', 'The cat jumps, “\u2067آفرین!\u2069”, and dots burst out (end of a game).'],
+  ['celebrate', '🎉', 'Celebration', 'The cat jumps, “\u2067آفرین!\u2069”, and dots burst out (end of a game or practice).'],
   ['unlock', '🔓', 'Lesson unlocked', 'Home, with the next lesson popping open on the path.'],
   ['streak', '🔥', 'Streak goes up', 'First lesson of the day: the day count flips up, the cat and your emoji hop.'],
   ['stars', '⭐', 'Stars fly home', 'New stars from a lesson fly into its bubble on the path.'],
   ['sleep', '😴', 'Sleepy cat', 'Left alone 30s on “Who’s playing?”, the cat dozes off. Tap to wake it.'],
   ['switch', '🔄', 'Switch player', 'Your emoji flies up and flips into the next player’s. (It really switches.)'],
-  ['finale', '🏆', 'Every letter learned', 'The last lesson: the whole alphabet circles your emoji and becomes \u2067آفرین!\u2069'],
+  ['lesson-done', '🎊', 'Lesson complete', 'The letters you know (the new ones bigger) circle your emoji and become \u2067آفرین!\u2069'],
+  ['finale', '🏆', 'Every letter learned', 'The last lesson: the same, longer, with the whole alphabet.'],
 ];
 
 function renderFun(p, what, extra) {
@@ -148,7 +149,11 @@ function renderFun(p, what, extra) {
       store.select(q.id);
       return flyAvatar($('.top .avatar', app), { swapTo: q.avatar, then: () => go('#/') });
     }
-    if (name === 'finale') return finale(p?.avatar, UNITS.flatMap(u => u.letters));
+    if (name === 'lesson-done') {
+      const n = Math.max(1, p?.unitsDone ?? 1);
+      return finale(p?.avatar, UNITS.slice(0, n).flatMap(u => u.letters), { fresh: UNITS[n - 1].letters });
+    }
+    if (name === 'finale') return finale(p?.avatar, UNITS.flatMap(u => u.letters), { long: true });
     if (name === 'card') {
       const a = $('.fun-letter.on', app);
       a.scrollIntoView({ block: 'center' });
@@ -1005,8 +1010,11 @@ function renderLesson(p, unit) {
           </div>`).join('')}</div>` : ''}
         </div>`;
       app._keyHandler = null;
-      if (last(unlocked)) setTimeout(() => finale(p.avatar, UNITS.flatMap(u => u.letters)), 300);
-      else flair({ text: 'آفرین!', sub: typeof unit === 'number' ? 'Meow! Lesson done!' : 'Meow! Well practiced!', anchor: $('.done-screen .mascot', root) });
+      // A lesson: the letters learned so far circle the player's emoji.
+      if (typeof unit === 'number') {
+        const known = UNITS.slice(0, Math.max(unit + 1, store.current().unitsDone)).flatMap(u => u.letters);
+        setTimeout(() => finale(p.avatar, known, { fresh: UNITS[unit].letters, long: last(unlocked) }), 300);
+      } else flair({ text: 'آفرین!', sub: typeof unit === 'number' ? 'Meow! Lesson done!' : 'Meow! Well practiced!', anchor: $('.done-screen .mascot', root) });
       // The first lesson of the day: the streak flips up.
       if (streakNow > streakBefore) streakTick($('.stats-line .streak', root), streakBefore, streakNow, $('.done-pair', root));
       setTimeout(flushBadges, 2400);

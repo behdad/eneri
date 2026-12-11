@@ -9,7 +9,7 @@ import { PERSIAN_KEYS } from './keyboard.js?v=08fd839c8c';
 import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
 import { mountTrace } from './trace.js?v=bacae8ac97';
 import * as sound from './sound.js?v=33164f9e04';
-import { cheer } from './flair.js?v=8504bac13b';
+import { cheer } from './flair.js?v=abf6d85725';
 import { DIGITS, toFa } from './digits.js?v=766e968240';
 
 // ---- What a profile can be shown -------------------------------------------
