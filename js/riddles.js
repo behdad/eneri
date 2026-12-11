@@ -4,6 +4,7 @@
 // across visits (localStorage 'eneri-riddle'), so they don't repeat soon.
 import { esc } from './util.js?v=629645faed';
 import * as sound from './sound.js?v=37b0d5b36e';
+import { CAT_SVG } from './cat-svg.js?v=c0077a0a8d';
 
 export const RIDDLES = [
   ['What do you call a cat with a thousand feet?', 'A caterpillar!'],
@@ -44,8 +45,10 @@ function nextIndex() {
   return i;
 }
 
-// The popup: the question, a tap for the answer, then another or done.
-export function riddle() {
+// The popup: the whole cat under a speech bubble; a tap for the answer
+// (the cat swats and meows), then another or done.  Given the windowsill
+// cat (from), it leaves the window while it asks, and comes back after.
+export function riddle(from = null) {
   if (document.querySelector('.riddle')) return;
   const o = document.createElement('div');
   o.className = 'riddle';
@@ -53,7 +56,11 @@ export function riddle() {
   o.setAttribute('aria-modal', 'true');
   o.setAttribute('aria-label', 'A riddle from the cat');
   document.body.append(o);
-  const close = () => { document.removeEventListener('keydown', key); removeEventListener('hashchange', close); o.classList.add('out'); setTimeout(() => o.remove(), 200); };
+  from?.classList.add('riddling');
+  const close = () => {
+    document.removeEventListener('keydown', key); removeEventListener('hashchange', close);
+    o.classList.add('out'); setTimeout(() => { o.remove(); from?.classList.remove('riddling'); }, 200);
+  };
   const key = e => { if (e.key === 'Escape') close(); };
   document.addEventListener('keydown', key);
   addEventListener('hashchange', close);
@@ -61,7 +68,6 @@ export function riddle() {
   const ask = () => {
     const [q, a] = RIDDLES[nextIndex()];
     o.innerHTML = `<div class="riddle-card">
-      <img class="riddle-cat" src="icons/cat.svg?v=799ddd03e9" alt="" width="64" height="64">
       <p class="riddle-q">${esc(q)}</p>
       <button type="button" class="btn primary riddle-show">Tap for the answer</button>
       <p class="riddle-a" hidden>${esc(a)}</p>
@@ -69,14 +75,18 @@ export function riddle() {
         <button type="button" class="btn riddle-done">Done</button>
         <button type="button" class="btn primary riddle-next">Another one!</button>
       </div>
-    </div>`;
+    </div>
+    <div class="riddle-cat">${CAT_SVG}</div>`;
+    o.querySelector('.riddle-cat svg').classList.add('idle');
     const $ = s => o.querySelector(s);
     $('.riddle-show').onclick = () => {
       $('.riddle-show').hidden = true;
       $('.riddle-a').hidden = false;
       $('.riddle-more').hidden = false;
-      $('.riddle-a').animate?.([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
-      $('.riddle-cat').animate?.([{ transform: 'none' }, { transform: 'rotate(-12deg) translateY(-6px)' }, { transform: 'rotate(10deg)' }, { transform: 'none' }], { duration: 600 });
+        $('.riddle-a').animate?.([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
+      const svg = $('.riddle-cat svg');
+      svg.classList.remove('swat'); void svg.getBBox?.(); svg.classList.add('swat'); setTimeout(() => svg.classList.remove('swat'), 900);
+      $('.riddle-cat').animate?.([{ transform: 'none' }, { transform: 'translateY(-10px)' }, { transform: 'none' }], { duration: 450, easing: 'ease-out' });
       sound.meow({ pitch: 1.3 });
       $('.riddle-next').focus();
     };

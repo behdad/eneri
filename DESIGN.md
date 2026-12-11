@@ -568,7 +568,8 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   greeting wins.
 - On "Who's playing?", a little ? bubble pops up to the right of the
   window (10s in, after the logo's dance, and again 25s after a riddle; hidden while the cat's
-  carried; tapping it wakes a sleeping cat; sill.js riddleHint).  Tap it: a cat riddle in a popup ("What do
+  carried; tapping it wakes a sleeping cat; sill.js riddleHint).  Tap it: the cat leaves the window and asks a riddle from a popup (the
+  whole cat under a speech bubble; it swats at the answer, then goes back) ("What do
   you call a cat with a thousand feet?" → "A caterpillar!"); "Another
   one!" for the next.  `js/riddles.js`: 22 of
   them, in a shuffled order that carries on across visits (#/fun/riddle).

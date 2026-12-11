@@ -506,7 +506,7 @@ export function riddleHint(cat, onAsk, { first = 10000, again = 25000 } = {}) {
     e.stopPropagation();
     hide();
     cat._wake?.();
-    onAsk();
+    onAsk(cat);
     clearTimeout(t);
     t = setTimeout(show, again);
   };
