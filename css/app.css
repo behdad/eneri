@@ -304,6 +304,7 @@ body.style-vazir .fa { line-height: 1.7; }
 }
 .game {
   display: grid;
+  grid-template-rows: auto 1fr auto; /* the status at the bottom, in line across the row */
   gap: .2rem;
   padding: 1rem 1.2rem;
   border-radius: var(--radius);
@@ -320,14 +321,18 @@ body.style-vazir .fa { line-height: 1.7; }
 .game-status {
   justify-self: start;
   margin-top: .4rem;
-  padding: .15rem .7rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  line-height: 1.2;
+  padding: .3rem .75rem .25rem;
   border-radius: 999px;
   background: var(--accent-fill);
   color: #fff;
   font-size: .85rem;
   font-weight: 700;
 }
-.game.done .game-status { background: var(--good); }
+.game.done .game-status { background: var(--good-fill); }
 .game.started .game-status { background: var(--warn); }
 .game.locked { opacity: .65; }
 .game.locked .game-status { background: var(--absent); }
