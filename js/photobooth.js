@@ -148,14 +148,16 @@ export function photobooth({ size = 160 } = {}) {
       for (const k of ['left', 'top', 'k']) cur[k] += (goal[k] - cur[k]) * 0.3;
       placeEars(cur);
     };
-    // On a picture: its own face, or (a camera shot) where the ears just were.
+    // On a picture: a camera shot keeps the ears just where they were (no
+    // jump as it's taken); an uploaded one, on its own face.
     const fitStill = async fromCamera => {
       const url = shot;
+      if (fromCamera) { stillBox = { ...cur }; placeEars(stillBox); return; }
       await loadFaceFinder();
       let f = null;
       try { const img = await load(url); f = findFace(img, img.naturalWidth, img.naturalHeight); } catch { /* none */ }
       if (shot !== url) return;
-      stillBox = f ? earsBox(f) : fromCamera ? { ...cur } : HOME;
+      stillBox = f ? earsBox(f) : HOME;
       placeEars(stillBox);
     };
 
