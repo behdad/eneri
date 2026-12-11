@@ -1,17 +1,17 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
-import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=5f94e2fba7';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=cbf71e7d1d';
-import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=d3f402e17d';
+import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=5045185f98';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=0a8d12a822';
+import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=c69717bfab';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=629645faed';
 import * as store from './store.js?v=54ce783302';
-import { PERSIAN_KEYS } from './keyboard.js?v=dbfa6220d6';
-import { CATEGORIES } from './data/categories.js?v=f835afc481';
-import { mountTrace } from './trace.js?v=7594fee2b3';
+import { PERSIAN_KEYS } from './keyboard.js?v=ec4b16bb52';
+import { CATEGORIES } from './data/categories.js?v=47c2e792b8';
+import { mountTrace } from './trace.js?v=c0c32fe456';
 import * as sound from './sound.js?v=b650d926ee';
-import { cheer } from './flair.js?v=356069de82';
-import { DIGITS, toFa } from './digits.js?v=187dd60515';
-import { tr, trn, fmtList, lang } from './i18n.js?v=c2bee1d4e4';
+import { cheer } from './flair.js?v=a419615ed6';
+import { DIGITS, toFa } from './digits.js?v=22b4280368';
+import { tr, trn, fmtList, lang } from './i18n.js?v=9e1e90d2e2';
 
 // ---- What a profile can be shown -------------------------------------------
 
@@ -31,13 +31,28 @@ export function promptHTML(w, st, { hidePg = false, hideEmoji = false } = {}) {
 }
 
 // Where a letter's sound depends on its place in the word.  Example words
-// are shown only when all their letters are in `known`.
+// are shown only when all their letters are in `known`.  Neighbouring
+// places that say the same are one row: ا's middle and end are
+// "Otherwise", ه's start and middle "Start / middle".
 export function whereHTML(info, known) {
   if (!info.where) return '';
-  const rows = [['start', tr('At the start')], ['middle', tr('In the middle')], ['end', tr('At the end')]]
-    .filter(([k]) => info.where[k])
-    .map(([k, label]) => {
-      const [text, examples] = info.where[k];
+  const W = info.where;
+  let places = [['start', tr('At the start')], ['middle', tr('In the middle')], ['end', tr('At the end')]].filter(([k]) => W[k])
+    .map(([k, label]) => ({ keys: [k], label, text: W[k][0], examples: [...W[k][1]] }));
+  const merged = [];
+  for (const p of places) {
+    const last = merged.at(-1);
+    if (last && last.text === p.text) { last.keys.push(...p.keys); last.examples.push(...p.examples); }
+    else merged.push(p);
+  }
+  for (const m of merged) {
+    const k = m.keys.join(' ');
+    if (k === 'middle end') m.label = W.start ? tr('Otherwise') : tr('Middle / end');
+    else if (k === 'start middle') m.label = tr('Start / middle');
+  }
+  places = merged;
+  const rows = places
+    .map(({ label, text, examples }) => {
       const ex = examples.filter(([f]) => lettersOf(f).every(l => known.has(l)));
       const exHTML = ex.length ? ` (${ex.map(([f, pg]) => `${fa(f)} <i class="pg">${esc(pg)}</i>`).join(', ')})` : '';
       return `<div><dt>${label}</dt><dd>${faRuns(text)}${exHTML}</dd></div>`;
@@ -756,10 +771,10 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
             <div class="intro-big">${fa(l)}</div>
             <div class="intro-name">${fa(info.name)} <span class="pg">${esc(info.pg)}</span></div>
             <div class="intro-sound">${tr('says <b>{sound}</b>', { sound: esc(info.sound) })}</div>
-            ${info.about ? `<div class="intro-about">${faRuns(info.about)}</div>` : ''}
-            <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>
+            <div class="intro-forms" ${Object.keys(f).length < 1 ? 'hidden' : ''}>
               ${['final', 'medial', 'initial', 'isolated'].filter(p => f[p]).map(p => `<div><span class="fa form">${esc(alone(f[p]))}</span><small>${FORM_NAME[p]}</small></div>`).join('')}
             </div>
+            ${info.about ? `<div class="intro-about">${faRuns(info.about)}</div>` : ''}
             ${whereHTML(info, knownLetters(e.unit + 1))}
           </div>`;
         }).join('')}

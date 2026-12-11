@@ -1,31 +1,31 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=54ce783302';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=5f94e2fba7';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=cbf71e7d1d';
-import { wordHTML, forms, alone } from './persian.js?v=d3f402e17d';
-import { mountTrace } from './trace.js?v=7594fee2b3';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=ea1a15baaf';
-import { card as shareCard, share, shareLabel } from './share.js?v=cf15bc16b9';
-import { photobooth } from './photobooth.js?v=4e6fb45199';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=5045185f98';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=0a8d12a822';
+import { wordHTML, forms, alone } from './persian.js?v=c69717bfab';
+import { mountTrace } from './trace.js?v=c0c32fe456';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=1c054d6afe';
+import { card as shareCard, share, shareLabel } from './share.js?v=eee31bd643';
+import { photobooth } from './photobooth.js?v=f3d82137d6';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=629645faed';
-import { renderDots, dotsStatus } from './games/dots.js?v=d0edff416c';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=741be5bf88';
-import { renderGroups, groupsStatus } from './games/groups.js?v=1c6cc41ecb';
-import { renderCards } from './cards.js?v=b82b80edb6';
-import { renderRead } from './read.js?v=a99c0f1826';
-import { renderStats } from './stats.js?v=a26b43801c';
-import { digitsExercises, DIGITS } from './digits.js?v=187dd60515';
-import * as drive from './drive.js?v=45cdcc4bce';
-import { award, BADGES } from './badges.js?v=570b3eae0f';
-import { celebrate as flair, cheer, finale } from './flair.js?v=356069de82';
+import { renderDots, dotsStatus } from './games/dots.js?v=04288cd758';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=c9cf5cad16';
+import { renderGroups, groupsStatus } from './games/groups.js?v=907a0fc27a';
+import { renderCards } from './cards.js?v=b6f1fe930d';
+import { renderRead } from './read.js?v=d84f4b50a0';
+import { renderStats } from './stats.js?v=3294ddf250';
+import { digitsExercises, DIGITS } from './digits.js?v=22b4280368';
+import * as drive from './drive.js?v=0e1e934fb4';
+import { award, BADGES } from './badges.js?v=8f044e05d5';
+import { celebrate as flair, cheer, finale } from './flair.js?v=a419615ed6';
 import * as sound from './sound.js?v=b650d926ee';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=511ac64897';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=7d9464a5fb';
-import { flutter } from './butterfly.js?v=ebd438d82b';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=0a91579585';
+import { flutter } from './butterfly.js?v=3a244a946c';
 import { riddle } from './riddles.js?v=16b6e035e1';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=c2bee1d4e4';
-import * as remind from './remind.js?v=91ffa41e2a';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=9e1e90d2e2';
+import * as remind from './remind.js?v=c0e8968d97';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -330,7 +330,7 @@ function renderFun(p, what, extra) {
       const f = forms(letter);
       box.innerHTML = `<div class="intro-card">
         <div class="intro-big">${fa(letter)}</div>
-        <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>
+        <div class="intro-forms" ${Object.keys(f).length < 1 ? 'hidden' : ''}>
           ${['final', 'medial', 'initial', 'isolated'].filter(k => f[k]).map(k => `<div><span class="fa form">${esc(alone(f[k]))}</span><small>${FORM_NAME[k]}</small></div>`).join('')}
         </div></div>`;
       const c = $('.intro-card', box);
@@ -1672,7 +1672,7 @@ function letterDetail(p, l, known) {
         </div>
       </div>
       ${whereHTML(info, known)}
-      <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>
+      <div class="intro-forms" ${Object.keys(f).length < 1 ? 'hidden' : ''}>
         ${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(alone(f[x]))}</span><small>${FORM_NAME[x]}</small></div>`).join('')}
       </div>
       ${known.has(l) ? `<div class="examples">${ex.map(w => `<div class="example" data-en="${esc(w.en)}" data-pg="${esc(w.pg)}">

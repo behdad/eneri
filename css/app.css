@@ -538,7 +538,8 @@ body.style-vazir .fa { line-height: 1.7; }
 /* Wide screens: the big letter, then its name, its sound and the rest, each
    on its own line.  (Phones put the letter beside its name: below.) */
 .intro-card { text-align: center; }
-.intro-card .intro-big .fa { font-size: 4.2rem; line-height: 1.4; }
+.intro-card .intro-big .fa { font-size: 3.6rem; line-height: 1.25; }
+.intro-card .intro-forms .form { font-size: 2rem; line-height: 1.5; }
 .intro-card .intro-name { white-space: nowrap; }
 .intro-card .where { grid-template-columns: auto 1fr; column-gap: .8rem; }
 .intro-card .where > div { display: contents; }
@@ -565,7 +566,7 @@ body.style-vazir .fa { line-height: 1.7; }
 .intro-forms small { color: var(--muted); font-size: .85rem; }
 .note { max-width: 34rem; color: var(--ink); }
 .note .fa, .lead .fa, .hint .fa { font-size: 1.25em; color: var(--accent); line-height: 1.4; }
-.examples { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: .4rem 0 1rem; }
+.examples { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: .4rem 0 .2rem; }
 .example {
   display: inline-flex;
   align-items: center;
@@ -1411,7 +1412,7 @@ html { touch-action: manipulation; }
    around the button. */
 .start-bar { align-self: stretch; text-align: center; }
 /* Start stays in view at the bottom of the screen, whatever the screen. */
-.stage > .start-bar { position: sticky; bottom: 0; z-index: 2; padding: 1.6rem 1rem max(.8rem, env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent, var(--surface) 1.4rem); }
+.stage > .start-bar { position: sticky; bottom: 0; z-index: 2; padding: .7rem 1rem max(.8rem, env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent, var(--surface) .6rem); }
 .start-bar .btn.start { box-shadow: 0 6px 18px rgb(200 78 78 / 35%); }
 @media (max-width: 520px) {
   .stage > .start-bar { margin: 0 -1rem; }

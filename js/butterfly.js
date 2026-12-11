@@ -8,7 +8,7 @@
 // if it comes close, the cat swats.  Only the butterfly itself takes taps.
 // Not under reduced motion.
 
-import { tr } from './i18n.js?v=c2bee1d4e4';
+import { tr } from './i18n.js?v=9e1e90d2e2';
 
 const SVG = `<svg viewBox="-20 -20 40 40" aria-hidden="true">
   <g class="bw bw-l">

@@ -2,12 +2,12 @@
 // Self-graded: "Again" puts the card back a few places, "Got it" retires it
 // for this session.  Both update the word's strength.
 
-import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=5f94e2fba7';
-import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=cbf71e7d1d';
-import { forms, wordHTML, alone } from './persian.js?v=d3f402e17d';
+import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=5045185f98';
+import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=0a8d12a822';
+import { forms, wordHTML, alone } from './persian.js?v=c69717bfab';
 import { esc, shuffle, $, $$ } from './util.js?v=629645faed';
 import * as store from './store.js?v=54ce783302';
-import { tr } from './i18n.js?v=c2bee1d4e4';
+import { tr } from './i18n.js?v=9e1e90d2e2';
 
 const SESSION = 20;
 
@@ -60,7 +60,7 @@ export function renderCards(root, p) {
         <div class="fa huge" lang="fa">${esc(alone(c.l))}</div>
         <div class="lname">${tr('name: {name}', { name: `<span class="fa" lang="fa">${esc(info.name)}</span> <i class="pg">${esc(info.pg)}</i>` })} · ${tr('says <b>{sound}</b>', { sound: esc(info.sound) })}</div>
         ${reverse && SOUND_GROUPS.some(g => g.includes(c.l)) ? `<div class="hint">${tr('Same sound: {letters}', { letters: SOUND_GROUPS.find(g => g.includes(c.l)).map(x => `<span class="fa" lang="fa">${esc(x)}</span>`).join(' ') })}</div>` : ''}
-        <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(alone(f[x]))}</span><small>${FORM_NAME[x]}</small></div>`).join('')}</div>`;
+        <div class="intro-forms" ${Object.keys(f).length < 1 ? 'hidden' : ''}>${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(alone(f[x]))}</span><small>${FORM_NAME[x]}</small></div>`).join('')}</div>`;
     }
     const w = c.w;
     return `
