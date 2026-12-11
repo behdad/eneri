@@ -2,7 +2,7 @@
 
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=3687f04ea8';
 import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=fad546a6c9';
-import { promptHTML } from '../learn.js?v=f1fcda53b3';
+import { pickLetters, promptHTML } from '../learn.js?v=3ea5ef3389';
 import { esc, rng, shuffle, $, $$, toast } from '../util.js?v=b1ac47734a';
 import * as store from '../store.js?v=54ce783302';
 import { celebrate as flair } from '../flair.js?v=ecd33b37c2';
@@ -122,10 +122,14 @@ export function renderDots(root, p) {
       cls: i => [slots[i] ? 'dslot' : '', i === selected ? 'sel' : '', marks[i] ?? ''].join(' '),
       attrs: i => (slots[i] ? `data-i="${i}" tabindex="0"` : ''),
     });
+    // A tap anywhere on the word picks the nearest dotless letter (they're
+    // only as wide as their glyphs); with a mouse, it shows which.
+    const faEl = $('.dots-word .fa', root);
+    faEl._pick = i => { selected = i; paint(w, slots); };
+    delete faEl.dataset.inked; // (the word may have changed: measure its box again)
+    if (!faEl._picking) { faEl._picking = true; pickLetters(faEl, '.dslot', s => faEl._pick(+s.dataset.i), $('.dots-word', root)); }
     $$('.dots-word .dslot', root).forEach(s => {
-      const tap = () => { selected = +s.dataset.i; paint(w, slots); };
-      s.onclick = tap;
-      s.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } };
+      s.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); faEl._pick(+s.dataset.i); } };
     });
     const picker = $('.picker', root);
     if (selected >= 0 && slots[selected]) {

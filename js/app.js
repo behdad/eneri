@@ -5,12 +5,12 @@ import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=613c9cbfa4';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=3687f04ea8';
 import { wordHTML, forms, alone } from './persian.js?v=fad546a6c9';
 import { mountTrace } from './trace.js?v=6e3c905685';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=f1fcda53b3';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=3ea5ef3389';
 import { card as shareCard, canShare, share, shareLabel } from './share.js?v=e9ad11aae1';
 import { photobooth } from './photobooth.js?v=949143d917';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=b1ac47734a';
-import { renderDots, dotsStatus } from './games/dots.js?v=0262713263';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=1917c1ad3b';
+import { renderDots, dotsStatus } from './games/dots.js?v=756ada0e4f';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=9124d11b24';
 import { renderGroups, groupsStatus } from './games/groups.js?v=2a14344391';
 import { renderCards } from './cards.js?v=a5c5570971';
 import { renderRead } from './read.js?v=27d103ee55';
@@ -393,12 +393,23 @@ window.addEventListener('hashchange', () => {
 // its emoji bounces and a bubble says what it means and how it sounds,
 // even with English or pinglish turned off.  A tap on one of its letters
 // opens that letter's card.
+// With a mouse, the letter a click would pick shows its box.
+let pickHover = null;
+document.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  const fa = e.target.closest?.('.example[data-en] .fa');
+  const l = fa && (fitPickBox(fa), nearestLetter(e, fa, '.l[data-l]'));
+  if (l === pickHover) return;
+  pickHover?.classList.remove('pick'); pickHover = l; l?.classList.add('pick');
+}, { passive: true });
 document.addEventListener('click', e => {
   const ex = e.target.closest('.example[data-en]');
   document.querySelector('.word-tip')?.remove();
   if (!ex) return;
-  // A tap on one letter of the word: that letter's card instead.
-  const l = e.target.closest('.l[data-l]');
+  // A tap on one letter of the word: that letter's card instead (the
+  // nearest letter, if the tap lands on the word between glyphs).
+  const exFa = $('.fa', ex);
+  const l = e.target.closest('.l[data-l]') ?? (exFa && nearestLetter(e, exFa, '.l[data-l]'));
   if (l && LETTERS[l.dataset.l]) {
     l.animate?.([{ color: 'var(--accent)' }, { color: 'var(--accent)', offset: .7 }, {}], { duration: 900 });
     return letterTip(l);

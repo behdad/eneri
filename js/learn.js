@@ -478,6 +478,55 @@ export function letterTip(el) {
   addEventListener('hashchange', close);
 }
 
+// Tapping a letter inside a joined word: the letters are only as wide as
+// their glyphs (a joined ا is a sliver beside ب), so a tap anywhere on the
+// word (not far off to its side) goes to the letter whose centre is
+// nearest, among those matching `sel`.
+export function nearestLetter(ev, faEl, sel = '.l') {
+  const t = faEl.getBoundingClientRect(), m = t.height * 0.15;
+  if (ev.clientY < t.top || ev.clientY > t.bottom || ev.clientX < t.left - m || ev.clientX > t.right + m) return null;
+  let best = null, bd = Infinity;
+  for (const span of faEl.querySelectorAll(sel)) {
+    const b = span.getBoundingClientRect(), d = Math.abs(ev.clientX - (b.left + b.right) / 2);
+    if (d < bd) { bd = d; best = span; }
+  }
+  return best;
+}
+
+// The soft box behind the letter a click would pick (.pick): it fits the
+// word's ink, so --ink-up / --ink-down (em above / below the baseline) and
+// the font's em box (--em-up / --em-down, which a span's box is) are
+// measured once per word.
+export function fitPickBox(faEl) {
+  if (faEl.dataset.inked) return;
+  try {
+    const cs = getComputedStyle(faEl), g = document.createElement('canvas').getContext('2d');
+    g.font = cs.font;
+    const fs = parseFloat(cs.fontSize), m = g.measureText(faEl.textContent);
+    const set = (k, v) => faEl.style.setProperty(k, v.toFixed(3));
+    set('--ink-up', Math.max(0.45, m.actualBoundingBoxAscent / fs));
+    set('--ink-down', Math.max(0.2, m.actualBoundingBoxDescent / fs));
+    set('--em-up', m.fontBoundingBoxAscent / fs);
+    set('--em-down', m.fontBoundingBoxDescent / fs);
+    faEl.dataset.inked = '1';
+  } catch { /* the CSS defaults */ }
+}
+
+// Both, for one word: clicks go to the nearest `sel` letter (onPick), and
+// with a mouse the one a click would pick shows its box.  The word's
+// letters may be redrawn (Dots does).  Listens on `on` (the word's block,
+// so a click just beside the word counts too).
+export function pickLetters(faEl, sel, onPick, on = faEl) {
+  let hovered = null;
+  const hover = span => {
+    if (span === hovered && span?.isConnected) return;
+    hovered?.classList.remove('pick'); hovered = span; span?.classList.add('pick');
+  };
+  on.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse') { fitPickBox(faEl); hover(nearestLetter(ev, faEl, sel)); } });
+  on.addEventListener('pointerleave', () => hover(null));
+  on.addEventListener('click', ev => { const span = nearestLetter(ev, faEl, sel); if (span) { hover(null); onPick(span, ev); } });
+}
+
 // Write els in, one after another, from `start` ms; returns when (ms) the
 // last is done, so the next card can follow.
 export function writeIn(els, start = 300) {
@@ -832,29 +881,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     // ب), so a tap anywhere on the word picks the letter whose centre is
     // nearest, and with a mouse the one it would pick is tinted.
     const letters = $$('.l', stage), word = $('.big-word.find', stage);
-    const nearest = ev => {
-      const r = word.getBoundingClientRect(), t = $('.fa', word).getBoundingClientRect(), m = t.height * 0.15;
-      if (ev.clientY < r.top || ev.clientY > r.bottom || ev.clientX < t.left - m || ev.clientX > t.right + m) return null;
-      let best = null, bd = Infinity;
-      for (const span of letters) {
-        const b = span.getBoundingClientRect(), d = Math.abs(ev.clientX - (b.left + b.right) / 2);
-        if (d < bd) { bd = d; best = span; }
-      }
-      return best;
-    };
-    // The hover box fits this word's ink (as em above / below the baseline).
-    try {
-      const faEl = $('.fa', word), g = document.createElement('canvas').getContext('2d');
-      g.font = getComputedStyle(faEl).font;
-      const m = g.measureText(faEl.textContent), fs = parseFloat(getComputedStyle(faEl).fontSize);
-      faEl.style.setProperty('--ink-up', Math.max(0.45, m.actualBoundingBoxAscent / fs).toFixed(3));
-      faEl.style.setProperty('--ink-down', Math.max(0.2, m.actualBoundingBoxDescent / fs).toFixed(3));
-    } catch { /* the CSS defaults */ }
-    let hovered = null;
-    const hover = span => { if (span === hovered) return; hovered?.classList.remove('hover'); hovered = span; span?.classList.add('hover'); };
-    word.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse') hover(nearest(ev)); });
-    word.addEventListener('pointerleave', () => hover(null));
-    word.addEventListener('click', ev => { const span = nearest(ev); if (span) span._tap(); });
+    pickLetters($('.fa', word), '.l', span => span._tap(), word);
     letters.forEach(span => {
       const tap = () => {
         if (!fb.hidden) return;
