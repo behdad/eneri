@@ -346,7 +346,7 @@ has its own address, like `#/fun/cheer` or `#/fun/write/خ`.
 - **Home:** the daily-goal bar fills up the moment it's reached; a new
   lesson pops open on the path; new stars fly into their lesson's bubble;
   the streak count flips up on the first lesson of the day.
-- **Switching player:** your avatar spirals in big, flips into the next
+- **Switching player:** your avatar swoops in big (half a spiral), flips into the next
   player's, and lands in the top bar.
 - **Lesson done screen:** tap your avatar to spin, hop or wiggle it.
 - **Feedback bar:** the cat tilts its head ("hmm?") on a wrong answer.

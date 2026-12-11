@@ -819,7 +819,7 @@ function flyAvatar(from, { swapTo, then }) {
   // unwinding from it to (x, y).  Offsets are measured in screen-sized
   // units, so the circles are as wide as the screen allows and stay on it.
   const sx = innerWidth / 2, sy = yc, ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
-  const spiral = (x, y, k0, k1, inward, turns = 1) => {
+  const spiral = (x, y, k0, k1, inward, turns = 0.5) => { // half a turn: a swoop, not a whirl
     const vx = (x - xc) / sx, vy = (y - yc) / sy, frames = [];
     for (let i = 0; i <= 40; i++) {
       const e = ease(i / 40), a = 2 * Math.PI * turns * (inward ? e : -(1 - e)), r = inward ? 1 - e : e;
