@@ -2,7 +2,7 @@
 // sentence to reveal its picture and meaning; mark it as read.
 
 import { SENTENCE_LIST, STORY_LIST, WORD_BY_FA, vowelsOn, shownSentence } from './content.js?v=3687f04ea8';
-import { esc, $$ } from './util.js?v=b1ac47734a';
+import { esc, $$ } from './util.js?v=3db1fbeaec';
 import * as store from './store.js?v=54ce783302';
 import { tr } from './i18n.js?v=c2b8801cd1';
 

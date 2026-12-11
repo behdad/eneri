@@ -339,12 +339,13 @@ body.style-vazir .fa { line-height: 1.7; }
   text-decoration: none;
 }
 .game:hover { border-color: var(--accent); color: var(--ink); }
-.game-name { font-size: 1.3rem; display: flex; align-items: baseline; gap: .5rem; }
+.game { text-align: center; justify-items: center; } /* centred, like the Practice & explore tiles */
+.game-name { font-size: 1.3rem; display: flex; align-items: baseline; justify-content: center; gap: .5rem; }
 .game-name b { font-family: 'Anton', sans-serif; font-weight: 400; color: var(--accent); letter-spacing: .02em; }
 .game-name .fa { font-family: 'Lalezar', var(--vazir); color: var(--accent-dark); }
 .game-desc { color: var(--muted); font-size: 1rem; }
 .game-status {
-  justify-self: start;
+  justify-self: center;
   margin-top: .4rem;
   display: inline-flex;
   align-items: center;

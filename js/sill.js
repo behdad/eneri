@@ -3,7 +3,7 @@
 // and slid along the sill, its eye follows the pointer, and the window's
 // things (snowflakes, stars, the moon, the shutters, the basil) can be
 // tapped.  windowCat() wires all of it; the window itself is cat-svg.js.
-import { $ } from './util.js?v=b1ac47734a';
+import { $ } from './util.js?v=3db1fbeaec';
 import * as sound from './sound.js?v=1d0d7b2025';
 import { tr } from './i18n.js?v=c2b8801cd1';
 

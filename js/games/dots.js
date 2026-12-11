@@ -2,10 +2,10 @@
 
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=3687f04ea8';
 import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=fad546a6c9';
-import { pickLetters, promptHTML } from '../learn.js?v=3ea5ef3389';
-import { esc, rng, shuffle, $, $$, toast } from '../util.js?v=b1ac47734a';
+import { pickLetters, promptHTML } from '../learn.js?v=ab9e2f7f99';
+import { esc, rng, shuffle, $, $$, toast, howtoAttrs } from '../util.js?v=3db1fbeaec';
 import * as store from '../store.js?v=54ce783302';
-import { celebrate as flair } from '../flair.js?v=ecd33b37c2';
+import { celebrate as flair } from '../flair.js?v=bc403518f5';
 import { tr } from '../i18n.js?v=c2b8801cd1';
 
 // Show the how-to box until the player has finished this game once.
@@ -75,7 +75,7 @@ export function renderDots(root, p) {
     selected = slots.findIndex(Boolean);
     root.innerHTML = `
       <h1 class="title">${tr('Dots')} <span class="fa" lang="fa">نقطه</span></h1>
-      <details class="howto" ${firstTime(p, 'dots') ? 'open' : ''}>
+      <details class="howto" ${howtoAttrs(p, 'dots', firstTime(p, 'dots'))}>
         <summary>${tr('How to play')}</summary>
         <ol>
           <li>${tr('Each word has lost its dots. The picture tells you which word it is.')}</li>

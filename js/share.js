@@ -3,7 +3,7 @@
 // none, no share button: copying or saving the picture wasn't much use.
 // The picture is drawn here, on a canvas: nothing is uploaded anywhere.
 
-import { isPhoto } from './util.js?v=b1ac47734a';
+import { isPhoto } from './util.js?v=3db1fbeaec';
 import { tr } from './i18n.js?v=c2b8801cd1';
 
 const SITE = 'https://behdad.org/eneri/';

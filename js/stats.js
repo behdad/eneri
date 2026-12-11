@@ -3,11 +3,11 @@
 
 import { UNITS } from './data/letters.js?v=613c9cbfa4';
 import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=3687f04ea8';
-import { esc, toast } from './util.js?v=b1ac47734a';
+import { esc, toast } from './util.js?v=3db1fbeaec';
 import * as store from './store.js?v=54ce783302';
 import * as sound from './sound.js?v=1d0d7b2025';
-import { canShare, card, share, shareLabel } from './share.js?v=e9ad11aae1';
-import { renderWords } from './words.js?v=34eaaf1a2a';
+import { canShare, card, share, shareLabel } from './share.js?v=7351f24c26';
+import { renderWords } from './words.js?v=5b799f4946';
 import { BADGES } from './badges.js?v=afb7165032';
 import { tr, fmtDate } from './i18n.js?v=c2b8801cd1';
 

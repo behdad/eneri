@@ -2,7 +2,7 @@
 // after its stretch, it asks one.  Tap for the answer; "Another one!"
 // for the next.  They come round in a shuffled order that carries on
 // across visits (localStorage 'eneri-riddle'), so they don't repeat soon.
-import { esc } from './util.js?v=b1ac47734a';
+import { esc } from './util.js?v=3db1fbeaec';
 import * as sound from './sound.js?v=1d0d7b2025';
 import { CAT_SVG } from './cat-svg.js?v=2e8d8b7bd3';
 

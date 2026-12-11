@@ -5,7 +5,7 @@
 import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=613c9cbfa4';
 import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=3687f04ea8';
 import { forms, wordHTML, alone } from './persian.js?v=fad546a6c9';
-import { esc, shuffle, $, $$ } from './util.js?v=b1ac47734a';
+import { esc, shuffle, $, $$ } from './util.js?v=3db1fbeaec';
 import * as store from './store.js?v=54ce783302';
 import { tr } from './i18n.js?v=c2b8801cd1';
 

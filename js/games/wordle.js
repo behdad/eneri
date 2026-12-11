@@ -4,11 +4,11 @@
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=3687f04ea8';
 import { SOUND_GROUPS } from '../data/letters.js?v=613c9cbfa4';
 import { wordHTML, alone } from '../persian.js?v=fad546a6c9';
-import { promptHTML, letterTip } from '../learn.js?v=3ea5ef3389';
+import { promptHTML, letterTip } from '../learn.js?v=ab9e2f7f99';
 import { mountKeyboard } from '../keyboard.js?v=af447e3402';
-import { esc, rng, pick, $, toast } from '../util.js?v=b1ac47734a';
+import { esc, rng, pick, $, toast, howtoAttrs } from '../util.js?v=3db1fbeaec';
 import * as store from '../store.js?v=54ce783302';
-import { celebrate as flair } from '../flair.js?v=ecd33b37c2';
+import { celebrate as flair } from '../flair.js?v=bc403518f5';
 import * as sound from '../sound.js?v=1d0d7b2025';
 import { tr, trn } from '../i18n.js?v=c2b8801cd1';
 
@@ -83,7 +83,7 @@ export function renderWordle(root, p) {
 
   root.innerHTML = `
     <h1 class="title">${tr('Word')} <span class="fa" lang="fa">واژه</span></h1>
-    <details class="howto" ${firstTime(p, 'vazhe') ? 'open' : ''}>
+    <details class="howto" ${howtoAttrs(p, 'vazhe', firstTime(p, 'vazhe'))}>
       <summary>${tr('How to play')}</summary>
       <ol>
         <li>${tr('Guess today’s <b>{len}-letter</b> Persian word in {tries} tries.', { len, tries: TRIES })}</li>

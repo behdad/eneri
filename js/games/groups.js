@@ -4,9 +4,9 @@
 import { CATEGORIES } from '../data/categories.js?v=0a95b0f1d2';
 import { LETTERS } from '../data/letters.js?v=613c9cbfa4';
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=3687f04ea8';
-import { esc, rng, shuffle, $, $$, toast } from '../util.js?v=b1ac47734a';
+import { esc, rng, shuffle, $, $$, toast, howtoAttrs } from '../util.js?v=3db1fbeaec';
 import * as store from '../store.js?v=54ce783302';
-import { celebrate as flair } from '../flair.js?v=ecd33b37c2';
+import { celebrate as flair } from '../flair.js?v=bc403518f5';
 import { tr, trn } from '../i18n.js?v=c2b8801cd1';
 
 // Show the how-to box until the player has finished this game once.
@@ -116,7 +116,7 @@ export function renderGroups(root, p) {
     const remaining = order.filter(f => !state.solved.includes(groupOf(f)));
     root.innerHTML = `
       <h1 class="title">${tr('Groups')} <span class="fa" lang="fa">دسته</span></h1>
-      <details class="howto" ${firstTime(p, 'groups') ? 'open' : ''}>
+      <details class="howto" ${howtoAttrs(p, 'groups', firstTime(p, 'groups'))}>
         <summary>${tr('How to play')}</summary>
         <ol>
           <li>${tr('These 16 words make <b>4 secret groups</b> of 4.')}</li>
