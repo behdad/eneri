@@ -1636,7 +1636,7 @@ function renderSettings(p) {
     }
   };
   $('#delete', app).onclick = () => {
-    if (confirm(`Delete ${p.name} and all their progress?`)) {
+    if (confirm(`Delete ${p.name} and all their progress?\n\nThis can’t be undone.${drive.connected() ? ' It’s also removed from Google Drive and your other synced devices.' : ''}`)) {
       store.deleteProfile(p.id);
       go('#/profiles');
     }
