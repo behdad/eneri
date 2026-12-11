@@ -76,6 +76,7 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
     .mascot-svg.idle #mc-pupil, .mascot-svg.idle #mc-head { animation: none; }
     .mascot-svg.idle #mc-eye { animation: mc-blink 4.6s infinite; }
     .mascot-svg.swat #mc-paw { animation: mc-swat .9s ease-in-out; }
+    .mascot-svg.paw #mc-paw { animation: mc-swat .7s ease-in-out; }
     .mascot-svg.swat #mc-dot { animation: mc-fly .9s linear; }
     .mascot-svg.swat #mc-pupil { animation: mc-watch .9s ease-in-out; }
     .mascot-svg.swat #mc-head { animation: mc-nod .9s ease-in-out; }
@@ -176,13 +177,15 @@ export function skyNow(d = new Date()) {
 }
 
 const STARS = [[92, 30], [118, 52], [150, 26], [176, 44], [205, 22], [232, 40], [262, 28], [290, 50], [306, 30], [135, 70], [250, 64], [100, 76]];
+// Each star's note (a tap chimes it): left to right, up a pentatonic scale.
+const STAR_NOTE = STARS.map(([x]) => STARS.filter(([x2]) => x2 < x).length);
 const SKIES = {
   day: { top: '#cde5df', bottom: '#dcede6', mount: '#c1d7ca', cap: '#f5faf8', hill: '#adc9b8', extra: '' },
   dawn: { top: '#f1c7bb', bottom: '#f8e7d6', mount: '#c6c3bf', cap: '#fbefea', hill: '#b0b8a6', extra: '<circle cx="110" cy="106" r="12" fill="#fbe1a6"/>' },
   dusk: { top: '#e3958f', bottom: '#f5cd9b', mount: '#b199a2', cap: '#f6dcdc', hill: '#998a93', extra: '<circle cx="110" cy="108" r="13" fill="#fcc77e"/>' },
   night: { top: '#1b2744', bottom: '#33436a', mount: '#4a5c82', cap: '#d3ddef', hill: '#2c3b58',
-    extra: STARS.map(([x, y], i) => `<circle class="sill-star" cx="${x}" cy="${y}" r="${i % 3 ? 0.9 : 1.4}" fill="#fff" style="animation-delay:-${(i * 0.7).toFixed(1)}s"/>`).join('')
-      + '<path d="M290 30a12 12 0 1 0 9 19 10 10 0 1 1-9-19Z" fill="#f4ecd2"/>' },
+    extra: STARS.map(([x, y], i) => `<circle class="sill-star" data-n="${STAR_NOTE[i]}" cx="${x}" cy="${y}" r="${i % 3 ? 0.9 : 1.4}" fill="#fff" style="animation-delay:-${(i * 0.7).toFixed(1)}s"/>`).join('')
+      + '<path class="sill-moon" d="M290 30a12 12 0 1 0 9 19 10 10 0 1 1-9-19Z" fill="#f4ecd2"/>' },
 };
 // Snowflakes, falling past the window (clipped to the view).
 function flakes() {
@@ -206,6 +209,9 @@ export function windowSVG({ phase, snow } = skyNow()) {
     @keyframes sill-fall { from { transform: translate(0, 0); } to { transform: translate(var(--dx), 165px); } }
     .sill-star { animation: sill-twinkle 3.2s ease-in-out infinite; }
     @keyframes sill-twinkle { 50% { opacity: .35; } }
+    .sill-shutter, .sill-basil { cursor: pointer; }
+    .sill-leaves, .sill-star, .sill-moon { transform-box: fill-box; transform-origin: 50% 100%; }
+    .sill-star, .sill-moon { transform-origin: center; }
     @media (prefers-reduced-motion: reduce) { .sill-flake, .sill-star { animation: none; } }
   </style>
   <g transform="translate(68)">
@@ -223,17 +229,25 @@ export function windowSVG({ phase, snow } = skyNow()) {
     ${snow ? flakes() : ''}
     <rect x="60" y="169" width="279" height="8" rx="2" fill="#65958d"/>
     <path d="M66 177h267l-5 5H71Z" fill="#487571"/>
-    <g id="sill-shutter">
-    <path d="M34 6 L71 16 V168 L34 180 Z" fill="#75a19a" stroke="#52827e" stroke-width="3" stroke-linejoin="round"/>
+    <!-- The shutters swing on a hinge at x=71 (app.js sillToys) -->
+    <g class="sill-shutter" data-side="l">
+    <path d="M34 6 L71 16 V168 L34 180 Z" fill="#75a19a" stroke="#52827e" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
     <path d="M39 25 L66 31 M39 42 L66 46 M39 59 L66 62
     M39 76 L66 77 M39 93 L66 92 M39 110 L66 107
     M39 127 L66 123 M39 143 L66 138 M39 160 L66 153"
-    fill="none" stroke="#548580" stroke-width="3"/>
+    fill="none" stroke="#548580" stroke-width="3" vector-effect="non-scaling-stroke"/>
     </g>
-    <use href="#sill-shutter" transform="translate(398) scale(-1 1)"/>
+    <g transform="translate(398) scale(-1 1)"><g class="sill-shutter" data-side="r">
+    <path d="M34 6 L71 16 V168 L34 180 Z" fill="#75a19a" stroke="#52827e" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <path d="M39 25 L66 31 M39 42 L66 46 M39 59 L66 62
+    M39 76 L66 77 M39 93 L66 92 M39 110 L66 107
+    M39 127 L66 123 M39 143 L66 138 M39 160 L66 153"
+    fill="none" stroke="#548580" stroke-width="3" vector-effect="non-scaling-stroke"/>
+    </g></g>
     <!-- Basil pot -->
-    <g transform="translate(105 158) scale(.8)">
-    <g stroke="#57765c" stroke-width="2.2" fill="#7f9271" stroke-linecap="round">
+    <g class="sill-basil" transform="translate(105 158) scale(.8)">
+    <rect x="-24" y="-42" width="46" height="58" fill="transparent"/>
+    <g class="sill-leaves" stroke="#57765c" stroke-width="2.2" fill="#7f9271" stroke-linecap="round">
     <path d="M1-4Q-2-23 4-37M0-10Q-10-22-18-27M0-15Q9-23 15-26" fill="none"/>
     <ellipse cx="3" cy="-33" rx="3" ry="7" transform="rotate(19 3 -33)"/>
     <ellipse cx="-10" cy="-22" rx="6" ry="3" transform="rotate(25 -10 -22)"/>

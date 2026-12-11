@@ -4,12 +4,12 @@
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=f99233250d';
 import { SOUND_GROUPS } from '../data/letters.js?v=029b3437cf';
 import { wordHTML, alone } from '../persian.js?v=d25a07e14c';
-import { promptHTML } from '../learn.js?v=5dde21a54d';
+import { promptHTML, letterTip } from '../learn.js?v=f95ddfa2f6';
 import { mountKeyboard } from '../keyboard.js?v=5332e640f5';
 import { esc, rng, pick, $, toast } from '../util.js?v=629645faed';
 import * as store from '../store.js?v=54ce783302';
-import { celebrate as flair } from '../flair.js?v=4f7f8fb552';
-import * as sound from '../sound.js?v=d7d01099b3';
+import { celebrate as flair } from '../flair.js?v=6e184b3960';
+import * as sound from '../sound.js?v=3dbbd3435c';
 
 // Show the how-to box until the player has finished this game once.
 function firstTime(p, key) {
@@ -102,6 +102,8 @@ export function renderWordle(root, p) {
     <div class="kb"></div>`;
 
   const board = $('.board', root);
+  // A tap on a checked letter: which letter it is (its name and sound).
+  board.addEventListener('click', e => { const c = e.target.closest('.brow.scored .cell[data-l]'); if (c) letterTip(c); });
 
   // Every key re-renders the board: only the row just checked flips, and
   // only the letter just typed pops.
@@ -115,7 +117,7 @@ export function renderWordle(root, p) {
       html += `<div class="brow ${g ? 'scored' : ''}${r === flipRow ? ' flip' : ''}" dir="rtl">`;
       for (let i = 0; i < len; i++) {
         const isNew = !g && r === state.guesses.length && i === popAt;
-        html += `<span class="cell ${sc ? sc[i] : letters[i] ? 'filled' : ''}${isNew ? ' new' : ''}" style="--d:${i}">${letters[i] ? `<span class="fa" lang="fa">${esc(alone(letters[i]))}</span>` : ''}</span>`;
+        html += `<span class="cell ${sc ? sc[i] : letters[i] ? 'filled' : ''}${isNew ? ' new' : ''}"${sc ? ` data-l="${esc(letters[i])}"` : ''} style="--d:${i}">${letters[i] ? `<span class="fa" lang="fa">${esc(alone(letters[i]))}</span>` : ''}</span>`;
       }
       html += `<span class="joined fa" lang="fa">${letters.length ? wordHTML(letters) : ''}</span></div>`;
     }

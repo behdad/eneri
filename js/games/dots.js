@@ -2,10 +2,10 @@
 
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=f99233250d';
 import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=d25a07e14c';
-import { promptHTML } from '../learn.js?v=5dde21a54d';
+import { promptHTML } from '../learn.js?v=f95ddfa2f6';
 import { esc, rng, shuffle, $, $$, toast } from '../util.js?v=629645faed';
 import * as store from '../store.js?v=54ce783302';
-import { celebrate as flair } from '../flair.js?v=4f7f8fb552';
+import { celebrate as flair } from '../flair.js?v=6e184b3960';
 
 // Show the how-to box until the player has finished this game once.
 function firstTime(p, key) {

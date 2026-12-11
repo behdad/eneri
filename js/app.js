@@ -5,23 +5,23 @@ import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=f99233250d';
 import { wordHTML, forms, alone } from './persian.js?v=d25a07e14c';
 import { mountTrace } from './trace.js?v=bacae8ac97';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=5dde21a54d';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=f95ddfa2f6';
 import { card as shareCard, share, shareLabel } from './share.js?v=efc00c7496';
-import { photobooth } from './photobooth.js?v=1167c0cb57';
+import { photobooth } from './photobooth.js?v=f7c74e0497';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=629645faed';
-import { renderDots, dotsStatus } from './games/dots.js?v=b08476a04c';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=1ebead7e4a';
-import { renderGroups, groupsStatus } from './games/groups.js?v=d1d1d7009e';
+import { renderDots, dotsStatus } from './games/dots.js?v=e42f8f56cb';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=8d357e822a';
+import { renderGroups, groupsStatus } from './games/groups.js?v=de2db85456';
 import { renderCards } from './cards.js?v=6e650ef58c';
 import { renderRead } from './read.js?v=4f281777c2';
-import { renderStats } from './stats.js?v=6728fba979';
+import { renderStats } from './stats.js?v=97bc427c48';
 import { renderWords } from './words.js?v=2668bb15a9';
 import { digitsExercises } from './digits.js?v=a1dd6ba45a';
 import * as drive from './drive.js?v=5076354cab';
 import { award, BADGES } from './badges.js?v=4b765af291';
-import { celebrate as flair, cheer, finale } from './flair.js?v=4f7f8fb552';
-import * as sound from './sound.js?v=d7d01099b3';
-import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=f8c56b64e1';
+import { celebrate as flair, cheer, finale } from './flair.js?v=6e184b3960';
+import * as sound from './sound.js?v=3dbbd3435c';
+import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=1de2507b68';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -97,6 +97,9 @@ const FUN = [
   ['window', '🌙', 'The window', 'The view behind the cat follows the clock and the season: day, dusk, night (the cat’s eyes glow, and it dozes sooner), dawn; snow from November to April. Tap to step through them.'],
   ['word-win', '🟩', 'Word: a win', 'The winning row hops, right to left, with a ding.'],
   ['walk', '🐾', 'The cat walks the path', 'Home, after a lesson: the little cat trots from it to the next one, and sits there.'],
+  ['sill-toys', '❄️', 'Windowsill toys', 'At night, with snow: tap a snowflake (the cat swats at it), the stars (each its own note), the moon, a shutter (close both!), the basil.'],
+  ['path-cat', '🐈‍⬛', 'Tap the path cat', 'Home: the little cat by the next lesson stretches, yawns and points at it.'],
+  ['word-tile', '🔤', 'Word: tap a tile', 'In the Word game, tap a checked letter to see which letter it is.'],
 ];
 
 function renderFun(p, what, extra) {
@@ -138,6 +141,36 @@ function renderFun(p, what, extra) {
       requestAnimationFrame(find);
       return;
     }
+    if (name === 'sill-toys') {
+      const box = $('.fun-write', app);
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase: 'night', snow: true })}<button class="mascot-btn" aria-label="The cat">${CAT_SVG}</button></div><p class="hint">Tap a snowflake, a star, the moon, a shutter or the basil.</p></div>`;
+      const cat = $('.mascot-btn', box);
+      $('svg', cat).classList.add('idle', 'glow');
+      sillToys($('.sill', box));
+      box.scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (name === 'path-cat') {
+      if (!p || p.unitsDone >= UNITS.length) return toast('Needs a player with lessons left');
+      go('#/');
+      let tries = 0;
+      const find = () => {
+        const c = $('.path .path-cat', app);
+        if (!c && ++tries < 40) return requestAnimationFrame(find);
+        c?.scrollIntoView({ block: 'center' });
+        setTimeout(() => c?.click(), 700);
+      };
+      requestAnimationFrame(find);
+      return;
+    }
+    if (name === 'word-tile') {
+      const box = $('.fun-write', app);
+      const word = ['ب', 'ا', 'ر', 'ا', 'ن'], sc = ['correct', 'absent', 'present', 'correct', 'absent'];
+      box.innerHTML = `<div class="fun-demo"><div class="game"><div class="board" style="--len:5"><div class="brow scored" dir="rtl">${word.map((l, i) => `<span class="cell ${sc[i]}" data-l="${esc(l)}" style="--d:${i}"><span class="fa" lang="fa">${esc(alone(l))}</span></span>`).join('')}<span class="joined fa" lang="fa">${wordHTML(word)}</span></div></div></div><p class="hint">Tap a letter.</p></div>`;
+      box.onclick = e => { const c = e.target.closest('.cell[data-l]'); if (c) letterTip(c); };
+      box.scrollIntoView({ block: 'center' });
+      return;
+    }
     if (name === 'window') {
       const box = $('.fun-write', app);
       const all = ['day', 'dusk', 'night', 'dawn'];
@@ -151,6 +184,7 @@ function renderFun(p, what, extra) {
         svg.classList.toggle('glow', phase === 'night');
         $('.sky-next', box).onclick = $('.mascot-btn', box).onclick = () => { k = (k + 1) % all.length; show(); };
         $('.sky-snow', box).onclick = () => { snow = !snow; show(); };
+        sillToys($('.sill', box));
       };
       show();
       box.scrollIntoView({ block: 'center' });
@@ -189,6 +223,7 @@ function renderFun(p, what, extra) {
       $('svg', cat).classList.add('idle');
       box.scrollIntoView({ block: 'center' });
       sleepyCat(cat, 1500);
+      sillToys($('.sill', box));
       dotToy(cat);
       strokeable(cat);
       carryable(cat);
@@ -1021,6 +1056,7 @@ function renderProfiles() {
   const night = skyNow().phase === 'night';
   $('svg', cat).classList.toggle('glow', night);
   sleepyCat(cat, night ? 12000 : 30000);
+  sillToys($('.sill', app));
   dotToy(cat);
   strokeable(cat);
   carryable(cat);
@@ -1211,6 +1247,158 @@ function walkCat() {
   });
 }
 
+// Tap the little cat on the path: it stretches, yawns, and points its paw
+// at the next lesson, which pulses.
+function nudgeCat(c) {
+  if (!c.animate || c._busy) return;
+  c._busy = true;
+  const bubble = c.closest('.node')?.querySelector('.bubble');
+  c.animate([
+    { transform: 'none' },
+    { transform: 'translateY(4px) scale(1.3, .72)', offset: .22 },
+    { transform: 'translateY(-3px) scale(.92, 1.15)', offset: .42 },
+    { transform: 'none', offset: .52 },
+    { transform: 'translate(-6px, 6px) rotate(-28deg)', offset: .64 },
+    { transform: 'translate(-6px, 6px) rotate(-28deg)', offset: .9 },
+    { transform: 'none' },
+  ], { duration: 1800, easing: 'ease-in-out' }).finished.then(() => { c._busy = false; });
+  sound.meow({ pitch: 0.7 });
+  setTimeout(() => bubble?.animate([{ transform: 'none' }, { transform: 'scale(1.14)' }, { transform: 'none' }, { transform: 'scale(1.1)' }, { transform: 'none' }], { duration: 800, easing: 'ease-in-out' }), 1150);
+}
+
+// The window's toys (on "Who's playing?" and #/fun): tap a snowflake and the
+// cat swats at it (sometimes it catches one, which melts); a star chimes
+// its note; the moon: the cat looks up at it; a shutter swings shut (both
+// shut, the cat pushes them open again); the basil sways, sometimes drops a
+// leaf, and the cat leans over to sniff it.  A tap on the cat itself, or
+// near its dot, is still the cat's.
+function sillToys(sill) {
+  if (!sill || sill._toys || !sill.animate) return;
+  sill._toys = true;
+  const win = $('.sill-window', sill), cat = $('.mascot-btn', sill), csvg = $('svg', cat);
+  const head = $('#mc-head', csvg), pupil = $('#mc-pupil', csvg);
+  const toCat = (x, y) => { const r = csvg.getBoundingClientRect(), k = 200 / r.width; return [(x - r.left) * k, (y - r.top) * k]; };
+  const center = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const wake = () => { cat._wake?.(); csvg.classList.add('idle'); csvg.classList.remove('sleep'); $('.zzz', cat)?.remove(); };
+  const look = ([x, y], ms = 1200) => {
+    const [cx, cy] = toCat(x, y), v = [cx - 118, cy - 69.5], n = Math.hypot(...v) || 1;
+    const t = `translate(${(v[0] / n * 3).toFixed(2)}px, ${(v[1] / n * 3).toFixed(2)}px)`;
+    pupil?.animate([{ transform: 'none' }, { transform: t, offset: .15 }, { transform: t, offset: .85 }, { transform: 'none' }], { duration: ms });
+  };
+  const paw = () => { csvg.classList.remove('paw'); void csvg.getBBox?.(); csvg.classList.add('paw'); setTimeout(() => csvg.classList.remove('paw'), 700); };
+
+  // The shutters: their scale about the hinge, 1 open, -3.46 shut.
+  const SHUT = -3.46, shutters = [...sill.querySelectorAll('.sill-shutter')];
+  shutters.forEach(g => { g._s = 1; });
+  let pushTimer;
+  const swing = (g, to) => {
+    const from = g._s, t0 = performance.now(), dur = 650;
+    g._s = to;
+    const step = now => {
+      const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+      g.setAttribute('transform', `translate(71 0) scale(${(from + (to - from) * e).toFixed(3)} 1) translate(-71 0)`);
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    sound.creak();
+  };
+  const toggleShutter = g => {
+    clearTimeout(pushTimer);
+    swing(g, g._s === 1 ? SHUT : 1);
+    if (shutters.every(s => s._s === SHUT)) pushTimer = setTimeout(() => {
+      wake(); paw();
+      setTimeout(() => { shutters.forEach(s => swing(s, 1)); sound.meow({ pitch: 1.1, delay: 0.2 }); }, 250);
+    }, 1100);
+  };
+
+  const flake = (f, at) => {
+    wake(); look(at, 900); paw();
+    if (Math.random() < 0.4 || f._gone) return; // missed
+    f._gone = true;
+    setTimeout(() => {
+      const r = sill.getBoundingClientRect(), [x, y] = center(f);
+      f.style.visibility = 'hidden';
+      f.addEventListener('animationiteration', () => { f.style.visibility = ''; f._gone = false; }, { once: true });
+      const m = document.createElement('span');
+      m.className = 'sill-melt';
+      m.style.left = `${x - r.left}px`; m.style.top = `${y - r.top}px`;
+      sill.append(m);
+      m.animate([{ transform: 'translate(-50%, -50%) scale(1)', opacity: 1 }, { transform: 'translate(-50%, -50%) scale(2.6)', opacity: 0 }], { duration: 700, easing: 'ease-out' }).finished.then(() => m.remove());
+      sound.meow({ pitch: 1.7 });
+    }, 260);
+  };
+  const star = s => {
+    s.animate([{ transform: 'scale(1)' }, { transform: 'scale(3.4)', offset: .25 }, { transform: 'scale(1)' }], { duration: 900, easing: 'ease-out' });
+    sound.chime(+s.dataset.n || 0);
+  };
+  const moon = m => {
+    wake(); look(center(m), 1900);
+    head?.animate([{ transform: 'none' }, { transform: 'rotate(-7deg)', offset: .2 }, { transform: 'rotate(-7deg)', offset: .8 }, { transform: 'none' }], { duration: 1900, easing: 'ease-in-out' });
+    m.animate([{ transform: 'scale(1)', filter: 'none' }, { transform: 'scale(1.15)', filter: 'drop-shadow(0 0 4px #fff6c8)', offset: .3 }, { transform: 'scale(1)', filter: 'none' }], { duration: 1400 });
+    sound.chime(0); sound.chime(4);
+  };
+  const basil = b => {
+    const leaves = $('.sill-leaves', b);
+    leaves?.animate([{ transform: 'none' }, { transform: 'rotate(-12deg)' }, { transform: 'rotate(9deg)' }, { transform: 'rotate(-5deg)' }, { transform: 'none' }], { duration: 900, easing: 'ease-in-out' });
+    if (Math.random() < 0.4) return;
+    const src = [...leaves.querySelectorAll('ellipse')][Math.floor(Math.random() * 4)];
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('stroke', '#57765c'); g.setAttribute('stroke-width', '2.2'); g.setAttribute('fill', '#7f9271');
+    g.append(src.cloneNode());
+    b.append(g);
+    const dx = -8 - Math.random() * 10;
+    g.animate([
+      { transform: 'translate(0, 0) rotate(0)' },
+      { transform: `translate(${dx * .5}px, 18px) rotate(40deg)`, offset: .45 },
+      { transform: `translate(${dx}px, 40px) rotate(-10deg)`, offset: .75 },
+      { transform: `translate(${dx}px, 40px) rotate(-10deg)`, opacity: 1, offset: .9 },
+      { transform: `translate(${dx}px, 40px) rotate(-10deg)`, opacity: 0 },
+    ], { duration: 2600, easing: 'ease-in-out' }).finished.then(() => g.remove());
+    setTimeout(() => {
+      wake(); look(center(b), 1300);
+      head?.animate([{ transform: 'none' }, { transform: 'translate(-4px, 4px) rotate(-10deg)', offset: .25 }, { transform: 'translate(-4px, 4px) rotate(-10deg)', offset: .8 }, { transform: 'none' }], { duration: 1400, easing: 'ease-in-out' });
+      setTimeout(() => sound.sniff(), 350);
+    }, 900);
+  };
+
+  let ate = false;
+  sill.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    const pts = document.elementsFromPoint(e.clientX, e.clientY);
+    const top = pts[0];
+    // The cat's own: its ink, its "z z z", and around its dot.
+    if (top && cat.contains(top) && top !== cat && top !== csvg) return;
+    const [cx, cy] = toCat(e.clientX, e.clientY);
+    if (Math.hypot(cx - 170, cy - 70) < 30 && cat.contains(top)) return;
+    const hit = sel => pts.find(el => el.closest?.(sel))?.closest(sel);
+    let done = false;
+    const b = hit('.sill-basil'), sh = hit('.sill-shutter');
+    if (b) { basil(b); done = true; }
+    else if (sh && !(sh._s === 1 && cat.contains(top))) { toggleShutter(sh); done = true; }
+    else {
+      // Small things: the nearest within reach of the finger.
+      let best = null, bd = Infinity;
+      for (const el of win.querySelectorAll('.sill-flake, .sill-star, .sill-moon')) {
+        const [x, y] = center(el), d = Math.hypot(x - e.clientX, y - e.clientY) - (el.classList.contains('sill-moon') ? 10 : 0);
+        if (d < bd) { bd = d; best = el; }
+      }
+      if (best && bd < 20) {
+        if (best.classList.contains('sill-flake')) flake(best, [e.clientX, e.clientY]);
+        else if (best.classList.contains('sill-star')) star(best);
+        else moon(best);
+        done = true;
+      }
+    }
+    if (!done) return;
+    ate = true;
+    setTimeout(() => { ate = false; }, 700);
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
+  // The click that follows a toy's tap isn't the cat's.
+  sill.addEventListener('click', e => { if (ate) { ate = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+}
+
 // The Word game's winning row hops, right to left, then dings.
 export function winWave(row, len) {
   if (!row || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1314,6 +1502,8 @@ function renderHome(p) {
     </main>`;
   wireJumps(p);
   animateUnlock();
+  const pc = $('.path .path-cat', app);
+  if (pc) pc.onclick = () => nudgeCat(pc);
   animateStars();
   animateGoal(p);
   wireInstall();

@@ -1474,9 +1474,14 @@ html.dark .sill-window { filter: brightness(.72) saturate(.85); }
 @keyframes word-hop { 0%, 100% { transform: none; } 40% { transform: translateY(-16px) scale(1.06); } 70% { transform: translateY(2px) scale(1.04, .94); } }
 /* The little cat on the lesson path (app.js walkCat). */
 .node { position: relative; }
-.path-cat { position: absolute; top: -30px; right: -14px; width: 40px; height: 40px; pointer-events: none; z-index: 2; }
+.path-cat { position: absolute; top: -30px; right: -14px; width: 40px; height: 40px; z-index: 2; cursor: pointer; transform-origin: 50% 90%; }
 .path-cat.away { visibility: hidden; }
-.path-cat.walking { position: absolute; top: 0; right: auto; z-index: 30; transform-origin: 50% 90%; }
+.path-cat.walking { position: absolute; top: 0; right: auto; z-index: 30; pointer-events: none; }
 html.dark .path-cat { filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 70%)); }
 .fun-demo { width: 100%; }
 .fun-demo .board { margin: 0 auto; }
+/* The window's toys (app.js sillToys): a caught snowflake melting. */
+.sill-melt { position: absolute; width: 7px; height: 7px; border-radius: 50%; pointer-events: none; z-index: 3;
+  background: radial-gradient(#fff, rgb(190 225 255 / 60%)); box-shadow: 0 0 6px #fff; }
+/* Word: the checked letters can be tapped (which letter is it?). */
+.brow.scored .cell[data-l] { cursor: pointer; }

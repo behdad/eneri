@@ -119,3 +119,41 @@ export function shutter() {
   src.start();
   tone(a, { freq: 1600, to: 900, start: 0.05, dur: 0.05, vol: 0.05, type: 'square' });
 }
+
+// The window: a star's chime (n: its step up a pentatonic scale), a
+// shutter's creak, the cat sniffing the basil.
+const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093, 2349.32];
+export function chime(n = 0) {
+  const a = audio(); if (!a) return;
+  const f = PENTA[Math.max(0, Math.min(PENTA.length - 1, n))];
+  tone(a, { freq: f, dur: 0.9, vol: 0.09 });
+  tone(a, { freq: f * 2, dur: 0.4, vol: 0.025 });
+}
+export function creak() {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime, d = 0.45;
+  const o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(95, t);
+  o.frequency.linearRampToValueAtTime(150, t + d * 0.6);
+  o.frequency.linearRampToValueAtTime(120, t + d);
+  lfo.frequency.value = 23; lg.gain.value = 0.03;
+  f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 6;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.05, t + 0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  lfo.connect(lg).connect(g.gain);
+  o.connect(f).connect(g).connect(a.destination);
+  o.start(t); lfo.start(t); o.stop(t + d + 0.02); lfo.stop(t + d + 0.02);
+}
+export function sniff() {
+  const a = audio(); if (!a) return;
+  for (const start of [0, 0.16]) {
+    const n = Math.floor(a.sampleRate * 0.08), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
+    const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    src.buffer = buf; f.type = 'bandpass'; f.frequency.value = 2600; f.Q.value = 1.2; g.gain.value = 0.18;
+    src.connect(f).connect(g).connect(a.destination);
+    src.start(a.currentTime + start);
+  }
+}
