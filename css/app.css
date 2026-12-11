@@ -1450,3 +1450,7 @@ html { touch-action: manipulation; }
 .booth.has-shot .booth-paste { display: none; }
 .letter-detail .trace-host { flex-direction: column; align-items: center; }
 .trace-mount { display: flex; justify-content: center; width: 100%; }
+
+/* Share a picture (share.js). */
+.done-screen .share-btn { margin-top: .2rem; }
+.badge-share { position: absolute; inset: auto .4rem .4rem; padding: .25rem .4rem; border-radius: 99px; border: 0; background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; animation: pop .2s; }

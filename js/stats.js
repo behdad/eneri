@@ -2,9 +2,10 @@
 
 import { UNITS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=f99233250d';
-import { esc } from './util.js?v=629645faed';
+import { esc, toast } from './util.js?v=629645faed';
 import * as store from './store.js?v=54ce783302';
 import * as sound from './sound.js?v=d7d01099b3';
+import { card, share, shareLabel } from './share.js?v=efc00c7496';
 import { BADGES } from './badges.js?v=4b765af291';
 
 export function renderStats(root, p) {
@@ -73,6 +74,17 @@ export function renderStats(root, p) {
         el.animate([{ transform: 'perspective(500px) rotateY(0)' }, { transform: 'perspective(500px) rotateY(360deg) scale(1.08)', offset: .8 }, { transform: 'none' }], { duration: 750, easing: 'cubic-bezier(.3, .8, .4, 1)' });
         el.classList.remove('shine'); void el.offsetWidth; el.classList.add('shine');
         sound.ding();
+        // And a button to share it, for a few seconds.
+        if (b && !el.querySelector('.badge-share')) {
+          const pic = card({ title: b.name, big: b.icon, line: `${p.name} earned a new badge!`, sub: b.desc, avatar: p.avatar });
+          pic.catch(() => {});
+          const btn = document.createElement('button');
+          btn.className = 'badge-share';
+          btn.textContent = shareLabel();
+          btn.onclick = e => { e.stopPropagation(); share(pic, `${p.name} earned the “${b.name}” badge in Eneri!`, toast); };
+          el.append(btn);
+          setTimeout(() => btn.remove(), 5000);
+        }
       } else {
         el.animate([{ transform: 'none' }, { transform: 'translateX(-6px) rotate(-3deg)' }, { transform: 'translateX(5px) rotate(2deg)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 400 });
         const t = document.createElement('span');

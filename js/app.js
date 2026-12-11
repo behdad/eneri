@@ -6,6 +6,7 @@ import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } fro
 import { wordHTML, forms, alone } from './persian.js?v=d25a07e14c';
 import { mountTrace } from './trace.js?v=bacae8ac97';
 import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=5dde21a54d';
+import { card as shareCard, share, shareLabel } from './share.js?v=efc00c7496';
 import { photobooth } from './photobooth.js?v=ae8f29fef5';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=629645faed';
 import { renderDots, dotsStatus } from './games/dots.js?v=b08476a04c';
@@ -13,7 +14,7 @@ import { renderWordle, wordleStatus } from './games/wordle.js?v=2c1e4e3e9e';
 import { renderGroups, groupsStatus } from './games/groups.js?v=d1d1d7009e';
 import { renderCards } from './cards.js?v=6e650ef58c';
 import { renderRead } from './read.js?v=4f281777c2';
-import { renderStats } from './stats.js?v=b49885621b';
+import { renderStats } from './stats.js?v=6728fba979';
 import { renderWords } from './words.js?v=2668bb15a9';
 import { digitsExercises } from './digits.js?v=a1dd6ba45a';
 import * as drive from './drive.js?v=5076354cab';
@@ -1353,6 +1354,7 @@ function renderLesson(p, unit) {
             <a class="btn" href="#/">Home</a>
             ${typeof unit === 'number' && unit + 1 < UNITS.length ? `<a class="btn primary" href="#/lesson/${unit + 1}">Next lesson</a>` : ''}
           </div>
+          ${typeof unit === 'number' ? `<div class="row center"><button class="btn share-btn">${shareLabel()}</button></div>` : ''}
           ${words.length ? `<h2>Words in this lesson</h2>
           ${missed.length && buildFocused(p, missed).length ? `<p class="hint">Words you missed are marked in red.</p>
           <div class="row center"><button class="btn primary practice-missed">🔁 Practice these ${missed.length}</button></div>` : ''}
@@ -1371,6 +1373,20 @@ function renderLesson(p, unit) {
         setTimeout(() => finale(p.avatar, last(unlocked) ? ALPHABET : known, { fresh: UNITS[unit].letters, long: last(unlocked) }), 300);
       } else flair({ text: 'آفرین!', sub: typeof unit === 'number' ? 'Meow! Lesson done!' : 'Meow! Well practiced!', anchor: $('.done-screen .mascot', root) });
       // The first lesson of the day: the streak flips up.
+      // Share a picture of it, to send to family (drawn now, so it's ready
+      // when the button is tapped: the share sheet wants it right away).
+      const sb = $('.share-btn', root);
+      if (sb) {
+        const q = store.current(), lastOne = unit === UNITS.length - 1;
+        const ls = UNITS[unit].letters.map(alone).join('  ');
+        const pic = shareCard(lastOne
+          ? { title: 'Every letter learned!', big: '🏆', line: `${q.name} learned the whole Persian alphabet!`, sub: `${'⭐'.repeat(stars)}`, avatar: q.avatar }
+          : { title: `Lesson ${unit + 1} complete!`, big: ls, bigFa: true, line: `${q.name} can now read ${wordsUpTo(q.unitsDone - 1).length} Persian words`, sub: `${'⭐'.repeat(stars)}   🔥 ${streakNow} day streak`, avatar: q.avatar });
+        pic.catch(() => {});
+        sb.onclick = () => share(pic, lastOne
+          ? `${q.name} learned the whole Persian alphabet with Eneri! 🏆`
+          : `${q.name} finished lesson ${unit + 1} of Eneri and learned \u2067${UNITS[unit].letters.join(' ')}\u2069!`, toast);
+      }
       // Tap your emoji: it spins, hops or wiggles (a different one each tap).
       const me = $('.done-avatar', root);
       if (me) {
