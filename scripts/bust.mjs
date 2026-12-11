@@ -45,6 +45,15 @@ const app2 = app.replace(/register\('sw\.js(?:\?v=[0-9a-f]+)?'\)/, `register('sw
 if (app2 !== app) writeFileSync(appJs, app2);
 memo.delete(appJs);
 
+// The manifest's icons: versioned too, so an installed app (and the HTTP
+// caches in between, which keep icons for 30 days) picks up a new icon.
+// Before index.html, whose manifest link hashes the result.
+const manFile = join(ROOT, 'manifest.webmanifest');
+const man = readFileSync(manFile, 'utf8');
+const man2 = man.replace(/("src":\s*")(icons\/[^"?]+\.(?:svg|png))(?:\?v=[0-9a-f]+)?(")/g,
+  (m, pre, path, post) => `${pre}${path}?v=${hash(readFileSync(join(ROOT, path)))}${post}`);
+if (man2 !== man) writeFileSync(manFile, man2);
+
 // index.html: src= and href= for local files.
 const indexFile = join(ROOT, 'index.html');
 const html = readFileSync(indexFile, 'utf8');
