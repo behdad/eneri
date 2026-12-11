@@ -753,6 +753,8 @@ body.style-vazir .fa { line-height: 1.7; }
   padding: 0;
 }
 .k.wide { flex: 0 1 4.6rem; font-family: 'PT Sans', sans-serif; font-size: 1.4rem; font-weight: 700; }
+.k.enter { flex-basis: 5.4rem; font-size: 1rem; }
+.k.enter.ready { background: var(--accent-fill); border-color: var(--accent-dark); color: var(--on-accent); }
 .k.locked { opacity: .25; cursor: default; }
 .k.pressed { background: var(--accent-surface); transform: translateY(2px); }
 .k.correct { background: var(--good-fill); border-color: var(--good-fill); color: #fff; }

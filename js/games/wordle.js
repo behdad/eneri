@@ -4,8 +4,8 @@
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=f99233250d';
 import { SOUND_GROUPS } from '../data/letters.js?v=029b3437cf';
 import { wordHTML, alone } from '../persian.js?v=d25a07e14c';
-import { promptHTML } from '../learn.js?v=5cbccbc145';
-import { mountKeyboard } from '../keyboard.js?v=62ded9afe8';
+import { promptHTML } from '../learn.js?v=7699aa25b0';
+import { mountKeyboard } from '../keyboard.js?v=7a1e6c1ced';
 import { esc, rng, pick, $, toast } from '../util.js?v=e7fc70cffc';
 import * as store from '../store.js?v=54ce783302';
 import { celebrate as flair } from '../flair.js?v=b93e17cbe1';
@@ -115,6 +115,8 @@ export function renderWordle(root, p) {
       html += `<span class="joined fa" lang="fa">${letters.length ? wordHTML(letters) : ''}</span></div>`;
     }
     board.innerHTML = html;
+    // The Check key lights up once the row is full.
+    $('.k.enter', root)?.classList.toggle('ready', typed.length === len && !state.done);
   }
 
   function keyStates() {
@@ -183,8 +185,9 @@ export function renderWordle(root, p) {
     onKey: l => { if (!state.done && typed.length < len) { typed.push(l); paintBoard(); } },
     onBackspace: () => { typed.pop(); paintBoard(); },
     onEnter: submit,
-    enterLabel: '↵',
+    enterLabel: 'Check',
   });
   kb.setState(keyStates());
+  paintBoard();
   return () => kb.destroy();
 }
