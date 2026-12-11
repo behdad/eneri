@@ -310,8 +310,9 @@ document.addEventListener('keydown', e => {
 
 // Theme: Light (the default: white, like paper), Dark, or Automatic (follows
 // the device).  It belongs to the device, not the player, so it can be set
-// before there is a player: the sun/moon button in the top row flips it,
-// Settings can also set Automatic.
+// before there is a player: the sun/moon button in the top row of the
+// player-less pages ("Who's playing?", a new player) flips it; with a
+// player, it's in Settings (with Automatic too).
 // Players saved before this kept the theme in their settings; that is
 // still honoured until the device has a choice of its own.
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
@@ -562,7 +563,6 @@ function header(p, { back } = {}) {
         <a class="stat" href="#/progress" title="${freezeTitle(p, streak)}">🔥 ${streak}${p.streak.freezes ? `<span class="freezes" aria-hidden="true">${'🧊'.repeat(p.streak.freezes)}</span>` : ''}</a>
         <a class="stat" href="#/progress" title="Experience">✨ ${p.xp}</a>
         ${drive.connected() ? `<a class="cloud ${cloudClass()}" href="#/settings" title="${esc(driveStatusText(drive.getStatus()))}" aria-label="${esc(driveStatusText(drive.getStatus()))}">☁️</a>` : ''}
-        ${themeButtonHTML()}
         <button class="avatar player-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(p.name)}: switch player or settings">${esc(p.avatar)}</button>
       </div>` : `<div class="stats">${themeButtonHTML()}</div>`}
       <a class="brand-fa home-link" href="./" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg?v=0cbecd7a20" alt=""><span class="fa-word">اِنِری</span></a>
