@@ -21,7 +21,7 @@ import * as drive from './drive.js?v=5076354cab';
 import { award, BADGES } from './badges.js?v=4b765af291';
 import { celebrate as flair, cheer, finale } from './flair.js?v=4f7f8fb552';
 import * as sound from './sound.js?v=d7d01099b3';
-import { CAT_SVG, WINDOW_SVG } from './cat-svg.js?v=d77384c3bd';
+import { CAT_SVG, WINDOW_SVG } from './cat-svg.js?v=a954824acc';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];

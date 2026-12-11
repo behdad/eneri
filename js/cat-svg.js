@@ -161,6 +161,11 @@ export const WINDOW_SVG = `<svg class="sill-window" xmlns="http://www.w3.org/200
     <rect x="71" y="12" width="256" height="161" rx="3" fill="#50817d"/>
     <rect x="77" y="18" width="244" height="149" fill="#d4e8df"/>
     <path d="M77 135 142 81l37 33 43-28 64 38 35-22v65H77Z" fill="#c1d7ca"/>
+    <g fill="#f5faf8"><!-- snow on the peaks: Edmonton, after all -->
+      <path d="M142 81 125.8 94.5 131 92l4 4 5-4 5 3.5 5-3.5 7.7 3Z"/>
+      <path d="M222 86 203.6 98l5.4-3 5 4 6-4 6 3.5 6-3.5 10.2 3Z"/>
+      <path d="M321 102 306.7 111l5.3-1.5 4 2.5 5-2Z"/>
+    </g>
     <path d="M77 145q65-26 106-10t138-3v35H77Z" fill="#adc9b8"/>
     <rect x="60" y="169" width="279" height="8" rx="2" fill="#65958d"/>
     <path d="M66 177h267l-5 5H71Z" fill="#487571"/>
