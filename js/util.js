@@ -2,6 +2,13 @@ export function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+// A player's avatar is an emoji, or a photo kept as a small data: URL.
+// avatarHTML draws either; a photo is an <img> sized in em, so it scales
+// with the font size like the emoji does.
+export const isPhoto = a => typeof a === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(a);
+export const avatarHTML = (a, fallback = '') => isPhoto(a) ? `<img class="avatar-img" src="${a}" alt="">` : esc(a || fallback);
+
+
 // Deterministic PRNG (mulberry32) seeded from a string.
 export function rng(seedStr) {
   let h = 1779033703 ^ seedStr.length;

@@ -4,7 +4,7 @@
 
 import { WORD_BY_FA, knownLetters } from './content.js?v=f99233250d';
 import { lettersOf } from './persian.js?v=d25a07e14c';
-import { shuffle, pick, sample } from './util.js?v=e7fc70cffc';
+import { shuffle, pick, sample } from './util.js?v=629645faed';
 
 export const DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 const WORDS = ['', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه', 'ده'];

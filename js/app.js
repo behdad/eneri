@@ -5,20 +5,21 @@ import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=f99233250d';
 import { wordHTML, forms, alone } from './persian.js?v=d25a07e14c';
 import { mountTrace } from './trace.js?v=bacae8ac97';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip } from './learn.js?v=bef0a6ad20';
-import { esc, $, $$, toast } from './util.js?v=e7fc70cffc';
-import { renderDots, dotsStatus } from './games/dots.js?v=4b02981fc8';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=f44e47736a';
-import { renderGroups, groupsStatus } from './games/groups.js?v=a2c2f8a7a4';
-import { renderCards } from './cards.js?v=aecdc49e29';
-import { renderRead } from './read.js?v=ba81faddae';
-import { renderStats } from './stats.js?v=538ebce360';
-import { renderWords } from './words.js?v=2d0fa86803';
-import { digitsExercises } from './digits.js?v=62ce8270cd';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip } from './learn.js?v=6039e894ff';
+import { photobooth } from './photobooth.js?v=92c17f4f5f';
+import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=629645faed';
+import { renderDots, dotsStatus } from './games/dots.js?v=d64738b89e';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=543b5807a5';
+import { renderGroups, groupsStatus } from './games/groups.js?v=d1d1d7009e';
+import { renderCards } from './cards.js?v=6e650ef58c';
+import { renderRead } from './read.js?v=4f281777c2';
+import { renderStats } from './stats.js?v=750faae243';
+import { renderWords } from './words.js?v=2668bb15a9';
+import { digitsExercises } from './digits.js?v=a1dd6ba45a';
 import * as drive from './drive.js?v=5076354cab';
 import { award, BADGES } from './badges.js?v=aebb786749';
-import { celebrate as flair, cheer, finale } from './flair.js?v=80ebb9e060';
-import * as sound from './sound.js?v=a983e00abc';
+import { celebrate as flair, cheer, finale } from './flair.js?v=4f7f8fb552';
+import * as sound from './sound.js?v=d7d01099b3';
 import { CAT_SVG } from './cat-svg.js?v=914711181e';
 
 const app = document.getElementById('app');
@@ -114,7 +115,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'streak') {
       const box = $('.fun-write', app), n = store.liveStreak(p) || 1;
-      box.innerHTML = `<div class="done-screen"><div class="done-pair"><img class="mascot" src="icons/cat.svg?v=0cbecd7a20" alt="" width="140" height="140">${p?.avatar ? `<span class="done-avatar">${esc(p.avatar)}</span>` : ''}</div>
+      box.innerHTML = `<div class="done-screen"><div class="done-pair"><img class="mascot" src="icons/cat.svg?v=0cbecd7a20" alt="" width="140" height="140">${p?.avatar ? `<span class="done-avatar">${avatarHTML(p.avatar)}</span>` : ''}</div>
         <p class="stats-line">${statHTML('✨', '+12', 'XP')}${statHTML('✅', 9, 'correct')}${statHTML('🔥', n, 'day streak', 'streak')}</p></div>`;
       box.scrollIntoView({ block: 'center' });
       return streakTick($('.streak', box), n, n + 1, $('.done-pair', box), 700);
@@ -335,7 +336,7 @@ document.addEventListener('click', e => {
   menu.className = 'player-menu';
   menu.setAttribute('role', 'menu');
   menu.innerHTML = `
-    ${store.profiles().map(q => `<button role="menuitem" class="pm-item ${q.id === cur?.id ? 'on' : ''}" data-id="${q.id}"><span class="pm-avatar">${q.avatar}</span><span>${esc(q.name)}</span>${q.id === cur?.id ? '<span class="pm-check">✓</span>' : ''}</button>`).join('')}
+    ${store.profiles().map(q => `<button role="menuitem" class="pm-item ${q.id === cur?.id ? 'on' : ''}" data-id="${q.id}"><span class="pm-avatar">${avatarHTML(q.avatar)}</span><span>${esc(q.name)}</span>${q.id === cur?.id ? '<span class="pm-check">✓</span>' : ''}</button>`).join('')}
     <a role="menuitem" class="pm-item" href="#/new"><span class="pm-avatar">＋</span><span>New player</span></a>
     <hr>
     <a role="menuitem" class="pm-item" href="#/settings"><span class="pm-avatar">☁️</span><span>${drive.connected()
@@ -447,7 +448,7 @@ function driveStatusText(st) {
 }
 
 function playerNames() {
-  return store.profiles().map(q => `${q.avatar} ${esc(q.name)}`).join(', ');
+  return store.profiles().map(q => `${avatarHTML(q.avatar)} ${esc(q.name)}`).join(', ');
 }
 
 function driveSettingsHTML() {
@@ -615,7 +616,7 @@ function header(p, { back } = {}) {
         <a class="stat" href="#/progress" title="${freezeTitle(p, streak)}">🔥 ${streak}${p.streak.freezes ? `<span class="freezes" aria-hidden="true">${'🧊'.repeat(p.streak.freezes)}</span>` : ''}</a>
         <a class="stat" href="#/progress" title="Experience">✨ ${p.xp}</a>
         ${drive.connected() ? `<a class="cloud ${cloudClass()}" href="#/settings" title="${esc(driveStatusText(drive.getStatus()))}" aria-label="${esc(driveStatusText(drive.getStatus()))}">☁️</a>` : ''}
-        <button class="avatar player-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(p.name)}: switch player or settings">${esc(p.avatar)}</button>
+        <button class="avatar player-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(p.name)}: switch player or settings">${avatarHTML(p.avatar)}</button>
       </div>` : `<div class="stats">${themeButtonHTML()}</div>`}
       <a class="brand-fa home-link" href="./" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg?v=0cbecd7a20" alt=""><span class="fa-word">اِنِری</span></a>
     </header>`;
@@ -633,7 +634,7 @@ function flyAvatar(from, { swapTo, then }) {
   const fly = document.createElement('span');
   fly.className = 'avatar-fly';
   fly.setAttribute('aria-hidden', 'true');
-  fly.textContent = from.textContent;
+  fly.innerHTML = from.innerHTML;
   fly.style.cssText = `left:${x0}px;top:${y0}px;font-size:${px}px`;
   document.body.append(fly);
   from.style.fontSize = '0px'; // keep its circle, hide the emoji
@@ -643,7 +644,7 @@ function flyAvatar(from, { swapTo, then }) {
   const move = (frames, o) => fly.animate(frames.map(transform => ({ transform })), { fill: 'forwards', ...o }).finished;
   move([at(x0, y0, 1), at(xc, yc, big)], { duration: 380, easing: 'cubic-bezier(.3, 0, .2, 1)' })
     .then(() => swapTo && move([at(xc, yc, big), at(xc, yc, big * 1.1, 90)], { duration: 160, easing: 'ease-in' })
-      .then(() => { fly.textContent = swapTo; return move([at(xc, yc, big * 1.1, -90), at(xc, yc, big)], { duration: 220, easing: 'cubic-bezier(.2, .9, .3, 1.3)' }); }))
+      .then(() => { fly.innerHTML = avatarHTML(swapTo); return move([at(xc, yc, big * 1.1, -90), at(xc, yc, big)], { duration: 220, easing: 'cubic-bezier(.2, .9, .3, 1.3)' }); }))
     .then(() => {
       app._picking = false;
       then();
@@ -895,7 +896,7 @@ function renderProfiles() {
       ${installHTML()}
       <p class="lead">Learn to read and write Persian, one letter at a time.<br><span class="fa" lang="fa" dir="rtl">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
       <div class="profile-list">
-        ${ps.map(p => `<button class="profile" data-id="${p.id}"><span class="avatar big">${esc(p.avatar)}</span><span>${esc(p.name)}</span><small>${p.unitsDone} / ${UNITS.length} lessons</small>${store.liveStreak(p) ? `<small class="pstreak">🔥 ${store.liveStreak(p)} day${store.liveStreak(p) === 1 ? '' : 's'}</small>` : ''}</button>`).join('')}
+        ${ps.map(p => `<button class="profile" data-id="${p.id}"><span class="avatar big">${avatarHTML(p.avatar)}</span><span>${esc(p.name)}</span><small>${p.unitsDone} / ${UNITS.length} lessons</small>${store.liveStreak(p) ? `<small class="pstreak">🔥 ${store.liveStreak(p)} day${store.liveStreak(p) === 1 ? '' : 's'}</small>` : ''}</button>`).join('')}
         <a class="profile add" href="#/new"><span class="avatar big">＋</span><span>New player</span></a>
       </div>
       ${ps.length > 1 ? boardHTML(ps) : ''}
@@ -953,7 +954,7 @@ function boardHTML(ps) {
       <thead><tr><th></th><th>Player</th><th>✨ XP</th><th>🔥 Streak</th><th>Letters</th></tr></thead>
       <tbody>${rows.map((r, i) => `<tr>
         <td>${r.week ? medal[i] ?? '' : ''}</td>
-        <td class="who">${r.p.avatar} ${esc(r.p.name)}</td>
+        <td class="who">${avatarHTML(r.p.avatar)} ${esc(r.p.name)}</td>
         <td>${r.week}</td>
         <td>${r.streak}</td>
         <td>${UNITS.slice(0, r.p.unitsDone).flatMap(u => u.letters).length}</td>
@@ -970,9 +971,13 @@ function firstEmoji(text) {
 }
 
 function avatarPickerHTML(current) {
-  const custom = AVATARS.includes(current) ? '' : current;
+  const photo = isPhoto(current);
+  const custom = AVATARS.includes(current) || photo ? '' : current;
   return `<div class="avatars">${AVATARS.map(a => `<button type="button" class="avatar-pick ${a === current ? 'on' : ''}" data-a="${a}">${a}</button>`).join('')}</div>
-    <label class="custom-avatar">Or any emoji: <input name="customAvatar" maxlength="16" placeholder="🐞" value="${esc(custom)}" inputmode="text" autocomplete="off"></label>`;
+    <div class="avatar-more">
+      <label class="custom-avatar">Or any emoji: <input name="customAvatar" maxlength="16" placeholder="🐞" value="${esc(custom)}" inputmode="text" autocomplete="off"></label>
+      ${`<button type="button" class="photo-pick ${photo ? 'on' : ''}"><span class="photo-face">${photo ? avatarHTML(current) : '📷'}</span> <span class="photo-label">${photo ? 'New photo' : 'Or a photo'}</span></button>`}
+    </div>`;
 }
 
 // Wire a picker inside root; onPick(emoji) is called with the chosen one.
@@ -984,11 +989,32 @@ function wireAvatarPicker(root, onPick) {
     onPick(b.dataset.a);
   });
   const input = $('input[name=customAvatar]', root);
+  const photo = $('.photo-pick', root);
+  const unPhoto = () => {
+    if (!photo) return;
+    photo.classList.remove('on');
+    $('.photo-face', photo).textContent = '📷';
+    $('.photo-label', photo).textContent = 'Or a photo';
+  };
+  $$('.avatar-pick', root).forEach(b => b.addEventListener('click', unPhoto));
   if (input) input.oninput = () => {
     const e = firstEmoji(input.value);
     if (!e) return;
     $$('.avatar-pick', root).forEach(x => x.classList.remove('on'));
+    unPhoto();
     onPick(e);
+  };
+  // A photo, taken in the photobooth (the front camera; no uploads).
+  if (photo) photo.onclick = async () => {
+    const url = await photobooth();
+    if (!url) return;
+    $$('.avatar-pick', root).forEach(x => x.classList.remove('on'));
+    if (input) input.value = '';
+    photo.classList.add('on');
+    $('.photo-face', photo).innerHTML = avatarHTML(url);
+    $('.photo-label', photo).textContent = 'New photo';
+    photo.animate?.([{ transform: 'scale(1.1)' }, { transform: 'none' }], { duration: 250 });
+    onPick(url);
   };
 }
 
@@ -1283,7 +1309,7 @@ function renderLesson(p, unit) {
         <div class="done-screen">
           <div class="done-pair">
             <img class="mascot bounce" src="icons/cat.svg?v=0cbecd7a20" alt="" width="140" height="140">
-            ${p.avatar ? `<span class="done-avatar" aria-hidden="true">${esc(p.avatar)}</span>` : ''}
+            ${p.avatar ? `<span class="done-avatar" aria-hidden="true">${avatarHTML(p.avatar)}</span>` : ''}
           </div>
           <h1 class="title">${unit === 'practice' ? 'Practice done!' : unit === 'numbers' ? 'Numbers done!' : 'Lesson complete!'}</h1>
           ${stars ? `<div class="lesson-stars" aria-label="${stars} of 3 stars">${'⭐'.repeat(stars)}<span class="dim">${'⭐'.repeat(3 - stars)}</span></div>
@@ -1422,7 +1448,7 @@ function renderSettings(p) {
   app.innerHTML = `
     ${header(p, { back: '#/' })}
     <main class="card narrow">
-      <h1 class="title">${p.avatar} ${esc(p.name)}</h1>
+      <h1 class="title">${avatarHTML(p.avatar)} ${esc(p.name)}</h1>
       <form class="form player-form" autocomplete="off">
         <fieldset><legend>Player</legend>
           <label>Name <input name="pname" maxlength="24" value="${esc(p.name)}"></label>
@@ -1482,7 +1508,7 @@ function renderSettings(p) {
       </div>
     </main>`;
   const pform = $('form.player-form', app);
-  const refreshTitle = () => { const q = store.current(); $('main h1.title', app).textContent = `${q.avatar} ${q.name}`; $('.top .avatar', app) && ($('.top .avatar', app).textContent = q.avatar); };
+  const refreshTitle = () => { const q = store.current(); $('main h1.title', app).innerHTML = `${avatarHTML(q.avatar)} ${esc(q.name)}`; $('.top .avatar', app) && ($('.top .avatar', app).innerHTML = avatarHTML(q.avatar)); };
   $('input[name=pname]', pform).onchange = e => {
     const name = e.target.value.trim();
     if (!name) { e.target.value = store.current().name; return; }

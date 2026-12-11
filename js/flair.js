@@ -1,7 +1,8 @@
 // Celebration: the cat jumps up, says "میو! Meow!", and red dots burst out
 // (they're the Dots game's dots).  Paired with the meow sound.
 
-import * as sound from './sound.js?v=a983e00abc';
+import { avatarHTML } from './util.js?v=629645faed';
+import * as sound from './sound.js?v=d7d01099b3';
 
 export function celebrate({ text = 'میو!', sub = 'Meow!', meow = true, anchor = null } = {}) {
   // With an anchor (a cat already on screen), that cat does the jump and
@@ -72,7 +73,7 @@ export function cheer(avatar) {
   }).join('');
   const span = document.createElement('span');
   span.className = 'cheer-avatar';
-  span.textContent = avatar;
+  span.innerHTML = avatarHTML(avatar);
   el.innerHTML = `<div class="cheer-stage">${kisses}</div>`;
   el.firstChild.prepend(span);
   document.body.append(el);
@@ -89,7 +90,7 @@ export function finale(avatar, letters, { fresh = [], long = false } = {}) {
   o.className = 'finale';
   o.setAttribute('aria-hidden', 'true');
   o.innerHTML = `${long ? '<span class="finale-trophy">🏆</span>' : ''}<span class="finale-avatar"></span><span class="finale-word" lang="fa" dir="rtl">آفرین!</span>`;
-  o.querySelector('.finale-avatar').textContent = avatar || '🐱';
+  o.querySelector('.finale-avatar').innerHTML = avatarHTML(avatar, '🐱');
   document.body.append(o);
   sound.fanfare();
   const end = () => { o.classList.add('out'); setTimeout(() => o.remove(), 500); };

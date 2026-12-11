@@ -1386,3 +1386,37 @@ html { touch-action: manipulation; }
 .brand-cat { touch-action: none; -webkit-user-drag: none; user-select: none; cursor: grab; position: relative; }
 .brand-cat.held { z-index: 40; cursor: grabbing; }
 .mascot-btn.carried { z-index: 40; cursor: grabbing; }
+
+/* Photo avatars (util.js avatarHTML): a circle, sized in em like an emoji. */
+.avatar-img { display: inline-block; width: 1.25em; height: 1.25em; border-radius: 50%; object-fit: cover; vertical-align: -.22em; }
+.avatar .avatar-img { width: 1.68em; height: 1.68em; vertical-align: middle; }
+.pm-avatar .avatar-img { width: 1.6em; height: 1.6em; vertical-align: middle; }
+.done-avatar .avatar-img, .cheer-avatar .avatar-img, .finale-avatar .avatar-img, .avatar-fly .avatar-img { width: 1em; height: 1em; vertical-align: top; box-shadow: 0 0 0 .04em var(--surface), 0 .05em .2em rgb(0 0 0 / 20%); }
+.avatar-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; }
+.avatar-more .custom-avatar { margin-top: .6rem; }
+.photo-pick { display: inline-flex; flex-direction: row; font: inherit; font-size: 1rem; align-items: center; white-space: nowrap; line-height: 1.2; gap: .45rem; margin-top: .6rem; padding: .25rem .8rem .25rem .3rem; border-radius: 99px; border: 2px solid var(--accent-border); background: var(--accent-surface); color: var(--ink); font-weight: 700; cursor: pointer; }
+.photo-pick.on { border-color: var(--accent); background: var(--surface); }
+.photo-face { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--surface); font-size: 1.1rem; }
+.photo-face .avatar-img { width: 2rem; height: 2rem; vertical-align: middle; }
+
+/* The photobooth (photobooth.js). */
+.booth { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1rem; background: rgb(0 0 0 / 55%); animation: fade-in .2s; }
+.booth.out { opacity: 0; transition: opacity .2s; }
+.booth-card { width: min(100%, 380px); padding: 1.2rem 1rem 1rem; border-radius: 18px; background: var(--surface); text-align: center; box-shadow: 0 20px 50px rgb(0 0 0 / 30%); animation: pop .25s; }
+.booth-view { position: relative; width: min(72vw, 280px); aspect-ratio: 1; margin: 0 auto; border-radius: 50%; overflow: hidden; background: #222; box-shadow: 0 0 0 6px var(--accent-surface), 0 0 0 8px var(--accent-border); }
+.booth-view video, .booth-still { width: 100%; height: 100%; object-fit: cover; display: block; }
+.booth-view video { transform: scaleX(-1); }
+.booth-count { position: absolute; inset: 0; display: grid; place-items: center; font: 700 6rem/1 'Lalezar', var(--vazir); color: #fff; text-shadow: 0 4px 20px rgb(0 0 0 / 50%); pointer-events: none; }
+.booth-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.booth-msg { margin: 1rem 0 .8rem; font-weight: 700; text-wrap: balance; }
+.booth.failed:not(.has-shot) .booth-view { display: none; }
+.booth.failed .booth-shutter { display: none; }
+.booth.failed .booth-take { justify-content: center; gap: .6rem; }
+.booth-take { align-items: center; justify-content: space-between; }
+.booth-upload { flex: 0 0 auto; cursor: pointer; }
+.booth-shutter { flex: 0 0 auto; width: 4.4rem; height: 4.4rem; border-radius: 50%; padding: 5px; border: 4px solid var(--accent); background: var(--surface); cursor: pointer; }
+.booth-shutter span { display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--accent); transition: transform .1s; }
+.booth-shutter:active span { transform: scale(.88); }
+.booth-shutter:disabled { opacity: .4; cursor: default; }
+/* An emoji placeholder ignores the text colour: fade it instead. */
+.custom-avatar input::placeholder { opacity: .35; }

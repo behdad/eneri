@@ -103,3 +103,19 @@ export function purr() {
   o.start(t);
   o.stop(t + d + 0.05);
 }
+
+// The photobooth: a tick for each count, a camera "click" for the shot.
+export function tick() {
+  const a = audio(); if (!a) return;
+  tone(a, { freq: 990, dur: 0.06, vol: 0.08, type: 'triangle' });
+}
+export function shutter() {
+  const a = audio(); if (!a) return;
+  const n = Math.floor(a.sampleRate * 0.09), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
+  const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = buf; f.type = 'highpass'; f.frequency.value = 1800; g.gain.value = 0.35;
+  src.connect(f).connect(g).connect(a.destination);
+  src.start();
+  tone(a, { freq: 1600, to: 900, start: 0.05, dur: 0.05, vol: 0.05, type: 'square' });
+}

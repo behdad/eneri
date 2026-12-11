@@ -3,14 +3,14 @@
 import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=f99233250d';
 import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=d25a07e14c';
-import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=e7fc70cffc';
+import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=629645faed';
 import * as store from './store.js?v=54ce783302';
 import { PERSIAN_KEYS } from './keyboard.js?v=5332e640f5';
 import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
 import { mountTrace } from './trace.js?v=bacae8ac97';
-import * as sound from './sound.js?v=a983e00abc';
-import { cheer } from './flair.js?v=80ebb9e060';
-import { DIGITS, toFa } from './digits.js?v=62ce8270cd';
+import * as sound from './sound.js?v=d7d01099b3';
+import { cheer } from './flair.js?v=4f7f8fb552';
+import { DIGITS, toFa } from './digits.js?v=a1dd6ba45a';
 
 // ---- What a profile can be shown -------------------------------------------
 

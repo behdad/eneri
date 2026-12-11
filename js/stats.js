@@ -2,7 +2,7 @@
 
 import { UNITS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=f99233250d';
-import { esc } from './util.js?v=e7fc70cffc';
+import { esc } from './util.js?v=629645faed';
 import * as store from './store.js?v=54ce783302';
 import { BADGES } from './badges.js?v=aebb786749';
 
