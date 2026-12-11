@@ -23,6 +23,7 @@ import { celebrate as flair, cheer, finale } from './flair.js?v=c9edfed500';
 import * as sound from './sound.js?v=37b0d5b36e';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=1b01437893';
 import { windowCat, sillToys } from './sill.js?v=625570c517';
+import * as remind from './remind.js?v=86267336c9';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -1561,6 +1562,9 @@ function renderSettings(p) {
       ${driveSettingsHTML()}
       <h2>Install</h2>
       ${installSettingsHTML()}
+      ${remind.supported() ? `<h2>Reminders</h2>
+      <label class="check"><input type="checkbox" id="remind" ${remind.isOn() ? 'checked' : ''}> <span>Remind me in the evening if nobody has played that day</span></label>
+      <p class="hint">On Android, with Eneri installed. Chrome decides exactly when it checks, about once a day. <span class="remind-status"></span></p>` : ''}
       <h2>Backup</h2>
       <p class="hint">Progress is saved in this browser only. Save a backup to keep it safe or to move it to another device. On a phone, <b>Save backup</b> opens the share sheet, so you can pick <b>Google Drive</b>; <b>Restore backup</b> can open files from Drive too.</p>
       <div class="row">
@@ -1581,6 +1585,16 @@ function renderSettings(p) {
       <details class="report-info"><summary>What the message includes</summary><pre>${esc(deviceInfo(p))}</pre><p class="hint">No names, photos or email addresses; you can edit it before sending.</p></details>
       <p class="hint"><a href="about.html">About Eneri</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
     </main>`;
+  const rm = $('#remind', app);
+  if (rm) rm.onchange = async () => {
+    const out = $('.remind-status', app);
+    out.textContent = '';
+    if (!rm.checked) { await remind.turnOff(); toast('Reminders off'); return; }
+    const why = await remind.turnOn();
+    if (why) { rm.checked = false; out.textContent = why; return; }
+    remind.watch();
+    toast('🔔 Reminders on');
+  };
   const pform = $('form.player-form', app);
   const refreshTitle = () => { const q = store.current(); $('main h1.title', app).innerHTML = `${avatarHTML(q.avatar)} ${esc(q.name)}`; $('.top .avatar', app) && ($('.top .avatar', app).innerHTML = avatarHTML(q.avatar)); };
   $('input[name=pname]', pform).onchange = e => {
@@ -1652,7 +1666,8 @@ function renderSettings(p) {
 // ---- Boot ----------------------------------------------------------------------------------
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/^(localhost|127\.)/.test(location.hostname)) {
-  navigator.serviceWorker.register('sw.js?v=79f74aecdf').catch(() => {});
+  remind.watch();
+  navigator.serviceWorker.register('sw.js?v=d54d8766c0').catch(() => {});
 }
 route();
 if (drive.connected()) {

@@ -11,6 +11,7 @@
 
 const CACHE = 'eneri-v3';
 const CORE = ['./', 'index.html'];
+const NOTE = 'eneri-note'; // js/remind.js leaves the reminder's note here
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -18,7 +19,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== NOTE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -59,4 +60,28 @@ self.addEventListener('fetch', e => {
         || Response.error();
     }
   }));
+});
+
+// Reminders (js/remind.js): Chrome on Android wakes an installed app about
+// once a day.  In the evening of a day nobody has played, one notification.
+const dayNum = iso => { const [y, m, d] = iso.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
+const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+async function remind() {
+  const c = await caches.open(NOTE), r = await c.match('note');
+  const n = r && await r.json().catch(() => null);
+  if (!n?.on) return;
+  const now = new Date(), t = isoDay(now);
+  if (n.last === t || n.notified === t || now.getHours() < 16) return;
+  const gap = n.last ? dayNum(t) - dayNum(n.last) : Infinity;
+  const who = n.name ? `${n.name}, the` : 'The';
+  const body = gap === 1 && n.streak > 1
+    ? `${who} cat misses you! Play today to keep your 🔥 ${n.streak}-day streak.`
+    : `${who} cat misses you! Five minutes of Persian today?`;
+  await self.registration.showNotification('Eneri · اِنِری', { body, icon: 'icons/icon-192.png?v=0f5b8379db', tag: 'eneri-remind', data: { url: './' } });
+  await c.put('note', new Response(JSON.stringify({ ...n, notified: t }), { headers: { 'content-type': 'application/json' } }));
+}
+self.addEventListener('periodicsync', e => { if (e.tag === 'eneri-remind') e.waitUntil(remind()); });
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => ws.length ? ws[0].focus() : self.clients.openWindow(e.notification.data?.url || './')));
 });

@@ -526,3 +526,12 @@ listed in `CONTENT-REVIEW.md`.
   over and pushes the pot off the sill; a crash from below; a new pot pops
   up (#/fun/knock).
 - Player cards on "Who's playing?" lean in a little on hover (mouse only).
+
+## Reminders (Android)
+
+`js/remind.js` + `sw.js`: with Eneri installed, Chrome on Android wakes the
+service worker about once a day (Periodic Background Sync; no server). The
+page leaves a note in the Cache API (`eneri-note`: on, last day played, that
+player's name and streak); after 4pm on a day nobody has played, the worker
+shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
+5-day streak."). Settings → Reminders appears only where it's supported.
