@@ -195,7 +195,8 @@ section:first-child h2 { margin-top: 0; }
    and short, centred lines split into even lines (balance). */
 p, li, dd, small, .lead, .hint { text-wrap: pretty; }
 h1, h2, h3, h4, legend, summary, .title, .result, .lead.center, #toast, .word-tip, .strip-tip, .feedback,
-.flair-bubble, .cal-detail, .write-step, .write-done, .done-screen p, .policy h1, .policy h2 { text-wrap: balance; }
+.flair-bubble, .cal-detail, .write-step, .write-done, .done-screen p, .policy h1, .policy h2,
+.stage p, .card.center p, .game-card p, .start-bar, .booth-card p, .node .book, .fun-write p { text-wrap: balance; } /* centred paragraphs too */
 
 .row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
 .row.center { justify-content: center; }
