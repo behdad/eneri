@@ -5,12 +5,14 @@
 //       'R' = right-joining only (never connects to the following letter),
 //       'U' = non-joining.
 
-import { meaning } from '../i18n.js?v=2f2e987e84';
+import { meaning } from '../i18n.js?v=c2bee1d4e4';
 
 export const LETTERS = {
   // آ only starts a word (or follows a non-joining letter), so it is only
   // ever seen in its isolated form.
-  'آ': { name: 'آ', pg: 'aa', sound: 'aa', join: 'R', isolatedOnly: true, about: 'the long “aa” at the start of a word' },
+  'آ': { name: 'آ', pg: 'aa', sound: 'aa', join: 'R', isolatedOnly: true,
+    // (What children call it: آ با کلاه, "aa with a hat".)
+    about: 'aa with a hat (aa baa kolaah): the long “aa” at the start of a word' },
   'ا': { name: 'اَلِف', pg: 'alef', sound: 'aa', join: 'R',
     where: {
       start: ['carries a short vowel: a, e or o', [['اَنار', 'anaar'], ['اِمروز', 'emrooz'], ['اُردک', 'ordak']]],
@@ -77,7 +79,7 @@ export const LETTERS = {
 // Units in book order.  `note` is shown on the lesson's intro card.
 export const UNITS = [
   // (ا before آ, its long-aa form at the start of a word: the plain letter first.)
-  { letters: ['ا', 'آ', 'ب'], book: 'آب · بابا', note: 'ا says “aa” in the middle or at the end of a word (بابا). At the start, the long “aa” is written آ, which is ا with a little wave on top. ب has one dot below.' },
+  { letters: ['ا', 'آ', 'ب'], book: 'آب · بابا', note: 'ا says “aa” in the middle or at the end of a word (بابا). At the start, the long “aa” is written آ, ا with a hat (aa baa kolaah). ب has one dot below.' },
   { letters: ['ن'], book: 'نان', note: 'ن has one dot above. At the end of a word it is a deep bowl.' },
   { letters: ['د'], book: 'داد', note: 'د never joins the letter after it, just like ا. New mark: the small stroke above a letter, ـَ, is the short vowel “a” (دَندان dandaan). Beginners’ books show these marks; later they disappear.' },
   { letters: ['ر'], book: 'بار · باران · آرد', note: 'ر dips below the line and never joins the letter after it. At the start of a word, a plain ا is usually the short vowel “a” (as in اَنار).' },
