@@ -842,6 +842,14 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       }
       return best;
     };
+    // The hover box fits this word's ink (as em above / below the baseline).
+    try {
+      const faEl = $('.fa', word), g = document.createElement('canvas').getContext('2d');
+      g.font = getComputedStyle(faEl).font;
+      const m = g.measureText(faEl.textContent), fs = parseFloat(getComputedStyle(faEl).fontSize);
+      faEl.style.setProperty('--ink-up', Math.max(0.45, m.actualBoundingBoxAscent / fs).toFixed(3));
+      faEl.style.setProperty('--ink-down', Math.max(0.2, m.actualBoundingBoxDescent / fs).toFixed(3));
+    } catch { /* the CSS defaults */ }
     let hovered = null;
     const hover = span => { if (span === hovered) return; hovered?.classList.remove('hover'); hovered = span; span?.classList.add('hover'); };
     word.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse') hover(nearest(ev)); });
