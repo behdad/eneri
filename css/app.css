@@ -1459,6 +1459,9 @@ html { touch-action: manipulation; }
 /* "Who's playing?": the big cat on its windowsill (WINDOW_SVG, from
    behdad.org/games).  The cat sits where it does in that picture. */
 .sill { position: relative; width: min(100%, 330px); aspect-ratio: 334 / 180; margin: 0 auto .7rem; }
+/* Bigger where there's room (laptops, tablets): the window's toys are small. */
+@media (min-width: 700px) and (min-height: 700px) { .sill { width: min(100%, 460px); } }
+@media (min-width: 1000px) and (min-height: 780px) { .sill { width: min(100%, 560px); } }
 .sill-window { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sill .mascot-btn { position: absolute; left: 30.84%; top: 7.6%; width: 52.1%; margin: 0; }
 .sill .mascot { width: 100%; height: auto; margin: 0; }
@@ -1485,3 +1488,6 @@ html.dark .path-cat { filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 70%)); }
   background: radial-gradient(#fff, rgb(190 225 255 / 60%)); box-shadow: 0 0 6px #fff; }
 /* Word: the checked letters can be tapped (which letter is it?). */
 .brow.scored .cell[data-l] { cursor: pointer; }
+/* On #/fun, where playing with the window is the point: as big as fits. */
+.fun-demo .sill { width: min(100%, 600px); }
+@media (min-width: 1000px) and (min-height: 700px) { .fun-demo .sill { width: min(100%, 800px); } }
