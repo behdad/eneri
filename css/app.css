@@ -524,18 +524,19 @@ body.style-vazir .fa { line-height: 1.7; }
    so nothing moves. */
 .fa:has(> .l.pick) { position: relative; z-index: 0; }
 .l.pick { position: relative; color: var(--accent); }
-.l.pick::before { content: ''; position: absolute; z-index: -1; inset: calc((var(--em-up, 1.066) - var(--ink-up, .7) - .12) * 1em) -.03em calc((var(--em-down, .632) - var(--ink-down, .3) - .12) * 1em); background: var(--accent-surface); border-radius: .12em; box-shadow: 0 0 0 .03em var(--accent-border); pointer-events: none; }
-.l.pick.hl, .l.pick.good { color: var(--good); }
-/* The dot under each letter. */
-.find .l[tabindex]::after {
-  content: ''; position: absolute; left: 50%; bottom: .16em;
-  width: .14em; height: .14em; margin-left: -.07em; border-radius: 50%;
-  background: var(--accent-border); pointer-events: none;
-  transition: width .15s, margin .15s, background .15s;
+/* Boxes behind letters, the size of the word's ink (no marks under the
+   letters: in a game about dots they read as dots, or as a kasra). */
+.l.pick::before, .find .l.hl::before, .find .l.miss::before, .dots-word .l.dslot::before {
+  content: ''; position: absolute; z-index: -1;
+  inset: calc((var(--em-up, 1.066) - var(--ink-up, .7) - .12) * 1em) -.03em calc((var(--em-down, .632) - var(--ink-down, .3) - .12) * 1em);
+  border-radius: .12em; pointer-events: none;
 }
+.l.pick::before { background: var(--accent-surface); box-shadow: 0 0 0 .03em var(--accent-border); }
+.l.pick.hl, .l.pick.good { color: var(--good); }
+.find .l.hl::before { background: var(--good-bg); box-shadow: 0 0 0 .03em var(--good); }
+.find .l.miss::before { background: var(--bad-bg); box-shadow: 0 0 0 .03em var(--bad); }
 .find .l.hl { color: var(--good); }
-.find .l.hl::after { background: var(--good); width: .22em; height: .07em; margin-left: -.11em; border-radius: 4px; }
-.find .l.miss::after { background: var(--bad); width: .22em; height: .07em; margin-left: -.11em; border-radius: 4px; }
+.find .l.miss { color: var(--bad); }
 .find-count { display: flex; align-items: center; justify-content: center; gap: .6rem; margin: -.4rem 0 .4rem; color: var(--muted); font-weight: 700; }
 .find-pips { display: inline-flex; gap: .3rem; }
 .find-pips i { width: .8rem; height: .8rem; border-radius: 50%; border: 2px solid var(--accent-border); }
@@ -741,20 +742,15 @@ body.style-vazir .fa { line-height: 1.7; }
 .dots-word .fa { position: relative; z-index: 0; }
 .dots-word .l.dslot { position: relative; cursor: pointer; }
 .dots-word { cursor: pointer; }
-.dots-word .l.dslot::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 0; /* below the deepest tails (ر, ی, ح) */
-  width: .16em;
-  height: .16em;
-  margin-left: -.08em;
-  border-radius: 50%;
-  background: var(--accent-border);
-  pointer-events: none;
-}
+/* A dotless letter to fill: a faint dashed box; the one being filled: a
+   solid one; after Check, the box takes the letter's color. */
+.dots-word .l.dslot::before { border: .025em dashed var(--accent-border); }
+.dots-word .l.dslot.pick::before { background: var(--accent-surface); }
 .dots-word .l.sel { color: var(--accent); }
-.dots-word .l.sel::after { background: var(--accent); width: .3em; height: .08em; margin-left: -.15em; border-radius: 4px; }
+.dots-word .l.sel::before { border: .035em solid var(--accent); background: var(--accent-surface); }
+.dots-word .l.good::before { border: .03em solid var(--good); background: var(--good-bg); }
+.dots-word .l.bad::before { border: .03em solid var(--bad); background: var(--bad-bg); }
+.dots-word .l.shown::before { border: .03em solid var(--sound); background: var(--sound-bg); }
 .dots-word .l.good { color: var(--good); }
 .dots-word .l.bad { color: var(--bad); }
 .dots-word .l.shown { color: var(--sound); }

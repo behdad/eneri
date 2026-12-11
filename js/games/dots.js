@@ -2,7 +2,7 @@
 
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=3687f04ea8';
 import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=fad546a6c9';
-import { pickLetters, promptHTML } from '../learn.js?v=ab9e2f7f99';
+import { fitPickBox, pickLetters, promptHTML } from '../learn.js?v=06335e24bd';
 import { esc, rng, shuffle, $, $$, toast, howtoAttrs } from '../util.js?v=3db1fbeaec';
 import * as store from '../store.js?v=54ce783302';
 import { celebrate as flair } from '../flair.js?v=bc403518f5';
@@ -126,7 +126,7 @@ export function renderDots(root, p) {
     // only as wide as their glyphs); with a mouse, it shows which.
     const faEl = $('.dots-word .fa', root);
     faEl._pick = i => { selected = i; paint(w, slots); };
-    delete faEl.dataset.inked; // (the word may have changed: measure its box again)
+    delete faEl.dataset.inked; fitPickBox(faEl); // (the word may have changed: measure its boxes again)
     if (!faEl._picking) { faEl._picking = true; pickLetters(faEl, '.dslot', s => faEl._pick(+s.dataset.i), $('.dots-word', root)); }
     $$('.dots-word .dslot', root).forEach(s => {
       s.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); faEl._pick(+s.dataset.i); } };

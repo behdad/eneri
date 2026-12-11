@@ -882,6 +882,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     // nearest, and with a mouse the one it would pick is tinted.
     const letters = $$('.l', stage), word = $('.big-word.find', stage);
     pickLetters($('.fa', word), '.l', span => span._tap(), word);
+    fitPickBox($('.fa', word)); // (the found / wrong boxes show without a hover)
     letters.forEach(span => {
       const tap = () => {
         if (!fb.hidden) return;
