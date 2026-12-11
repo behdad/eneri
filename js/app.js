@@ -1193,12 +1193,15 @@ function renderHome(p) {
         ? `<div class="install"><span>☁️ Google Drive sync is paused.</span><span class="row"><button class="btn primary small drive-connect">Reconnect</button></span></div>` : ''}
       ${installHTML()}
       ${goalHTML(p)}
+      <div class="start-row">
       ${next < UNITS.length ? `
       <a class="continue-card" href="#/lesson/${next}">
         <span class="cc-letter">${fa(UNITS[next].letters.slice(0, 2).join(' '))}</span>
         <span class="cc-text"><small>${next === 0 ? 'Start here' : 'Continue'}</small><b>Lesson ${next + 1}: ${UNITS[next].letters.length > 1 ? 'new letters' : 'new letter'} ${UNITS[next].letters.map(l => fa(l)).join(' ')}</b></span>
         <span class="cc-go" aria-hidden="true">→</span>
       </a>` : `<p class="lead center">🎉 You’ve learned every letter! Keep practicing with the daily puzzles, flashcards and Practice.</p>`}
+      ${practiceCardHTML(p)}
+      </div>
       <section class="today">
         <h2>Today’s puzzles</h2>
         <div class="games">
@@ -1253,11 +1256,20 @@ function wireJumps(p) {
   });
 }
 
+// Practice, beside Continue: the other thing to do every day.
+function practiceCardHTML(p) {
+  if (!p.unitsDone) return '';
+  const n = reviewCount(p);
+  return `<a class="practice-card" href="#/practice">
+    <span class="pc-icon" aria-hidden="true">🔁</span>
+    <span class="cc-text"><small>Practice</small><b>${n ? `${n} words to review` : 'Review your words'}</b></span>
+    <span class="cc-go" aria-hidden="true">→</span>
+  </a>`;
+}
+
 function toolboxHTML(p) {
   const started = p.unitsDone > 0;
-  const n = started ? reviewCount(p) : 0;
   const tools = [
-    ['#/practice', '🔁', 'Practice', n ? `${n} words to review` : 'Review your words', !started],
     ['#/cards', '🃏', 'Flashcards', 'Flip words and letters', !started],
     ['#/read', '📚', 'Stories', 'Short stories to read', !started],
     ['#/letters', '🔤', 'Letters', 'The alphabet and the digits', false],
@@ -1267,7 +1279,7 @@ function toolboxHTML(p) {
   <nav class="toolbox" aria-label="Practice and explore">
     ${tools.map(([href, icon, label, desc, locked]) => locked
       ? `<button class="tool locked" data-locked="1"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${label}</b><small>after lesson 1</small></span></button>`
-      : `<a class="tool" href="${href}"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${label}</b><small${href === '#/practice' && n ? ' class="due"' : ''}>${desc}</small></span></a>`).join('')}
+      : `<a class="tool" href="${href}"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${label}</b><small>${desc}</small></span></a>`).join('')}
   </nav>`;
 }
 

@@ -979,9 +979,25 @@ body.style-vazir .fa { line-height: 1.7; }
 .lname .fa { font-size: 1.3em; color: var(--ink); }
 
 /* Continue card */
+/* The first row: Continue (wide) and Practice beside it; stacked on phones. */
+.start-row { display: grid; gap: .8rem; margin-bottom: 1.4rem; }
+@media (min-width: 800px) { .start-row:has(.continue-card):has(.practice-card) { grid-template-columns: 2fr 1fr; } }
+.practice-card {
+  display: flex; align-items: center; gap: .8rem;
+  padding: .9rem 1.1rem;
+  border-radius: var(--radius);
+  background: var(--accent-surface);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  text-decoration: none;
+  transition: transform .1s;
+}
+.practice-card:hover { transform: translateY(-1px); border-color: var(--accent); }
+.practice-card .cc-text b { color: var(--ink); font-size: 1.05rem; }
+.practice-card .cc-go { font-size: 1.5rem; }
+.pc-icon { font-size: 2rem; flex: none; }
 .continue-card {
   display: flex; align-items: center; gap: 1rem;
-  margin-bottom: 1.4rem;
   padding: .9rem 1.2rem;
   border-radius: var(--radius);
   background: var(--accent-fill);
@@ -1121,7 +1137,7 @@ img.pic { height: 1em; width: auto; vertical-align: -.12em; display: inline-bloc
 @keyframes flair-dot { 0% { transform: translate(0, 0) scale(.2); opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(1); opacity: 0; } }
 
 /* Toolbox */
-.toolbox { display: grid; grid-template-columns: repeat(5, 1fr); gap: .45rem; margin: .4rem 0 .4rem; } /* all five in a row (a list on phones, below) */
+.toolbox { display: grid; grid-template-columns: repeat(4, 1fr); gap: .45rem; margin: .4rem 0 .4rem; } /* all four in a row (a list on phones, below) */
 @media (min-width: 900px) { .toolbox { gap: .8rem; } .tool { padding: .9rem .4rem .8rem; } }
 .tool { position: relative; display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .6rem .2rem .5rem; text-align: center; line-height: 1.2; border-radius: var(--radius); background: var(--accent-surface); border: 1px solid var(--accent-border); color: var(--ink); text-decoration: none; font-weight: 700; font-size: .9rem; }
 .tool:hover { border-color: var(--accent); color: var(--accent-dark); }
