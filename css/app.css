@@ -1463,3 +1463,8 @@ html { touch-action: manipulation; }
 .sill .mascot-btn { position: absolute; left: 30.84%; top: 7.6%; width: 52.1%; margin: 0; }
 .sill .mascot { width: 100%; height: auto; margin: 0; }
 html.dark .sill-window { filter: brightness(.72) saturate(.85); }
+
+/* Settings → Help & feedback. */
+.report-info { margin: .6rem 0; color: var(--muted); font-size: .9rem; }
+.report-info summary { cursor: pointer; }
+.report-info pre { white-space: pre-wrap; word-break: break-word; font-size: .78rem; padding: .6rem .8rem; border-radius: var(--radius); background: var(--accent-surface); color: var(--ink); }

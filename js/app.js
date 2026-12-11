@@ -369,6 +369,29 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') $('.player-menu')?.remove();
 });
 
+// "Report a problem" (Settings → Help & feedback): a GitHub issue or an
+// email, started with what helps find a bug, and nothing personal.
+function deviceInfo(p) {
+  const st = p?.settings ?? {};
+  const v = new URL(import.meta.url).searchParams.get('v') ?? 'dev';
+  return [
+    `Eneri: ${v}`,
+    `Browser: ${navigator.userAgent}`,
+    `Screen: ${innerWidth}×${innerHeight} @${devicePixelRatio}x, ${matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse'}${standalone() ? ', installed' : ''}`,
+    `Language: ${navigator.language}`,
+    `Theme: ${themeMode(p)}${isDark() ? ' (dark)' : ''}`,
+    p ? `Lessons done: ${p.unitsDone} / ${UNITS.length}` : 'No player',
+    p ? `Settings: English ${st.english ? 'on' : 'off'}, pinglish ${st.pinglish ? 'on' : 'off'}, vowel marks ${st.vowels ?? 'auto'}, letters ${st.letterStyle ?? 'naskh'}, keyboard ${st.keyboard ?? 'alpha'}, sound ${st.sound === false ? 'off' : 'on'}` : '',
+    `Google Drive: ${drive.connected() ? drive.getStatus()?.state ?? 'connected' : 'not connected'}`,
+  ].filter(Boolean).join('\n');
+}
+function reportURL(kind, p) {
+  const body = `What happened?\n\n\nWhat did you expect?\n\n\n---\n${deviceInfo(p)}\n`;
+  return kind === 'github'
+    ? `https://github.com/behdad/eneri/issues/new?body=${encodeURIComponent(body)}`
+    : `mailto:eneri@behdad.org?subject=${encodeURIComponent('Eneri feedback')}&body=${encodeURIComponent(body)}`;
+}
+
 // Theme: Light (the default: white, like paper), Dark, or Automatic (follows
 // the device).  It belongs to the device, not the player, so it can be set
 // before there is a player: the sun/moon button in the top row of the
@@ -1556,7 +1579,7 @@ function renderSettings(p) {
           <label class="radio"><input type="radio" name="theme" value="light" ${themeMode(p) === 'light' ? 'checked' : ''}> <span>Light <small>(the default)</small></span></label>
           <label class="radio"><input type="radio" name="theme" value="dark" ${themeMode(p) === 'dark' ? 'checked' : ''}> <span>Dark</span></label>
           <label class="radio"><input type="radio" name="theme" value="auto" ${themeMode(p) === 'auto' ? 'checked' : ''}> <span>Automatic <small>(follows this device's setting)</small></span></label>
-          <small class="hint">For everyone on this device. The ${MOON.replace('width="20" height="20"', 'width="14" height="14" style="vertical-align:-2px"')} button at the top switches it too.</small>
+          <small class="hint">For everyone on this device. The ${MOON.replace('width="20" height="20"', 'width="14" height="14" style="vertical-align:-2px"')} button on “Who’s playing?” switches it too.</small>
         </fieldset>
       </form>
       <h2>Google Drive sync</h2>
@@ -1574,6 +1597,14 @@ function renderSettings(p) {
         <a class="btn" href="#/profiles">Switch player</a>
         <button class="btn danger" id="delete">Delete ${esc(p.name)}</button>
       </div>
+      <h2>Help &amp; feedback</h2>
+      <p class="hint">Something not working, a word that’s wrong, or an idea? Tell us: the message starts with a few details about this device, to help find the problem.</p>
+      <div class="row">
+        <a class="btn" href="${esc(reportURL('github', p))}" target="_blank" rel="noopener">🐞 Report on GitHub</a>
+        <a class="btn" href="${esc(reportURL('email', p))}">✉️ Email eneri@behdad.org</a>
+      </div>
+      <details class="report-info"><summary>What the message includes</summary><pre>${esc(deviceInfo(p))}</pre><p class="hint">No names, photos or email addresses; you can edit it before sending.</p></details>
+      <p class="hint"><a href="about.html">About Eneri</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
     </main>`;
   const pform = $('form.player-form', app);
   const refreshTitle = () => { const q = store.current(); $('main h1.title', app).innerHTML = `${avatarHTML(q.avatar)} ${esc(q.name)}`; $('.top .avatar', app) && ($('.top .avatar', app).innerHTML = avatarHTML(q.avatar)); };
