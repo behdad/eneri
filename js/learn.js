@@ -393,6 +393,9 @@ const dotless = text => {
 // forms, its name and its sound ("coming next" for the next lesson's)
 // grows out of it to the middle of the screen, writes itself, stays a
 // while, and shrinks back into it.  One at a time; any tap closes it.
+// data-l on each letter of a word, so a tap on it can open its card.
+export const letterAttr = w => i => `data-l="${esc([...w.letters[i]][0])}"`;
+
 export function letterTip(el) {
   document.querySelector('.strip-tip')?.remove();
   const l = el.dataset.l || el.textContent.trim(), info = LETTERS[l];
@@ -728,7 +731,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       <p class="note">${faRuns(u.note)}</p>
       <div class="examples">
         ${examples.map(w => `<div class="example" data-en="${esc(w.en)}" data-pg="${esc(w.pg)}">
-          <span class="fa" lang="fa" dir="rtl">${wordHTML(L(w), { cls: i => u.letters.includes([...w.letters[i]][0]) ? 'hl' : '' })}</span>
+          <span class="fa" lang="fa" dir="rtl">${wordHTML(L(w), { cls: i => u.letters.includes([...w.letters[i]][0]) ? 'hl' : '', attrs: letterAttr(w) })}</span>
           ${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
           ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''}
           ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}

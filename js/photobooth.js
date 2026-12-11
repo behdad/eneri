@@ -9,6 +9,25 @@ import * as sound from './sound.js?v=d7d01099b3';
 
 export const hasCamera = () => !!navigator.mediaDevices?.getUserMedia;
 
+// Cat ears, to wear in the photo: drawn over the circle, and into the
+// picture when it's kept.
+const EARS = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="320" height="320">
+  <g stroke="#fff" stroke-width="1.4" stroke-linejoin="round">
+    <path d="M20 37 Q21 21 29 12 Q37 17 42 25 Z" fill="#1d1a1b"/><path d="M80 37 Q79 21 71 12 Q63 17 58 25 Z" fill="#1d1a1b"/>
+  </g>
+  <path d="M24.5 32 Q25.5 23 30 18 Q35 21 37.5 26 Z" fill="#f2a5b4"/><path d="M75.5 32 Q74.5 23 70 18 Q65 21 62.5 26 Z" fill="#f2a5b4"/>
+</svg>`;
+let ears = false; // remembered while the page is open
+const load = src => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
+async function withEars(url, size) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d');
+  g.drawImage(await load(url), 0, 0, size, size);
+  g.drawImage(await load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(EARS)), 0, 0, size, size);
+  return c.toDataURL('image/jpeg', 0.85);
+}
+
 // The middle square of an image (a <video> or <img>), size×size, as a JPEG.
 function square(src, w, h, size, mirror) {
   const side = Math.min(w, h), c = document.createElement('canvas');
@@ -40,15 +59,18 @@ export function photobooth({ size = 160 } = {}) {
         <div class="booth-view">
           <video playsinline muted autoplay></video>
           <img class="booth-still" alt="" hidden>
+          <span class="booth-ears-on" aria-hidden="true">${EARS}</span>
           <span class="booth-count" aria-live="assertive"></span>
           <span class="booth-flash"></span>
         </div>
+        <button type="button" class="booth-ears" aria-pressed="false" title="Cat ears">🐱 Ears</button>
         <p class="booth-msg">Look at the camera and smile!</p>
         <div class="row center booth-take">
           <button type="button" class="btn booth-cancel">Cancel</button>
           <button type="button" class="booth-shutter" aria-label="Take the photo" disabled><span></span></button>
           <label class="btn booth-upload" title="Upload a picture (or paste one)">🖼️ Upload<input type="file" accept="image/*" hidden></label>
         </div>
+        <p class="booth-paste">You can also paste a picture here.</p>
         <div class="row center booth-keep" hidden>
           <button type="button" class="btn booth-again">↺ Again</button>
           <button type="button" class="btn primary booth-use">✓ Use it</button>
@@ -142,6 +164,13 @@ export function photobooth({ size = 160 } = {}) {
       $('.booth-take').hidden = false;
       $('.booth-keep').hidden = true;
     };
-    $('.booth-use').onclick = () => close(shot);
+    const earsBtn = $('.booth-ears');
+    const setEars = on => { ears = on; o.classList.toggle('ears', on); earsBtn.setAttribute('aria-pressed', String(on)); };
+    setEars(ears);
+    earsBtn.onclick = () => { setEars(!ears); if (ears) $('.booth-ears-on').animate?.([{ transform: 'translateY(-18%) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.3, 1.5, .5, 1)' }); };
+    $('.booth-use').onclick = async () => {
+      if (!ears) return close(shot);
+      try { close(await withEars(shot, size)); } catch { close(shot); }
+    };
   });
 }

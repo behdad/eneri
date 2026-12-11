@@ -5,19 +5,19 @@ import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=f99233250d';
 import { wordHTML, forms, alone } from './persian.js?v=d25a07e14c';
 import { mountTrace } from './trace.js?v=bacae8ac97';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip } from './learn.js?v=6039e894ff';
-import { photobooth } from './photobooth.js?v=92c17f4f5f';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=5dde21a54d';
+import { photobooth } from './photobooth.js?v=ae8f29fef5';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=629645faed';
-import { renderDots, dotsStatus } from './games/dots.js?v=d64738b89e';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=543b5807a5';
+import { renderDots, dotsStatus } from './games/dots.js?v=b08476a04c';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=2c1e4e3e9e';
 import { renderGroups, groupsStatus } from './games/groups.js?v=d1d1d7009e';
 import { renderCards } from './cards.js?v=6e650ef58c';
 import { renderRead } from './read.js?v=4f281777c2';
-import { renderStats } from './stats.js?v=750faae243';
+import { renderStats } from './stats.js?v=b49885621b';
 import { renderWords } from './words.js?v=2668bb15a9';
 import { digitsExercises } from './digits.js?v=a1dd6ba45a';
 import * as drive from './drive.js?v=5076354cab';
-import { award, BADGES } from './badges.js?v=aebb786749';
+import { award, BADGES } from './badges.js?v=4b765af291';
 import { celebrate as flair, cheer, finale } from './flair.js?v=4f7f8fb552';
 import * as sound from './sound.js?v=d7d01099b3';
 import { CAT_SVG } from './cat-svg.js?v=914711181e';
@@ -234,11 +234,18 @@ window.addEventListener('hashchange', () => {
 
 // Tap an example word (lesson intros, the Letters page, the lesson recap):
 // its emoji bounces and a bubble says what it means and how it sounds,
-// even with English or pinglish turned off.
+// even with English or pinglish turned off.  A tap on one of its letters
+// opens that letter's card.
 document.addEventListener('click', e => {
   const ex = e.target.closest('.example[data-en]');
   document.querySelector('.word-tip')?.remove();
   if (!ex) return;
+  // A tap on one letter of the word: that letter's card instead.
+  const l = e.target.closest('.l[data-l]');
+  if (l && LETTERS[l.dataset.l]) {
+    l.animate?.([{ color: 'var(--accent)' }, { color: 'var(--accent)', offset: .7 }, {}], { duration: 900 });
+    return letterTip(l);
+  }
   $('.emoji', ex)?.animate([{ transform: 'none' }, { transform: 'translateY(-10px) scale(1.25)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3, 1.6, .5, 1)' });
   const tip = document.createElement('div');
   tip.className = 'word-tip';
@@ -601,6 +608,31 @@ function dropTitleDot() {
 }
 setTimeout(dropTitleDot, 10000);
 
+// Tap the 🔥: it flares up with sparks and says the streak (and the 🧊
+// shimmer), then it's off to Progress.
+document.addEventListener('click', e => {
+  const a = e.target.closest('.streak-stat');
+  if (!a || e.metaKey || e.ctrlKey || matchMedia('(prefers-reduced-motion: reduce)').matches || !a.animate) return;
+  e.preventDefault();
+  const p = store.current(), n = p ? store.liveStreak(p) : 0, f = p?.streak.freezes ?? 0;
+  const flame = $('.flame', a), r = flame.getBoundingClientRect();
+  flame.animate([{ transform: 'none' }, { transform: 'scale(1.9) translateY(-3px) rotate(-8deg)', offset: .35 }, { transform: 'scale(1.5) rotate(6deg)', offset: .65 }, { transform: 'none' }], { duration: 700, easing: 'ease-out' });
+  $('.freezes', a)?.animate([{ filter: 'none' }, { filter: 'brightness(1.6) drop-shadow(0 0 4px #9fd8ff)' }, { filter: 'none' }], { duration: 700 });
+  for (let i = 0; i < 6; i++) {
+    const s = document.createElement('span');
+    s.className = 'spark';
+    s.setAttribute('aria-hidden', 'true');
+    s.textContent = i % 3 ? '✨' : '🔥';
+    s.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;font-size:${i % 3 ? .8 : 1}rem`;
+    document.body.append(s);
+    const ang = -Math.PI / 2 + (i - 2.5) * 0.45, d = 34 + Math.random() * 16;
+    s.animate([{ transform: 'translate(-50%, -50%) scale(.4)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(ang) * d}px), calc(-50% + ${Math.sin(ang) * d + 26}px)) scale(1)`, opacity: 0 }],
+      { duration: 650, easing: 'ease-out' }).finished.then(() => s.remove());
+  }
+  toast(n ? `🔥 ${n} day${n === 1 ? '' : 's'} in a row!${f ? ` 🧊 ×${f} saved` : ''}` : '🔥 Practice today to start a streak!');
+  setTimeout(() => { if (location.hash !== '#/progress') go('#/progress'); }, 750);
+});
+
 // "Day streak", and the streak freezes saved up (each covers one missed day).
 function freezeTitle(p, streak) {
   const f = p.streak.freezes ?? 0;
@@ -613,7 +645,7 @@ function header(p, { back } = {}) {
     <header class="top">
       ${back ? `<a class="icon-btn" href="${back}" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : `<a class="brand home-link" href="./" aria-label="Eneri"><img class="brand-cat" src="icons/cat.svg?v=0cbecd7a20" alt="">${brandWord()}</a>`}
       ${p ? `<div class="stats">
-        <a class="stat" href="#/progress" title="${freezeTitle(p, streak)}">🔥 ${streak}${p.streak.freezes ? `<span class="freezes" aria-hidden="true">${'🧊'.repeat(p.streak.freezes)}</span>` : ''}</a>
+        <a class="stat streak-stat" href="#/progress" title="${freezeTitle(p, streak)}"><span class="flame">🔥</span> ${streak}${p.streak.freezes ? `<span class="freezes" aria-hidden="true">${'🧊'.repeat(p.streak.freezes)}</span>` : ''}</a>
         <a class="stat" href="#/progress" title="Experience">✨ ${p.xp}</a>
         ${drive.connected() ? `<a class="cloud ${cloudClass()}" href="#/settings" title="${esc(driveStatusText(drive.getStatus()))}" aria-label="${esc(driveStatusText(drive.getStatus()))}">☁️</a>` : ''}
         <button class="avatar player-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(p.name)}: switch player or settings">${avatarHTML(p.avatar)}</button>
@@ -1325,7 +1357,7 @@ function renderLesson(p, unit) {
           ${missed.length && buildFocused(p, missed).length ? `<p class="hint">Words you missed are marked in red.</p>
           <div class="row center"><button class="btn primary practice-missed">🔁 Practice these ${missed.length}</button></div>` : ''}
           <div class="examples recap">${words.map(w => `<div class="example ${missed.includes(w.fa) ? 'missed' : ''}" data-en="${esc(w.en)}" data-pg="${esc(w.pg)}">
-            <span class="fa" lang="fa">${esc(shown(w, vowels))}</span>
+            <span class="fa" lang="fa" dir="rtl">${wordHTML(shownLetters(w, vowels), { attrs: letterAttr(w) })}</span>
             ${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
             ${p.settings.english ? `<span class="en">${esc(w.en)}</span>` : ''}
             ${p.settings.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}
@@ -1375,7 +1407,7 @@ function renderLetters(p, sel) {
     ${header(p, { back: '#/' })}
     <main class="card">
       <h1 class="title">Letters <span class="fa" lang="fa">الفبا</span></h1>
-      <p class="lead">${known.size} of ${all.length} learned. Tap a letter to see its shapes.</p>
+      <p class="lead">${known.size} of ${all.length} learned. Tap a letter to see its shapes; in the words, tap any letter to see which it is.</p>
       <div class="letter-grid" dir="rtl">
         ${all.map(l => `<a class="letter ${known.has(l) ? 'known' : ''} ${l === sel ? 'sel' : ''}" href="#/letters/${encodeURIComponent(l)}">${fa(l)}<small>${esc(LETTERS[l].pg)}</small></a>`).join('')}
       </div>
@@ -1387,12 +1419,32 @@ function renderLetters(p, sel) {
     // The letter writes itself, then its forms, as on the new-letter card.
     writeIn([$('.intro-big .fa', detail), ...[...$$('.intro-forms:not([hidden]) .form', detail)].reverse()]);
   }
+  // Practice writing: the letter, then each of its other shapes in turn
+  // (start, middle and end of a word), moving on after each good one.
   const wb = $('.write-btn', app);
   if (wb) wb.onclick = () => {
     wb.hidden = true;
-    mountTrace($('.letter-detail .trace-host', app), sel, {
-      onResult: (ok, sc) => toast(ok ? '\u2067آفرین!\u2069 Well written' : sc?.message || 'Try to follow the shape'),
-    });
+    const f = forms(sel);
+    const steps = [['Write', sel], ...['initial', 'medial', 'final'].filter(k => f[k]).map(k => [{ initial: 'At the start of a word:', medial: 'In the middle of a word:', final: 'At the end of a word:' }[k], f[k]])];
+    const host = $('.letter-detail .trace-host', app);
+    const step = i => {
+      if (!host.isConnected) return;
+      if (i >= steps.length) {
+        host.innerHTML = `<p class="write-done">✍️ <b>\u2067آفرین!\u2069</b> You wrote every shape of ${fa(sel)}.</p><div class="row center"><button class="btn primary write-again">✍️ Again</button></div>`;
+        sound.ding();
+        $('.write-again', host).onclick = () => step(0);
+        return;
+      }
+      host.innerHTML = `<p class="write-step">${steps.length > 1 ? `<span class="n">${i + 1} / ${steps.length}</span> ` : ''}${esc(steps[i][0])} ${fa(alone(steps[i][1]))}</p><div class="trace-mount"></div>`;
+      mountTrace($('.trace-mount', host), steps[i][1], {
+        onResult: (ok, sc) => {
+          if (!ok) return toast(sc?.message || 'Try to follow the shape');
+          toast('\u2067آفرین!\u2069 Well written');
+          setTimeout(() => step(i + 1), 900);
+        },
+      });
+    };
+    step(0);
   };
 }
 
@@ -1418,7 +1470,7 @@ function letterDetail(p, l, known) {
         ${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(alone(f[x]))}</span><small>${x}</small></div>`).join('')}
       </div>
       ${known.has(l) ? `<div class="examples">${ex.map(w => `<div class="example" data-en="${esc(w.en)}" data-pg="${esc(w.pg)}">
-          <span class="fa" lang="fa" dir="rtl">${wordHTML(shownLetters(w, vowelsOn(p)), { cls: i => [...w.letters[i]][0] === l ? 'hl' : '' })}</span>
+          <span class="fa" lang="fa" dir="rtl">${wordHTML(shownLetters(w, vowelsOn(p)), { cls: i => [...w.letters[i]][0] === l ? 'hl' : '', attrs: letterAttr(w) })}</span>
           ${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
           ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''}
           ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}

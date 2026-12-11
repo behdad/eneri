@@ -4,7 +4,8 @@ import { UNITS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=f99233250d';
 import { esc } from './util.js?v=629645faed';
 import * as store from './store.js?v=54ce783302';
-import { BADGES } from './badges.js?v=aebb786749';
+import * as sound from './sound.js?v=d7d01099b3';
+import { BADGES } from './badges.js?v=4b765af291';
 
 export function renderStats(root, p) {
   const letters = UNITS.slice(0, p.unitsDone).flatMap(u => u.letters).length;
@@ -53,13 +54,38 @@ export function renderStats(root, p) {
     <div class="badges">
       ${BADGES.map(b => {
         const got = p.badges?.[b.id];
-        return `<div class="badge-tile ${got ? 'got' : ''}" title="${esc(b.desc)}">
+        return `<div class="badge-tile ${got ? 'got' : ''}" title="${esc(b.desc)}" role="button" tabindex="0" data-id="${b.id}">
           <span class="bicon">${got ? b.icon : '🔒'}</span>
           <b>${esc(b.name)}</b>
           <small>${esc(b.desc)}</small>
         </div>`;
       }).join('')}
     </div>`;
+  // Tap a badge: an earned one flips over and shines; a locked one shakes
+  // and says what's left.
+  root.querySelectorAll('.badge-tile').forEach(el => {
+    const b = BADGES.find(x => x.id === el.dataset.id);
+    const tap = () => {
+      if (!el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      el.getAnimations().forEach(a => a.cancel());
+      root.querySelector('.badge-left')?.remove();
+      if (el.classList.contains('got')) {
+        el.animate([{ transform: 'perspective(500px) rotateY(0)' }, { transform: 'perspective(500px) rotateY(360deg) scale(1.08)', offset: .8 }, { transform: 'none' }], { duration: 750, easing: 'cubic-bezier(.3, .8, .4, 1)' });
+        el.classList.remove('shine'); void el.offsetWidth; el.classList.add('shine');
+        sound.ding();
+      } else {
+        el.animate([{ transform: 'none' }, { transform: 'translateX(-6px) rotate(-3deg)' }, { transform: 'translateX(5px) rotate(2deg)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 400 });
+        const t = document.createElement('span');
+        t.className = 'badge-left';
+        t.textContent = b?.left?.(p) ?? 'Not yet';
+        el.append(t);
+        setTimeout(() => t.remove(), 2500);
+      }
+    };
+    el.onclick = tap;
+    el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } };
+  });
+
   // Tap a day: what happened then.
   const detail = root.querySelector('.cal-detail');
   root.querySelectorAll('.cal-day').forEach(el => {
