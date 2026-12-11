@@ -1,16 +1,16 @@
 // Word (واژه): a daily Wordle-style game in Persian.
 // Feedback adds a fourth colour: “right sound, wrong letter”.
 
-import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=4732924a01';
-import { SOUND_GROUPS } from '../data/letters.js?v=4922ac41e2';
-import { wordHTML, alone } from '../persian.js?v=63973f1453';
-import { promptHTML, letterTip } from '../learn.js?v=f94d61912c';
-import { mountKeyboard } from '../keyboard.js?v=b748afd680';
+import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=8948958d28';
+import { SOUND_GROUPS } from '../data/letters.js?v=79109afd14';
+import { wordHTML, alone } from '../persian.js?v=a5499f44af';
+import { promptHTML, letterTip } from '../learn.js?v=0244c3665b';
+import { mountKeyboard } from '../keyboard.js?v=159e3f66a3';
 import { esc, rng, pick, $, toast } from '../util.js?v=629645faed';
 import * as store from '../store.js?v=54ce783302';
-import { celebrate as flair } from '../flair.js?v=4f81b1c085';
+import { celebrate as flair } from '../flair.js?v=512905c016';
 import * as sound from '../sound.js?v=b650d926ee';
-import { tr, trn } from '../i18n.js?v=01096139fa';
+import { tr, trn } from '../i18n.js?v=9c63c25e9d';
 
 // Show the how-to box until the player has finished this game once.
 function firstTime(p, key) {

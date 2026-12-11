@@ -13,7 +13,7 @@ export const UI = {
   '{count} days in a row, {n}! 🔥': '{count} Tage hintereinander, {n}! 🔥',
   '{done} / {total} lessons': '{done} / {total} Lektionen',
   '{done} of {total} done': '{done} von {total} geschafft',
-  '{known} of {total} learned. Tap a letter to see its shapes; in the words, tap any letter to see which it is.': '{known} von {total} gelernt. Tippe auf einen Buchstaben, um seine Formen zu sehen; in den Wörtern tippe auf einen Buchstaben, um zu sehen, welcher es ist.',
+  '{known} of {total} learned. In alphabet order, right to left. Tap a letter to see its shapes; in the words, tap any letter to see which it is.': '{known} von {total} gelernt. In der Reihenfolge des Alphabets, von rechts nach links. Tippe auf einen Buchstaben, um seine Formen zu sehen; in den Wörtern tippe auf einen Buchstaben, um zu sehen, welcher es ist.',
   '{learned} learned · {left} to go': '{learned} gelernt · noch {left}',
   '{n} / 4 groups': '{n} / 4 Gruppen',
   '{n} day': { one: '{n} Tag', other: '{n} Tage' },

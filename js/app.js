@@ -1,31 +1,31 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=54ce783302';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=4922ac41e2';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=4732924a01';
-import { wordHTML, forms, alone } from './persian.js?v=63973f1453';
-import { mountTrace } from './trace.js?v=6faaa2b4c4';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=f94d61912c';
-import { card as shareCard, share, shareLabel } from './share.js?v=7ca4f97c46';
-import { photobooth } from './photobooth.js?v=6f2718cf04';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=79109afd14';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=8948958d28';
+import { wordHTML, forms, alone } from './persian.js?v=a5499f44af';
+import { mountTrace } from './trace.js?v=c9d0cafc8f';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=0244c3665b';
+import { card as shareCard, share, shareLabel } from './share.js?v=f276032c00';
+import { photobooth } from './photobooth.js?v=87db1dc9fd';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=629645faed';
-import { renderDots, dotsStatus } from './games/dots.js?v=5c36195507';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=c04cbec28b';
-import { renderGroups, groupsStatus } from './games/groups.js?v=48dd8a0a03';
-import { renderCards } from './cards.js?v=1ebbfb0d05';
-import { renderRead } from './read.js?v=01884c89b5';
-import { renderStats } from './stats.js?v=cb9eb55800';
-import { digitsExercises, DIGITS } from './digits.js?v=f759a49fef';
-import * as drive from './drive.js?v=cf5c2560d8';
-import { award, BADGES } from './badges.js?v=d58f064dfe';
-import { celebrate as flair, cheer, finale } from './flair.js?v=4f81b1c085';
+import { renderDots, dotsStatus } from './games/dots.js?v=fba439e006';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=99bbb2c31a';
+import { renderGroups, groupsStatus } from './games/groups.js?v=705c1705e4';
+import { renderCards } from './cards.js?v=57cff33413';
+import { renderRead } from './read.js?v=653f438157';
+import { renderStats } from './stats.js?v=5ba8b152be';
+import { digitsExercises, DIGITS } from './digits.js?v=2acac65c3f';
+import * as drive from './drive.js?v=e99bc49581';
+import { award, BADGES } from './badges.js?v=17f114061c';
+import { celebrate as flair, cheer, finale } from './flair.js?v=512905c016';
 import * as sound from './sound.js?v=b650d926ee';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=511ac64897';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=15d603f2f5';
-import { flutter } from './butterfly.js?v=542682c960';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=be8d787d57';
+import { flutter } from './butterfly.js?v=a3a537e8c8';
 import { riddle } from './riddles.js?v=16b6e035e1';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=01096139fa';
-import * as remind from './remind.js?v=ecdd54f8bd';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=9c63c25e9d';
+import * as remind from './remind.js?v=b246a7a988';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -1608,7 +1608,7 @@ function renderLetters(p, sel) {
     ${header(p, { back: '#/' })}
     <main class="card">
       <h1 class="title">${tr('Letters')} <span class="fa" lang="fa">الفبا</span></h1>
-      <p class="lead">${tr('{known} of {total} learned. Tap a letter to see its shapes; in the words, tap any letter to see which it is.', { known: known.size, total: all.length })}</p>
+      <p class="lead">${tr('{known} of {total} learned. In alphabet order, right to left. Tap a letter to see its shapes; in the words, tap any letter to see which it is.', { known: known.size, total: all.length })}</p>
       ${pinglishKeyHTML()}
       <div class="letter-grid" dir="rtl">
         ${all.map(l => `<a class="letter ${known.has(l) ? 'known' : ''} ${l === sel ? 'sel' : ''}" href="#/letters/${encodeURIComponent(l)}">${fa(l)}<small>${esc(LETTERS[l].pg)}</small></a>`).join('')}
