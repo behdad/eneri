@@ -43,10 +43,16 @@ export function flutter(host, { cat = null, delay = 3000 } = {}) {
   let head = fromLeft ? 0 : Math.PI, target = pick(), speed = 70, boost = 0, restUntil = 0, last = 0;
   let watchUntil = 0, nextWatch = 0, swatted = 0;
   const pupil = cat?.querySelector('#mc-pupil'), csvg = cat?.querySelector('svg');
-  const busy = () => !csvg || ['sleep', 'purr', 'dragging', 'swat', 'spin', 'wanting'].some(c => csvg.classList.contains(c)) || cat._dragging;
+  // The pointer comes first: for a couple of seconds after it moves, the eye is its (sill.js eyesFollow).
+  let pointerAt = -1e9;
+  const pointed = () => { pointerAt = performance.now(); };
+  addEventListener('pointermove', pointed, { passive: true });
+  addEventListener('pointerdown', pointed, { passive: true });
+  const busy = () => !csvg || ['sleep', 'purr', 'dragging', 'swat', 'spin', 'wanting'].some(c => csvg.classList.contains(c)) || cat._dragging
+    || performance.now() - pointerAt < 2500;
 
   const frame = now => {
-    if (!el.isConnected) return;
+    if (!el.isConnected) { removeEventListener('pointermove', pointed); removeEventListener('pointerdown', pointed); return; }
     const dt = Math.min(0.05, (now - (last || now)) / 1000);
     last = now;
     if (restUntil) {
@@ -76,8 +82,9 @@ export function flutter(host, { cat = null, delay = 3000 } = {}) {
       if (!watchUntil && now > nextWatch && dist < r.width * 0.9 && !busy()) watchUntil = now + 1500 + Math.random() * 1500;
       if (watchUntil) {
         if (now > watchUntil || busy()) {
+          const byPointer = performance.now() - pointerAt < 2500;
           watchUntil = 0; nextWatch = now + 6000;
-          pupil.style.transition = 'transform .6s ease-in-out'; pupil.style.transform = '';
+          if (!byPointer) { pupil.style.transition = 'transform .6s ease-in-out'; pupil.style.transform = ''; }
         } else {
           const v = [pos[0] - ex, pos[1] - ey], n = Math.hypot(...v) || 1;
           pupil.style.transition = 'none';

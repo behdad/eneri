@@ -573,9 +573,6 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   you call a cat with a thousand feet?" → "A caterpillar!"); "Another
   one!" for the next.  `js/riddles.js`: 17 of
   them, in a shuffled order that carries on across visits (#/fun/riddle).
-- Before it dozes off, the windowsill cat says "Time for me to take a
-  nap!" in a little bubble for about three seconds, a nod to a certain
-  green owl.
 - The shutters' backs are painted: a quarter-circle rainbow on the left
   one leading to a butterfly on the right, seen when you swing them shut
   (cat-svg.js .sh-back, drawn where the shut shutter lands and
