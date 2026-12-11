@@ -80,3 +80,26 @@ export function fanfare() {
   [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(a, { freq: f, type: 'triangle', start: i * 0.09, dur: 0.25, vol: 0.12 }));
   meow({ delay: 0.45 });
 }
+
+// A purr: a very low buzz (about 26 Hz) through a soft low-pass filter,
+// swelling in and out like a breath.  About 1.3s.
+export function purr() {
+  const a = audio(); if (!a) return;
+  const t = a.currentTime, d = 1.3;
+  const o = a.createOscillator();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(25, t);
+  o.frequency.linearRampToValueAtTime(28, t + d);
+  const f = a.createBiquadFilter();
+  f.type = 'lowpass';
+  f.frequency.value = 420;
+  const g = a.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.3, t + 0.15);
+  g.gain.linearRampToValueAtTime(0.14, t + 0.6);
+  g.gain.linearRampToValueAtTime(0.26, t + 0.8);
+  g.gain.linearRampToValueAtTime(0.0001, t + d);
+  o.connect(f).connect(g).connect(a.destination);
+  o.start(t);
+  o.stop(t + d + 0.05);
+}

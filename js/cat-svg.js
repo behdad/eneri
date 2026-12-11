@@ -96,6 +96,8 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
     .mascot-svg.sleep #mc-dot { animation: none; }
     .mascot-svg.sleep #mc-head { animation: mc-doze 3.6s ease-in-out infinite; }
     .mascot-svg.sleep #mc-tail { animation: mc-sway 8s ease-in-out infinite; }
+    /* Stroked (strokeable in app.js): the eye shut in contentment. */
+    .mascot-svg.purr #mc-eye { animation: none; transform: scaleY(.15); transition: transform .2s; }
     @keyframes mc-doze { 0%, 100% { transform: rotate(5deg) translateY(5px); } 50% { transform: rotate(8deg) translateY(8px); } }
     @media (prefers-reduced-motion: reduce) {
       .mascot-svg #mc-tail, #mc-paw, .mascot-svg #mc-dot, .mascot-svg #mc-eye, .mascot-svg #mc-pupil, .mascot-svg #mc-head { animation: none; }

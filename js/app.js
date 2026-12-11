@@ -5,11 +5,11 @@ import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=f99233250d';
 import { wordHTML, forms, alone } from './persian.js?v=d25a07e14c';
 import { mountTrace } from './trace.js?v=bacae8ac97';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip } from './learn.js?v=ff4b063201';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip } from './learn.js?v=856aba803e';
 import { esc, $, $$, toast } from './util.js?v=e7fc70cffc';
-import { renderDots, dotsStatus } from './games/dots.js?v=c70b018ee9';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=1f1ae560f5';
-import { renderGroups, groupsStatus } from './games/groups.js?v=1438f4affe';
+import { renderDots, dotsStatus } from './games/dots.js?v=34ef8fd6f6';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=2a844ce798';
+import { renderGroups, groupsStatus } from './games/groups.js?v=a2c2f8a7a4';
 import { renderCards } from './cards.js?v=58bc346021';
 import { renderRead } from './read.js?v=ba81faddae';
 import { renderStats } from './stats.js?v=a9b2c6ce72';
@@ -17,9 +17,9 @@ import { renderWords } from './words.js?v=2d0fa86803';
 import { digitsExercises } from './digits.js?v=62ce8270cd';
 import * as drive from './drive.js?v=f90a831daf';
 import { award, BADGES } from './badges.js?v=aebb786749';
-import { celebrate as flair, cheer, finale } from './flair.js?v=b93e17cbe1';
-import * as sound from './sound.js?v=33164f9e04';
-import { CAT_SVG } from './cat-svg.js?v=bc4874bf40';
+import { celebrate as flair, cheer, finale } from './flair.js?v=80ebb9e060';
+import * as sound from './sound.js?v=a983e00abc';
+import { CAT_SVG } from './cat-svg.js?v=b10a9ad5ac';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -87,7 +87,8 @@ const FUN = [
   ['unlock', '🔓', 'Lesson unlocked', 'Home, with the next lesson popping open on the path.'],
   ['streak', '🔥', 'Streak goes up', 'First lesson of the day: the day count flips up, the cat and your emoji hop.'],
   ['stars', '⭐', 'Stars fly home', 'New stars from a lesson fly into its bubble on the path.'],
-  ['sleep', '😴', 'Sleepy cat', 'Left alone 30s on “Who’s playing?”, the cat dozes off. Tap to wake it.'],
+  ['sleep', '😴', 'Sleepy cat', 'Left alone 30s on “Who’s playing?”, the cat dozes off. Tap to wake it, or stroke it (drag across it) to make it purr.'],
+  ['goal', '🎯', 'Daily goal reached', 'Home, with today’s goal bar filling up the moment you pass it.'],
   ['switch', '🔄', 'Switch player', 'Your emoji flies up and flips into the next player’s. (It really switches.)'],
   ['lesson-done', '🎊', 'Lesson complete', 'The letters you know (the new ones bigger) circle your emoji and become \u2067آفرین!\u2069'],
   ['finale', '🏆', 'Every letter learned', 'The last lesson: the same, longer, with the whole alphabet.'],
@@ -139,6 +140,7 @@ function renderFun(p, what, extra) {
       $('svg', cat).classList.add('idle');
       box.scrollIntoView({ block: 'center' });
       sleepyCat(cat, 1500);
+      strokeable(cat);
       cat.onclick = () => cat._wake();
       return;
     }
@@ -152,6 +154,18 @@ function renderFun(p, what, extra) {
     if (name === 'lesson-done') {
       const n = Math.max(1, p?.unitsDone ?? 1);
       return finale(p?.avatar, UNITS.slice(0, n).flatMap(u => u.letters), { fresh: UNITS[n - 1].letters });
+    }
+    if (name === 'goal') {
+      if (!p) return toast('Needs a player');
+      go('#/');
+      let tries = 0;
+      const find = () => {
+        if (!$('.goal', app) && ++tries < 40) return requestAnimationFrame(find);
+        window.scrollTo(0, 0);
+        playGoal(40);
+      };
+      requestAnimationFrame(find);
+      return;
     }
     if (name === 'finale') return finale(p?.avatar, ALPHABET, { long: true });
     if (name === 'card') {
@@ -603,6 +617,41 @@ function sleepyCat(cat, after = 30000) {
   poke();
 }
 
+// Stroke the cat (drag a finger, or the mouse with the button down, across
+// it): it shuts its eye, purrs, and hearts float up.  A stroke isn't a tap,
+// so it doesn't also swat.
+function strokeable(cat) {
+  const svg = $('svg', cat);
+  let last = null, dist = 0, stroked = false, purredAt = 0, t;
+  cat.style.touchAction = 'pan-y'; // sideways strokes are ours, the page still scrolls
+  cat.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; dist = 0; stroked = false; });
+  cat.addEventListener('pointermove', e => {
+    if (!last || (e.pointerType === 'mouse' && !e.buttons)) return;
+    dist += Math.hypot(e.clientX - last[0], e.clientY - last[1]);
+    last = [e.clientX, e.clientY];
+    if (dist < 60) return;
+    dist = 0;
+    stroked = true;
+    svg.classList.add('purr');
+    clearTimeout(t);
+    t = setTimeout(() => svg.classList.remove('purr'), 900);
+    if (performance.now() - purredAt > 1200) { purredAt = performance.now(); sound.purr(); }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const h = document.createElement('span');
+    h.className = 'spark';
+    h.setAttribute('aria-hidden', 'true');
+    h.textContent = Math.random() < 0.7 ? '💗' : '💕';
+    h.style.cssText = `left:${e.clientX}px;top:${e.clientY - 10}px;font-size:1.4rem`;
+    document.body.append(h);
+    const dx = (Math.random() - 0.5) * 40;
+    h.animate([{ transform: 'translate(-50%, -50%) scale(.5)', opacity: 1 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% - 70px)) scale(1.1)`, opacity: 0 }],
+      { duration: 1000, easing: 'ease-out' }).finished.then(() => h.remove());
+  });
+  const end = () => { last = null; };
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => cat.addEventListener(ev, end));
+  cat.addEventListener('click', e => { if (stroked) { stroked = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+}
+
 // The first lesson of the day: the streak's number flips up from the old
 // count to the new one, flames burst from it, and the cat and the
 // player's emoji hop together.
@@ -674,6 +723,7 @@ function renderProfiles() {
   const cat = $('.mascot-btn', app);
   let taps = [];
   sleepyCat(cat);
+  strokeable(cat);
   cat.onclick = () => {
     if (cat._wake()) return;
     const svg = $('svg', cat), now = performance.now();
@@ -904,6 +954,7 @@ function renderHome(p) {
   wireJumps(p);
   animateUnlock();
   animateStars();
+  animateGoal(p);
   wireInstall();
   wireDrive();
   $$('.tool.locked', app).forEach(b => b.onclick = () => toast('Finish lesson 1 to open this'));
@@ -938,6 +989,46 @@ function toolboxHTML(p) {
       ? `<button class="tool locked" data-locked="1"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${label}</b><small>after lesson 1</small></span></button>`
       : `<a class="tool" href="${href}"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${label}</b><small${href === '#/practice' && n ? ' class="due"' : ''}>${desc}</small></span></a>`).join('')}
   </nav>`;
+}
+
+// The goal bar, the moment today's goal is passed: it fills up from where
+// it was, the label turns to "Daily goal reached!" and sparkles burst from
+// its end.  goalSeen: today's XP as the home page last showed it, per
+// player and day (so a fresh page load doesn't replay it).
+let goalSeen = {};
+function animateGoal(p) {
+  const key = `${p.id}|${store.today()}`, x = store.xpToday(p), g = store.DAILY_GOAL;
+  const was = goalSeen[key];
+  goalSeen[key] = x;
+  if (was == null || was >= g || x < g) return;
+  playGoal(Math.round(100 * was / g));
+}
+function playGoal(fromPct) {
+  const goal = $('.goal', app);
+  if (!goal || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const bar = $('.goal-bar > span', goal), label = $('.goal-label', goal);
+  goal.classList.remove('met');
+  label.textContent = 'Today’s goal';
+  bar.animate([{ width: `${fromPct}%` }, { width: '100%' }], { duration: 1100, delay: 350, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'backwards' }).finished.then(() => {
+    if (!goal.isConnected) return;
+    goal.classList.add('met');
+    bar.style.width = '100%';
+    label.textContent = '🎉 Daily goal reached!';
+    label.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: 0.6 }, { transform: 'none' }], { duration: 450, easing: 'ease-out' });
+    sound.ding();
+    const r = bar.parentElement.getBoundingClientRect();
+    for (let k = 0; k < 10; k++) {
+      const f = document.createElement('span');
+      f.className = 'spark';
+      f.setAttribute('aria-hidden', 'true');
+      f.textContent = k % 2 ? '✨' : '⭐';
+      f.style.cssText = `left:${r.right - 6}px;top:${r.top + r.height / 2}px`;
+      document.body.append(f);
+      const a = (k / 10) * 2 * Math.PI, d = 30 + Math.random() * 30;
+      f.animate([{ transform: 'translate(-50%, -50%) scale(.4)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d}px)) scale(1)`, opacity: 0 }],
+        { duration: 750, easing: 'cubic-bezier(.2, .7, .3, 1)' }).finished.then(() => f.remove());
+    }
+  });
 }
 
 function goalHTML(p) {
@@ -1052,7 +1143,12 @@ function renderLetters(p, sel) {
       </div>
       ${sel && LETTERS[sel] ? letterDetail(p, sel, known) : ''}
     </main>`;
-  $('.letter-detail', app)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  const detail = $('.letter-detail', app);
+  if (detail) {
+    detail.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    // The letter writes itself, then its forms, as on the new-letter card.
+    writeIn([$('.intro-big .fa', detail), ...[...$$('.intro-forms:not([hidden]) .form', detail)].reverse()]);
+  }
   const wb = $('.write-btn', app);
   if (wb) wb.onclick = () => {
     wb.hidden = true;

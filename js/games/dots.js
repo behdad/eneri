@@ -2,10 +2,10 @@
 
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=f99233250d';
 import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=d25a07e14c';
-import { promptHTML } from '../learn.js?v=ff4b063201';
+import { promptHTML } from '../learn.js?v=856aba803e';
 import { esc, rng, shuffle, $, $$, toast } from '../util.js?v=e7fc70cffc';
 import * as store from '../store.js?v=54ce783302';
-import { celebrate as flair } from '../flair.js?v=b93e17cbe1';
+import { celebrate as flair } from '../flair.js?v=80ebb9e060';
 
 // Show the how-to box until the player has finished this game once.
 function firstTime(p, key) {
@@ -40,7 +40,7 @@ export function dotsStatus(p) {
   if (p.unitsDone === 0) return { state: 'locked', label: 'Finish lesson 1 to play' };
   const s = dayState(p);
   if (!s) return { state: 'new', label: 'Play' };
-  if (s.done) return { state: 'done', label: `Solved · ${s.tries.map(emojiFor).join('')}` };
+  if (s.done) return { state: 'done', label: `${s.tries.some(t => t > 0) ? 'Solved' : 'Done'} · ${s.tries.map(emojiFor).join('')}` };
   return { state: 'started', label: `${s.tries.length} / ${s.words.length}` };
 }
 
@@ -171,16 +171,20 @@ export function renderDots(root, p) {
   }
 
   function finish() {
+    // Words shown (Show me) don't count as found: 2 XP per word found, and
+    // the cheer only when there's something to cheer.
+    const found = state.tries.filter(t => t > 0).length;
     if (!state.done) {
       state.done = true;
       save();
-      store.update(q => { store.addXP(q, 10); store.markActive(q); });
-      flair({ text: 'آفرین!', sub: 'Meow! All dots found!' });
+      store.update(q => { store.addXP(q, 2 * found); store.markActive(q); });
+      if (found === state.words.length) flair({ text: 'آفرین!', sub: 'Meow! All dots found!' });
+      else if (found) flair({ text: 'آفرین!', sub: `Meow! You found ${found} of ${state.words.length}!` });
     }
     const grid = state.tries.map(emojiFor).join('');
     root.innerHTML = `
       <h1 class="title">Dots <span class="fa" lang="fa">نقطه</span></h1>
-      <p class="lead">All done for today! Come back tomorrow for new words.</p>
+      <p class="lead">${found ? 'All done for today!' : 'Here are today’s words, with their dots.'} Come back tomorrow for new words.</p>
       <div class="dots-progress big">${grid}</div>
       <div class="review">
         ${state.words.map(f => {
