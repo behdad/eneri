@@ -44,8 +44,9 @@ export function dotsStatus(p) {
   return { state: 'started', label: `${s.tries.length} / ${s.words.length}` };
 }
 
+// Tries per word; 0 = gave up and was shown (🔵).
 function emojiFor(t) {
-  return t <= 1 ? '🟢' : t === 2 ? '🟡' : '🟠';
+  return t === 0 ? '🔵' : t <= 1 ? '🟢' : t === 2 ? '🟡' : '🟠';
 }
 
 export function renderDots(root, p) {
@@ -78,17 +79,36 @@ export function renderDots(root, p) {
         <ol>
           <li>Each word has lost its dots. The picture tells you which word it is.</li>
           <li>Tap a <b>highlighted letter</b>, then choose the right dots for it below.</li>
-          <li>Press <b>Check</b>. 🟢 = right first time, 🟡 = second try, 🟠 = more.</li>
+          <li>Press <b>Check</b>. 🟢 = right first time, 🟡 = second try, 🟠 = more, 🔵 = you asked to be shown.</li>
         </ol>
       </details>
       <p class="lead">Word ${state.tries.length + 1} of ${state.words.length}</p>
       ${promptHTML(w, { ...p.settings, pinglish: false })}
       <div class="big-word dots-word"><span class="fa" lang="fa" dir="rtl"></span></div>
       <div class="picker" dir="rtl"></div>
-      <div class="row center"><button class="btn primary check">Check</button></div>
+      <div class="row center"><button class="btn primary check">Check</button><button class="btn show-me" hidden>Show me</button></div>
       <div class="dots-progress">${state.words.map((_, i) => `<span>${i < state.tries.length ? emojiFor(state.tries[i]) : '⚪'}</span>`).join('')}</div>`;
     paint(w, slots);
     $('.check', root).onclick = () => check(w, slots);
+    $('.show-me', root).onclick = () => showMe(w, slots);
+  }
+
+  // Stuck: put the right dots on (in blue), count it as shown, and wait
+  // for Next so there's time to look.
+  function showMe(w, slots) {
+    slots.forEach((sl, i) => { if (sl) choice[i] = sl.options.indexOf(sl.answer); });
+    selected = -1;
+    const marks = {};
+    slots.forEach((sl, i) => { if (sl) marks[i] = 'shown'; });
+    paint(w, slots, marks);
+    store.update(q => store.recordAnswer(q, w.fa, false));
+    state.tries.push(0);
+    save();
+    $('.show-me', root).remove();
+    const next = $('.check', root);
+    next.textContent = state.tries.length < state.words.length ? 'Next word' : 'Done';
+    next.onclick = show;
+    next.focus();
   }
 
   function current(w, slots) {
@@ -145,6 +165,7 @@ export function renderDots(root, p) {
     } else {
       // Only reveal which letters are wrong after a second try.
       if (tries < 2) paint(w, slots);
+      $('.show-me', root).hidden = false;
       toast(tries < 2 ? 'Not yet, try again' : 'The red letters need different dots');
     }
   }
