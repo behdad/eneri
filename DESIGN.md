@@ -364,7 +364,7 @@ has its own address, like `#/fun/cheer` or `#/fun/write/خ`.
 
 The interface and the meanings switch together: English, German
 (Germany has Europe's largest Iranian community) and Dutch (asked for,
-and contributed).  More only when someone asks (not Swedish for now).
+and contributed).  More only when someone asks.
 
 - **Light, and only what kids see while playing.**  A translator's file
   should stay small.  Grown-up pages are English only: About, Privacy,
