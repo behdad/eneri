@@ -308,7 +308,7 @@ function applyTheme(p) {
   const mode = themeMode(p);
   const dark = mode === 'dark' || (mode === 'auto' && darkQuery.matches);
   document.documentElement.classList.toggle('dark', dark);
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#141011' : '#c84e4e');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#111112' : '#c84e4e');
   $$('.theme-btn').forEach(b => { b.innerHTML = themeIcon(); b.setAttribute('aria-label', themeLabel()); b.title = themeLabel(); });
   $$('input[name=theme]').forEach(r => { r.checked = r.value === mode; });
 }
