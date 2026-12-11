@@ -551,10 +551,3 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   Original, Black & white, Inverted (a negative) and Psychedelic (light and
   shade run round the rainbow, swirling out from the middle).  The booth works at 560px (sharp in the big circle) and shrinks
   to 160×160 when kept, which smooths the effects' edges; ears go on last.
-- Photobooth cat ears (on by default) sit on the head: `js/face.js` finds the
-  face with pico.js (`js/vendor/pico.js`, an ES-module port, and its 234KB
-  cascade `js/vendor/facefinder`, both MIT; loaded only when the booth
-  opens), about ten times a second while live (they hold still from
-  the shutter press, through the countdown, into the picture; an uploaded
-  picture gets its face found).  The ears ease toward the face, stay inside the circle,
-  and go back to the top of it when no face is found for a second.
