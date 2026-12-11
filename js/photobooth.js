@@ -5,29 +5,31 @@
 // null if they closed it.  The camera stream never leaves the device, and
 // stops when the booth closes.
 
+import { loadFaceFinder, findFace, earsBox } from './face.js?v=72e8d42d39';
 import * as sound from './sound.js?v=37b0d5b36e';
 
 export const hasCamera = () => !!navigator.mediaDevices?.getUserMedia;
 
 // Cat ears, to wear in the photo: drawn over the circle, and into the
-// picture when it's kept.
+// picture when it's kept.  They sit on the head when a face is found
+// (face.js), following it live; without one, at the top of the circle.
 const EARS = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="320" height="320">
   <g stroke="#fff" stroke-width="1.4" stroke-linejoin="round">
     <path d="M22 29 Q23 13 31 5 Q39 9 44 17 Z" fill="#1d1a1b"/><path d="M78 29 Q77 13 69 5 Q61 9 56 17 Z" fill="#1d1a1b"/>
   </g>
   <path d="M26.5 24 Q27.5 15 32 10 Q37 13 39.5 18 Z" fill="#f2a5b4"/><path d="M73.5 24 Q72.5 15 68 10 Q63 13 60.5 18 Z" fill="#f2a5b4"/>
 </svg>`;
-let ears = false; // remembered while the page is open
+let ears = true; // on to start with; remembered while the page is open
 const load = src => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
 // The kept picture: the big one shrunk to size (which also smooths an
 // effect's hard edges), and the ears on top.
-async function finish(url, size, ears) {
+async function finish(url, size, ears, box = earsBox(null)) {
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const g = c.getContext('2d');
   g.imageSmoothingQuality = 'high';
   g.drawImage(await load(url), 0, 0, size, size);
-  if (ears) g.drawImage(await load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(EARS)), 0, 0, size, size);
+  if (ears) g.drawImage(await load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(EARS)), box.left * size, box.top * size, box.k * size, box.k * size);
   return c.toDataURL('image/jpeg', 0.85);
 }
 // In the booth the picture is bigger than the one kept, so the big circle
@@ -129,8 +131,36 @@ export function photobooth({ size = 160 } = {}) {
     const $ = s => o.querySelector(s);
     const video = $('video'), still = $('.booth-still'), count = $('.booth-count'), msg = $('.booth-msg');
     let stream = null, shot = null, busy = false, looks = {};
+    // The ears' place: `cur` eases toward `goal` (from the live face), and
+    // `stillBox` is where they go on the picture taken.
+    const HOME = earsBox(null);
+    let cur = { ...HOME }, goal = HOME, seen = 0, lastLook = 0, stillBox = null, raf = 0;
+    const earsSvg = $('.booth-ears-on svg');
+    const placeEars = b => { earsSvg.style.transform = `translate(${(b.left * 100).toFixed(2)}%, ${(b.top * 100).toFixed(2)}%) scale(${b.k.toFixed(3)})`; };
+    const track = now => {
+      raf = requestAnimationFrame(track);
+      if (!ears || shot) return;
+      if (now - lastLook > 90 && video.videoWidth) {
+        lastLook = now;
+        const f = findFace(video, video.videoWidth, video.videoHeight, { mirror: true });
+        if (f) { goal = earsBox(f); seen = now; } else if (now - seen > 1200) goal = HOME;
+      }
+      for (const k of ['left', 'top', 'k']) cur[k] += (goal[k] - cur[k]) * 0.3;
+      placeEars(cur);
+    };
+    // On a picture: its own face, or (a camera shot) where the ears just were.
+    const fitStill = async fromCamera => {
+      const url = shot;
+      await loadFaceFinder();
+      let f = null;
+      try { const img = await load(url); f = findFace(img, img.naturalWidth, img.naturalHeight); } catch { /* none */ }
+      if (shot !== url) return;
+      stillBox = f ? earsBox(f) : fromCamera ? { ...cur } : HOME;
+      placeEars(stillBox);
+    };
 
     const close = url => {
+      cancelAnimationFrame(raf);
       stream?.getTracks().forEach(t => t.stop());
       removeEventListener('hashchange', cancel);
       document.removeEventListener('keydown', key);
@@ -169,8 +199,10 @@ export function photobooth({ size = 160 } = {}) {
       if (looks[key]) still.src = looks[key];
     };
     const $$fx = () => [...o.querySelectorAll('.booth-fx button')];
-    const show = async url => {
+    const show = async (url, fromCamera = false) => {
       shot = url;
+      stillBox = null;
+      if (ears) fitStill(fromCamera); else placeEars(HOME);
       looks = { none: url };
       still.src = url;
       still.hidden = false;
@@ -219,11 +251,12 @@ export function photobooth({ size = 160 } = {}) {
       count.textContent = '';
       sound.shutter();
       $('.booth-flash').animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-out' });
-      show(square(video, video.videoWidth, video.videoHeight, Math.max(size, BIG), true)); // mirrored, as seen
+      show(square(video, video.videoWidth, video.videoHeight, Math.max(size, BIG), true), true); // mirrored, as seen
       busy = false;
     };
     $('.booth-again').onclick = () => {
       shot = null;
+      stillBox = null;
       still.hidden = true;
       video.hidden = false;
       o.classList.remove('has-shot');
@@ -236,10 +269,19 @@ export function photobooth({ size = 160 } = {}) {
     const earsBtn = $('.booth-ears');
     const setEars = on => { ears = on; o.classList.toggle('ears', on); earsBtn.setAttribute('aria-pressed', String(on)); };
     setEars(ears);
-    earsBtn.onclick = () => { setEars(!ears); if (ears) $('.booth-ears-on').animate?.([{ transform: 'translateY(-18%) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.3, 1.5, .5, 1)' }); };
+    if (ears) loadFaceFinder();
+    raf = requestAnimationFrame(track);
+    earsBtn.onclick = () => {
+      setEars(!ears);
+      if (!ears) return;
+      loadFaceFinder();
+      if (shot && !stillBox) fitStill(false);
+      $('.booth-ears-on').animate?.([{ transform: 'translateY(-18%) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.3, 1.5, .5, 1)' });
+    };
     $('.booth-use').onclick = async () => {
       const pic = looks[effect] ?? shot;
-      try { close(await finish(pic, size, ears)); } catch { close(await finish(pic, size, false).catch(() => null)); }
+      if (ears && !stillBox) await fitStill(false);
+      try { close(await finish(pic, size, ears, stillBox ?? HOME)); } catch { close(await finish(pic, size, false).catch(() => null)); }
     };
   });
 }
