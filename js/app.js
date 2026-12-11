@@ -202,10 +202,15 @@ document.addEventListener('click', e => {
     <a role="menuitem" class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>Settings</span></a>`;
   btn.after(menu);
   btn.setAttribute('aria-expanded', 'true');
+  // Switching player: your emoji flies to the middle, flips over into
+  // theirs, and lands in their top bar.
   menu.querySelectorAll('.pm-item[data-id]').forEach(it => it.onclick = () => {
-    store.select(it.dataset.id);
     menu.remove();
-    go('#/');
+    btn.setAttribute('aria-expanded', 'false');
+    if (it.dataset.id === cur?.id) return;
+    if (app._picking) return;
+    store.select(it.dataset.id);
+    flyAvatar(btn, { swapTo: store.current().avatar, then: () => go('#/') });
   });
   menu.querySelectorAll('a.pm-item').forEach(a => a.addEventListener('click', () => menu.remove()));
 });
@@ -462,6 +467,56 @@ function header(p, { back } = {}) {
     </header>`;
 }
 
+// A player's emoji flies up big from `from` to the middle of the screen;
+// there it can flip over into another emoji (`swapTo`: switching player);
+// then `then` opens their page underneath it, and it shrinks into its
+// place in the new page's top bar.
+function flyAvatar(from, { swapTo, then }) {
+  if (app._picking) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !from.animate) return then();
+  const r = from.getBoundingClientRect(), px = parseFloat(getComputedStyle(from).fontSize);
+  const x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
+  const fly = document.createElement('span');
+  fly.className = 'avatar-fly';
+  fly.setAttribute('aria-hidden', 'true');
+  fly.textContent = from.textContent;
+  fly.style.cssText = `left:${x0}px;top:${y0}px;font-size:${px}px`;
+  document.body.append(fly);
+  from.style.fontSize = '0px'; // keep its circle, hide the emoji
+  app._picking = true;
+  const at = (x, y, k, turn = 0) => `translate(calc(-50% + ${x - x0}px), calc(-50% + ${y - y0}px)) scale(${k}) rotateY(${turn}deg)`;
+  const xc = innerWidth / 2, yc = innerHeight * 0.42, big = Math.min(innerWidth * 0.42, 170) / px;
+  const move = (frames, o) => fly.animate(frames.map(transform => ({ transform })), { fill: 'forwards', ...o }).finished;
+  move([at(x0, y0, 1), at(xc, yc, big)], { duration: 380, easing: 'cubic-bezier(.3, 0, .2, 1)' })
+    .then(() => swapTo && move([at(xc, yc, big), at(xc, yc, big * 1.1, 90)], { duration: 160, easing: 'ease-in' })
+      .then(() => { fly.textContent = swapTo; return move([at(xc, yc, big * 1.1, -90), at(xc, yc, big)], { duration: 220, easing: 'cubic-bezier(.2, .9, .3, 1.3)' }); }))
+    .then(() => {
+      app._picking = false;
+      then();
+      // The page renders on hashchange, a moment later: wait for its
+      // top-bar avatar (a few frames at most), then land on it.
+      let tries = 0;
+      const land = () => {
+        const dest = $('.top .avatar');
+        if ((!dest || dest === from) && ++tries < 20) return requestAnimationFrame(land);
+        if (!dest || dest === from) {
+          from.style.fontSize = '';
+          move([at(xc, yc, big), at(xc, yc, big * 0.6)], { duration: 250 }).then(() => fly.remove());
+          fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' });
+          return;
+        }
+        const d = dest.getBoundingClientRect(), k = parseFloat(getComputedStyle(dest).fontSize) / px;
+        dest.style.fontSize = '0px';
+        move([at(xc, yc, big), at(d.left + d.width / 2, d.top + d.height / 2, k)], { duration: 700, delay: 60, easing: 'cubic-bezier(.5, 0, .3, 1)' }).then(() => {
+          dest.style.fontSize = '';
+          fly.remove();
+          dest.animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
+        });
+      };
+      requestAnimationFrame(land);
+    });
+}
+
 // ---- Profiles ------------------------------------------------------------------
 
 function renderProfiles() {
@@ -487,48 +542,7 @@ function renderProfiles() {
   $$('.profile[data-id]', app).forEach(b => b.onclick = () => {
     if (app._picking) return;
     store.select(b.dataset.id);
-    // The player's emoji flies up big to the middle of the screen, their
-    // home page opens underneath it, and it shrinks into its place in the
-    // top bar.
-    const av = $('.avatar', b);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !av.animate) return go('#/');
-    const r = av.getBoundingClientRect(), px = parseFloat(getComputedStyle(av).fontSize);
-    const x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
-    const fly = document.createElement('span');
-    fly.className = 'avatar-fly';
-    fly.setAttribute('aria-hidden', 'true');
-    fly.textContent = av.textContent;
-    fly.style.cssText = `left:${x0}px;top:${y0}px;font-size:${px}px`;
-    document.body.append(fly);
-    av.style.visibility = 'hidden';
-    app._picking = true;
-    const at = (x, y, k) => `translate(calc(-50% + ${x - x0}px), calc(-50% + ${y - y0}px)) scale(${k})`;
-    const xc = innerWidth / 2, yc = innerHeight * 0.42, big = Math.min(innerWidth * 0.42, 170) / px;
-    fly.animate([{ transform: at(x0, y0, 1) }, { transform: at(xc, yc, big) }],
-      { duration: 380, easing: 'cubic-bezier(.3, 0, .2, 1)', fill: 'forwards' }).finished.then(() => {
-      app._picking = false;
-      go('#/');
-      // The home page renders on hashchange, a moment later: wait for its
-      // top-bar avatar (a few frames at most), then land on it.
-      let tries = 0;
-      const land = () => {
-        const dest = $('.top .avatar');
-        if (!dest && ++tries < 20) return requestAnimationFrame(land);
-        if (!dest) {
-          fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' }).finished.then(() => fly.remove());
-          return;
-        }
-        const d = dest.getBoundingClientRect(), k = parseFloat(getComputedStyle(dest).fontSize) / px;
-        dest.style.fontSize = '0px'; // keep the circle, hide the emoji
-        fly.animate([{ transform: at(xc, yc, big) }, { transform: at(d.left + d.width / 2, d.top + d.height / 2, k) }],
-          { duration: 700, delay: 60, easing: 'cubic-bezier(.5, 0, .3, 1)', fill: 'forwards' }).finished.then(() => {
-          dest.style.fontSize = '';
-          fly.remove();
-          dest.animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
-        });
-      };
-      requestAnimationFrame(land);
-    });
+    flyAvatar($('.avatar', b), { then: () => go('#/') });
   });
   // Tap the cat: it swats the dot and meows.  Three quick taps and it
   // spins all the way round instead, chasing its tail.
