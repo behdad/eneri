@@ -14,7 +14,7 @@ import { renderWordle, wordleStatus } from './games/wordle.js?v=a05b773953';
 import { renderGroups, groupsStatus } from './games/groups.js?v=bd03010673';
 import { renderCards } from './cards.js?v=324f52a1fa';
 import { renderRead } from './read.js?v=54f4fc84d3';
-import { renderStats } from './stats.js?v=76e369b658';
+import { renderStats } from './stats.js?v=e3201360b3';
 import { digitsExercises, DIGITS } from './digits.js?v=a1dd6ba45a';
 import * as drive from './drive.js?v=5076354cab';
 import { award, BADGES } from './badges.js?v=4b765af291';
@@ -58,11 +58,6 @@ function route() {
     case 'vazhe': return mountGame(p, renderWordle);
     case 'groups': return mountGame(p, renderGroups);
     case 'progress': return mountGame(p, renderStats);
-    case 'words': { // the word list is the end of Progress now
-      mountGame(p, renderStats);
-      requestAnimationFrame(() => requestAnimationFrame(() => $('#words', app)?.scrollIntoView({ block: 'start' })));
-      return;
-    }
     case 'read': {
       if (p.unitsDone === 0) return go('#/');
       const n = parseInt(location.hash.split('/')[3], 10);
@@ -1760,7 +1755,7 @@ function celebrate(list) {
 function calmMoment() {
   if ($('.done-screen', app)) return true;
   const view = (location.hash || '#/').split('/')[1] ?? '';
-  return ['', 'profiles', 'settings', 'progress', 'letters', 'words', 'fun'].includes(view);
+  return ['', 'profiles', 'settings', 'progress', 'letters', 'fun'].includes(view);
 }
 document.addEventListener('click', () => { if (calmMoment()) drive.refreshOnGesture(); }, true);
 document.addEventListener('keydown', () => { if (calmMoment()) drive.refreshOnGesture(); }, true);

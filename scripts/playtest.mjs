@@ -155,7 +155,7 @@ for (const [name, hash] of [['practice', '#/practice'], ['numbers', '#/numbers']
 }
 
 console.log('Pages');
-for (const hash of ['#/', '#/letters', '#/words', '#/cards', '#/read', '#/progress', '#/settings', '#/dots', '#/word', '#/groups', '#/profiles', '#/fun']) {
+for (const hash of ['#/', '#/letters', '#/cards', '#/read', '#/progress', '#/settings', '#/dots', '#/word', '#/groups', '#/profiles', '#/fun']) {
   await js(`location.hash = ${JSON.stringify(hash)};`);
   await sleep(250);
   const has = await js(`return document.getElementById('app').innerText.trim().length > 20;`);

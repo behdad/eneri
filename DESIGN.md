@@ -174,7 +174,7 @@ each type that applies (`capVariety`).
 - a **toolbox** of 5 tiles: 🔁 Practice (with a count of words to
   review), 🃏 Flashcards, 📚 Stories, 🔤 Letters (the alphabet, then the
   digits and a button to the Numbers drill) and 📊 Progress (ending with the
-  searchable list of every word you can read; #/words jumps to it);
+  searchable list of every word you can read);
 - the lesson path.
 
 **Navigation:**

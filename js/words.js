@@ -1,5 +1,5 @@
 // Words: a searchable list of every word the player can read, by category.
-// It's the end of the Progress page (stats.js); #/words goes straight there.
+// It's the end of the Progress page (stats.js).
 
 import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
 import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=f99233250d';

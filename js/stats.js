@@ -7,7 +7,7 @@ import { esc, toast } from './util.js?v=629645faed';
 import * as store from './store.js?v=54ce783302';
 import * as sound from './sound.js?v=37b0d5b36e';
 import { card, share, shareLabel } from './share.js?v=4d18881ab9';
-import { renderWords } from './words.js?v=dc95c410b1';
+import { renderWords } from './words.js?v=599e8606c7';
 import { BADGES } from './badges.js?v=4b765af291';
 
 export function renderStats(root, p) {
@@ -35,7 +35,7 @@ export function renderStats(root, p) {
     <h1 class="title">Progress <span class="fa" lang="fa">پیشرفت</span></h1>
     <div class="stat-tiles">
       ${tile(letters, allLetters, 'letters learned')}
-      ${readable.length ? `<a class="stat-link" href="#/words">${tile(readable.length, WORD_LIST.length, 'words you can read ↓')}</a>` : tile(readable.length, WORD_LIST.length, 'words you can read')}
+      ${tile(readable.length, WORD_LIST.length, 'words you can read')}
       ${tile(mastered, readable.length, 'words mastered')}
       ${tile(read, sentences, 'sentences read')}
       ${tile(store.liveStreak(p), null, 'day streak 🔥')}
