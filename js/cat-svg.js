@@ -244,7 +244,7 @@ export function windowSVG({ phase, snow } = skyNow()) {
     @media (prefers-reduced-motion: reduce) { .sill-flake, .sill-star { animation: none; } }
   </style>
   <g transform="translate(68)">
-    <rect x="67" y="10" width="265" height="171" rx="4" fill="#d1b997"/>
+    <rect x="67" y="10" width="265" height="171" rx="4" fill="#3f6b67"/>
     <rect x="71" y="12" width="256" height="161" rx="3" fill="#50817d"/>
     <rect x="77" y="18" width="244" height="149" fill="url(#sill-sky)"/>
     ${sky.extra}
