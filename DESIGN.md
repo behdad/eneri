@@ -355,11 +355,11 @@ has its own address, like `#/fun/cheer` or `#/fun/write/خ`.
 
 ## Languages (`js/i18n.js`)
 
-The interface and the meanings switch together: English, and German
-(Germany has Europe's largest Iranian community; Dutch was asked for and
-comes next, then Swedish).
+The interface and the meanings switch together: English, German
+(Germany has Europe's largest Iranian community) and Dutch (asked for);
+Swedish comes next.
 
-- **Per device**, like the theme: the EN / DE button beside the day/night
+- **Per device**, like the theme: the EN / DE / NL button beside the day/night
   button on the player-less pages, and Language in Settings.  It starts from
   the browser's language.  Switching reloads the page.
 - **gettext-style:** the key is the English itself,
@@ -368,7 +368,7 @@ comes next, then Swedish).
   `Intl.PluralRules`).  Always literal strings.  Dates, lists and numbers come
   from `Intl` (`fmtDate`, `fmtList`, `fmtNum`); language names from
   `Intl.DisplayNames`.
-- **One file per language,** `js/i18n/de.js`: `UI` (the interface), and the
+- **One file per language,** `js/i18n/de.js`, `js/i18n/nl.js`: `UI` (the interface), and the
   content's meanings: `WORDS`, `SENTENCES` (and story lines), `TITLES`,
   `CATEGORIES` keyed by the Persian or the category key, and `NOTES` (the
   letters' explanations) keyed by the English.  Only the chosen language's
@@ -385,12 +385,13 @@ comes next, then Swedish).
   languages), About / Privacy / Terms (machine-translated legal text is worse
   than none), Pinglish, and the developer's lines in the feedback mail.
 - **Pinglish stays as it is** in every language: it's what Iranians
-  type, abroad too.  For German, whose letters say other sounds (j, z, v,
-  sch…), a collapsed "So liest du Pinglish" key with an example word per
-  sound, on the Letters page and under the Pinglish setting (`PINGLISH` in
-  de.js; the test checks each example is a word with that sound in it).
+  type, abroad too.  For German and Dutch, whose letters say other sounds
+  (j, z, v, sch…; oo, sh, g…), a collapsed "How to read Pinglish" key with an
+  example word per sound, on the Letters page and under the Pinglish setting
+  (`PINGLISH` in de.js / nl.js; the test checks each example is a word with
+  that sound in it).
 - **No browser translation:** `<html translate="no">` and Google's
-  `notranslate` meta.  Chrome offers to translate a German page, and its
+  `notranslate` meta.  Chrome offers to translate a German or Dutch page, and its
   translator mangles the Persian, Pinglish and digits being learned.
 - The evening reminder's texts are left translated in the note the page
   writes for the service worker (`remind.js`), which can't load i18n.js.
