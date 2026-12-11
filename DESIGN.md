@@ -171,9 +171,10 @@ each type that applies (`capVariety`).
 - the daily-goal bar;
 - a big **Continue** card for the next lesson;
 - the three daily puzzles;
-- a **toolbox** of 7 tiles: 🔁 Practice (with a count of words to
-  review), 🃏 Flashcards, 📚 Stories, 📖 Words, 🔤 Letters, 🔢 Numbers and
-  📊 Progress;
+- a **toolbox** of 5 tiles: 🔁 Practice (with a count of words to
+  review), 🃏 Flashcards, 📚 Stories, 🔤 Letters (the alphabet, then the
+  digits and a button to the Numbers drill) and 📊 Progress (ending with the
+  searchable list of every word you can read; #/words jumps to it);
 - the lesson path.
 
 **Navigation:**
@@ -236,7 +237,7 @@ weakest first:
 - both update the word's strength;
 - keys: Space flips, 1 is Again, 2 is Got it.
 
-**Numbers** (`js/digits.js`, toolbox → 🔢): a drill on the Persian digits
+**Numbers** (`js/digits.js`, Letters → 🔢 Practice the numbers): a drill on the Persian digits
 ۰–۹: count things, digit ↔ 0–9, and number word ↔ digit once its letters are
 known.
 

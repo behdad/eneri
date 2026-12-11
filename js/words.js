@@ -1,4 +1,5 @@
 // Words: a searchable list of every word the player can read, by category.
+// It's the end of the Progress page (stats.js); #/words goes straight there.
 
 import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
 import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=f99233250d';
@@ -7,13 +8,13 @@ import { LETTERS } from './data/letters.js?v=029b3437cf';
 import { mountTrace } from './trace.js?v=bacae8ac97';
 import { esc, $, $$, toast } from './util.js?v=629645faed';
 
-export function renderWords(root, p) {
+export function renderWords(root, p, { embedded = false } = {}) {
   const V = vowelsOn(p);
   const pool = p.unitsDone ? wordsUpTo(p.unitsDone - 1) : [];
   const catOf = {};
   CATEGORIES.forEach(c => c.words.forEach(f => { catOf[f] = c; }));
   root.innerHTML = `
-    <h1 class="title">Words <span class="fa" lang="fa">واژه‌ها</span></h1>
+    ${embedded ? '<h2 class="words-head">📖 Words you can read <span class="fa" lang="fa">واژه‌ها</span></h2>' : '<h1 class="title">Words <span class="fa" lang="fa">واژه‌ها</span></h1>'}
     <p class="lead">${pool.length} words you can read. Search in Persian, English or Pinglish.</p>
     <input class="search" type="search" placeholder="Search… (e.g. cat, gorbe, گربه)" aria-label="Search words">
     <div class="word-groups"></div>`;

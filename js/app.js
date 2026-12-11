@@ -14,9 +14,8 @@ import { renderWordle, wordleStatus } from './games/wordle.js?v=a05b773953';
 import { renderGroups, groupsStatus } from './games/groups.js?v=bd03010673';
 import { renderCards } from './cards.js?v=324f52a1fa';
 import { renderRead } from './read.js?v=54f4fc84d3';
-import { renderStats } from './stats.js?v=178573eb54';
-import { renderWords } from './words.js?v=2668bb15a9';
-import { digitsExercises } from './digits.js?v=a1dd6ba45a';
+import { renderStats } from './stats.js?v=76e369b658';
+import { digitsExercises, DIGITS } from './digits.js?v=a1dd6ba45a';
 import * as drive from './drive.js?v=5076354cab';
 import { award, BADGES } from './badges.js?v=4b765af291';
 import { celebrate as flair, cheer, finale } from './flair.js?v=c9edfed500';
@@ -59,7 +58,11 @@ function route() {
     case 'vazhe': return mountGame(p, renderWordle);
     case 'groups': return mountGame(p, renderGroups);
     case 'progress': return mountGame(p, renderStats);
-    case 'words': return mountGame(p, renderWords);
+    case 'words': { // the word list is the end of Progress now
+      mountGame(p, renderStats);
+      requestAnimationFrame(() => requestAnimationFrame(() => $('#words', app)?.scrollIntoView({ block: 'start' })));
+      return;
+    }
     case 'read': {
       if (p.unitsDone === 0) return go('#/');
       const n = parseInt(location.hash.split('/')[3], 10);
@@ -1262,10 +1265,8 @@ function toolboxHTML(p) {
     ['#/practice', '🔁', 'Practice', n ? `${n} words to review` : 'Review your words', !started],
     ['#/cards', '🃏', 'Flashcards', 'Flip words and letters', !started],
     ['#/read', '📚', 'Stories', 'Short stories to read', !started],
-    ['#/words', '📖', 'Words', 'Every word you can read', !started],
-    ['#/letters', '🔤', 'Letters', 'The alphabet and its shapes', false],
-    ['#/numbers', '🔢', 'Numbers', 'Persian digits ۰–۹', false],
-    ['#/progress', '📊', 'Progress', 'Streaks and stats', false],
+    ['#/letters', '🔤', 'Letters', 'The alphabet and the digits', false],
+    ['#/progress', '📊', 'Progress', 'Streaks, stats and your words', false],
   ];
   return `<h2>Practice &amp; explore</h2>
   <nav class="toolbox" aria-label="Practice and explore">
@@ -1463,6 +1464,10 @@ function renderLetters(p, sel) {
         ${all.map(l => `<a class="letter ${known.has(l) ? 'known' : ''} ${l === sel ? 'sel' : ''}" href="#/letters/${encodeURIComponent(l)}">${fa(l)}<small>${esc(LETTERS[l].pg)}</small></a>`).join('')}
       </div>
       ${sel && LETTERS[sel] ? letterDetail(p, sel, known) : ''}
+      <h2 class="digits-head">Numbers <span class="fa" lang="fa">عددها</span></h2>
+      <p class="lead">Persian digits are written left to right, like English ones: ${fa('۲۰۲۶')} is 2026.</p>
+      <div class="digit-row">${[...DIGITS].map((d, i) => `<span class="digit"><span class="fa" lang="fa">${d}</span><small>${i}</small></span>`).join('')}</div>
+      <div class="row center"><a class="btn primary" href="#/numbers">🔢 Practice the numbers</a></div>
     </main>`;
   const detail = $('.letter-detail', app);
   if (detail) {
