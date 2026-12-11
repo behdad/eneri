@@ -1,6 +1,7 @@
 {
   "name": "eneri",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "test": "node test/content.mjs && node test/sync.mjs && node test/puzzles.mjs",

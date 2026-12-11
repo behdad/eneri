@@ -19,3 +19,5 @@ To deploy, push to `main`, then pull on the web host.
 See [DESIGN.md](DESIGN.md) for the design and how to continue, and
 [CONTENT-REVIEW.md](CONTENT-REVIEW.md) for words and spellings that need a
 native speaker to check them.
+
+MIT licensed; see [LICENSE](LICENSE).
