@@ -130,6 +130,7 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
     requestAnimationFrame(frame);
   };
   el.addEventListener('click', e => { e.stopPropagation(); startle(); });
-  setTimeout(enter, delay);
+  const first = setTimeout(enter, delay);
+  host._flutterNow = () => { clearTimeout(first); if (!el.isConnected) enter(); }; // (for the playtest)
   return el;
 }

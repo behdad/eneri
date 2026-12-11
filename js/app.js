@@ -22,7 +22,7 @@ import { celebrate as flair, cheer, finale } from './flair.js?v=6eaf1735ef';
 import * as sound from './sound.js?v=b650d926ee';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=511ac64897';
 import { windowCat, sillToys, riddleHint } from './sill.js?v=5a15a65495';
-import { flutter } from './butterfly.js?v=481480179e';
+import { flutter } from './butterfly.js?v=983d8a2388';
 import { riddle } from './riddles.js?v=16b6e035e1';
 import * as remind from './remind.js?v=86267336c9';
 
@@ -959,7 +959,7 @@ function renderProfiles() {
   windowCat(cat, { sleepAfter: night ? 12000 : 30000 });
   riddleHint(cat, riddle);
   // The shutters' butterfly, out and about (butterfly.js).
-  flutter(app, { cat });
+  flutter(app, { cat, delay: 20000 }); // after the logo's dance (and the riddle ?, at 10s)
   cat.onclick = () => {
     if (cat._wake()) return;
     const svg = $('svg', cat), now = performance.now();
