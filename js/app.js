@@ -104,7 +104,7 @@ const FUN = [
   ['word-tile', '🔤', 'Word: tap a tile', 'In the Word game, tap a checked letter to see which letter it is.'],
   ['knock', '🪴', 'Knock it off', 'Tap the basil: it wiggles, the cat gives it a look, and pushes the pot off the sill.'],
   ['yarn', '🧶', 'Give it back!', 'Drag the cat’s ball of yarn far away: it meows and meows, and reaches for it. Let go and it bats it.'],
-  ['riddle', '🤔', 'A riddle', '“Who’s playing?”: now and then a ? pops up by the windowsill cat’s head; tap it for a cat riddle.'],
+  ['riddle', '🤔', 'A riddle', '“Who’s playing?”: after a few seconds a ? pops up beside the window; tap it for a cat riddle.'],
 ];
 
 function renderFun(p, what, extra) {
@@ -148,7 +148,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'riddle') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="The cat">${CAT_SVG}</button></div><p class="hint">Tap the ? by the cat’s head.</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="The cat">${CAT_SVG}</button></div><p class="hint">Tap the ? beside the window.</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
