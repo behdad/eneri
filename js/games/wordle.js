@@ -4,8 +4,8 @@
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=f99233250d';
 import { SOUND_GROUPS } from '../data/letters.js?v=029b3437cf';
 import { wordHTML, alone } from '../persian.js?v=d25a07e14c';
-import { promptHTML } from '../learn.js?v=9a8562d0b5';
-import { mountKeyboard } from '../keyboard.js?v=08fd839c8c';
+import { promptHTML } from '../learn.js?v=65b48dce7f';
+import { mountKeyboard } from '../keyboard.js?v=62ded9afe8';
 import { esc, rng, pick, $, shareText, toast } from '../util.js?v=e9388ef1a7';
 import * as store from '../store.js?v=54ce783302';
 import { celebrate as flair } from '../flair.js?v=b93e17cbe1';

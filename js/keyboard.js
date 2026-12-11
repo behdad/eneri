@@ -19,7 +19,7 @@ export const PERSIAN_KEYS = {
 const ISIRI_ROWS = [
   'ضصثقفغعهخحجچ',
   'شسیبلاتنمکگ',
-  'ظطزرذدپو',
+  'ظطزرذدپو./', // . and / aren't letters: always dimmed, there for the layout
   'آژءئأؤ',
 ];
 
@@ -69,6 +69,10 @@ export function mountKeyboard(root, { known, layout = 'alpha', onKey, onBackspac
   rows.forEach((row, ri) => {
     const div = document.createElement('div');
     div.className = 'krow';
+    // ISIRI: the letter rows are staggered as on a real keyboard: the home
+    // row starts a quarter of a key right of the top row, the bottom row
+    // three quarters (in quarter-key grid columns; see .keyboard.isiri).
+    if (layout === 'isiri' && ri < 3) { div.classList.add('staggered'); div.style.setProperty('--start', [1, 2, 4][ri]); }
     if (ri === rows.length - 1 && onEnter) div.append(button('enter', enterLabel, onEnter, 'wide', 'Enter'));
     for (const l of row) {
       const locked = !known.has(l);

@@ -5,7 +5,7 @@ import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn
 import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=d25a07e14c';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=e9388ef1a7';
 import * as store from './store.js?v=54ce783302';
-import { PERSIAN_KEYS } from './keyboard.js?v=08fd839c8c';
+import { PERSIAN_KEYS } from './keyboard.js?v=62ded9afe8';
 import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
 import { mountTrace } from './trace.js?v=bacae8ac97';
 import * as sound from './sound.js?v=33164f9e04';

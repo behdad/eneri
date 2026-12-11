@@ -729,6 +729,9 @@ body.style-vazir .fa { line-height: 1.7; }
 .keyboard { display: grid; gap: .4rem; margin-top: 1rem; user-select: none; }
 .keyboard.alpha { direction: rtl; }
 .keyboard.isiri { direction: ltr; }
+.keyboard.isiri .krow.staggered { display: grid; grid-template-columns: repeat(48, minmax(0, 1fr)); gap: 0; width: 100%; max-width: 39.6rem; margin: 0 auto; }
+.keyboard.isiri .staggered .k { grid-column: span 4; margin: 0 .15rem; }
+.keyboard.isiri .staggered .k:first-child { grid-column: var(--start) / span 4; }
 .krow { display: flex; justify-content: center; gap: .3rem; }
 .k {
   flex: 0 1 3rem;
