@@ -1578,6 +1578,15 @@ html.dark .fb-confuse .hl-right { color: #7fd08f; }
 .riddle-q { margin: .2rem 0 1rem; font: 700 1.3rem/1.35 'Playfair Display', serif; color: var(--ink); text-wrap: balance; }
 .riddle-a { margin: 0 0 1rem; font: 700 1.6rem/1.3 'Anton', 'Lalezar', sans-serif; letter-spacing: .01em; color: var(--accent); text-wrap: balance; }
 .riddle-more { gap: .5rem; }
+/* Room for everything from the start, so the card (and the cat) don't jump:
+   the answer takes the button's place, the buttons below are kept but
+   hidden, and the question always has room for two lines. */
+.riddle-q { min-height: 2.7em; display: flex; align-items: center; justify-content: center; }
+.riddle-slot { display: grid; place-items: center; min-height: 4.2rem; margin-bottom: .6rem; }
+.riddle-slot > * { grid-area: 1 / 1; margin: 0; }
+.riddle-a, .riddle-more { visibility: hidden; }
+.riddle-card.answered .riddle-a, .riddle-card.answered .riddle-more { visibility: visible; }
+.riddle-card.answered .riddle-show { visibility: hidden; }
 html.dark .riddle-cat svg { filter: drop-shadow(0 0 3px rgb(255 255 255 / 55%)) drop-shadow(0 0 20px rgb(255 255 255 / 25%)); } /* a glow, so the black cat shows on the dark page */
 /* While it asks, the windowsill cat is away from the window (in the popup). */
 .sill .mascot-btn { transition: opacity .25s, scale .25s; }

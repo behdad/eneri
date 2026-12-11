@@ -240,7 +240,7 @@ await sill('the yarn taken away: the cat meows and reaches, until it\'s let go',
   return (during && !after) || { during, after };`);
 await sill('the ? by the cat asks a riddle', `document.querySelector('.sill')._riddleHint?.(); await sleep(450); const h = document.querySelector('.sill .sill-hint'); if (!h || h.hidden) return 'no ?';
   h.click(); await sleep(200); if (!document.querySelector('.riddle-q')) return 'no riddle';
-  document.querySelector('.riddle-show').click(); await sleep(200); const ok = !document.querySelector('.riddle-a').hidden;
+  document.querySelector('.riddle-show').click(); await sleep(200); const ok = document.querySelector('.riddle-card').classList.contains('answered') && getComputedStyle(document.querySelector('.riddle-a')).visibility === 'visible';
   document.querySelector('.riddle-done').click(); await sleep(300);
   return (ok && !document.querySelector('.riddle') && h.hidden) || 'no answer';`);
 await sill('the eye follows the pointer', `await sleep(2600); const p = document.querySelector('.sill #mc-pupil');

@@ -64,9 +64,11 @@ export function riddle(from = null) {
     const [q, a] = RIDDLES[nextIndex()];
     o.innerHTML = `<div class="riddle-card">
       <p class="riddle-q">${esc(q)}</p>
-      <button type="button" class="btn primary riddle-show">Tap for the answer</button>
-      <p class="riddle-a" hidden>${esc(a)}</p>
-      <div class="row center riddle-more" hidden>
+      <div class="riddle-slot">
+        <button type="button" class="btn primary riddle-show">Tap for the answer</button>
+        <p class="riddle-a" aria-live="polite">${esc(a)}</p>
+      </div>
+      <div class="row center riddle-more">
         <button type="button" class="btn riddle-done">Done</button>
         <button type="button" class="btn primary riddle-next">Another one!</button>
       </div>
@@ -75,9 +77,7 @@ export function riddle(from = null) {
     o.querySelector('.riddle-cat svg').classList.add('idle');
     const $ = s => o.querySelector(s);
     $('.riddle-show').onclick = () => {
-      $('.riddle-show').hidden = true;
-      $('.riddle-a').hidden = false;
-      $('.riddle-more').hidden = false;
+      o.querySelector('.riddle-card').classList.add('answered'); // (space for it all is kept: nothing moves)
         $('.riddle-a').animate?.([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
       const svg = $('.riddle-cat svg');
       svg.classList.remove('swat'); void svg.getBBox?.(); svg.classList.add('swat'); setTimeout(() => svg.classList.remove('swat'), 900);
