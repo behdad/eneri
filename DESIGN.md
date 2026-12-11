@@ -353,6 +353,40 @@ has its own address, like `#/fun/cheer` or `#/fun/write/خ`.
 - **Letters page → Practice writing:** the letter, then its start, middle
   and end shapes, one after another.
 
+## Languages (`js/i18n.js`)
+
+The interface and the meanings switch together: English, and German
+(Germany has Europe's largest Iranian community; Dutch was asked for and
+comes next, then Swedish).
+
+- **Per device**, like the theme: the EN / DE button beside the day/night
+  button on the player-less pages, and Language in Settings.  It starts from
+  the browser's language.  Switching reloads the page.
+- **gettext-style:** the key is the English itself,
+  `tr('Who’s playing?')`, `tr('Hi {name}!', { name })`,
+  `trn('{n} lesson', '{n} lessons', n)` (plural forms by
+  `Intl.PluralRules`).  Always literal strings.  Dates, lists and numbers come
+  from `Intl` (`fmtDate`, `fmtList`, `fmtNum`); language names from
+  `Intl.DisplayNames`.
+- **One file per language,** `js/i18n/de.js`: `UI` (the interface), and the
+  content's meanings: `WORDS`, `SENTENCES` (and story lines), `TITLES`,
+  `CATEGORIES` keyed by the Persian or the category key, and `NOTES` (the
+  letters' explanations) keyed by the English.  Only the chosen language's
+  file is downloaded; i18n.js loads it with a top-level await, so modules may
+  call `tr()` at load time.  Anything missing shows in English.
+- **Checks:** `test/i18n.mjs` (in `npm test`) fails on a missing or unused
+  entry, a translation whose `{placeholders}` or `<tags>` differ from the
+  English, a plural without all of the language's forms, or a `tr()` that
+  isn't given a literal.  The playtest then walks every screen in a test-only
+  pseudo-language `xx` whose every `tr()` comes back wrapped in invisible
+  markers, and fails on visible English outside them: text that never went
+  through `tr()`.
+- **Not translated:** the riddles (English puns: no ? bubble in other
+  languages), About / Privacy / Terms (machine-translated legal text is worse
+  than none), Pinglish, and the developer's lines in the feedback mail.
+- The evening reminder's texts are left translated in the note the page
+  writes for the service worker (`remind.js`), which can't load i18n.js.
+
 ## Photo avatars (`js/photobooth.js`)
 
 An avatar is an emoji or a photo. **"Or a photo"** opens a photobooth: the

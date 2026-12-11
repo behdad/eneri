@@ -8,6 +8,8 @@
 // if it comes close, the cat swats.  Only the butterfly itself takes taps.
 // Not under reduced motion.
 
+import { tr } from './i18n.js?v=70d22229ac';
+
 const SVG = `<svg viewBox="-20 -20 40 40" aria-hidden="true">
   <g class="bw bw-l">
     <path d="M-1 -1 C-7 -15 -18 -16 -17.5 -7 C-17 0 -9 2 -1 1 Z" fill="#2f7fd1" stroke="#2b2430" stroke-width="1.3" stroke-linejoin="round"/>
@@ -30,7 +32,7 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
   const el = document.createElement('button');
   el.type = 'button';
   el.className = 'page-butterfly';
-  el.setAttribute('aria-label', 'A butterfly');
+  el.setAttribute('aria-label', tr('A butterfly'));
   el.innerHTML = SVG;
   const W = () => innerWidth, H = () => innerHeight, M = 28;
   const pick = (far = false) => {

@@ -4,16 +4,18 @@
 //   precision = how much of the drawing stayed near the glyph
 // Both are forgiving; this is practice, not a test.
 
+import { tr } from './i18n.js?v=70d22229ac';
+
 const FONT = '"Noto Naskh Arabic"';
 
 export async function mountTrace(root, text, { guide = true, onResult } = {}) {
   if (text === 'ه') text = '\uFEE9'; // the round ه (see alone() in persian.js)
   root.innerHTML = `
     <div class="trace">
-      <canvas class="trace-canvas" aria-label="Writing area: trace ${text}"></canvas>
+      <canvas class="trace-canvas" aria-label="${tr('Writing area: trace {text}', { text })}"></canvas>
       <div class="row center trace-actions">
-        <button class="btn clear" type="button">Clear</button>
-        <button class="btn primary done" type="button">Done</button>
+        <button class="btn clear" type="button">${tr('Clear')}</button>
+        <button class="btn primary done" type="button">${tr('Done')}</button>
       </div>
     </div>`;
   const canvas = root.querySelector('canvas');
@@ -233,12 +235,12 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
     const s = score();
     const ok = s.coverage >= 0.6 && s.precision >= 0.65 && !s.missingLetters && !s.missingDots && s.startOk;
     s.message = ok ? null
-      : s.precision < 0.65 ? 'Stay on the letters'
-      : !s.startOk && guide ? 'Persian starts on the right: begin with the rightmost letter'
-      : s.missingLetters ? 'You missed a part of it'
-      : s.missingDots ? 'Don’t forget the dots!'
-      : s.coverage < 0.6 ? 'Trace over all of it'
-      : 'Persian starts on the right';
+      : s.precision < 0.65 ? tr('Stay on the letters')
+      : !s.startOk && guide ? tr('Persian starts on the right: begin with the rightmost letter')
+      : s.missingLetters ? tr('You missed a part of it')
+      : s.missingDots ? tr('Don’t forget the dots!')
+      : s.coverage < 0.6 ? tr('Trace over all of it')
+      : tr('Persian starts on the right');
     paint(ok ? 'good' : 'bad');
     onResult?.(ok, s);
   };

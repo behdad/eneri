@@ -5,6 +5,7 @@
 // tapped.  windowCat() wires all of it; the window itself is cat-svg.js.
 import { $ } from './util.js?v=629645faed';
 import * as sound from './sound.js?v=b650d926ee';
+import { tr } from './i18n.js?v=70d22229ac';
 
 // Everything, for the cat in a .sill (sleepAfter: ms of quiet before it dozes).
 export function windowCat(cat, { sleepAfter = 30000 } = {}) {
@@ -592,7 +593,7 @@ export function riddleHint(cat, onAsk, { first = 10000, again = 25000 } = {}) {
   b.type = 'button';
   b.className = 'sill-hint';
   b.hidden = true;
-  b.setAttribute('aria-label', 'Pishi the cat has a riddle for you');
+  b.setAttribute('aria-label', tr('Pishi the cat has a riddle for you'));
   b.textContent = '?';
   sill.append(b);
   let t;

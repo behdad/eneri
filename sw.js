@@ -73,10 +73,17 @@ async function remind() {
   const now = new Date(), t = isoDay(now);
   if (n.last === t || n.notified === t || now.getHours() < 16) return;
   const gap = n.last ? dayNum(t) - dayNum(n.last) : Infinity;
-  const who = n.name ? `${n.name}, the` : 'The';
-  const body = gap === 1 && n.streak > 1
-    ? `${who} cat misses you! Play today to keep your 🔥 ${n.streak}-day streak.`
-    : `${who} cat misses you! Five minutes of Persian today?`;
+  // The page leaves the texts in its language (remind.js); English if it's an older note.
+  const T = {
+    namedStreak: '{name}, the cat misses you! Play today to keep your 🔥 {n}-day streak.',
+    named: '{name}, the cat misses you! Five minutes of Persian today?',
+    streak: 'The cat misses you! Play today to keep your 🔥 {n}-day streak.',
+    plain: 'The cat misses you! Five minutes of Persian today?',
+    ...n.text,
+  };
+  const which = (n.name ? 'named' : '') + (gap === 1 && n.streak > 1 ? 'Streak' : '');
+  const body = T[{ named: 'named', namedStreak: 'namedStreak', Streak: 'streak', '': 'plain' }[which]]
+    .replace('{name}', n.name).replace('{n}', n.streak);
   await self.registration.showNotification('Eneri · اِنِری', { body, icon: 'icons/icon-192.png?v=0f5b8379db', tag: 'eneri-remind', data: { url: './' } });
   await c.put('note', new Response(JSON.stringify({ ...n, notified: t }), { headers: { 'content-type': 'application/json' } }));
 }

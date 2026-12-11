@@ -1,15 +1,16 @@
 // Word (واژه): a daily Wordle-style game in Persian.
 // Feedback adds a fourth colour: “right sound, wrong letter”.
 
-import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=f99233250d';
-import { SOUND_GROUPS } from '../data/letters.js?v=029b3437cf';
-import { wordHTML, alone } from '../persian.js?v=d25a07e14c';
-import { promptHTML, letterTip } from '../learn.js?v=a16bd66f1e';
-import { mountKeyboard } from '../keyboard.js?v=5332e640f5';
+import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=5db14b4e45';
+import { SOUND_GROUPS } from '../data/letters.js?v=98c0d3efb0';
+import { wordHTML, alone } from '../persian.js?v=16435533cd';
+import { promptHTML, letterTip } from '../learn.js?v=297e423eca';
+import { mountKeyboard } from '../keyboard.js?v=688bb9de4e';
 import { esc, rng, pick, $, toast } from '../util.js?v=629645faed';
 import * as store from '../store.js?v=54ce783302';
-import { celebrate as flair } from '../flair.js?v=6eaf1735ef';
+import { celebrate as flair } from '../flair.js?v=8866459344';
 import * as sound from '../sound.js?v=b650d926ee';
+import { tr, trn } from '../i18n.js?v=70d22229ac';
 
 // Show the how-to box until the player has finished this game once.
 function firstTime(p, key) {
@@ -39,10 +40,10 @@ function dayState(p) {
 }
 
 export function wordleStatus(p) {
-  if (eligible(p).length < 3) return { state: 'locked', label: p.unitsDone === 0 ? 'Finish lesson 1 to play' : 'Learn a few more letters' };
+  if (eligible(p).length < 3) return { state: 'locked', label: p.unitsDone === 0 ? tr('Finish lesson 1 to play') : tr('Learn a few more letters') };
   const s = dayState(p);
-  if (!s || !s.guesses.length) return { state: 'new', label: 'Play' };
-  if (s.done) return { state: 'done', label: s.won ? `Solved in ${s.guesses.length}` : 'Better luck tomorrow' };
+  if (!s || !s.guesses.length) return { state: 'new', label: tr('Play') };
+  if (s.done) return { state: 'done', label: s.won ? trn('Solved in {n}', 'Solved in {n}', s.guesses.length) : tr('Better luck tomorrow') };
   return { state: 'started', label: `${s.guesses.length} / ${TRIES}` };
 }
 
@@ -67,7 +68,7 @@ export function score(guess, answer) {
 export function renderWordle(root, p) {
   const ans = dayState(p)?.answer ?? answerFor(p);
   if (!ans) {
-    root.innerHTML = `<h1 class="title">Word <span class="fa" lang="fa">واژه</span></h1><p class="lead">Learn a few more letters to unlock this game.</p><a class="btn primary" href="#/">Back to lessons</a>`;
+    root.innerHTML = `<h1 class="title">${tr('Word')} <span class="fa" lang="fa">واژه</span></h1><p class="lead">${tr('Learn a few more letters to unlock this game.')}</p><a class="btn primary" href="#/">${tr('Back to lessons')}</a>`;
     return;
   }
   const w = WORD_BY_FA[ans];
@@ -81,20 +82,20 @@ export function renderWordle(root, p) {
   const save = () => store.update(q => { (q.daily[store.today()] ??= {}).vazhe = state; });
 
   root.innerHTML = `
-    <h1 class="title">Word <span class="fa" lang="fa">واژه</span></h1>
+    <h1 class="title">${tr('Word')} <span class="fa" lang="fa">واژه</span></h1>
     <details class="howto" ${firstTime(p, 'vazhe') ? 'open' : ''}>
-      <summary>How to play</summary>
+      <summary>${tr('How to play')}</summary>
       <ol>
-        <li>Guess today’s <b>${len}-letter</b> Persian word in ${TRIES} tries.</li>
-        <li>Type any ${len} letters with the keyboard below (or your computer keyboard), then press <b>Check</b> (or Enter).</li>
-        <li>The colors show how close you are. Stuck? <b>Show picture</b> gives a hint.</li>
+        <li>${tr('Guess today’s <b>{len}-letter</b> Persian word in {tries} tries.', { len, tries: TRIES })}</li>
+        <li>${tr('Type any {len} letters with the keyboard below (or your computer keyboard), then press <b>Check</b> (or Enter).', { len })}</li>
+        <li>${tr('The colors show how close you are. Stuck? <b>Show picture</b> gives a hint.')}</li>
       </ol>
     </details>
-    <p class="lead">Guess the ${len}-letter word in ${TRIES} tries.</p>
+    <p class="lead">${tr('Guess the {len}-letter word in {tries} tries.', { len, tries: TRIES })}</p>
     <div class="legend">
-      <span><i class="sw correct"></i> right letter, right place</span>
-      <span><i class="sw present"></i> in the word, wrong place</span>
-      <span><i class="sw sound"></i> right sound, wrong letter</span>
+      <span><i class="sw correct"></i> ${tr('right letter, right place')}</span>
+      <span><i class="sw present"></i> ${tr('in the word, wrong place')}</span>
+      <span><i class="sw sound"></i> ${tr('right sound, wrong letter')}</span>
     </div>
     <div class="board" style="--len:${len}"></div>
     <div class="hint-area"></div>
@@ -146,13 +147,13 @@ export function renderWordle(root, p) {
       // Once the game is over, always show the meaning.
       area.innerHTML = promptHTML(w, { ...p.settings, english: state.done || p.settings.english, pinglish: state.done && p.settings.pinglish });
     } else {
-      area.innerHTML = `<button class="btn small show-hint">💡 Show picture</button>`;
+      area.innerHTML = `<button class="btn small show-hint">${tr('💡 Show picture')}</button>`;
       $('.show-hint', area).onclick = () => { state.hint = true; save(); paintHint(); };
     }
     // Check sits right under the board, beside the hint (always in view
     // with the board, unlike the keyboard's bottom row).
     if (!state.done) {
-      area.insertAdjacentHTML('beforeend', `<button class="btn small check-guess">Check ✓</button>`);
+      area.insertAdjacentHTML('beforeend', `<button class="btn small check-guess">${tr('Check ✓')}</button>`);
       $('.check-guess', area).onclick = submit;
       paintBoard();
     }
@@ -160,7 +161,7 @@ export function renderWordle(root, p) {
 
   function submit() {
     if (state.done) return;
-    if (typed.length < len) { toast(`The word has ${len} letters`); board.children[state.guesses.length]?.classList.add('shake'); setTimeout(() => board.children[state.guesses.length]?.classList.remove('shake'), 400); return; }
+    if (typed.length < len) { toast(tr('The word has {n} letters', { n: len })); board.children[state.guesses.length]?.classList.add('shake'); setTimeout(() => board.children[state.guesses.length]?.classList.remove('shake'), 400); return; }
     state.guesses.push(typed);
     flipRow = state.guesses.length - 1;
     typed = [];
@@ -188,7 +189,7 @@ export function renderWordle(root, p) {
           setTimeout(() => row?.classList.add('wave'), flipped + 60);
           setTimeout(() => sound.ding(), flipped + 60 + (len - 1) * 90 + 180);
         }
-        setTimeout(() => flair({ text: 'آفرین!', sub: 'Meow! You found the word!' }), still ? 0 : flipped + 60 + (len - 1) * 90 + 600);
+        setTimeout(() => flair({ text: 'آفرین!', sub: tr('Meow! You found the word!') }), still ? 0 : flipped + 60 + (len - 1) * 90 + 600);
       }
     }
   }
@@ -197,8 +198,8 @@ export function renderWordle(root, p) {
     paintHint();
     const end = $('.end', root);
     end.innerHTML = `
-      <p class="result">${state.won ? pick(['<span lang="fa" dir="rtl">آفرین!</span>', 'Brilliant!', '<span lang="fa" dir="rtl">عالی!</span>', 'Well done!']) : 'The word was'} <span class="fa big-inline" lang="fa">${esc(w.fa)}</span></p>
-      <div class="row center"><a class="btn primary" href="#/">Home</a></div>`;
+      <p class="result">${state.won ? pick(['<span lang="fa" dir="rtl">آفرین!</span>', tr('Brilliant!'), '<span lang="fa" dir="rtl">عالی!</span>', tr('Well done!')]) : tr('The word was')} <span class="fa big-inline" lang="fa">${esc(w.fa)}</span></p>
+      <div class="row center"><a class="btn primary" href="#/">${tr('Home')}</a></div>`;
     $('.kb', root).innerHTML = '';
   }
 

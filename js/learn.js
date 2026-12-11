@@ -1,16 +1,17 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
-import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=029b3437cf';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=f99233250d';
-import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=d25a07e14c';
+import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=98c0d3efb0';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=5db14b4e45';
+import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=16435533cd';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=629645faed';
 import * as store from './store.js?v=54ce783302';
-import { PERSIAN_KEYS } from './keyboard.js?v=5332e640f5';
-import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
-import { mountTrace } from './trace.js?v=bacae8ac97';
+import { PERSIAN_KEYS } from './keyboard.js?v=688bb9de4e';
+import { CATEGORIES } from './data/categories.js?v=231c21f576';
+import { mountTrace } from './trace.js?v=38f0fee93f';
 import * as sound from './sound.js?v=b650d926ee';
-import { cheer } from './flair.js?v=6eaf1735ef';
-import { DIGITS, toFa } from './digits.js?v=a1dd6ba45a';
+import { cheer } from './flair.js?v=8866459344';
+import { DIGITS, toFa } from './digits.js?v=0ca92f6781';
+import { tr, trn, fmtList, lang } from './i18n.js?v=70d22229ac';
 
 // ---- What a profile can be shown -------------------------------------------
 
@@ -33,7 +34,7 @@ export function promptHTML(w, st, { hidePg = false, hideEmoji = false } = {}) {
 // are shown only when all their letters are in `known`.
 export function whereHTML(info, known) {
   if (!info.where) return '';
-  const rows = [['start', 'At the start'], ['middle', 'In the middle'], ['end', 'At the end']]
+  const rows = [['start', tr('At the start')], ['middle', tr('In the middle')], ['end', tr('At the end')]]
     .filter(([k]) => info.where[k])
     .map(([k, label]) => {
       const [text, examples] = info.where[k];
@@ -378,7 +379,14 @@ function sentenceFor(unit, st, pool, any = false) {
 
 // ---- Running a lesson ----------------------------------------------------------
 
-const POS_NAME = { isolated: 'on its own', initial: 'at the start of a word', medial: 'in the middle of a word', final: 'at the end of a word' };
+const POS_HINT = {
+  isolated: tr('This is how it looks on its own.'),
+  initial: tr('This is how it looks at the start of a word.'),
+  medial: tr('This is how it looks in the middle of a word.'),
+  final: tr('This is how it looks at the end of a word.'),
+};
+// The name of a letter form, as shown under it (the keys are forms()'s).
+const FORM_NAME = { isolated: tr('isolated'), initial: tr('initial'), medial: tr('medial'), final: tr('final') };
 
 // "Writing" a letter on the new-letter card: its body, without dots, is
 // wiped in from right to left, then the dots arrive (as children are
@@ -414,8 +422,9 @@ export function confusionHTML(right, picked) {
   if (!dots && !sounds) return '';
   const show = (ls, cls) => `<span class="fa" lang="fa" dir="rtl">${wordHTML(ls, { cls: i => (diff.includes(i) ? cls : '') })}</span>`;
   const [a, b] = pairs[0];
-  const why = dots ? `${fa(a)} and ${fa(b)} differ only in their dots.` : `${fa(a)} and ${fa(b)} sound the same: you just have to know which one a word uses.`;
-  return `<div class="fb-confuse">${show(r, 'hl-right')} <span class="vs">not</span> ${show(q, 'hl-wrong')}<br>${why}</div>`;
+  const why = dots ? tr('{a} and {b} differ only in their dots.', { a: fa(a), b: fa(b) })
+    : tr('{a} and {b} sound the same: you just have to know which one a word uses.', { a: fa(a), b: fa(b) });
+  return `<div class="fb-confuse">${show(r, 'hl-right')} <span class="vs">${tr('not')}</span> ${show(q, 'hl-wrong')}<br>${why}</div>`;
 }
 
 export function letterTip(el) {
@@ -427,10 +436,10 @@ export function letterTip(el) {
   tip.setAttribute('role', 'status');
   const f = forms(l), shapes = ['final', 'medial', 'initial', 'isolated'].filter(k => f[k]);
   tip.innerHTML = `<span class="tip-letter">${fa(l)}</span>
-    ${shapes.length > 1 ? `<span class="tip-forms">${shapes.map(k => `<span><span class="fa form">${esc(alone(f[k]))}</span><small>${k}</small></span>`).join('')}</span>` : ''}
+    ${shapes.length > 1 ? `<span class="tip-forms">${shapes.map(k => `<span><span class="fa form">${esc(alone(f[k]))}</span><small>${FORM_NAME[k]}</small></span>`).join('')}</span>` : ''}
     <span class="tip-name">${fa(info.name)} <i>${esc(info.pg)}</i></span>
-    <span class="tip-sound">says <b>${esc(info.sound)}</b></span>
-    ${el.classList.contains('upnext') ? '<small>coming next</small>' : ''}`;
+    <span class="tip-sound">${tr('says <b>{sound}</b>', { sound: esc(info.sound) })}</span>
+    ${el.classList.contains('upnext') ? `<small>${tr('coming next')}</small>` : ''}`;
   document.body.append(tip);
   // From the letter to the middle of the screen.
   const r = el.getBoundingClientRect(), t = tip.getBoundingClientRect();
@@ -486,7 +495,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
   root.innerHTML = `
     <div class="lesson">
       <div class="lesson-top">
-        <button class="icon-btn quit" aria-label="Quit lesson"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+        <button class="icon-btn quit" aria-label="${tr('Quit lesson')}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
         <div class="bar"><div class="fill"></div></div>
       </div>
       <div class="stage"></div>
@@ -495,7 +504,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
   const stage = $('.stage', root);
   const fb = $('.feedback', root);
   $('.quit', root).onclick = () => {
-    if (done > 0 && queue.length && !confirm('Leave this lesson? Your answers so far won’t count.')) return;
+    if (done > 0 && queue.length && !confirm(tr('Leave this lesson? Your answers so far won’t count.'))) return;
     onQuit();
   };
   // For scripts/playtest.mjs only (never set in the app): answer the
@@ -537,7 +546,10 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     let sentenceLine = (e.type === 'read' || e.type === 'blank') && st.english ? `<div class="fb-sentence">${esc(e.en)}</div>` : '';
     if (e.type === 'odd') {
       const cat = CATEGORIES.find(c => c.key === e.cat);
-      sentenceLine = `<div class="fb-sentence">${cat.emoji} ${e.choices.filter(c => c !== e.word).map(c => `${fa(c)} ${WORD_BY_FA[c].emoji ?? ''}`).join(' · ')}${st.english ? ` are ${esc(cat.en.toLowerCase())}` : ''}</div>`;
+      const words = e.choices.filter(c => c !== e.word).map(c => `${fa(c)} ${WORD_BY_FA[c].emoji ?? ''}`).join(' · ');
+      // (German nouns keep their capital letter.)
+      const category = esc(lang === 'de' ? cat.en : cat.en.toLowerCase());
+      sentenceLine = `<div class="fb-sentence">${cat.emoji} ${st.english ? tr('{words} are {category}', { words, category }) : words}</div>`;
     }
     if (!ok) sentenceLine += confusionHTML(e.word ?? e.letter, picked);
     const extra = sentenceLine + (w ? `<div class="fb-word">${faW(w.fa)} ${w.emoji ?? ''} <span class="en">${esc(w.en)}</span> ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>` : '');
@@ -548,11 +560,11 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     fb.innerHTML = `
       <img class="fb-cat${ok ? '' : ' hmm'}" src="icons/cat.svg?v=799ddd03e9" alt="" width="56" height="56">
       <div class="fb-text">
-        <strong>${hot ? `${run} in a row! <span lang="fa" dir="rtl">آفرین!</span>` : ok ? pick(['Nice!', 'Great!', '<span lang="fa" dir="rtl">آفرین!</span>', 'Correct!', '<span lang="fa" dir="rtl">عالی!</span>']) : 'Not quite'}</strong>
-        ${!ok && shownAnswer ? `<div>Answer: ${shownAnswer}</div>` : ''}
+        <strong>${hot ? `${tr('{n} in a row!', { n: run })} <span lang="fa" dir="rtl">آفرین!</span>` : ok ? pick([tr('Nice!'), tr('Great!'), '<span lang="fa" dir="rtl">آفرین!</span>', tr('Correct!'), '<span lang="fa" dir="rtl">عالی!</span>']) : tr('Not quite')}</strong>
+        ${!ok && shownAnswer ? `<div>${tr('Answer: {answer}', { answer: shownAnswer })}</div>` : ''}
         ${extra}
       </div>
-      <button class="btn primary continue">Continue</button>`;
+      <button class="btn primary continue">${tr('Continue')}</button>`;
     const btn = $('.continue', fb);
     btn.focus();
     btn.onclick = next;
@@ -589,17 +601,17 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       case 'intro': return renderIntro(e);
       case 'digits-intro': {
         stage.innerHTML = `
-          <h2 class="q">Persian numbers</h2>
+          <h2 class="q">${tr('Persian numbers')}</h2>
           <div class="digit-row" dir="ltr">${[...DIGITS].map((d, i) => `<div><span class="fa big-digit">${d}</span><small>${i}</small></div>`).join('')}</div>
-          <p class="note">Persian digits are written left to right, like English ones, even inside right-to-left text: ${fa('۲۰۲۶')} is 2026. Watch out: ${fa('۴')} is 4, ${fa('۵')} is 5 and ${fa('۶')} is 6.</p>
-          <div class="start-bar"><button class="btn primary start">Start</button></div>`;
+          <p class="note">${tr('Persian digits are written left to right, like English ones, even inside right-to-left text: {year} is 2026. Watch out: {four} is 4, {five} is 5 and {six} is 6.', { year: fa('۲۰۲۶'), four: fa('۴'), five: fa('۵'), six: fa('۶') })}</p>
+          <div class="start-bar"><button class="btn primary start">${tr('Start')}</button></div>`;
         $('.start', stage).onclick = next;
         $('.start', stage).focus();
         return;
       }
       case 'digit-count': {
         stage.innerHTML = `
-          <h2 class="q">How many?</h2>
+          <h2 class="q">${tr('How many?')}</h2>
           <div class="count-things">${e.thing.repeat(e.n)}</div>
           <div class="choices letters">${choiceButtons(e.choices, c => `<span class="fa big-digit">${toFa(c)}</span>`)}</div>`;
         wireChoices(e, e.choices, c => c === e.n, `<span class="fa">${toFa(e.n)}</span>`);
@@ -607,7 +619,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       }
       case 'digit-latin': {
         stage.innerHTML = `
-          <h2 class="q">Which number is this?</h2>
+          <h2 class="q">${tr('Which number is this?')}</h2>
           <div class="big-letter"><span class="fa big-digit">${toFa(e.n)}</span></div>
           <div class="choices letters">${choiceButtons(e.choices, c => `<span class="big-pg">${c}</span>`)}</div>`;
         wireChoices(e, e.choices, c => c === e.n, String(e.n));
@@ -615,7 +627,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       }
       case 'digit-word': {
         stage.innerHTML = `
-          <h2 class="q">Which digit says this?</h2>
+          <h2 class="q">${tr('Which digit says this?')}</h2>
           <div class="big-word">${fa(e.word)}</div>
           <div class="choices letters">${choiceButtons(e.choices, c => `<span class="fa big-digit">${toFa(c)}</span>`)}</div>`;
         wireChoices(e, e.choices, c => c === e.n, `<span class="fa">${toFa(e.n)}</span>`);
@@ -624,16 +636,16 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       case 'shape': {
         const f = forms(e.letter);
         stage.innerHTML = `
-          <h2 class="q">Which shape does ${fa(e.letter)} have in this word?</h2>
+          <h2 class="q">${tr('Which shape does {letter} have in this word?', { letter: fa(e.letter) })}</h2>
           <div class="big-word"><span class="fa" lang="fa" dir="rtl">${wordHTML(L(w), { cls: i => i === e.index ? 'hl' : '' })}</span></div>
-          <div class="choices letters">${choiceButtons(e.choices, c => `${fa(f[c])}<small class="form-name">${c}</small>`)}</div>`;
+          <div class="choices letters">${choiceButtons(e.choices, c => `${fa(f[c])}<small class="form-name">${FORM_NAME[c]}</small>`)}</div>`;
         wireChoices(e, e.choices, c => c === e.answer, fa(f[e.answer]));
         return;
       }
       case 'sound': {
         const shownPrompt = w.emoji || st.english ? promptHTML(w, { ...st, pinglish: false }) : '';
         stage.innerHTML = `
-          <h2 class="q">How does the red ${fa(e.letter)} sound in this word?</h2>
+          <h2 class="q">${tr('How does the red {letter} sound in this word?', { letter: fa(e.letter) })}</h2>
           <div class="big-word"><span class="fa" lang="fa" dir="rtl">${wordHTML(L(w), { cls: i => i === e.index ? 'hl' : '' })}</span></div>
           ${shownPrompt}
           <div class="choices letters">${choiceButtons(e.choices, c => `<span class="pg big-pg">${esc(c)}</span>`)}</div>`;
@@ -642,35 +654,35 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       }
       case 'font': {
         stage.innerHTML = `
-          <h2 class="q">Find the same word in a different font</h2>
+          <h2 class="q">${tr('Find the same word in a different font')}</h2>
           <div class="big-word">${fa(e.word, 'ff-naskh')}</div>
-          <p class="hint">Persian looks different on signs, phones and in books.</p>
+          <p class="hint">${tr('Persian looks different on signs, phones and in books.')}</p>
           <div class="choices words odd3">${choiceButtons(e.choices, c => fa(c, e.fonts[e.choices.indexOf(c)]))}</div>`;
         wireChoices(e, e.choices, c => c === e.word, fa(e.word, 'ff-vazir'));
         return;
       }
       case 'spell': {
         stage.innerHTML = `
-          <h2 class="q">Which spelling is right?</h2>
+          <h2 class="q">${tr('Which spelling is right?')}</h2>
           ${promptHTML(w, { ...st, pinglish: false })}
-          <p class="hint">They all sound the same. Only one is spelled correctly.</p>
+          <p class="hint">${tr('They all sound the same. Only one is spelled correctly.')}</p>
           <div class="choices words ${e.choices.length === 3 ? 'odd3' : ''}">${choiceButtons(e.choices, c => fa(c))}</div>`;
         wireChoices(e, e.choices, c => c === e.word, fa(e.word));
         return;
       }
       case 'odd': {
         stage.innerHTML = `
-          <h2 class="q">Which word doesn’t belong?</h2>
-          <p class="hint">Two of these go together. Tap the <b>one</b> that doesn’t.</p>
+          <h2 class="q">${tr('Which word doesn’t belong?')}</h2>
+          <p class="hint">${tr('Two of these go together. Tap the <b>one</b> that doesn’t.')}</p>
           <div class="choices words odd3">${choiceButtons(e.choices, c => faW(c))}</div>`;
         wireChoices(e, e.choices, c => c === e.word, faW(e.word));
         return;
       }
       case 'form': {
         stage.innerHTML = `
-          <h2 class="q">Which letter is this?</h2>
+          <h2 class="q">${tr('Which letter is this?')}</h2>
           <div class="big-letter">${fa(forms(e.letter)[e.pos])}</div>
-          <p class="hint">This is how it looks ${POS_NAME[e.pos]}.</p>
+          <p class="hint">${POS_HINT[e.pos]}</p>
           <div class="choices letters">${choiceButtons(e.choices, l => fa(l))}</div>`;
         wireChoices(e, e.choices, c => c === e.letter, fa(e.letter));
         return;
@@ -678,7 +690,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       case 'find': return renderFind(e, w);
       case 'pic2word': {
         stage.innerHTML = `
-          <h2 class="q">Which word is this?</h2>
+          <h2 class="q">${tr('Which word is this?')}</h2>
           ${promptHTML(w, st)}
           <div class="choices words">${choiceButtons(e.choices, c => faW(c))}</div>`;
         wireChoices(e, e.choices, c => c === e.word, faW(e.word));
@@ -686,7 +698,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       }
       case 'word2pic': {
         stage.innerHTML = `
-          <h2 class="q">Read the word. Which picture is it?</h2>
+          <h2 class="q">${tr('Read the word. Which picture is it?')}</h2>
           <div class="big-word">${faW(e.word)}</div>
           <div class="choices pics">${choiceButtons(e.choices, c => `<span class="emoji">${WORD_BY_FA[c].emoji}</span>`)}</div>`;
         wireChoices(e, e.choices, c => c === e.word, w.emoji);
@@ -694,7 +706,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       }
       case 'pg2word': {
         stage.innerHTML = `
-          <h2 class="q">Which word says this?</h2>
+          <h2 class="q">${tr('Which word says this?')}</h2>
           <div class="prompt"><div class="pg big">${esc(w.pg)}</div></div>
           <div class="choices words">${choiceButtons(e.choices, c => faW(c))}</div>`;
         wireChoices(e, e.choices, c => c === e.word, faW(e.word));
@@ -706,7 +718,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       case 'pairs': return renderPairs(e);
       case 'read': {
         stage.innerHTML = `
-          <h2 class="q">Read the sentence. Which picture shows it?</h2>
+          <h2 class="q">${tr('Read the sentence. Which picture shows it?')}</h2>
           <div class="sentence">${fa(shownSentence(e.sentence, V))}</div>
           <div class="choices pics">${choiceButtons(e.choices, c => `<span class="emoji">${WORD_BY_FA[c].emoji}</span>`)}</div>`;
         wireChoices(e, e.choices, c => c === e.word, WORD_BY_FA[e.word].emoji);
@@ -715,7 +727,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       case 'blank': {
         const blanked = shownSentence(e.sentence.replace(e.word, '＿＿＿'), V);
         stage.innerHTML = `
-          <h2 class="q">Fill in the blank</h2>
+          <h2 class="q">${tr('Fill in the blank')}</h2>
           ${promptHTML(w, { ...st, pinglish: false })}
           <div class="sentence">${fa(blanked)}</div>
           ${st.english ? `<p class="hint">${esc(e.en)}</p>` : ''}
@@ -731,11 +743,11 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     const pool = wordsUpTo(e.unit);
     const examples = pool.filter(w => w.unit === e.unit).concat(pool.filter(w => w.unit < e.unit && hasLetter(w, u.letters))).slice(0, 4);
     stage.innerHTML = `
-      <div class="strip" dir="rtl" aria-label="Letters so far">
+      <div class="strip" dir="rtl" aria-label="${tr('Letters so far')}">
         ${UNITS.slice(0, Math.min(UNITS.length, e.unit + 2)).map((uu, k) => uu.letters.map(l =>
           `<span class="fa ${k < e.unit ? 'learned' : k === e.unit ? 'current' : 'upnext'}" lang="fa" role="button" tabindex="0" data-l="${esc(l)}" aria-label="${esc(LETTERS[l]?.pg ?? l)}">${esc(alone(l))}</span>`).join(' ')).join(' ')}
       </div>
-      <h2 class="q">New letter${u.letters.length > 1 ? 's' : ''}</h2>
+      <h2 class="q">${trn('New letter', 'New letters', u.letters.length)}</h2>
       <div class="intro-letters">
         ${u.letters.map(l => {
           const f = forms(l);
@@ -743,10 +755,10 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
           return `<div class="intro-card">
             <div class="intro-big">${fa(l)}</div>
             <div class="intro-name">${fa(info.name)} <span class="pg">${esc(info.pg)}</span></div>
-            <div class="intro-sound">says <b>${esc(info.sound)}</b></div>
+            <div class="intro-sound">${tr('says <b>{sound}</b>', { sound: esc(info.sound) })}</div>
             ${whereHTML(info, knownLetters(e.unit + 1))}
             <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>
-              ${['final', 'medial', 'initial', 'isolated'].filter(p => f[p]).map(p => `<div><span class="fa form">${esc(alone(f[p]))}</span><small>${p}</small></div>`).join('')}
+              ${['final', 'medial', 'initial', 'isolated'].filter(p => f[p]).map(p => `<div><span class="fa form">${esc(alone(f[p]))}</span><small>${FORM_NAME[p]}</small></div>`).join('')}
             </div>
           </div>`;
         }).join('')}
@@ -760,7 +772,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
           ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}
         </div>`).join('')}
       </div>
-      <div class="start-bar"><button class="btn primary start">Start</button></div>`;
+      <div class="start-bar"><button class="btn primary start">${tr('Start')}</button></div>`;
     // Tap a letter in the strip: a bubble with its name and sound.
     $$('.strip [data-l]', stage).forEach(el => {
       el.onclick = () => letterTip(el);
@@ -779,9 +791,9 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     // The target letter sits in a tile, so a lone ا reads as a letter and
     // not as a stray stroke in the sentence.
     const chip = t => `<span class="find-target">${fa(t)}</span>`;
-    const name = e.target.map(chip).join(' or ');
+    const name = fmtList(e.target.map(chip), 'disjunction');
     stage.innerHTML = `
-      <h2 class="q find-q">Tap every ${name} in this word</h2>
+      <h2 class="q find-q">${tr('Tap every {letter} in this word', { letter: name })}</h2>
       <div class="big-word find">
         <span class="fa" lang="fa" dir="rtl">${wordHTML(L(w), { attrs: i => `data-i="${i}" role="button" tabindex="0"` })}</span>
       </div>
@@ -790,7 +802,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     const pips = $$('.find-pips i', stage);
     const paintCount = () => {
       pips.forEach((p, k) => p.classList.toggle('on', k < found.size));
-      $('.find-count > span:last-child', stage).textContent = `${found.size} of ${targets.length} found`;
+      $('.find-count > span:last-child', stage).textContent = tr('{n} of {total} found', { n: found.size, total: targets.length });
     };
     paintCount();
     $$('.l', stage).forEach(span => {
@@ -818,12 +830,12 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
   function renderBuild(e, w) {
     const used = [];
     stage.innerHTML = `
-      <h2 class="q">Spell the word</h2>
+      <h2 class="q">${tr('Spell the word')}</h2>
       ${promptHTML(w, st)}
       <div class="build-out big-word"><span class="fa" lang="fa" dir="rtl"></span><span class="caret"></span></div>
       <div class="slots" dir="rtl">${w.letters.map(() => '<span class="slot"></span>').join('')}</div>
       <div class="tiles" dir="rtl">${e.tiles.map((t, i) => `<button class="tile" data-i="${i}">${fa(t)}</button>`).join('')}</div>
-      <div class="row"><button class="btn back">Undo ⌦</button></div>`;
+      <div class="row"><button class="btn back">${tr('Undo ⌦')}</button></div>`;
     const out = $('.build-out .fa', stage);
     const slots = $$('.slot', stage);
     const tiles = $$('.tile', stage);
@@ -857,9 +869,9 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
   function renderTrace(e, w) {
     let fails = 0;
     stage.innerHTML = `
-      <h2 class="q">Trace ${fa(e.text)}</h2>
+      <h2 class="q">${tr('Trace {text}', { text: fa(e.text) })}</h2>
       ${w ? promptHTML(w, st) : ''}
-      <p class="hint">Persian is written right to left: start on the right. Add the dots last.</p>
+      <p class="hint">${tr('Persian is written right to left: start on the right. Add the dots last.')}</p>
       <div class="trace-host"></div>`;
     mountTrace($('.trace-host', stage), e.text, {
       guide: e.guide,
@@ -868,7 +880,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
         if (ok) return answer(e, true, null);
         fails++;
         if (fails < 3) {
-          toast(sc?.message || 'Try to follow the shape');
+          toast(sc?.message || tr('Try to follow the shape'));
           return;
         }
         // Practice, not a test: move on without repeating it.
@@ -881,15 +893,15 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
   function renderOrder(e) {
     const used = [];
     stage.innerHTML = `
-      <h2 class="q">Put the words in order</h2>
-      <div class="prompt"><div class="en big-en">“${esc(e.en)}”</div></div>
+      <h2 class="q">${tr('Put the words in order')}</h2>
+      <div class="prompt"><div class="en big-en">${tr('“{sentence}”', { sentence: esc(e.en) })}</div></div>
       <div class="order-out" dir="rtl"></div>
       <div class="tiles order-tiles" dir="rtl">${e.tiles.map((t, i) => `<button class="tile wtile" data-i="${i}">${faW(t)}</button>`).join('')}</div>
-      <div class="row"><button class="btn back">Undo ⌦</button></div>`;
+      <div class="row"><button class="btn back">${tr('Undo ⌦')}</button></div>`;
     const out = $('.order-out', stage);
     const tiles = $$('.wtile', stage);
     function paint() {
-      out.innerHTML = used.map(i => `<span class="oword">${faW(e.tiles[i])}</span>`).join('') || '<span class="hint" dir="ltr">Tap the words, right to left.</span>';
+      out.innerHTML = used.map(i => `<span class="oword">${faW(e.tiles[i])}</span>`).join('') || `<span class="hint" dir="ltr">${tr('Tap the words, right to left.')}</span>`;
       tiles.forEach((t, i) => { t.disabled = used.includes(i); });
     }
     tiles.forEach(t => t.onclick = () => {
@@ -911,7 +923,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     const left = shuffle(words), right = shuffle(words);
     let sel = null, wrong = false, matched = 0;
     stage.innerHTML = `
-      <h2 class="q">Match the pairs</h2>
+      <h2 class="q">${tr('Match the pairs')}</h2>
       <div class="pairs">
         <div class="col">${left.map(w => `<button class="pair" data-side="w" data-fa="${esc(w.fa)}">${faW(w.fa)}</button>`).join('')}</div>
         <div class="col">${right.map(w => `<button class="pair" data-side="p" data-fa="${esc(w.fa)}"><span class="emoji">${w.emoji}</span></button>`).join('')}</div>

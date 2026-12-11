@@ -259,5 +259,47 @@ await js(`const url = performance.getEntriesByType('resource').map(e => e.name).
 await js(`location.hash = '#/fun/path-cat';`); await sleep(1500);
 await sill('the path cat stretches', `const c = document.querySelector('.path .path-cat'); return (c && c.getAnimations().length > 0) || 'still';`);
 
+// Every screen in the test-only pseudo-language 'xx' (js/i18n.js), where
+// each translated string comes wrapped in invisible markers: any visible
+// English left outside them was never passed through tr().  (The content's
+// meanings and Pinglish are data, not interface, and are skipped.)
+console.log('Untranslated text (pseudo-language):');
+await js(`localStorage.setItem('eneri-lang', 'xx');`);
+await send('Page.reload'); await sleep(1500);
+const sweep = async (where, before = '') => {
+  const left = await js(`const sleep = ms => new Promise(r => setTimeout(r, ms)); ${before}
+    const [A, B] = ['⁣', '⁤'];
+    const c = await import(performance.getEntriesByType('resource').map(e => e.name).find(n => /\\/js\\/content\\.js\\?v=/.test(n)));
+    const cats = (await import(performance.getEntriesByType('resource').map(e => e.name).find(n => /\\/js\\/data\\/categories\\.js\\?v=/.test(n)))).CATEGORIES;
+    const L = (await import(performance.getEntriesByType('resource').map(e => e.name).find(n => /\\/js\\/data\\/letters\\.js\\?v=/.test(n)))).LETTERS;
+    const data = [...Object.values(L).flatMap(l => [l.pg, l.sound]), ...c.WORD_LIST.flatMap(w => [w.en, w.pg]), ...c.SENTENCE_LIST.map(s => s.en), ...c.STORY_LIST.flatMap(s => [s.en, ...s.lines.map(l => l.en)]), ...cats.map(k => k.en),
+      'Eneri', 'Pinglish', 'Pishi', 'Google Drive', 'Google', 'GitHub', 'Test', 'XX', 'EN', 'DE', 'English', 'Deutsch', 'Xx', 'Vazirmatn', 'Noto Naskh']
+      .filter(Boolean).sort((a, b) => b.length - a.length);
+    const strip = s => { s = s.replace(new RegExp(A + '[^' + B + ']*' + B, 'g'), ' '); for (const d of data) s = s.split(d).join(' '); return s; };
+    const found = new Set();
+    const look = (s, what) => { const r = strip(s); if (/[A-Za-z]{2,}/.test(r)) found.add(what + JSON.stringify(r.replace(/\\s+/g, ' ').trim().slice(0, 70))); };
+    // A translated string may span several text nodes (inline tags), so
+    // follow the markers through the page's text in order.
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let depth = 0;
+    while (w.nextNode()) {
+      const n = w.currentNode, el = n.parentElement;
+      let out = '';
+      for (const ch of n.data) { if (ch === A) depth++; else if (ch === B) depth = Math.max(0, depth - 1); else if (!depth) out += ch; }
+      if (!el || el.closest('script, style, svg, [hidden], [translate=no], .riddle, noscript') || !el.getClientRects().length) continue;
+      look(out, '');
+    }
+    for (const el of document.querySelectorAll('[aria-label], [title], [placeholder], img[alt]'))
+      for (const a of ['aria-label', 'title', 'placeholder', 'alt']) if (el.getAttribute(a)) look(el.getAttribute(a), a + ': ');
+    return [...found];`);
+  if (left.length) fail(`${where}: English not through tr(): ${left.slice(0, 12).join(' · ')}${left.length > 12 ? ` (+${left.length - 12})` : ''}`);
+  else ok(`${where}: all through tr()`);
+};
+for (const h of ['#/', '#/settings', '#/progress', '#/letters', '#/read', '#/cards', '#/dots', '#/word', '#/groups', '#/fun', '#/new'])
+  await sweep(h, `location.hash = '${h}'; await sleep(900);`);
+await sweep('a lesson', `location.hash = '#/practice'; await sleep(700); document.querySelector('main.lesson-card .stage .start')?.click(); await sleep(700);`);
+await sweep('Who’s playing?', `location.hash = '#/profiles'; await sleep(900);`);
+await js(`localStorage.removeItem('eneri-lang');`);
+
 console.log(failures.length ? `\n${failures.length} problem(s)` : '\nAll good');
 quit(failures.length ? 1 : 0);

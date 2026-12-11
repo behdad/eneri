@@ -1305,6 +1305,9 @@ button.avatar { cursor: pointer; padding: 0; font: inherit; font-size: 1.4rem; }
 .pm-item.on { background: var(--accent-surface); }
 .pm-avatar { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--accent-surface); font-size: 1.15rem; }
 .pm-check { margin-inline-start: auto; color: var(--accent); }
+.lang-btn { font: 700 .8rem/1 'PT Sans', sans-serif; letter-spacing: .04em; }
+.lang-menu { min-width: 10rem; }
+.lang-menu .pm-avatar { font-size: .75rem; font-weight: 700; }
 .player-menu hr { border: 0; border-top: 1px solid var(--accent-border); margin: .3rem 0; }
 
 /* Drive sync indicator */

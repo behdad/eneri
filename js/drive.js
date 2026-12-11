@@ -7,6 +7,7 @@
 // origins configured in Google Cloud (https://behdad.org, localhost).
 
 import * as store from './store.js?v=54ce783302';
+import { tr } from './i18n.js?v=70d22229ac';
 
 const CLIENT_ID = '700094798069-u7f7mbnt91ikjv5ibg9qmgof7s64vqbn.apps.googleusercontent.com';
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
@@ -45,7 +46,7 @@ function loadGIS() {
     s.src = 'https://accounts.google.com/gsi/client';
     s.async = true;
     s.onload = resolve;
-    s.onerror = () => { gisPromise = null; reject(new Error('Could not reach Google')); };
+    s.onerror = () => { gisPromise = null; reject(new Error(tr('Could not reach Google'))); };
     document.head.append(s);
   });
   return gisPromise;
@@ -68,7 +69,7 @@ export async function connect() {
         saveSaved({ ...loadSaved(), connected: true, token, expires });
         resolve();
       },
-      error_callback: e => reject(new Error(e?.message || e?.type || 'Sign-in was cancelled')),
+      error_callback: e => reject(new Error(e?.message || e?.type || tr('Sign-in was cancelled'))),
     });
     client.requestAccessToken();
   });
@@ -145,7 +146,7 @@ function haveToken() {
 async function api(url, opts = {}) {
   const res = await fetch(url, { ...opts, headers: { Authorization: `Bearer ${token}`, ...(opts.headers ?? {}) } });
   if (res.status === 401) { token = null; expires = 0; throw Object.assign(new Error('expired'), { expired: true }); }
-  if (!res.ok) throw new Error(`Drive error ${res.status}`);
+  if (!res.ok) throw new Error(tr('Drive error {n}', { n: res.status }));
   return res;
 }
 

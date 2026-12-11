@@ -1,9 +1,10 @@
 // Read: every sentence the player can read so far, easiest first.  Tap a
 // sentence to reveal its picture and meaning; mark it as read.
 
-import { SENTENCE_LIST, STORY_LIST, WORD_BY_FA, vowelsOn, shownSentence } from './content.js?v=f99233250d';
+import { SENTENCE_LIST, STORY_LIST, WORD_BY_FA, vowelsOn, shownSentence } from './content.js?v=5db14b4e45';
 import { esc, $$ } from './util.js?v=629645faed';
 import * as store from './store.js?v=54ce783302';
+import { tr } from './i18n.js?v=70d22229ac';
 
 export function renderRead(root, p, tab = 'stories', openStory = null) {
   if (tab === 'stories') return renderStories(root, p, openStory);
@@ -13,11 +14,11 @@ export function renderRead(root, p, tab = 'stories', openStory = null) {
 
   function render() {
     root.innerHTML = `
-      <h1 class="title">Read <span class="fa" lang="fa">بخوان</span></h1>
+      <h1 class="title">${tr('Read')} <span class="fa" lang="fa">بخوان</span></h1>
       ${tabs('sentences')}
       <p class="lead">${list.length
-        ? `${list.filter(s => read.has(s.fa)).length} of ${list.length} sentences read. Read each one out loud, then tap it to check.`
-        : 'Finish a few lessons to unlock sentences to read.'}</p>
+        ? tr('{n} of {total} sentences read. Read each one out loud, then tap it to check.', { n: list.filter(s => read.has(s.fa)).length, total: list.length })
+        : tr('Finish a few lessons to unlock sentences to read.')}</p>
       <div class="read-list">
         ${list.map((s, i) => {
           const w = WORD_BY_FA[s.blank];
@@ -26,7 +27,7 @@ export function renderRead(root, p, tab = 'stories', openStory = null) {
             <div class="read-reveal" hidden>
               ${w?.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
               <span class="en">${esc(s.en)}</span>
-              <button class="btn small mark">${read.has(s.fa) ? '✓ Read' : 'I read it ✓'}</button>
+              <button class="btn small mark">${read.has(s.fa) ? tr('✓ Read') : tr('I read it ✓')}</button>
             </div>
           </div>`;
         }).join('')}
@@ -56,8 +57,8 @@ export function renderRead(root, p, tab = 'stories', openStory = null) {
 
 function tabs(active) {
   return `<div class="row center tabs">
-    <a class="segb-link ${active === 'stories' ? 'on' : ''}" href="#/read">📚 Stories</a>
-    <a class="segb-link ${active === 'sentences' ? 'on' : ''}" href="#/read/sentences">💬 Sentences</a>
+    <a class="segb-link ${active === 'stories' ? 'on' : ''}" href="#/read">${tr('📚 Stories')}</a>
+    <a class="segb-link ${active === 'sentences' ? 'on' : ''}" href="#/read/sentences">${tr('💬 Sentences')}</a>
   </div>`;
 }
 
@@ -70,9 +71,9 @@ function renderStories(root, p, openStory = null) {
   if (first != null) open.add(first);
   function render() {
     root.innerHTML = `
-      <h1 class="title">Read <span class="fa" lang="fa">بخوان</span></h1>
+      <h1 class="title">${tr('Read')} <span class="fa" lang="fa">بخوان</span></h1>
       ${tabs('stories')}
-      <p class="lead">Short stories to read out loud. Tap a line to check its meaning.</p>
+      <p class="lead">${tr('Short stories to read out loud. Tap a line to check its meaning.')}</p>
       <div class="stories">
         ${STORY_LIST.map((st, i) => {
           const locked = st.unit >= p.unitsDone;
@@ -80,11 +81,11 @@ function renderStories(root, p, openStory = null) {
             <button class="story-head" data-i="${i}" ${locked ? 'disabled' : ''}>
               <span class="story-emoji">${locked ? '🔒' : st.emoji}</span>
               <span class="fa" lang="fa">${esc(st.title)}</span>
-              <small>${esc(st.en)}${locked ? ` · after lesson ${st.unit + 1}` : read.has(st.title) ? ' · ✓ read' : ''}</small>
+              <small>${esc(st.en)}${locked ? ` · ${tr('after lesson {n}', { n: st.unit + 1 })}` : read.has(st.title) ? ` · ${tr('✓ read')}` : ''}</small>
             </button>
             ${open.has(i) ? `<div class="story-body">
               ${st.lines.map(l => `<button class="story-line" aria-expanded="false"><span class="fa" lang="fa" dir="rtl">${esc(shownSentence(l.fa, V))}</span><span class="story-en" hidden>${esc(l.en)}</span></button>`).join('')}
-              <button class="btn small primary story-done" data-i="${i}">${read.has(st.title) ? '✓ Read' : 'I read it ✓'}</button>
+              <button class="btn small primary story-done" data-i="${i}">${read.has(st.title) ? tr('✓ Read') : tr('I read it ✓')}</button>
             </div>` : ''}
           </section>`;
         }).join('')}

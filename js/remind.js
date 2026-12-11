@@ -2,9 +2,11 @@
 // worker about once a day without any server (Periodic Background Sync).
 // The worker can't read localStorage, so the page leaves it a note in the
 // Cache API ("eneri-note"): whether reminders are on, the last day anyone
-// played, that player's name and streak.  In the evening of a day nobody
+// played, that player's name and streak, and the notification's texts in
+// the interface's language (i18n.js).  In the evening of a day nobody
 // has played, sw.js shows one notification.  Nothing leaves the device.
 import * as store from './store.js?v=54ce783302';
+import { tr } from './i18n.js?v=70d22229ac';
 
 const KEY = 'eneri-remind', TAG = 'eneri-remind', NOTE = 'eneri-note';
 
@@ -20,7 +22,14 @@ export async function writeNote() {
   const on = isOn();
   const ps = store.profiles().filter(p => p.streak?.last).sort((a, b) => (b.streak.last > a.streak.last ? 1 : -1));
   const p = ps[0];
-  const note = { on, last: p?.streak.last ?? null, name: p?.name ?? '', streak: p?.streak.count ?? 0 };
+  const note = { on, last: p?.streak.last ?? null, name: p?.name ?? '', streak: p?.streak.count ?? 0,
+    // {name} and {n} are filled in by sw.js.
+    text: {
+      namedStreak: tr('{name}, the cat misses you! Play today to keep your 🔥 {n}-day streak.'),
+      named: tr('{name}, the cat misses you! Five minutes of Persian today?'),
+      streak: tr('The cat misses you! Play today to keep your 🔥 {n}-day streak.'),
+      plain: tr('The cat misses you! Five minutes of Persian today?'),
+    } };
   try {
     const c = await caches.open(NOTE);
     const old = await (await c.match('note'))?.json().catch(() => null);
@@ -32,15 +41,15 @@ export async function writeNote() {
 // Turn on: notification permission, then the daily wake-up (which Chrome
 // grants only to an installed app).  Resolves to '' or what went wrong.
 export async function turnOn() {
-  if (!supported()) return 'Reminders need Chrome on Android.';
-  if (await Notification.requestPermission() !== 'granted') return 'Notifications are blocked for Eneri: allow them in the browser’s site settings.';
+  if (!supported()) return tr('Reminders need Chrome on Android.');
+  if (await Notification.requestPermission() !== 'granted') return tr('Notifications are blocked for Eneri: allow them in the browser’s site settings.');
   try {
     const reg = await navigator.serviceWorker.ready;
     const st = await navigator.permissions.query({ name: 'periodic-background-sync' }).catch(() => null);
-    if (st && st.state !== 'granted') return 'Install Eneri first (see Install, above): Chrome only wakes installed apps.';
+    if (st && st.state !== 'granted') return tr('Install Eneri first (see Install, above): Chrome only wakes installed apps.');
     await reg.periodicSync.register(TAG, { minInterval: 6 * 3600 * 1000 });
   } catch {
-    return 'This browser didn’t allow it. Install Eneri, then try again.';
+    return tr('This browser didn’t allow it. Install Eneri, then try again.');
   }
   localStorage.setItem(KEY, '1');
   await writeNote();

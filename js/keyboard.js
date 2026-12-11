@@ -3,8 +3,9 @@
 // dimmed).  Physical keys always type Persian using the ISIRI mapping, the
 // same table as behdad.org/editor.
 
-import { ALPHABET_ORDER } from './data/letters.js?v=029b3437cf';
-import { alone } from './persian.js?v=d25a07e14c';
+import { ALPHABET_ORDER } from './data/letters.js?v=98c0d3efb0';
+import { alone } from './persian.js?v=16435533cd';
+import { tr } from './i18n.js?v=70d22229ac';
 
 // event.code -> [normal, shift]
 export const PERSIAN_KEYS = {
@@ -64,7 +65,7 @@ function flash(ch, locked) {
 // `state` maps a letter to 'correct' | 'present' | 'sound' | 'absent'.
 // enterKey: false leaves the Enter key off the screen (the page has its
 // own button); a computer's Enter still calls onEnter.
-export function mountKeyboard(root, { known, layout = 'alpha', onKey, onBackspace, onEnter, enterLabel = 'Check', enterKey = true }) {
+export function mountKeyboard(root, { known, layout = 'alpha', onKey, onBackspace, onEnter, enterLabel = tr('Check'), enterKey = true }) {
   const rows = layout === 'isiri' ? ISIRI_ROWS.map(r => [...r]) : alphaRows(known);
   root.innerHTML = '';
   root.className = 'keyboard ' + layout;
@@ -83,7 +84,7 @@ export function mountKeyboard(root, { known, layout = 'alpha', onKey, onBackspac
       b.disabled = locked;
       div.append(b);
     }
-    if (ri === rows.length - 1 && onBackspace) div.append(button('back', '⌦', onBackspace, 'wide', 'Delete'));
+    if (ri === rows.length - 1 && onBackspace) div.append(button('back', '⌦', onBackspace, 'wide', tr('Delete')));
     root.append(div);
   });
   active = { root, known, onKey, onBackspace, onEnter };

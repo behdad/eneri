@@ -1,14 +1,15 @@
 // Progress: letters, words, sentences, streaks and the last two weeks, and
 // at the end every word you can read (words.js).
 
-import { UNITS } from './data/letters.js?v=029b3437cf';
-import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=f99233250d';
+import { UNITS } from './data/letters.js?v=98c0d3efb0';
+import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=5db14b4e45';
 import { esc, toast } from './util.js?v=629645faed';
 import * as store from './store.js?v=54ce783302';
 import * as sound from './sound.js?v=b650d926ee';
-import { card, share, shareLabel } from './share.js?v=4d18881ab9';
-import { renderWords } from './words.js?v=599e8606c7';
-import { BADGES } from './badges.js?v=4b765af291';
+import { card, share, shareLabel } from './share.js?v=f42a0ac06e';
+import { renderWords } from './words.js?v=e82aaa2f5e';
+import { BADGES } from './badges.js?v=01ccc5e439';
+import { tr, fmtDate } from './i18n.js?v=70d22229ac';
 
 export function renderStats(root, p) {
   const letters = UNITS.slice(0, p.unitsDone).flatMap(u => u.letters).length;
@@ -25,25 +26,25 @@ export function renderStats(root, p) {
     const daily = p.daily[iso] ?? {};
     days.push({
       iso,
-      label: d.toLocaleDateString(undefined, { weekday: 'short' }),
+      label: fmtDate(d, { weekday: 'short' }),
       active: !!(p.days?.[iso]) || iso === p.streak.last,
       games: ['dots', 'vazhe', 'groups'].filter(g => daily[g]?.done),
     });
   }
   const tile = (n, of, label) => `<div class="stat-tile"><b>${n}</b>${of !== null ? `<small>/ ${of}</small>` : ''}<span>${label}</span></div>`;
   root.innerHTML = `
-    <h1 class="title">Progress <span class="fa" lang="fa">پیشرفت</span></h1>
+    <h1 class="title">${tr('Progress')} <span class="fa" lang="fa">پیشرفت</span></h1>
     <div class="stat-tiles">
-      ${tile(letters, allLetters, 'letters learned')}
-      ${tile(readable.length, WORD_LIST.length, 'words you can read')}
-      ${tile(mastered, readable.length, 'words mastered')}
-      ${tile(read, sentences, 'sentences read')}
-      ${tile(store.liveStreak(p), null, 'day streak 🔥')}
-      ${tile(p.streak.best ?? store.liveStreak(p), null, 'best streak')}
-      ${tile(p.streak.freezes ?? 0, 2, 'streak freezes 🧊')}
-      ${tile(p.xp, null, 'XP ✨')}
+      ${tile(letters, allLetters, tr('letters learned'))}
+      ${tile(readable.length, WORD_LIST.length, tr('words you can read'))}
+      ${tile(mastered, readable.length, tr('words mastered'))}
+      ${tile(read, sentences, tr('sentences read'))}
+      ${tile(store.liveStreak(p), null, tr('day streak 🔥'))}
+      ${tile(p.streak.best ?? store.liveStreak(p), null, tr('best streak'))}
+      ${tile(p.streak.freezes ?? 0, 2, tr('streak freezes 🧊'))}
+      ${tile(p.xp, null, tr('XP ✨'))}
     </div>
-    <h2>Last two weeks</h2>
+    <h2>${tr('Last two weeks')}</h2>
     <div class="cal">
       ${days.map(d => `<div class="cal-day ${d.active ? 'on' : ''}" title="${esc(d.iso)}" role="button" tabindex="0" data-iso="${esc(d.iso)}">
         <small>${esc(d.label)}</small>
@@ -52,8 +53,8 @@ export function renderStats(root, p) {
       </div>`).join('')}
     </div>
     <p class="cal-detail" aria-live="polite"></p>
-    <p class="hint">Tap a day to see what you did. ✓ = practiced that day. • Dots, ▪ Word, ◆ Groups solved. Every 7-day streak earns a freeze (up to 2), which saves your streak if you miss one day.</p>
-    <h2>Badges</h2>
+    <p class="hint">${tr('Tap a day to see what you did. ✓ = practiced that day. • Dots, ▪ Word, ◆ Groups solved. Every 7-day streak earns a freeze (up to 2), which saves your streak if you miss one day.')}</p>
+    <h2>${tr('Badges')}</h2>
     <div class="badges">
       ${BADGES.map(b => {
         const got = p.badges?.[b.id];
@@ -78,12 +79,12 @@ export function renderStats(root, p) {
         sound.ding();
         // And a button to share it, for a few seconds.
         if (b && !el.querySelector('.badge-share')) {
-          const pic = card({ title: b.name, big: b.icon, line: `${p.name} earned a new badge!`, sub: b.desc, avatar: p.avatar });
+          const pic = card({ title: b.name, big: b.icon, line: tr('{name} earned a new badge!', { name: p.name }), sub: b.desc, avatar: p.avatar });
           pic.catch(() => {});
           const btn = document.createElement('button');
           btn.className = 'badge-share';
           btn.textContent = shareLabel();
-          btn.onclick = e => { e.stopPropagation(); share(pic, `${p.name} earned the “${b.name}” badge in Eneri!`, toast); };
+          btn.onclick = e => { e.stopPropagation(); share(pic, tr('{name} earned the “{badge}” badge in Eneri!', { name: p.name, badge: b.name }), toast); };
           el.append(btn);
           setTimeout(() => btn.remove(), 5000);
         }
@@ -91,7 +92,7 @@ export function renderStats(root, p) {
         el.animate([{ transform: 'none' }, { transform: 'translateX(-6px) rotate(-3deg)' }, { transform: 'translateX(5px) rotate(2deg)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 400 });
         const t = document.createElement('span');
         t.className = 'badge-left';
-        t.textContent = b?.left?.(p) ?? 'Not yet';
+        t.textContent = b?.left?.(p) ?? tr('Not yet');
         el.append(t);
         setTimeout(() => t.remove(), 2500);
       }
@@ -108,11 +109,11 @@ export function renderStats(root, p) {
       el.classList.add('sel');
       const d = days.find(x => x.iso === el.dataset.iso);
       const xp = p.xpDays?.[d.iso] ?? 0;
-      const date = new Date(`${d.iso}T12:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
-      const games = d.games.map(g => ({ dots: 'Dots', vazhe: 'Word', groups: 'Groups' }[g]));
+      const date = fmtDate(new Date(`${d.iso}T12:00`), { weekday: 'long', month: 'short', day: 'numeric' });
+      const games = d.games.map(g => ({ dots: tr('Dots'), vazhe: tr('Word'), groups: tr('Groups') }[g]));
       detail.innerHTML = `<b>${esc(date)}</b>: ${d.active || xp
-        ? [`${xp} XP`, games.length ? `solved ${games.join(', ')}` : ''].filter(Boolean).join(' · ')
-        : 'no practice'}`;
+        ? [tr('{n} XP', { n: xp }), games.length ? tr('solved {games}', { games: games.join(', ') }) : ''].filter(Boolean).join(' · ')
+        : tr('no practice')}`;
       detail.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 200 });
     };
     el.onclick = show;

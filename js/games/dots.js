@@ -1,11 +1,12 @@
 // Dots (نقطه): put the dots back on dotless words.  Daily, 5 words.
 
-import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=f99233250d';
-import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=d25a07e14c';
-import { promptHTML } from '../learn.js?v=a16bd66f1e';
+import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=5db14b4e45';
+import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=16435533cd';
+import { promptHTML } from '../learn.js?v=297e423eca';
 import { esc, rng, shuffle, $, $$, toast } from '../util.js?v=629645faed';
 import * as store from '../store.js?v=54ce783302';
-import { celebrate as flair } from '../flair.js?v=6eaf1735ef';
+import { celebrate as flair } from '../flair.js?v=8866459344';
+import { tr } from '../i18n.js?v=70d22229ac';
 
 // Show the how-to box until the player has finished this game once.
 function firstTime(p, key) {
@@ -37,10 +38,10 @@ function dayState(p) {
 }
 
 export function dotsStatus(p) {
-  if (p.unitsDone === 0) return { state: 'locked', label: 'Finish lesson 1 to play' };
+  if (p.unitsDone === 0) return { state: 'locked', label: tr('Finish lesson 1 to play') };
   const s = dayState(p);
-  if (!s) return { state: 'new', label: 'Play' };
-  if (s.done) return { state: 'done', label: `${s.tries.some(t => t > 0) ? 'Solved' : 'Done'} · ${s.tries.map(emojiFor).join('')}` };
+  if (!s) return { state: 'new', label: tr('Play') };
+  if (s.done) return { state: 'done', label: `${s.tries.some(t => t > 0) ? tr('Solved') : tr('Done')} · ${s.tries.map(emojiFor).join('')}` };
   return { state: 'started', label: `${s.tries.length} / ${s.words.length}` };
 }
 
@@ -52,7 +53,7 @@ function emojiFor(t) {
 export function renderDots(root, p) {
   const words = dayState(p)?.words ?? puzzle(p);
   if (!words) {
-    root.innerHTML = `<h1 class="title">Dots <span class="fa" lang="fa">نقطه</span></h1><p class="lead">Finish your first lesson to unlock today’s puzzle.</p><a class="btn primary" href="#/lesson/0">Start lesson 1</a>`;
+    root.innerHTML = `<h1 class="title">${tr('Dots')} <span class="fa" lang="fa">نقطه</span></h1><p class="lead">${tr('Finish your first lesson to unlock today’s puzzle.')}</p><a class="btn primary" href="#/lesson/0">${tr('Start lesson 1')}</a>`;
     return;
   }
   const known = knownLetters(p.unitsDone);
@@ -73,20 +74,20 @@ export function renderDots(root, p) {
     tries = 0;
     selected = slots.findIndex(Boolean);
     root.innerHTML = `
-      <h1 class="title">Dots <span class="fa" lang="fa">نقطه</span></h1>
+      <h1 class="title">${tr('Dots')} <span class="fa" lang="fa">نقطه</span></h1>
       <details class="howto" ${firstTime(p, 'dots') ? 'open' : ''}>
-        <summary>How to play</summary>
+        <summary>${tr('How to play')}</summary>
         <ol>
-          <li>Each word has lost its dots. The picture tells you which word it is.</li>
-          <li>Tap a <b>highlighted letter</b>, then choose the right dots for it below.</li>
-          <li>Press <b>Check</b>. 🟢 = right first time, 🟡 = second try, 🟠 = more, 🔵 = you asked to be shown.</li>
+          <li>${tr('Each word has lost its dots. The picture tells you which word it is.')}</li>
+          <li>${tr('Tap a <b>highlighted letter</b>, then choose the right dots for it below.')}</li>
+          <li>${tr('Press <b>Check</b>. 🟢 = right first time, 🟡 = second try, 🟠 = more, 🔵 = you asked to be shown.')}</li>
         </ol>
       </details>
-      <p class="lead">Word ${state.tries.length + 1} of ${state.words.length}</p>
+      <p class="lead">${tr('Word {n} of {total}', { n: state.tries.length + 1, total: state.words.length })}</p>
       ${promptHTML(w, { ...p.settings, pinglish: false })}
       <div class="big-word dots-word"><span class="fa" lang="fa" dir="rtl"></span></div>
       <div class="picker" dir="rtl"></div>
-      <div class="row center"><button class="btn primary check">Check</button><button class="btn show-me" hidden>Show me</button></div>
+      <div class="row center"><button class="btn primary check">${tr('Check')}</button><button class="btn show-me" hidden>${tr('Show me')}</button></div>
       <div class="dots-progress">${state.words.map((_, i) => `<span>${i < state.tries.length ? emojiFor(state.tries[i]) : '⚪'}</span>`).join('')}</div>`;
     paint(w, slots);
     $('.check', root).onclick = () => check(w, slots);
@@ -106,7 +107,7 @@ export function renderDots(root, p) {
     save();
     $('.show-me', root).remove();
     const next = $('.check', root);
-    next.textContent = state.tries.length < state.words.length ? 'Next word' : 'Done';
+    next.textContent = state.tries.length < state.words.length ? tr('Next word') : tr('Done');
     next.onclick = show;
     next.focus();
   }
@@ -119,7 +120,7 @@ export function renderDots(root, p) {
     const letters = current(w, slots);
     $('.dots-word .fa', root).innerHTML = wordHTML(letters, {
       cls: i => [slots[i] ? 'dslot' : '', i === selected ? 'sel' : '', marks[i] ?? ''].join(' '),
-      attrs: i => (slots[i] ? `data-i="${i}" role="button" tabindex="0" aria-label="Letter ${i + 1}"` : ''),
+      attrs: i => (slots[i] ? `data-i="${i}" role="button" tabindex="0" aria-label="${tr('Letter {n}', { n: i + 1 })}"` : ''),
     });
     $$('.dots-word .dslot', root).forEach(s => {
       const tap = () => { selected = +s.dataset.i; paint(w, slots); };
@@ -160,13 +161,13 @@ export function renderDots(root, p) {
       state.tries.push(tries);
       save();
       $('.check', root).disabled = true;
-      toast(tries === 1 ? 'Perfect!' : 'Got it!');
+      toast(tries === 1 ? tr('Perfect!') : tr('Got it!'));
       setTimeout(show, 900);
     } else {
       // Only reveal which letters are wrong after a second try.
       if (tries < 2) paint(w, slots);
       $('.show-me', root).hidden = false;
-      toast(tries < 2 ? 'Not yet, try again' : 'The red letters need different dots');
+      toast(tries < 2 ? tr('Not yet, try again') : tr('The red letters need different dots'));
     }
   }
 
@@ -178,13 +179,13 @@ export function renderDots(root, p) {
       state.done = true;
       save();
       store.update(q => { store.addXP(q, 2 * found); store.markActive(q); });
-      if (found === state.words.length) flair({ text: 'آفرین!', sub: 'Meow! All dots found!' });
-      else if (found) flair({ text: 'آفرین!', sub: `Meow! You found ${found} of ${state.words.length}!` });
+      if (found === state.words.length) flair({ text: 'آفرین!', sub: tr('Meow! All dots found!') });
+      else if (found) flair({ text: 'آفرین!', sub: tr('Meow! You found {found} of {total}!', { found, total: state.words.length }) });
     }
     const grid = state.tries.map(emojiFor).join('');
     root.innerHTML = `
-      <h1 class="title">Dots <span class="fa" lang="fa">نقطه</span></h1>
-      <p class="lead">${found ? 'All done for today!' : 'Here are today’s words, with their dots.'} Come back tomorrow for new words.</p>
+      <h1 class="title">${tr('Dots')} <span class="fa" lang="fa">نقطه</span></h1>
+      <p class="lead">${found ? tr('All done for today!') : tr('Here are today’s words, with their dots.')} ${tr('Come back tomorrow for new words.')}</p>
       <div class="dots-progress big">${grid}</div>
       <div class="review">
         ${state.words.map(f => {
@@ -192,7 +193,7 @@ export function renderDots(root, p) {
           return `<div class="example"><span class="fa" lang="fa">${esc(w.fa)}</span>${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}<span class="en">${esc(w.en)}</span>${p.settings.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>`;
         }).join('')}
       </div>
-      <div class="row center"><a class="btn primary" href="#/">Home</a></div>`;
+      <div class="row center"><a class="btn primary" href="#/">${tr('Home')}</a></div>`;
   }
 
   show();

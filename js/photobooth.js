@@ -6,6 +6,7 @@
 // stops when the booth closes.
 
 import * as sound from './sound.js?v=b650d926ee';
+import { tr } from './i18n.js?v=70d22229ac';
 
 export const hasCamera = () => !!navigator.mediaDevices?.getUserMedia;
 
@@ -51,10 +52,10 @@ const hueOf = (r, g, b) => {
 };
 const curve = v => Math.max(0, Math.min(255, (v - 128) * 1.15 + 128)); // a little more contrast
 export const EFFECTS = [
-  { key: 'none', label: 'Original' },
-  { key: 'bw', label: 'Black & white', px: (r, g, b) => { const y = curve(lum(r, g, b)); return [y, y, y]; } },
-  { key: 'invert', label: 'Inverted', px: (r, g, b) => [255 - r, 255 - g, 255 - b] },
-  { key: 'trippy', label: 'Psychedelic', px: (r, g, b, d) => {
+  { key: 'none', label: tr('Original') },
+  { key: 'bw', label: tr('Black & white'), px: (r, g, b) => { const y = curve(lum(r, g, b)); return [y, y, y]; } },
+  { key: 'invert', label: tr('Inverted'), px: (r, g, b) => [255 - r, 255 - g, 255 - b] },
+  { key: 'trippy', label: tr('Psychedelic'), px: (r, g, b, d) => {
     const y = lum(r, g, b) / 255;
     return hsl((y * 640 + hueOf(r, g, b) * 0.35 + d * 260 + 280) % 360, 0.95, 0.32 + y * 0.4);
   } },
@@ -101,7 +102,7 @@ export function photobooth({ size = 320 } = {}) { // sharp even zoomed big (pick
     o.className = 'booth';
     o.setAttribute('role', 'dialog');
     o.setAttribute('aria-modal', 'true');
-    o.setAttribute('aria-label', 'Take a photo');
+    o.setAttribute('aria-label', tr('Take a photo'));
     o.innerHTML = `
       <div class="booth-card">
         <div class="booth-view">
@@ -111,18 +112,18 @@ export function photobooth({ size = 320 } = {}) { // sharp even zoomed big (pick
           <span class="booth-count" aria-live="assertive"></span>
           <span class="booth-flash"></span>
         </div>
-        <button type="button" class="booth-ears" aria-pressed="false" title="Cat ears">🐱 Ears</button>
-        <p class="booth-msg">Look at the camera and smile!</p>
+        <button type="button" class="booth-ears" aria-pressed="false" title="${tr('Cat ears')}">${tr('🐱 Ears')}</button>
+        <p class="booth-msg">${tr('Look at the camera and smile!')}</p>
         <div class="row center booth-take">
-          <button type="button" class="btn booth-cancel">Cancel</button>
-          <button type="button" class="booth-shutter" aria-label="Take the photo" disabled><span></span></button>
-          <label class="btn booth-upload" title="Upload a picture (or paste one)">🖼️ Upload<input type="file" accept="image/*" hidden></label>
+          <button type="button" class="btn booth-cancel">${tr('Cancel')}</button>
+          <button type="button" class="booth-shutter" aria-label="${tr('Take the photo')}" disabled><span></span></button>
+          <label class="btn booth-upload" title="${tr('Upload a picture (or paste one)')}">${tr('🖼️ Upload')}<input type="file" accept="image/*" hidden></label>
         </div>
-        <p class="booth-paste">You can also paste a picture here.</p>
-        <div class="booth-fx" role="radiogroup" aria-label="Effect" hidden>${EFFECTS.map(e => `<button type="button" role="radio" aria-checked="false" data-fx="${e.key}"><img alt=""><span>${e.label}</span></button>`).join('')}</div>
+        <p class="booth-paste">${tr('You can also paste a picture here.')}</p>
+        <div class="booth-fx" role="radiogroup" aria-label="${tr('Effect')}" hidden>${EFFECTS.map(e => `<button type="button" role="radio" aria-checked="false" data-fx="${e.key}"><img alt=""><span>${e.label}</span></button>`).join('')}</div>
         <div class="row center booth-keep" hidden>
-          <button type="button" class="btn booth-again">↺ Again</button>
-          <button type="button" class="btn primary booth-use">✓ Use it</button>
+          <button type="button" class="btn booth-again">${tr('↺ Again')}</button>
+          <button type="button" class="btn primary booth-use">${tr('✓ Use it')}</button>
         </div>
       </div>`;
     document.body.append(o);
@@ -157,10 +158,10 @@ export function photobooth({ size = 320 } = {}) { // sharp even zoomed big (pick
       .catch(err => {
         o.classList.add('failed');
         msg.textContent = (err?.name === 'NotAllowedError'
-          ? 'To take a photo, allow the camera in your browser. '
-          : 'Couldn’t open a camera on this device. ') + 'Or upload a picture, or paste one.';
+          ? tr('To take a photo, allow the camera in your browser.')
+          : tr('Couldn’t open a camera on this device.')) + ' ' + tr('Or upload a picture, or paste one.');
       });
-    if (!hasCamera()) { o.classList.add('failed'); msg.textContent = 'Upload a picture, or paste one.'; }
+    if (!hasCamera()) { o.classList.add('failed'); msg.textContent = tr('Upload a picture, or paste one.'); }
 
     // A picture from the camera, a file or the clipboard: show it, keep it?
     const pickFx = key => {
@@ -187,12 +188,12 @@ export function photobooth({ size = 320 } = {}) { // sharp even zoomed big (pick
       }
       video.hidden = true;
       o.classList.add('has-shot');
-      msg.textContent = 'Keep this one?';
+      msg.textContent = tr('Keep this one?');
       $('.booth-take').hidden = true;
       $('.booth-keep').hidden = false;
     };
     const take = async file => {
-      try { show(await fromFile(file, Math.max(size, BIG))); } catch { msg.textContent = 'That isn’t a picture Eneri can read. Try another one.'; }
+      try { show(await fromFile(file, Math.max(size, BIG))); } catch { msg.textContent = tr('That isn’t a picture Eneri can read. Try another one.'); }
     };
     const upload = $('.booth-upload input');
     upload.onchange = () => { const f = upload.files?.[0]; upload.value = ''; if (f) take(f); };
@@ -227,7 +228,7 @@ export function photobooth({ size = 320 } = {}) { // sharp even zoomed big (pick
       still.hidden = true;
       video.hidden = false;
       o.classList.remove('has-shot');
-      msg.textContent = o.classList.contains('failed') ? 'Upload a picture, or paste one.' : 'Look at the camera and smile!';
+      msg.textContent = o.classList.contains('failed') ? tr('Upload a picture, or paste one.') : tr('Look at the camera and smile!');
       $('.booth-take').hidden = false;
       $('.booth-keep').hidden = true;
       $('.booth-fx').hidden = true;

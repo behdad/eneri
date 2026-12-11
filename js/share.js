@@ -5,6 +5,7 @@
 // canvas: nothing is uploaded anywhere.
 
 import { isPhoto } from './util.js?v=629645faed';
+import { tr } from './i18n.js?v=70d22229ac';
 
 const SITE = 'https://behdad.org/eneri/';
 const TAG = '#eneri';
@@ -12,7 +13,7 @@ const EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-s
 
 const mode = () => matchMedia('(pointer: coarse)').matches && navigator.canShare ? 'share'
   : navigator.clipboard?.write && window.ClipboardItem ? 'copy' : 'save';
-export const shareLabel = () => ({ share: '📤 Share', copy: '📋 Copy picture', save: '⬇️ Save picture' })[mode()];
+export const shareLabel = () => ({ share: tr('📤 Share'), copy: tr('📋 Copy picture'), save: tr('⬇️ Save picture') })[mode()];
 
 const load = src => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
 
@@ -137,12 +138,12 @@ export async function share(blob, text, toast) {
     }
     if (m === 'copy') {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': Promise.resolve(blob) })]);
-      toast?.('📋 Picture copied: paste it in a message');
+      toast?.(tr('📋 Picture copied: paste it in a message'));
       return;
     }
   } catch (e) {
     if (e?.name === 'AbortError') return; // closed the share sheet
-    if (m === 'share') return toast?.('Couldn’t share that');
+    if (m === 'share') return toast?.(tr('Couldn’t share that'));
   }
   // Save it as a file.
   const a = document.createElement('a');
@@ -150,5 +151,5 @@ export async function share(blob, text, toast) {
   a.download = 'eneri.png';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  toast?.('⬇️ Picture saved');
+  toast?.(tr('⬇️ Picture saved'));
 }

@@ -1,0 +1,92 @@
+// Interface language, gettext-style.
+//
+//   tr('Who’s playing?')                       → 'Wer spielt?'
+//   tr('Hi {name}!', { name: esc(p.name) })    → 'Hallo Irene!'
+//   trn('{n} lesson', '{n} lessons', n)        → '3 Lektionen'
+//
+// The key is the English itself; English needs no dictionary.  Each other
+// language is one file, js/i18n/<code>.js, with UI (English → translation;
+// a plural is { one, other, … } by Intl.PluralRules category) and the
+// meanings of the content (WORDS, SENTENCES, TITLES, CATEGORIES), keyed by
+// the Persian (or a category's key).  Anything missing shows in English.
+//
+// Always call tr()/trn() with literal strings: test/i18n.mjs reads them out
+// of the code to check every language for missing, unused and mismatched
+// entries ({placeholders} and <tags> must match).  Values are put in as
+// given, so escape them (esc) as before.
+//
+// The language belongs to the device (like the theme): chosen next to the
+// day/night button or in Settings, defaulting to the browser's.  Switching
+// reloads the page, so this module can load the dictionary with a
+// top-level await before anything that imports it runs; module-level
+// constants may call tr().
+//
+// 'xx' is a test-only pseudo-language (playtest): every tr() comes back
+// wrapped in invisible markers, so text that was never translated shows up.
+
+export const LANGS = ['en', 'de'];
+const KEY = 'eneri-lang';
+const browser = typeof window !== 'undefined';
+
+function pick() {
+  let saved = null;
+  try { saved = browser && localStorage.getItem(KEY); } catch {}
+  if (saved && (LANGS.includes(saved) || saved === 'xx')) return saved;
+  for (const l of (browser && navigator.languages) || []) {
+    const code = l.toLowerCase().split('-')[0];
+    if (LANGS.includes(code)) return code;
+  }
+  return 'en';
+}
+
+export const lang = pick();
+const LOAD = { de: () => import('./i18n/de.js?v=ad379fbbb5') };
+let dict = {};
+if (LOAD[lang]) {
+  try { dict = await LOAD[lang](); } catch (e) { console.warn('Eneri: no dictionary for', lang, e); }
+}
+const UI = dict.UI ?? {};
+if (browser) document.documentElement.lang = lang === 'xx' ? 'en' : lang;
+
+const fill = (s, vars) => vars ? s.replace(/\{(\w+)\}/g, (m, k) => k in vars ? String(vars[k]) : m) : s;
+export const MARK = ['⁣', '⁤']; // (xx) invisible separator … invisible plus
+const mark = s => lang === 'xx' ? MARK[0] + s + MARK[1] : s;
+
+export function tr(msg, vars) {
+  return mark(fill(UI[msg] ?? msg, vars));
+}
+
+const rules = new Intl.PluralRules(lang === 'xx' ? 'en' : lang);
+export function trn(one, many, n, vars) {
+  const forms = UI[one], cat = rules.select(n);
+  const s = forms && typeof forms === 'object' ? forms[cat] ?? forms.other : (n === 1 ? one : many);
+  return mark(fill(s, { n, ...vars }));
+}
+
+// The content's meanings in this language (falling back to the English).
+export const meaning = {
+  word: (fa, en) => dict.WORDS?.[fa] ?? en,
+  sentence: (fa, en) => dict.SENTENCES?.[fa] ?? en,
+  title: (fa, en) => dict.TITLES?.[fa] ?? en,
+  category: (key, en) => dict.CATEGORIES?.[key] ?? en,
+  note: en => dict.NOTES?.[en] ?? en, // a letter's notes, keyed by the English
+};
+
+// The browser translates dates, lists and language names itself.
+const loc = lang === 'xx' ? 'en' : lang;
+export const fmtDate = (d, opts) => mark(new Intl.DateTimeFormat(loc, opts).format(d));
+export const fmtList = (items, type = 'conjunction') => mark(new Intl.ListFormat(loc, { style: 'long', type }).format(items));
+export const fmtNum = n => mark(new Intl.NumberFormat(loc).format(n));
+// Each language's name in itself: English, Deutsch.
+export function langName(code) {
+  try {
+    const s = new Intl.DisplayNames([code], { type: 'language' }).of(code);
+    return s[0].toUpperCase() + s.slice(1);
+  } catch { return code; }
+}
+
+export function setLang(code) {
+  if (code === lang) return;
+  try { localStorage.setItem(KEY, code); } catch {}
+  location.reload();
+}

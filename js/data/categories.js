@@ -2,6 +2,8 @@
 // one category (npm test checks), so every puzzle has a unique solution.
 // [key, English, Persian, emoji, words]
 
+import { meaning } from '../i18n.js?v=70d22229ac';
+
 export const CATEGORIES = [
   ['animals', 'Animals', 'حیوان‌ها', '🐾',
     'اسب بز اردک مار گرگ سگ گوسفند گربه موش شتر فیل خرس روباه خرگوش قورباغه گاو ماهی میمون ببر پلنگ نهنگ مرغ خروس جوجه کبوتر طوطی جغد کلاغ زنبور پروانه حلزون مگس مورچه عنکبوت پرنده زرافه اختاپوس پنگوئن دلفین کوسه سنجاب گوزن خفاش کرم تمساح کانگورو'],
@@ -31,4 +33,4 @@ export const CATEGORIES = [
     'بهار تابستان پاییز زمستان'],
   ['time', 'Times of day', 'وقت‌ها', '🕰️',
     'صبح ظهر شب'],
-].map(([key, en, fa, emoji, words]) => ({ key, en, fa, emoji, words: words.split(' ') }));
+].map(([key, en, fa, emoji, words]) => ({ key, en: meaning.category(key, en), fa, emoji, words: words.split(' ') }));

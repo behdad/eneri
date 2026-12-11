@@ -1,30 +1,31 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=54ce783302';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=029b3437cf';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=f99233250d';
-import { wordHTML, forms, alone } from './persian.js?v=d25a07e14c';
-import { mountTrace } from './trace.js?v=bacae8ac97';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=a16bd66f1e';
-import { card as shareCard, share, shareLabel } from './share.js?v=4d18881ab9';
-import { photobooth } from './photobooth.js?v=34cc31e5c3';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=98c0d3efb0';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=5db14b4e45';
+import { wordHTML, forms, alone } from './persian.js?v=16435533cd';
+import { mountTrace } from './trace.js?v=38f0fee93f';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=297e423eca';
+import { card as shareCard, share, shareLabel } from './share.js?v=f42a0ac06e';
+import { photobooth } from './photobooth.js?v=6bd21297ee';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=629645faed';
-import { renderDots, dotsStatus } from './games/dots.js?v=c73fc6ee10';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=4da5624d3a';
-import { renderGroups, groupsStatus } from './games/groups.js?v=7dd863b733';
-import { renderCards } from './cards.js?v=324f52a1fa';
-import { renderRead } from './read.js?v=54f4fc84d3';
-import { renderStats } from './stats.js?v=2fbb7f79d7';
-import { digitsExercises, DIGITS } from './digits.js?v=a1dd6ba45a';
-import * as drive from './drive.js?v=5076354cab';
-import { award, BADGES } from './badges.js?v=4b765af291';
-import { celebrate as flair, cheer, finale } from './flair.js?v=6eaf1735ef';
+import { renderDots, dotsStatus } from './games/dots.js?v=e304880731';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=718f74dbb9';
+import { renderGroups, groupsStatus } from './games/groups.js?v=9eadfbd9c3';
+import { renderCards } from './cards.js?v=46869f1126';
+import { renderRead } from './read.js?v=4fcf6469a4';
+import { renderStats } from './stats.js?v=d6349e7f02';
+import { digitsExercises, DIGITS } from './digits.js?v=0ca92f6781';
+import * as drive from './drive.js?v=a90b26678a';
+import { award, BADGES } from './badges.js?v=01ccc5e439';
+import { celebrate as flair, cheer, finale } from './flair.js?v=8866459344';
 import * as sound from './sound.js?v=b650d926ee';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=511ac64897';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=5a15a65495';
-import { flutter } from './butterfly.js?v=983d8a2388';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=5cb0a64d6e';
+import { flutter } from './butterfly.js?v=6425705ca7';
 import { riddle } from './riddles.js?v=16b6e035e1';
-import * as remind from './remind.js?v=86267336c9';
+import { tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=70d22229ac';
+import * as remind from './remind.js?v=389ca9242f';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -85,36 +86,38 @@ function route() {
 // few seconds after any page load.)
 
 const FUN = [
-  ['write', '✍️', 'A letter writes itself', 'The new-letter card: the body wipes in right to left, then the dots.'],
-  ['card', '🔎', 'Letter card', 'Tap a letter at the top of a lesson: its card grows to the middle and writes itself.'],
-  ['cheer', '😘', '5 in a row', 'Your emoji dances and gets kisses; the cat in the feedback bar flips.'],
-  ['celebrate', '🎉', 'Celebration', 'The cat jumps, “\u2067آفرین!\u2069”, and dots burst out (end of a game or practice).'],
-  ['unlock', '🔓', 'Lesson unlocked', 'Home, with the next lesson popping open on the path.'],
-  ['streak', '🔥', 'Streak goes up', 'First lesson of the day: the day count flips up, the cat and your emoji hop.'],
-  ['stars', '⭐', 'Stars fly home', 'New stars from a lesson fly into its bubble on the path.'],
-  ['sleep', '😴', 'Sleepy cat', 'Left alone 30s on “Who’s playing?”, the cat dozes off. Tap to wake it, stroke it (drag across it) to make it purr, drag its red dot around, or pull it off its spot to carry it.'],
-  ['goal', '🎯', 'Daily goal reached', 'Home, with today’s goal bar filling up the moment you pass it.'],
-  ['switch', '🔄', 'Switch player', 'Your emoji spirals in, flips into the next player’s, and spirals out to the top bar. (It really switches.)'],
-  ['lesson-done', '🎊', 'Lesson complete', 'The letters you know (the new ones bigger) circle your emoji and become \u2067آفرین!\u2069'],
-  ['finale', '🏆', 'Every letter learned', 'The last lesson: the same, longer, with the whole alphabet.'],
-  ['window', '🌙', 'The window', 'The view behind the cat follows the clock and the season: day, dusk, night (the cat’s eyes glow, and it dozes sooner), dawn; snow from November to April. Tap to step through them.'],
-  ['word-win', '🟩', 'Word: a win', 'The winning row hops, right to left, with a ding.'],
-  ['walk', '🐾', 'The cat walks the path', 'Home, after a lesson: the little cat trots from it to the next one, and sits there.'],
-  ['sill-toys', '❄️', 'Windowsill toys', 'At night, with snow: tap a snowflake (the cat swats at it), the stars (each its own note), the moon, a shutter (close both!), the basil.'],
-  ['path-cat', '🐈‍⬛', 'Tap the path cat', 'Home: the little cat by the next lesson stretches, yawns and points at it.'],
-  ['word-tile', '🔤', 'Word: tap a tile', 'In the Word game, tap a checked letter to see which letter it is.'],
-  ['knock', '🪴', 'Knock it off', 'Tap the basil: it wiggles, the cat gives it a look, and pushes the pot off the sill.'],
-  ['yarn', '🧶', 'Give it back!', 'Drag the cat’s ball of yarn far away: it meows and meows, and reaches for it. Let go and it bats it.'],
-  ['riddle', '🤔', 'A riddle', '“Who’s playing?”: after a few seconds a ? pops up beside the window; tap it for a cat riddle.'],
-  ['mouse', '🐭', 'A mouse!', 'A few seconds into the cat’s nap, now and then, a mouse runs along the sill: the cat wakes, drops its yarn, and swats.'],
-  ['butterfly', '🦋', 'A butterfly', '“Who’s playing?”: the shutters’ butterfly flutters around the page; tap it and it startles off. Near the window, Pishi watches it, and swats.'],
+  ['write', '✍️', tr('A letter writes itself'), tr('The new-letter card: the body wipes in right to left, then the dots.')],
+  ['card', '🔎', tr('Letter card'), tr('Tap a letter at the top of a lesson: its card grows to the middle and writes itself.')],
+  ['cheer', '😘', tr('5 in a row'), tr('Your emoji dances and gets kisses; the cat in the feedback bar flips.')],
+  ['celebrate', '🎉', tr('Celebration'), tr('The cat jumps, “\u2067آفرین!\u2069”, and dots burst out (end of a game or practice).')],
+  ['unlock', '🔓', tr('Lesson unlocked'), tr('Home, with the next lesson popping open on the path.')],
+  ['streak', '🔥', tr('Streak goes up'), tr('First lesson of the day: the day count flips up, the cat and your emoji hop.')],
+  ['stars', '⭐', tr('Stars fly home'), tr('New stars from a lesson fly into its bubble on the path.')],
+  ['sleep', '😴', tr('Sleepy cat'), tr('Left alone 30s on “Who’s playing?”, the cat dozes off. Tap to wake it, stroke it (drag across it) to make it purr, drag its red dot around, or pull it off its spot to carry it.')],
+  ['goal', '🎯', tr('Daily goal reached'), tr('Home, with today’s goal bar filling up the moment you pass it.')],
+  ['switch', '🔄', tr('Switch player'), tr('Your emoji spirals in, flips into the next player’s, and spirals out to the top bar. (It really switches.)')],
+  ['lesson-done', '🎊', tr('Lesson complete'), tr('The letters you know (the new ones bigger) circle your emoji and become \u2067آفرین!\u2069')],
+  ['finale', '🏆', tr('Every letter learned'), tr('The last lesson: the same, longer, with the whole alphabet.')],
+  ['window', '🌙', tr('The window'), tr('The view behind the cat follows the clock and the season: day, dusk, night (the cat’s eyes glow, and it dozes sooner), dawn; snow from November to April. Tap to step through them.')],
+  ['word-win', '🟩', tr('Word: a win'), tr('The winning row hops, right to left, with a ding.')],
+  ['walk', '🐾', tr('The cat walks the path'), tr('Home, after a lesson: the little cat trots from it to the next one, and sits there.')],
+  ['sill-toys', '❄️', tr('Windowsill toys'), tr('At night, with snow: tap a snowflake (the cat swats at it), the stars (each its own note), the moon, a shutter (close both!), the basil.')],
+  ['path-cat', '🐈‍⬛', tr('Tap the path cat'), tr('Home: the little cat by the next lesson stretches, yawns and points at it.')],
+  ['word-tile', '🔤', tr('Word: tap a tile'), tr('In the Word game, tap a checked letter to see which letter it is.')],
+  ['knock', '🪴', tr('Knock it off'), tr('Tap the basil: it wiggles, the cat gives it a look, and pushes the pot off the sill.')],
+  ['yarn', '🧶', tr('Give it back!'), tr('Drag the cat’s ball of yarn far away: it meows and meows, and reaches for it. Let go and it bats it.')],
+  ['riddle', '🤔', tr('A riddle'), tr('“Who’s playing?”: after a few seconds a ? pops up beside the window; tap it for a cat riddle.')],
+  ['mouse', '🐭', tr('A mouse!'), tr('A few seconds into the cat’s nap, now and then, a mouse runs along the sill: the cat wakes, drops its yarn, and swats.')],
+  ['butterfly', '🦋', tr('A butterfly'), tr('“Who’s playing?”: the shutters’ butterfly flutters around the page; tap it and it startles off. Near the window, Pishi watches it, and swats.')],
 ];
+
+const FORM_NAME = { final: tr('final'), medial: tr('medial'), initial: tr('initial'), isolated: tr('isolated') };
 
 function renderFun(p, what, extra) {
   const letter = decodeURIComponent(extra || '') || pickWriteLetter(p);
   const run = name => {
     if (name === 'unlock') {
-      if (!p || p.unitsDone < 1 || p.unitsDone >= UNITS.length) return toast('Needs a player who has done a lesson');
+      if (!p || p.unitsDone < 1 || p.unitsDone >= UNITS.length) return toast(tr('Needs a player who has done a lesson'));
       pendingUnlock = p.unitsDone;
       go('#/');
       // Home renders on hashchange; wait for it, then jump to the bubble
@@ -131,12 +134,12 @@ function renderFun(p, what, extra) {
     if (name === 'streak') {
       const box = $('.fun-write', app), n = store.liveStreak(p) || 1;
       box.innerHTML = `<div class="done-screen"><div class="done-pair"><img class="mascot" src="icons/cat.svg?v=799ddd03e9" alt="" width="140" height="140">${p?.avatar ? `<span class="done-avatar">${avatarHTML(p.avatar)}</span>` : ''}</div>
-        <p class="stats-line">${statHTML('✨', '+12', 'XP')}${statHTML('✅', 9, 'correct')}${statHTML('🔥', n, 'day streak', 'streak')}</p></div>`;
+        <p class="stats-line">${statHTML('✨', '+12', tr('XP'))}${statHTML('✅', 9, tr('correct'))}${statHTML('🔥', n, tr('day streak'), 'streak')}</p></div>`;
       box.scrollIntoView({ block: 'center' });
       return streakTick($('.streak', box), n, n + 1, $('.done-pair', box), 700);
     }
     if (name === 'stars') {
-      if (!p || p.unitsDone < 1) return toast('Needs a player who has done a lesson');
+      if (!p || p.unitsDone < 1) return toast(tr('Needs a player who has done a lesson'));
       const unit = p.unitsDone - 1;
       pendingStars = { unit, from: 0, to: p.stars?.[unit] || 3 };
       go('#/');
@@ -151,7 +154,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'butterfly') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="The cat">${CAT_SVG}</button></div><p class="hint">Tap the butterfly.</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="${tr('The cat')}">${CAT_SVG}</button></div><p class="hint">${tr('Tap the butterfly.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -161,7 +164,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'mouse') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="The cat">${CAT_SVG}</button></div><p class="hint"><button class="btn mouse-again">🐭 Again</button></p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="${tr('The cat')}">${CAT_SVG}</button></div><p class="hint"><button class="btn mouse-again">🐭 ${tr('Again')}</button></p></div>`;
       const cat = $('.mascot-btn', box), sill = $('.sill', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -172,7 +175,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'riddle') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="The cat">${CAT_SVG}</button></div><p class="hint">Tap the ? beside the window.</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="${tr('The cat')}">${CAT_SVG}</button></div><p class="hint">${tr('Tap the ? beside the window.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -182,7 +185,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'yarn') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="The cat">${CAT_SVG}</button></div><p class="hint">Drag the ball of yarn away from the cat, and hold it there.</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="${tr('The cat')}">${CAT_SVG}</button></div><p class="hint">${tr('Drag the ball of yarn away from the cat, and hold it there.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -191,7 +194,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'knock') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="The cat">${CAT_SVG}</button></div><p class="hint">Tap the basil to see it again.</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="${tr('The cat')}">${CAT_SVG}</button></div><p class="hint">${tr('Tap the basil to see it again.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -201,7 +204,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'sill-toys') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase: 'night', snow: true })}<button class="mascot-btn" aria-label="The cat">${CAT_SVG}</button></div><p class="hint">Tap a snowflake, a star, the moon, a shutter or the basil.</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase: 'night', snow: true })}<button class="mascot-btn" aria-label="${tr('The cat')}">${CAT_SVG}</button></div><p class="hint">${tr('Tap a snowflake, a star, the moon, a shutter or the basil.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle', 'glow');
       sillToys($('.sill', box));
@@ -209,7 +212,7 @@ function renderFun(p, what, extra) {
       return;
     }
     if (name === 'path-cat') {
-      if (!p || p.unitsDone >= UNITS.length) return toast('Needs a player with lessons left');
+      if (!p || p.unitsDone >= UNITS.length) return toast(tr('Needs a player with lessons left'));
       go('#/');
       let tries = 0;
       const find = () => {
@@ -224,7 +227,7 @@ function renderFun(p, what, extra) {
     if (name === 'word-tile') {
       const box = $('.fun-write', app);
       const word = ['ب', 'ا', 'ر', 'ا', 'ن'], sc = ['correct', 'absent', 'present', 'correct', 'absent'];
-      box.innerHTML = `<div class="fun-demo"><div class="game"><div class="board" style="--len:5"><div class="brow scored" dir="rtl">${word.map((l, i) => `<span class="cell ${sc[i]}" data-l="${esc(l)}" style="--d:${i}"><span class="fa" lang="fa">${esc(alone(l))}</span></span>`).join('')}<span class="joined fa" lang="fa">${wordHTML(word)}</span></div></div></div><p class="hint">Tap a letter.</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="game"><div class="board" style="--len:5"><div class="brow scored" dir="rtl">${word.map((l, i) => `<span class="cell ${sc[i]}" data-l="${esc(l)}" style="--d:${i}"><span class="fa" lang="fa">${esc(alone(l))}</span></span>`).join('')}<span class="joined fa" lang="fa">${wordHTML(word)}</span></div></div></div><p class="hint">${tr('Tap a letter.')}</p></div>`;
       box.onclick = e => { const c = e.target.closest('.cell[data-l]'); if (c) letterTip(c); };
       box.scrollIntoView({ block: 'center' });
       return;
@@ -235,8 +238,8 @@ function renderFun(p, what, extra) {
       let k = all.indexOf(skyNow().phase), snow = skyNow().snow;
       const show = () => {
         const phase = all[k];
-        box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase, snow })}<button class="mascot-btn" aria-label="Next">${CAT_SVG}</button></div>
-          <div class="row center"><button class="btn small sky-next">${{ day: '☀️ Day', dusk: '🌇 Dusk', night: '🌙 Night', dawn: '🌅 Dawn' }[phase]} → next</button><button class="btn small sky-snow">${snow ? '❄️ Snow: on' : '❄️ Snow: off'}</button></div></div>`;
+        box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase, snow })}<button class="mascot-btn" aria-label="${tr('Next')}">${CAT_SVG}</button></div>
+          <div class="row center"><button class="btn small sky-next">${tr('{phase} → next', { phase: { day: tr('☀️ Day'), dusk: tr('🌇 Dusk'), night: tr('🌙 Night'), dawn: tr('🌅 Dawn') }[phase] })}</button><button class="btn small sky-snow">${snow ? tr('❄️ Snow: on') : tr('❄️ Snow: off')}</button></div></div>`;
         const svg = $('.mascot-btn svg', box);
         svg.classList.add('idle');
         svg.classList.toggle('glow', phase === 'night');
@@ -252,7 +255,7 @@ function renderFun(p, what, extra) {
       const box = $('.fun-write', app);
       const word = ['ز', 'ن', 'ب', 'و', 'ر'];
       const play = () => {
-        box.innerHTML = `<div class="fun-demo"><div class="game"><div class="board" style="--len:5"><div class="brow scored flip" dir="rtl">${word.map((l, i) => `<span class="cell correct" style="--d:${i}"><span class="fa" lang="fa">${esc(alone(l))}</span></span>`).join('')}<span class="joined fa" lang="fa">${wordHTML(word)}</span></div></div></div><p class="hint">Tap to play it again.</p></div>`;
+        box.innerHTML = `<div class="fun-demo"><div class="game"><div class="board" style="--len:5"><div class="brow scored flip" dir="rtl">${word.map((l, i) => `<span class="cell correct" style="--d:${i}"><span class="fa" lang="fa">${esc(alone(l))}</span></span>`).join('')}<span class="joined fa" lang="fa">${wordHTML(word)}</span></div></div></div><p class="hint">${tr('Tap to play it again.')}</p></div>`;
         const row = $('.brow', box);
         winWave(row, 5);
         box.onclick = play;
@@ -262,7 +265,7 @@ function renderFun(p, what, extra) {
       return;
     }
     if (name === 'walk') {
-      if (!p || p.unitsDone < 1 || p.unitsDone >= UNITS.length) return toast('Needs a player who has done a lesson');
+      if (!p || p.unitsDone < 1 || p.unitsDone >= UNITS.length) return toast(tr('Needs a player who has done a lesson'));
       pendingUnlock = p.unitsDone;
       go('#/');
       let tries = 0;
@@ -276,7 +279,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'sleep') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="Wake the cat">${CAT_SVG}</button></div><p class="hint">It dozes off after a moment of quiet here (30s on the real page). Tap it.</p>`;
+      box.innerHTML = `<div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="${tr('Wake the cat')}">${CAT_SVG}</button></div><p class="hint">${tr('It dozes off after a moment of quiet here (30s on the real page). Tap it.')}</p>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       box.scrollIntoView({ block: 'center' });
@@ -286,7 +289,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'switch') {
       const ps = store.profiles();
-      if (!p || ps.length < 2) return toast('Needs two players');
+      if (!p || ps.length < 2) return toast(tr('Needs two players'));
       const q = ps[(ps.findIndex(x => x.id === p.id) + 1) % ps.length];
       store.select(q.id);
       return flyAvatar($('.top .avatar', app), { swapTo: q.avatar, then: () => go('#/') });
@@ -296,7 +299,7 @@ function renderFun(p, what, extra) {
       return finale(p?.avatar, UNITS.slice(0, n).flatMap(u => u.letters), { fresh: UNITS[n - 1].letters });
     }
     if (name === 'goal') {
-      if (!p) return toast('Needs a player');
+      if (!p) return toast(tr('Needs a player'));
       go('#/');
       let tries = 0;
       const find = () => {
@@ -313,7 +316,7 @@ function renderFun(p, what, extra) {
       a.scrollIntoView({ block: 'center' });
       return letterTip($('.fa', a));
     }
-    if (name === 'celebrate') return flair({ text: 'آفرین!', sub: 'Meow! All dots found!' });
+    if (name === 'celebrate') return flair({ text: 'آفرین!', sub: tr('Meow! All dots found!') });
     if (name === 'cheer') {
       const fb = $('.fun-fb', app);
       fb.hidden = false;
@@ -328,7 +331,7 @@ function renderFun(p, what, extra) {
       box.innerHTML = `<div class="intro-card">
         <div class="intro-big">${fa(letter)}</div>
         <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>
-          ${['final', 'medial', 'initial', 'isolated'].filter(k => f[k]).map(k => `<div><span class="fa form">${esc(alone(f[k]))}</span><small>${k}</small></div>`).join('')}
+          ${['final', 'medial', 'initial', 'isolated'].filter(k => f[k]).map(k => `<div><span class="fa form">${esc(alone(f[k]))}</span><small>${FORM_NAME[k]}</small></div>`).join('')}
         </div></div>`;
       const c = $('.intro-card', box);
       c.scrollIntoView({ block: 'center' });
@@ -338,14 +341,14 @@ function renderFun(p, what, extra) {
   app.innerHTML = `
     ${p ? header(p, { back: '#/' }) : ''}
     <main class="card fun">
-      <h1 class="title">Fun <span class="fa" lang="fa" dir="rtl">بازی</span></h1>
-      <p class="lead">Try the animations without playing for them.</p>
+      <h1 class="title">${tr('Fun')} <span class="fa" lang="fa" dir="rtl">بازی</span></h1>
+      <p class="lead">${tr('Try the animations without playing for them.')}</p>
       <div class="fun-list">
-        ${FUN.map(([id, icon, name, desc]) => `<button class="tool fun-btn" data-fun="${id}"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${name}</b><small>${esc(desc)}</small></span></button>`).join('')}
+        ${FUN.filter(([id]) => id !== 'riddle' || lang === 'en').map(([id, icon, name, desc]) => `<button class="tool fun-btn" data-fun="${id}"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${name}</b><small>${esc(desc)}</small></span></button>`).join('')}
       </div>
       <div class="fun-letters" dir="rtl">${UNITS.flatMap(u => u.letters).map(l => `<a class="fun-letter${l === letter ? ' on' : ''}" href="#/fun/${what === 'card' ? 'card' : 'write'}/${encodeURIComponent(l)}">${fa(l)}</a>`).join(' ')}</div>
       <div class="fun-write"></div>
-      <div class="feedback good fun-fb" hidden><img class="fb-cat" src="icons/cat.svg?v=799ddd03e9" alt="" width="56" height="56"><div class="fb-text"><strong>5 in a row! <span lang="fa" dir="rtl">آفرین!</span></strong></div></div>
+      <div class="feedback good fun-fb" hidden><img class="fb-cat" src="icons/cat.svg?v=799ddd03e9" alt="" width="56" height="56"><div class="fb-text"><strong>${tr('5 in a row!')} <span lang="fa" dir="rtl">آفرین!</span></strong></div></div>
     </main>`;
   $$('.fun-btn', app).forEach(b => b.onclick = () => run(b.dataset.fun));
   if (what) setTimeout(() => run(what), 50);
@@ -361,7 +364,7 @@ function pickWriteLetter(p) {
 let currentHash = location.hash;
 window.addEventListener('hashchange', () => {
   const lesson = $('.lesson-card', app);
-  if (lesson?._inProgress?.() && !confirm('Leave this lesson? Your answers so far won’t count.')) {
+  if (lesson?._inProgress?.() && !confirm(tr('Leave this lesson? Your answers so far won’t count.'))) {
     history.pushState(null, '', currentHash);
     return;
   }
@@ -486,12 +489,12 @@ document.addEventListener('click', e => {
   menu.setAttribute('role', 'menu');
   menu.innerHTML = `
     ${store.profiles().map(q => `<button role="menuitem" class="pm-item ${q.id === cur?.id ? 'on' : ''}" data-id="${q.id}"><span class="pm-avatar">${avatarHTML(q.avatar)}</span><span>${esc(q.name)}</span>${q.id === cur?.id ? '<span class="pm-check">✓</span>' : ''}</button>`).join('')}
-    <a role="menuitem" class="pm-item" href="#/new"><span class="pm-avatar">＋</span><span>New player</span></a>
+    <a role="menuitem" class="pm-item" href="#/new"><span class="pm-avatar">＋</span><span>${tr('New player')}</span></a>
     <hr>
     <a role="menuitem" class="pm-item" href="#/settings"><span class="pm-avatar">☁️</span><span>${drive.connected()
-      ? `Google Drive<small class="pm-sub">All players · ${esc(driveStatusText(drive.getStatus()).replace('✓ ', '').replace('Synced with Google Drive', 'synced').replace(/\.$/, ''))}</small>`
-      : `Back up to Google Drive<small class="pm-sub">All players on this device</small>`}</span></a>
-    <a role="menuitem" class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>Settings</span></a>`;
+      ? `Google Drive<small class="pm-sub">${tr('All players · {status}', { status: esc(driveStatusText(drive.getStatus(), true)) })}</small>`
+      : `${tr('Back up to Google Drive')}<small class="pm-sub">${tr('All players on this device')}</small>`}</span></a>
+    <a role="menuitem" class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>${tr('Settings')}</span></a>`;
   btn.after(menu);
   btn.setAttribute('aria-expanded', 'true');
   // Switching player: your emoji flies to the middle, flips over into
@@ -527,7 +530,7 @@ function deviceInfo(p) {
   ].filter(Boolean).join('\n');
 }
 function reportURL(kind, p) {
-  const body = `What happened?\n\n\nWhat did you expect?\n\n\n---\n${deviceInfo(p)}\n`;
+  const body = `${tr('What happened?')}\n\n\n${tr('What did you expect?')}\n\n\n---\n${deviceInfo(p)}\n`;
   return kind === 'github'
     ? `https://github.com/behdad/eneri/issues/new?body=${encodeURIComponent(body)}`
     : `mailto:eneri@behdad.org?subject=${encodeURIComponent('Eneri feedback')}&body=${encodeURIComponent(body)}`;
@@ -565,10 +568,34 @@ const SUN = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
 const MOON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z" fill="currentColor"/></svg>';
 // The button shows what a tap switches to.
 const themeIcon = () => isDark() ? SUN : MOON;
-const themeLabel = () => isDark() ? 'Switch to light theme' : 'Switch to dark theme';
+const themeLabel = () => isDark() ? tr('Switch to light theme') : tr('Switch to dark theme');
 const themeButtonHTML = () => `<button class="icon-btn theme-btn" aria-label="${themeLabel()}" title="${themeLabel()}">${themeIcon()}</button>`;
 document.addEventListener('click', e => {
   if (e.target.closest('.theme-btn')) setThemeMode(isDark() ? 'light' : 'dark');
+});
+
+// Language (i18n.js): the device's, like the theme.  Beside the day/night
+// button, the current one's code (EN, DE); a tap opens a menu of them, each
+// named in itself.  Choosing one reloads the page in it.
+const langButtonHTML = () => `<button class="icon-btn lang-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${tr('Language')}: ${langName(lang)}" title="${tr('Language')}">${lang === 'xx' ? 'XX' : lang.toUpperCase()}</button>`;
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.lang-btn'), open = $('.lang-menu');
+  if (open && !e.target.closest('.lang-menu')) {
+    open.remove();
+    $('.lang-btn')?.setAttribute('aria-expanded', 'false');
+    return;
+  }
+  if (!btn) return;
+  const menu = document.createElement('div');
+  menu.className = 'player-menu lang-menu';
+  menu.setAttribute('role', 'menu');
+  menu.innerHTML = LANGS.map(l => `<button role="menuitem" class="pm-item ${l === lang ? 'on' : ''}" data-lang="${l}" lang="${l}"><span class="pm-avatar">${l.toUpperCase()}</span><span>${langName(l)}</span>${l === lang ? '<span class="pm-check" aria-hidden="true">✓</span>' : ''}</button>`).join('');
+  btn.after(menu);
+  btn.setAttribute('aria-expanded', 'true');
+  menu.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { menu.remove(); setLang(b.dataset.lang); });
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') $('.lang-menu')?.remove();
 });
 
 // ---- Install as an app -------------------------------------------------------
@@ -590,12 +617,12 @@ window.addEventListener('appinstalled', () => { installEvent = null; route(); })
 function installHTML() {
   if (standalone() || installDismissed()) return '';
   if (installEvent) {
-    return `<div class="install"><span>📲 Install Eneri on this device: it opens like an app and keeps your progress safe.</span>
-      <span class="row"><button class="btn primary small install-go">Install app</button><button class="btn small install-no" aria-label="Dismiss">Not now</button></span></div>`;
+    return `<div class="install"><span>📲 ${tr('Install Eneri on this device: it opens like an app and keeps your progress safe.')}</span>
+      <span class="row"><button class="btn primary small install-go">${tr('Install app')}</button><button class="btn small install-no" aria-label="${tr('Dismiss')}">${tr('Not now')}</button></span></div>`;
   }
   if (isIOS) {
-    return `<div class="install"><span>📲 Add Eneri to your Home Screen: tap <b>Share</b> then <b>Add to Home Screen</b>. It opens like an app and keeps your progress safe.</span>
-      <span class="row"><button class="btn small install-no" aria-label="Dismiss">Got it</button></span></div>`;
+    return `<div class="install"><span>📲 ${tr('Add Eneri to your Home Screen: tap <b>Share</b> then <b>Add to Home Screen</b>. It opens like an app and keeps your progress safe.')}</span>
+      <span class="row"><button class="btn small install-no" aria-label="${tr('Dismiss')}">${tr('Got it')}</button></span></div>`;
   }
   return '';
 }
@@ -607,16 +634,22 @@ function cloudClass() {
   return st === 'syncing' ? 'syncing' : st === 'expired' || st === 'error' ? 'warn' : st === 'waiting' ? 'waiting' : 'ok';
 }
 
-function driveStatusText(st) {
+// short: for the player menu ("synced at 10:30", no full stop).
+function driveStatusText(st, short = false) {
   const t = st.at ? new Date(st.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
-  switch (st.state) {
-    case 'syncing': return 'Syncing…';
-    case 'ok': return `✓ Synced with Google Drive${t ? ` at ${t}` : ''}.`;
-    case 'waiting': return 'Sync resumes by itself next time you’re on the home page.';
-    case 'expired': return 'Sync paused: Google needs you to sign in again.';
-    case 'error': return `Couldn’t sync: ${st.error ?? 'unknown error'}.`;
-    default: return drive.connected() ? 'Connected to Google Drive.' : '';
-  }
+  const s = (() => {
+    switch (st.state) {
+      case 'syncing': return tr('Syncing…');
+      case 'ok':
+        if (short) return t ? tr('synced at {time}', { time: t }) : tr('synced');
+        return t ? tr('✓ Synced with Google Drive at {time}.', { time: t }) : tr('✓ Synced with Google Drive.');
+      case 'waiting': return tr('Sync resumes by itself next time you’re on the home page.');
+      case 'expired': return tr('Sync paused: Google needs you to sign in again.');
+      case 'error': return tr('Couldn’t sync: {error}.', { error: st.error ?? tr('unknown error') });
+      default: return drive.connected() ? tr('Connected to Google Drive.') : '';
+    }
+  })();
+  return short ? s.replace(/\.$/, '') : s;
 }
 
 function playerNames() {
@@ -625,15 +658,15 @@ function playerNames() {
 
 function driveSettingsHTML() {
   if (!drive.connected()) {
-    return `<p class="hint"><b>Sync all players on this device</b> (${playerNames()}) with your Google Drive, and use them on your other devices too: connect the same Google account there and tap <b>Restore from Google Drive</b>. Eneri only gets a private, hidden folder of its own: it can’t see your other files. <a href="privacy.html">Privacy</a></p>
-      <div class="row"><button class="btn primary drive-connect">🔗 Connect Google Drive</button></div>`;
+    return `<p class="hint">${tr('<b>Sync all players on this device</b> ({players}) with your Google Drive, and use them on your other devices too: connect the same Google account there and tap <b>Restore from Google Drive</b>. Eneri only gets a private, hidden folder of its own: it can’t see your other files.', { players: playerNames() })} <a href="privacy.html">${tr('Privacy')}</a></p>
+      <div class="row"><button class="btn primary drive-connect">🔗 ${tr('Connect Google Drive')}</button></div>`;
   }
   const st = drive.getStatus();
-  return `<p class="hint">Syncing <b>all players on this device</b>: ${playerNames()}.</p>
+  return `<p class="hint">${tr('Syncing <b>all players on this device</b>: {players}.', { players: playerNames() })}</p>
     <p class="hint drive-status">${driveStatusText(st)}</p>
     <div class="row">
-      ${st.state === 'expired' ? '<button class="btn primary drive-connect">Reconnect</button>' : '<button class="btn drive-sync">⟳ Sync now</button>'}
-      <button class="btn drive-off">Disconnect</button>
+      ${st.state === 'expired' ? `<button class="btn primary drive-connect">${tr('Reconnect')}</button>` : `<button class="btn drive-sync">⟳ ${tr('Sync now')}</button>`}
+      <button class="btn drive-off">${tr('Disconnect')}</button>
     </div>`;
 }
 
@@ -641,9 +674,9 @@ async function driveConnect() {
   try {
     const changed = await drive.connect();
     drive.preload();
-    toast(changed ? 'Progress loaded from Google Drive' : 'Connected to Google Drive');
+    toast(changed ? tr('Progress loaded from Google Drive') : tr('Connected to Google Drive'));
   } catch (e) {
-    toast(e.message || 'Could not connect');
+    toast(e.message || tr('Could not connect'));
   }
   route();
 }
@@ -658,7 +691,7 @@ function wireDrive() {
   };
   const off = $('.drive-off', app);
   if (off) off.onclick = () => {
-    if (confirm('Stop syncing on this device? Your progress stays here and in Google Drive, and your other devices keep syncing.')) { drive.disconnect(); route(); }
+    if (confirm(tr('Stop syncing on this device? Your progress stays here and in Google Drive, and your other devices keep syncing.'))) { drive.disconnect(); route(); }
   };
 }
 
@@ -674,11 +707,11 @@ drive.onStatus(st => {
 });
 
 function installSettingsHTML() {
-  if (standalone()) return '<p class="hint">✓ Eneri is installed on this device.</p>';
-  if (installEvent) return `<p class="hint">Install Eneri so it opens like an app and keeps your progress safe.</p>
-    <div class="row"><button class="btn primary install-go">📲 Install app</button></div>`;
-  if (isIOS) return '<p class="hint">On iPhone or iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>. Installed, it opens like an app and Safari won’t clear your progress.</p>';
-  return '<p class="hint">Use your browser’s menu to install Eneri (in Chrome: ⋮ → <b>Install app</b> or <b>Add to Home screen</b>). Installed, it opens like an app and keeps your progress safe.</p>';
+  if (standalone()) return `<p class="hint">✓ ${tr('Eneri is installed on this device.')}</p>`;
+  if (installEvent) return `<p class="hint">${tr('Install Eneri so it opens like an app and keeps your progress safe.')}</p>
+    <div class="row"><button class="btn primary install-go">📲 ${tr('Install app')}</button></div>`;
+  if (isIOS) return `<p class="hint">${tr('On iPhone or iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>. Installed, it opens like an app and Safari won’t clear your progress.')}</p>`;
+  return `<p class="hint">${tr('Use your browser’s menu to install Eneri (in Chrome: ⋮ → <b>Install app</b> or <b>Add to Home screen</b>). Installed, it opens like an app and keeps your progress safe.')}</p>`;
 }
 
 function wireInstall() {
@@ -687,7 +720,7 @@ function wireInstall() {
     installEvent.prompt();
     const { outcome } = await installEvent.userChoice.catch(() => ({}));
     installEvent = null;
-    if (outcome === 'accepted') toast('Installed!');
+    if (outcome === 'accepted') toast(tr('Installed!'));
     route();
   };
   const noBtn = $('.install-no', app);
@@ -794,27 +827,27 @@ document.addEventListener('click', e => {
     s.animate([{ transform: 'translate(-50%, -50%) scale(.4)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(ang) * d}px), calc(-50% + ${Math.sin(ang) * d + 26}px)) scale(1)`, opacity: 0 }],
       { duration: 650, easing: 'ease-out' }).finished.then(() => s.remove());
   }
-  toast(n ? `🔥 ${n} day${n === 1 ? '' : 's'} in a row!${f ? ` 🧊 ×${f} saved` : ''}` : '🔥 Practice today to start a streak!');
+  toast(n ? `🔥 ${trn('{n} day in a row!', '{n} days in a row!', n)}${f ? ` 🧊 ${tr('×{f} saved', { f })}` : ''}` : `🔥 ${tr('Practice today to start a streak!')}`);
   setTimeout(() => { if (location.hash !== '#/progress') go('#/progress'); }, 750);
 });
 
 // "Day streak", and the streak freezes saved up (each covers one missed day).
 function freezeTitle(p, streak) {
   const f = p.streak.freezes ?? 0;
-  return `${streak} day streak${f ? ` · ${f} streak freeze${f > 1 ? 's' : ''} 🧊 saved: ${f > 1 ? 'each covers' : 'it covers'} a missed day` : ''}`;
+  return `${trn('{n} day streak', '{n} day streak', streak)}${f ? ` · ${trn('{n} streak freeze 🧊 saved: it covers a missed day', '{n} streak freezes 🧊 saved: each covers a missed day', f)}` : ''}`;
 }
 
 function header(p, { back } = {}) {
   const streak = p ? store.liveStreak(p) : 0;
   return `
     <header class="top">
-      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : `<a class="brand home-link" href="./" aria-label="Eneri"><img class="brand-cat" src="icons/cat.svg?v=799ddd03e9" alt="">${brandWord()}</a>`}
+      ${back ? `<a class="icon-btn" href="${back}" aria-label="${tr('Back')}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : `<a class="brand home-link" href="./" aria-label="Eneri"><img class="brand-cat" src="icons/cat.svg?v=799ddd03e9" alt="">${brandWord()}</a>`}
       ${p ? `<div class="stats">
         <a class="stat streak-stat" href="#/progress" title="${freezeTitle(p, streak)}"><span class="flame">🔥</span> ${streak}${p.streak.freezes ? `<span class="freezes" aria-hidden="true">${'🧊'.repeat(p.streak.freezes)}</span>` : ''}</a>
-        <a class="stat" href="#/progress" title="Experience">✨ ${p.xp}</a>
+        <a class="stat" href="#/progress" title="${tr('Experience')}">✨ ${p.xp}</a>
         ${drive.connected() ? `<a class="cloud ${cloudClass()}" href="#/settings" title="${esc(driveStatusText(drive.getStatus()))}" aria-label="${esc(driveStatusText(drive.getStatus()))}">☁️</a>` : ''}
-        <button class="avatar player-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(p.name)}: switch player or settings">${avatarHTML(p.avatar)}</button>
-      </div>` : `<div class="stats">${themeButtonHTML()}</div>`}
+        <button class="avatar player-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${tr('{name}: switch player or settings', { name: esc(p.name) })}">${avatarHTML(p.avatar)}</button>
+      </div>` : `<div class="stats">${langButtonHTML()}${themeButtonHTML()}</div>`}
       <a class="brand-fa home-link" href="./" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg?v=799ddd03e9" alt=""><span class="fa-word">اِنِری</span></a>
     </header>`;
 }
@@ -930,19 +963,19 @@ function renderProfiles() {
   app.innerHTML = `
     ${header(null)}
     <main class="card center">
-      <div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="Pet the cat">${CAT_SVG}</button></div>
-      <h1 class="title">Who’s playing?</h1>
+      <div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="${tr('Pet the cat')}">${CAT_SVG}</button></div>
+      <h1 class="title">${tr('Who’s playing?')}</h1>
       ${installHTML()}
-      <p class="lead">Learn to read and write Persian, one letter at a time.<br><span class="fa" lang="fa" dir="rtl">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
+      <p class="lead">${tr('Learn to read and write Persian, one letter at a time.')}<br><span class="fa" lang="fa" dir="rtl">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
       <div class="profile-list">
-        ${ps.map(p => `<button class="profile" data-id="${p.id}"><span class="avatar big">${avatarHTML(p.avatar)}</span><span>${esc(p.name)}</span><small>${p.unitsDone} / ${UNITS.length} lessons</small>${store.liveStreak(p) ? `<small class="pstreak">🔥 ${store.liveStreak(p)} day${store.liveStreak(p) === 1 ? '' : 's'}</small>` : ''}</button>`).join('')}
-        <a class="profile add" href="#/new"><span class="avatar big">＋</span><span>New player</span></a>
+        ${ps.map(p => `<button class="profile" data-id="${p.id}"><span class="avatar big">${avatarHTML(p.avatar)}</span><span>${esc(p.name)}</span><small>${tr('{done} / {total} lessons', { done: p.unitsDone, total: UNITS.length })}</small>${store.liveStreak(p) ? `<small class="pstreak">🔥 ${trn('{n} day', '{n} days', store.liveStreak(p))}</small>` : ''}</button>`).join('')}
+        <a class="profile add" href="#/new"><span class="avatar big">＋</span><span>${tr('New player')}</span></a>
       </div>
       ${ps.length > 1 ? boardHTML(ps) : ''}
       ${drive.connected()
         ? `<p class="hint drive-status">${driveStatusText(drive.getStatus())}</p>`
-        : `<p class="hint">Played on another device? <button class="btn small drive-connect">🔗 Restore from Google Drive</button><br><small>Brings back every player saved in that Google account.</small></p>`}
-      <p class="hint foot">Progress stays on this device unless you connect Google Drive.<br><a href="about.html">About</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="about.html#feedback">Feedback</a> · <a class="gh-link" href="https://github.com/behdad/eneri" target="_blank" rel="noopener" aria-label="Eneri on GitHub" title="Eneri on GitHub"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></p>
+        : `<p class="hint">${tr('Played on another device?')} <button class="btn small drive-connect">🔗 ${tr('Restore from Google Drive')}</button><br><small>${tr('Brings back every player saved in that Google account.')}</small></p>`}
+      <p class="hint foot">${tr('Progress stays on this device unless you connect Google Drive.')}<br><a href="about.html">${tr('About')}</a> · <a href="privacy.html">${tr('Privacy')}</a> · <a href="terms.html">${tr('Terms')}</a> · <a href="about.html#feedback">${tr('Feedback')}</a> · <a class="gh-link" href="https://github.com/behdad/eneri" target="_blank" rel="noopener" aria-label="${tr('Eneri on GitHub')}" title="${tr('Eneri on GitHub')}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></p>
     </main>`;
   $$('.profile[data-id]', app).forEach(b => b.onclick = () => {
     if (app._picking) return;
@@ -957,7 +990,7 @@ function renderProfiles() {
   const night = skyNow().phase === 'night';
   $('svg', cat).classList.toggle('glow', night);
   windowCat(cat, { sleepAfter: night ? 12000 : 30000 });
-  riddleHint(cat, riddle);
+  if (lang === 'en') riddleHint(cat, riddle); // (the riddles are English puns)
   // The shutters' butterfly, out and about (butterfly.js).
   flutter(app, { cat, delay: 20000 }); // after the logo's dance (and the riddle ?, at 10s)
   cat.onclick = () => {
@@ -991,9 +1024,9 @@ function boardHTML(ps) {
     .sort((a, b) => b.week - a.week || b.streak - a.streak);
   const medal = ['🥇', '🥈', '🥉'];
   return `<section class="board">
-    <h2>This week</h2>
+    <h2>${tr('This week')}</h2>
     <table>
-      <thead><tr><th></th><th>Player</th><th>✨ XP</th><th>🔥 Streak</th><th>Letters</th></tr></thead>
+      <thead><tr><th></th><th>${tr('Player')}</th><th>✨ ${tr('XP')}</th><th>🔥 ${tr('Streak')}</th><th>${tr('Letters')}</th></tr></thead>
       <tbody>${rows.map((r, i) => `<tr>
         <td>${r.week ? medal[i] ?? '' : ''}</td>
         <td class="who">${avatarHTML(r.p.avatar)} ${esc(r.p.name)}</td>
@@ -1017,8 +1050,8 @@ function avatarPickerHTML(current) {
   const custom = AVATARS.includes(current) || photo ? '' : current;
   return `<div class="avatars">${AVATARS.map(a => `<button type="button" class="avatar-pick ${a === current ? 'on' : ''}" data-a="${a}">${a}</button>`).join('')}</div>
     <div class="avatar-more">
-      <label class="custom-avatar">Or any emoji: <input name="customAvatar" maxlength="16" placeholder="🐞" value="${esc(custom)}" inputmode="text" autocomplete="off"></label>
-      ${`<button type="button" class="photo-pick ${photo ? 'on' : ''}"><span class="photo-face">${photo ? avatarHTML(current) : '📷'}</span> <span class="photo-label">${photo ? 'New photo' : 'Or a photo'}</span></button>`}
+      <label class="custom-avatar">${tr('Or any emoji:')} <input name="customAvatar" maxlength="16" placeholder="🐞" value="${esc(custom)}" inputmode="text" autocomplete="off"></label>
+      ${`<button type="button" class="photo-pick ${photo ? 'on' : ''}"><span class="photo-face">${photo ? avatarHTML(current) : '📷'}</span> <span class="photo-label">${photo ? tr('New photo') : tr('Or a photo')}</span></button>`}
     </div>`;
 }
 
@@ -1036,7 +1069,7 @@ function wireAvatarPicker(root, onPick) {
     if (!photo) return;
     photo.classList.remove('on');
     $('.photo-face', photo).textContent = '📷';
-    $('.photo-label', photo).textContent = 'Or a photo';
+    $('.photo-label', photo).textContent = tr('Or a photo');
   };
   $$('.avatar-pick', root).forEach(b => b.addEventListener('click', unPhoto));
   if (input) input.oninput = () => {
@@ -1054,7 +1087,7 @@ function wireAvatarPicker(root, onPick) {
     if (input) input.value = '';
     photo.classList.add('on');
     $('.photo-face', photo).innerHTML = avatarHTML(url);
-    $('.photo-label', photo).textContent = 'New photo';
+    $('.photo-label', photo).textContent = tr('New photo');
     photo.animate?.([{ transform: 'scale(1.1)' }, { transform: 'none' }], { duration: 250 });
     onPick(url);
   };
@@ -1066,32 +1099,32 @@ function renderNewProfile() {
   app.innerHTML = `
     ${header(null)}
     <main class="card narrow">
-      <h1 class="title">New player</h1>
+      <h1 class="title">${tr('New player')}</h1>
       <form class="form" autocomplete="off">
-        <label>Name <input name="name" required maxlength="24" placeholder="Name"></label>
-        <fieldset><legend>Pick an avatar</legend>
+        <label>${tr('Name')} <input name="name" required maxlength="24" placeholder="${tr('Name')}"></label>
+        <fieldset><legend>${tr('Pick an avatar')}</legend>
           ${avatarPickerHTML(avatar)}
         </fieldset>
-        <fieldset><legend>Do you already speak Persian?</legend>
-          <label class="radio"><input type="radio" name="speaks" value="1"><span>Yes, I just can’t read it yet <small>(pictures first; English and Pinglish start hidden)</small></span></label>
-          <label class="radio"><input type="radio" name="speaks" value="0" checked><span>I’m learning the language too <small>(adds English and Pinglish)</small></span></label>
+        <fieldset><legend>${tr('Do you already speak Persian?')}</legend>
+          <label class="radio"><input type="radio" name="speaks" value="1"><span>${tr('Yes, I just can’t read it yet <small>(pictures first; English and Pinglish start hidden)</small>')}</span></label>
+          <label class="radio"><input type="radio" name="speaks" value="0" checked><span>${tr('I’m learning the language too <small>(adds English and Pinglish)</small>')}</span></label>
         </fieldset>
-        <fieldset><legend>Where to start?</legend>
-          <label>Start with lesson
+        <fieldset><legend>${tr('Where to start?')}</legend>
+          <label>${tr('Start with lesson')}
             <select name="start">
-              ${UNITS.map((u, i) => `<option value="${i}">${i + 1}: ${u.letters.join(' ')}${i === 0 ? ' (the beginning)' : ''}</option>`).join('')}
+              ${UNITS.map((u, i) => `<option value="${i}">${i + 1}: ${u.letters.join(' ')}${i === 0 ? ` ${tr('(the beginning)')}` : ''}</option>`).join('')}
             </select>
           </label>
-          <small class="hint">Coming back, or already know some letters? Pick the first lesson you need. Everything before it will be unlocked.</small>
+          <small class="hint">${tr('Coming back, or already know some letters? Pick the first lesson you need. Everything before it will be unlocked.')}</small>
         </fieldset>
-        <button class="btn primary" type="submit">Start learning</button>
+        <button class="btn primary" type="submit">${tr('Start learning')}</button>
       </form>
     </main>`;
   wireAvatarPicker(app, a => { avatar = a; });
   $('form', app).onsubmit = e => {
     e.preventDefault();
     const f = new FormData(e.target);
-    const prof = store.createProfile({ name: f.get('name').trim() || 'Player', avatar, speaks: f.get('speaks') === '1' });
+    const prof = store.createProfile({ name: f.get('name').trim() || tr('Player'), avatar, speaks: f.get('speaks') === '1' });
     const startAt = Number(f.get('start')) || 0;
     if (startAt > 0) store.update(q => { q.unitsDone = startAt; });
     store.requestPersistence();
@@ -1130,10 +1163,10 @@ function canReadHTML(unit, vowels) {
   if (!sents.length && !stories.length) return '';
   const s = sents.length ? sents[Math.floor(Math.random() * sents.length)] : null;
   return `<section class="can-read">
-    <h2>📖 Now you can read</h2>
+    <h2>📖 ${tr('Now you can read')}</h2>
     ${s ? `<button class="can-read-sent" aria-expanded="false"><span class="fa" lang="fa" dir="rtl">${esc(shownSentence(s.fa, vowels))}</span><span class="en" hidden>${esc(s.en)}</span></button>
-    <p class="hint">Read it out loud, then tap it to check.${sents.length > 1 ? ` <a href="#/read/sentences">${sents.length - 1} more new sentence${sents.length > 2 ? 's' : ''}</a>` : ''}</p>` : ''}
-    ${stories.length ? `<div class="row center">${stories.map(([st, i]) => `<a class="btn primary" href="#/read/stories/${i}">${st.emoji} A new story: <span class="fa" lang="fa" dir="rtl">${esc(st.title)}</span></a>`).join('')}</div>` : ''}
+    <p class="hint">${tr('Read it out loud, then tap it to check.')}${sents.length > 1 ? ` <a href="#/read/sentences">${trn('{n} more new sentence', '{n} more new sentences', sents.length - 1)}</a>` : ''}</p>` : ''}
+    ${stories.length ? `<div class="row center">${stories.map(([st, i]) => `<a class="btn primary" href="#/read/stories/${i}">${st.emoji} ${tr('A new story: {title}', { title: `<span class="fa" lang="fa" dir="rtl">${esc(st.title)}</span>` })}</a>`).join('')}</div>` : ''}
   </section>`;
 }
 
@@ -1199,7 +1232,7 @@ function starsHTML(p, i) {
   const ps = pendingStars?.unit === i ? pendingStars : null;
   const n = Math.max(p.stars?.[i] ?? 0, ps?.to ?? 0);
   if (!n) return '';
-  return `<span class="node-stars" aria-label="${n} stars">${[1, 2, 3].map(k => `<span class="${k > n ? 'dim' : ps && k > ps.from && k <= ps.to ? 'incoming' : ''}">★</span>`).join('')}</span>`;
+  return `<span class="node-stars" aria-label="${trn('{n} star', '{n} stars', n)}">${[1, 2, 3].map(k => `<span class="${k > n ? 'dim' : ps && k > ps.from && k <= ps.to ? 'incoming' : ''}">★</span>`).join('')}</span>`;
 }
 
 function animateStars() {
@@ -1241,29 +1274,30 @@ function animateStars() {
 const helloPick = {};
 function helloText(p, d = new Date()) {
   const h = d.getHours(), streak = store.liveStreak(p), today = store.xpToday(p);
-  const fun = ["What's new, {n}?", "Let's practice, {n}!", "You're back, {n}!", 'Hi {n}! 👋', 'Hey there, {n}!',
-    'Welcome back, {n}!', 'Ready, {n}?', 'Nice to see you, {n}!', "Let's read, {n}!", 'The cat missed you, {n}! 🐈‍⬛',
-    'Salaam, {n}! 👋', 'Khosh amadi, {n}! (Welcome!)', 'Look who it is: {n}!', 'Hello again, {n}!', 'Yay, {n} is here!',
-    "{n}! Let's go!", 'Back to it, {n}!', 'Howdy, {n}! 🤠', 'Ahoy, {n}! ⛵', 'The cat saved you a seat, {n}.', '{n}, the letters are waiting!'];
-  const time = h < 5 ? ['Up late, {n}? 🌙'] : h < 12 ? ['Good morning, {n}! ☀️', 'Sobh bekheyr, {n}! (Good morning!)'] : h < 18 ? ['Good afternoon, {n}!'] : ['Good evening, {n}! 🌙', 'Shab bekheyr, {n}! (Good evening!)'];
+  // ({n} stays as it is through tr(), to be filled in below.)
+  const fun = [tr("What's new, {n}?"), tr("Let's practice, {n}!"), tr("You're back, {n}!"), tr('Hi {n}! 👋'), tr('Hey there, {n}!'),
+    tr('Welcome back, {n}!'), tr('Ready, {n}?'), tr('Nice to see you, {n}!'), tr("Let's read, {n}!"), tr('The cat missed you, {n}! 🐈‍⬛'),
+    tr('Salaam, {n}! 👋'), tr('Khosh amadi, {n}! (Welcome!)'), tr('Look who it is: {n}!'), tr('Hello again, {n}!'), tr('Yay, {n} is here!'),
+    tr("{n}! Let's go!"), tr('Back to it, {n}!'), tr('Howdy, {n}! 🤠'), tr('Ahoy, {n}! ⛵'), tr('The cat saved you a seat, {n}.'), tr('{n}, the letters are waiting!')];
+  const time = h < 5 ? [tr('Up late, {n}? 🌙')] : h < 12 ? [tr('Good morning, {n}! ☀️'), tr('Sobh bekheyr, {n}! (Good morning!)')] : h < 18 ? [tr('Good afternoon, {n}!')] : [tr('Good evening, {n}! 🌙'), tr('Shab bekheyr, {n}! (Good evening!)')];
   const day = d.getDay(), md = (d.getMonth() + 1) * 100 + d.getDate();
-  if (day === 5) time.push('Happy Friday, {n}!');
-  if (day === 0 || day === 6) time.push('Happy weekend, {n}!');
-  if (day === 1) time.push('New week, {n}!');
+  if (day === 5) time.push(tr('Happy Friday, {n}!'));
+  if (day === 0 || day === 6) time.push(tr('Happy weekend, {n}!'));
+  if (day === 1) time.push(tr('New week, {n}!'));
   const how = [];
   // The days of the year: these win outright.
-  const special = md === 1220 || md === 1221 ? 'Happy Yalda, {n}! 🍉' : md === 320 || md === 321 ? 'Nowruz mobarak, {n}! 🌱' : md === 101 ? 'Happy New Year, {n}! 🎉' : null;
-  if (!p.unitsDone) how.push("Welcome, {n}! Let's start.", 'Hi {n}! Ready for your first letters?');
-  else if (p.unitsDone >= UNITS.length) how.push('You can read every letter, {n}! 🎉');
+  const special = md === 1220 || md === 1221 ? tr('Happy Yalda, {n}! 🍉') : md === 320 || md === 321 ? tr('Nowruz mobarak, {n}! 🌱') : md === 101 ? tr('Happy New Year, {n}! 🎉') : null;
+  if (!p.unitsDone) how.push(tr("Welcome, {n}! Let's start."), tr('Hi {n}! Ready for your first letters?'));
+  else if (p.unitsDone >= UNITS.length) how.push(tr('You can read every letter, {n}! 🎉'));
   else {
-    how.push('Ready for {l}, {n}?');
-    if (p.unitsDone >= UNITS.length - 4) how.push(`Almost there, {n}! ${UNITS.length - p.unitsDone} letters to go.`);
+    how.push(tr('Ready for {l}, {n}?'));
+    if (p.unitsDone >= UNITS.length - 4) how.push(tr('Almost there, {n}! {count} letters to go.', { count: UNITS.length - p.unitsDone }));
   }
   const away = p.streak?.last ? (Date.parse(store.today()) - Date.parse(p.streak.last)) / 86400000 : 0;
-  if (away >= 4) how.push('Long time no see, {n}!', 'The cat missed you, {n}! 🐈‍⬛');
-  if (streak >= 2) how.push(`${streak} days in a row, {n}! 🔥`);
-  if (today >= store.DAILY_GOAL) how.push('Goal done! Anything else, {n}?', 'Back for more, {n}?');
-  else if (today > 0) how.push('Back for more, {n}?');
+  if (away >= 4) how.push(tr('Long time no see, {n}!'), tr('The cat missed you, {n}! 🐈‍⬛'));
+  if (streak >= 2) how.push(tr('{count} days in a row, {n}! 🔥', { count: streak }));
+  if (today >= store.DAILY_GOAL) how.push(tr('Goal done! Anything else, {n}?'), tr('Back for more, {n}?'));
+  else if (today > 0) how.push(tr('Back for more, {n}?'));
   // What fits now comes up more often than the rest.
   const all = [...how, ...how, ...time, ...time, ...fun];
   helloPick[p.id] ??= special ?? all[Math.floor(Math.random() * all.length)];
@@ -1281,7 +1315,7 @@ function renderHome(p) {
     <main class="card">
       <h1 class="hello">${helloText(p)}</h1>
       ${drive.connected() && drive.getStatus().state === 'expired'
-        ? `<div class="install"><span>☁️ Google Drive sync is paused.</span><span class="row"><button class="btn primary small drive-connect">Reconnect</button></span></div>` : ''}
+        ? `<div class="install"><span>☁️ ${tr('Google Drive sync is paused.')}</span><span class="row"><button class="btn primary small drive-connect">${tr('Reconnect')}</button></span></div>` : ''}
       ${installHTML()}
       ${goalHTML(p)}
       <div class="start-row">
@@ -1289,24 +1323,24 @@ function renderHome(p) {
       ${next < UNITS.length ? `
       <a class="continue-card" href="#/lesson/${next}">
         <span class="cc-letter">${fa(UNITS[next].letters.slice(0, 2).join(' '))}</span>
-        <span class="cc-text"><small>${next === 0 ? 'Start here' : 'Continue'}</small><b>Lesson ${next + 1}: ${UNITS[next].letters.length > 1 ? 'new letters' : 'new letter'} ${UNITS[next].letters.map(l => fa(l)).join(' ')}</b></span>
+        <span class="cc-text"><small>${next === 0 ? tr('Start here') : tr('Continue')}</small><b>${trn('Lesson {num}: new letter {letters}', 'Lesson {num}: new letters {letters}', UNITS[next].letters.length, { num: next + 1, letters: UNITS[next].letters.map(l => fa(l)).join(' ') })}</b></span>
         <span class="cc-go" aria-hidden="true">→</span>
-      </a>` : `<p class="lead center">🎉 You’ve learned every letter! Keep practicing with Review, the daily puzzles and flashcards.</p>`}
+      </a>` : `<p class="lead center">🎉 ${tr('You’ve learned every letter! Keep practicing with Review, the daily puzzles and flashcards.')}</p>`}
       </div>
       <section class="today">
-        <h2>Today’s puzzles</h2>
+        <h2>${tr('Today’s puzzles')}</h2>
         <div class="games">
-          ${gameCard('#/dots', 'Dots', 'نقطه', 'Put the dots back on the words.', dots)}
-          ${gameCard('#/word', 'Word', 'واژه', 'Guess the word in six tries.', vazhe)}
-          ${gameCard('#/groups', 'Groups', 'دسته', 'Sort sixteen words into four groups.', groups)}
+          ${gameCard('#/dots', tr('Dots'), 'نقطه', tr('Put the dots back on the words.'), dots)}
+          ${gameCard('#/word', tr('Word'), 'واژه', tr('Guess the word in six tries.'), vazhe)}
+          ${gameCard('#/groups', tr('Groups'), 'دسته', tr('Sort sixteen words into four groups.'), groups)}
         </div>
       </section>
 
       <section class="learn">
         ${toolboxHTML(p)}
         <div class="section-head">
-          <h2>Lessons</h2>
-          <span class="section-meta">${Math.min(p.unitsDone, UNITS.length)} of ${UNITS.length} done</span>
+          <h2>${tr('Lessons')}</h2>
+          <span class="section-meta">${tr('{done} of {total} done', { done: Math.min(p.unitsDone, UNITS.length), total: UNITS.length })}</span>
         </div>
         <ol class="path">
           ${UNITS.map((u, i) => {
@@ -1315,9 +1349,9 @@ function renderHome(p) {
             const unlock = pendingUnlock == null ? '' : i === pendingUnlock && state === 'next' ? 'unlocking' : i === pendingUnlock - 1 && state === 'done' ? 'just-done' : '';
             return `<li class="node ${state}" style="--i:${i}"${unlock ? ` data-unlock="${unlock}"` : ''}>
               ${state === 'locked'
-                ? `<button class="bubble jump" data-unit="${i}" aria-label="Locked lesson ${i + 1}: jump ahead?">${fa(label)}</button>`
-                : `<a class="bubble" href="#/lesson/${i}" aria-label="Lesson ${i + 1}: ${u.letters.join(' ')}">${fa(label)}</a>`}
-              ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i}">${i === 0 ? 'Start here' : 'Next'}</a><img class="path-cat${unlock ? ' away' : ''}" src="icons/cat.svg?v=799ddd03e9" alt="" width="40" height="40">` : ''}
+                ? `<button class="bubble jump" data-unit="${i}" aria-label="${tr('Locked lesson {num}: jump ahead?', { num: i + 1 })}">${fa(label)}</button>`
+                : `<a class="bubble" href="#/lesson/${i}" aria-label="${tr('Lesson {num}: {letters}', { num: i + 1, letters: u.letters.join(' ') })}">${fa(label)}</a>`}
+              ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i}">${i === 0 ? tr('Start here') : tr('Next')}</a><img class="path-cat${unlock ? ' away' : ''}" src="icons/cat.svg?v=799ddd03e9" alt="" width="40" height="40">` : ''}
               ${starsHTML(p, i)}
               <span class="book fa" lang="fa">${esc(u.book)}</span>
             </li>`;
@@ -1333,14 +1367,14 @@ function renderHome(p) {
   animateGoal(p);
   wireInstall();
   wireDrive();
-  $$('.tool.locked', app).forEach(b => b.onclick = () => toast('Finish lesson 1 to open this'));
+  $$('.tool.locked', app).forEach(b => b.onclick = () => toast(tr('Finish lesson 1 to open this')));
 }
 
 function wireJumps(p) {
   $$('.bubble.jump', app).forEach(b => b.onclick = () => {
     const i = Number(b.dataset.unit);
     const letters = UNITS.slice(p.unitsDone, i).flatMap(u => u.letters).join(' ');
-    if (confirm(`Jump ahead to lesson ${i + 1}?\n\nThis unlocks ${letters}. You can still go back to any earlier lesson.`)) {
+    if (confirm(tr('Jump ahead to lesson {num}?\n\nThis unlocks {letters}. You can still go back to any earlier lesson.', { num: i + 1, letters }))) {
       store.update(q => { q.unitsDone = Math.max(q.unitsDone, i); });
       go('#/lesson/' + i);
     }
@@ -1354,7 +1388,7 @@ function practiceCardHTML(p) {
   const n = reviewCount(p);
   return `<a class="practice-card" href="#/practice">
     <span class="pc-icon" aria-hidden="true">🔁</span>
-    <span class="cc-text"><small>Review</small><b>${n ? `${n} word${n === 1 ? '' : 's'}` : 'Your words'}</b></span>
+    <span class="cc-text"><small>${tr('Review')}</small><b>${n ? trn('{n} word', '{n} words', n) : tr('Your words')}</b></span>
     <span class="cc-go" aria-hidden="true">→</span>
   </a>`;
 }
@@ -1362,15 +1396,15 @@ function practiceCardHTML(p) {
 function toolboxHTML(p) {
   const started = p.unitsDone > 0;
   const tools = [
-    ['#/cards', '🃏', 'Flashcards', 'Flip words and letters', !started],
-    ['#/read', '📚', 'Stories', 'Short stories to read', !started],
-    ['#/letters', '🔤', 'Letters', 'The alphabet and the digits', false],
-    ['#/progress', '📊', 'Progress', 'Streaks, stats and your words', false],
+    ['#/cards', '🃏', tr('Flashcards'), tr('Flip words and letters'), !started],
+    ['#/read', '📚', tr('Stories'), tr('Short stories to read'), !started],
+    ['#/letters', '🔤', tr('Letters'), tr('The alphabet and the digits'), false],
+    ['#/progress', '📊', tr('Progress'), tr('Streaks, stats and your words'), false],
   ];
-  return `<h2>Practice &amp; explore</h2>
-  <nav class="toolbox" aria-label="Practice and explore">
+  return `<h2>${tr('Practice &amp; explore')}</h2>
+  <nav class="toolbox" aria-label="${tr('Practice and explore')}">
     ${tools.map(([href, icon, label, desc, locked]) => locked
-      ? `<button class="tool locked" data-locked="1"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${label}</b><small>after lesson 1</small></span></button>`
+      ? `<button class="tool locked" data-locked="1"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${label}</b><small>${tr('after lesson 1')}</small></span></button>`
       : `<a class="tool" href="${href}"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${label}</b><small>${desc}</small></span></a>`).join('')}
   </nav>`;
 }
@@ -1392,12 +1426,12 @@ function playGoal(fromPct) {
   if (!goal || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const bar = $('.goal-bar > span', goal), label = $('.goal-label', goal);
   goal.classList.remove('met');
-  label.textContent = 'Today’s goal';
+  label.textContent = tr('Today’s goal');
   bar.animate([{ width: `${fromPct}%` }, { width: '100%' }], { duration: 1100, delay: 350, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'backwards' }).finished.then(() => {
     if (!goal.isConnected) return;
     goal.classList.add('met');
     bar.style.width = '100%';
-    label.textContent = '🎉 Daily goal reached!';
+    label.textContent = `🎉 ${tr('Daily goal reached!')}`;
     label.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: 0.6 }, { transform: 'none' }], { duration: 450, easing: 'ease-out' });
     sound.ding();
     const r = bar.parentElement.getBoundingClientRect();
@@ -1418,10 +1452,10 @@ function playGoal(fromPct) {
 function goalHTML(p) {
   const x = store.xpToday(p), g = store.DAILY_GOAL;
   const pct = Math.min(100, Math.round(100 * x / g));
-  return `<div class="goal ${x >= g ? 'met' : ''}" title="Daily goal">
-    <span class="goal-label">${x >= g ? '🎉 Daily goal reached!' : 'Today’s goal'}</span>
+  return `<div class="goal ${x >= g ? 'met' : ''}" title="${tr('Daily goal')}">
+    <span class="goal-label">${x >= g ? `🎉 ${tr('Daily goal reached!')}` : tr('Today’s goal')}</span>
     <span class="goal-bar"><span style="width:${pct}%"></span></span>
-    <span class="goal-num">${x} / ${g} XP</span>
+    <span class="goal-num">${x} / ${g} ${tr('XP')}</span>
   </div>`;
 }
 
@@ -1476,21 +1510,21 @@ function renderLesson(p, unit) {
             <img class="mascot bounce" src="icons/cat.svg?v=799ddd03e9" alt="" width="140" height="140">
             ${p.avatar ? `<span class="done-avatar" aria-hidden="true">${avatarHTML(p.avatar)}</span>` : ''}
           </div>
-          <h1 class="title">${unit === 'practice' ? 'Review done!' : unit === 'numbers' ? 'Numbers done!' : 'Lesson complete!'}</h1>
-          ${stars ? `<div class="lesson-stars" aria-label="${stars} of 3 stars">${'⭐'.repeat(stars)}<span class="dim">${'⭐'.repeat(3 - stars)}</span></div>
-          ${stars < 3 ? '<p class="hint">Get every answer right first time for 3 stars.</p>' : ''}` : ''}
-          ${unlocked ? `<p class="lead">You learned ${unlocked.map(l => fa(l, 'big-inline')).join(' ')}</p>` : ''}
+          <h1 class="title">${unit === 'practice' ? tr('Review done!') : unit === 'numbers' ? tr('Numbers done!') : tr('Lesson complete!')}</h1>
+          ${stars ? `<div class="lesson-stars" aria-label="${tr('{n} of 3 stars', { n: stars })}">${'⭐'.repeat(stars)}<span class="dim">${'⭐'.repeat(3 - stars)}</span></div>
+          ${stars < 3 ? `<p class="hint">${tr('Get every answer right first time for 3 stars.')}</p>` : ''}` : ''}
+          ${unlocked ? `<p class="lead">${tr('You learned {letters}', { letters: unlocked.map(l => fa(l, 'big-inline')).join(' ') })}</p>` : ''}
           ${typeof unit === 'number' ? canReadHTML(unit, vowels) : ''}
-          <p class="stats-line">${statHTML('✨', `+${xp}`, 'XP')}${statHTML('✅', correct, 'correct')}${statHTML('🔁', mistakes, 'retried')}${statHTML('🔥', streakNow, 'day streak', 'streak')}</p>
-          ${freezeEarned ? `<p class="freeze-earned">🧊 <b>${streakNow} days in a row: you earned a streak freeze!</b> If you miss a day, it keeps your streak going.</p>` : ''}
+          <p class="stats-line">${statHTML('✨', `+${xp}`, tr('XP'))}${statHTML('✅', correct, tr('correct'))}${statHTML('🔁', mistakes, tr('retried'))}${statHTML('🔥', streakNow, tr('day streak'), 'streak')}</p>
+          ${freezeEarned ? `<p class="freeze-earned">🧊 ${tr('<b>{n} days in a row: you earned a streak freeze!</b> If you miss a day, it keeps your streak going.', { n: streakNow })}</p>` : ''}
           <div class="row center">
-            <a class="btn" href="#/">Home</a>
-            ${typeof unit === 'number' && unit + 1 < UNITS.length ? `<a class="btn primary" href="#/lesson/${unit + 1}">Next lesson</a>` : ''}
+            <a class="btn" href="#/">${tr('Home')}</a>
+            ${typeof unit === 'number' && unit + 1 < UNITS.length ? `<a class="btn primary" href="#/lesson/${unit + 1}">${tr('Next lesson')}</a>` : ''}
           </div>
           ${typeof unit === 'number' ? `<div class="row center"><button class="btn share-btn">${shareLabel()}</button></div>` : ''}
-          ${words.length ? `<h2>Words in this lesson</h2>
-          ${missed.length && buildFocused(p, missed).length ? `<p class="hint">Words you missed are marked in red.</p>
-          <div class="row center"><button class="btn primary practice-missed">🔁 Practice these ${missed.length}</button></div>` : ''}
+          ${words.length ? `<h2>${tr('Words in this lesson')}</h2>
+          ${missed.length && buildFocused(p, missed).length ? `<p class="hint">${tr('Words you missed are marked in red.')}</p>
+          <div class="row center"><button class="btn primary practice-missed">🔁 ${tr('Practice these {n}', { n: missed.length })}</button></div>` : ''}
           <div class="examples recap">${words.map(w => `<div class="example ${missed.includes(w.fa) ? 'missed' : ''}" data-en="${esc(w.en)}" data-pg="${esc(w.pg)}">
             <span class="fa" lang="fa" dir="rtl">${wordHTML(shownLetters(w, vowels), { attrs: letterAttr(w) })}</span>
             ${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
@@ -1506,7 +1540,7 @@ function renderLesson(p, unit) {
         const known = UNITS.slice(0, Math.max(unit + 1, store.current().unitsDone)).flatMap(u => u.letters);
         // (All of them: in alphabet order, going round.)
         setTimeout(() => finale(p.avatar, last(unlocked) ? ALPHABET : known, { fresh: UNITS[unit].letters, long: last(unlocked) }), 300);
-      } else flair({ text: 'آفرین!', sub: typeof unit === 'number' ? 'Meow! Lesson done!' : 'Meow! Well practiced!', anchor: $('.done-screen .mascot', root) });
+      } else flair({ text: 'آفرین!', sub: typeof unit === 'number' ? tr('Meow! Lesson done!') : tr('Meow! Well practiced!'), anchor: $('.done-screen .mascot', root) });
       // The first lesson of the day: the streak flips up.
       // Share a picture of it, to send to family (drawn now, so it's ready
       // when the button is tapped: the share sheet wants it right away).
@@ -1515,12 +1549,12 @@ function renderLesson(p, unit) {
         const q = store.current(), lastOne = unit === UNITS.length - 1;
         const ls = UNITS[unit].letters.map(alone).join('  ');
         const pic = shareCard(lastOne
-          ? { title: 'Every letter learned!', big: '🏆', line: `${q.name} learned the whole Persian alphabet!`, sub: `${'⭐'.repeat(stars)}`, avatar: q.avatar }
-          : { title: `Lesson ${unit + 1} complete!`, big: ls, bigFa: true, line: `${q.name} can now read ${wordsUpTo(q.unitsDone - 1).length} Persian words`, sub: `${'⭐'.repeat(stars)}   🔥 ${streakNow} day streak`, avatar: q.avatar });
+          ? { title: tr('Every letter learned!'), big: '🏆', line: tr('{name} learned the whole Persian alphabet!', { name: q.name }), sub: `${'⭐'.repeat(stars)}`, avatar: q.avatar }
+          : { title: tr('Lesson {num} complete!', { num: unit + 1 }), big: ls, bigFa: true, line: tr('{name} can now read {count} Persian words', { name: q.name, count: wordsUpTo(q.unitsDone - 1).length }), sub: `${'⭐'.repeat(stars)}   🔥 ${trn('{n} day streak', '{n} day streak', streakNow)}`, avatar: q.avatar });
         pic.catch(() => {});
         sb.onclick = () => share(pic, lastOne
-          ? `${q.name} learned the whole Persian alphabet with Eneri! 🏆`
-          : `${q.name} finished lesson ${unit + 1} of Eneri and learned \u2067${UNITS[unit].letters.join(' ')}\u2069!`, toast);
+          ? tr('{name} learned the whole Persian alphabet with Eneri! 🏆', { name: q.name })
+          : tr('{name} finished lesson {num} of Eneri and learned \u2067{letters}\u2069!', { name: q.name, num: unit + 1, letters: UNITS[unit].letters.join(' ') }), toast);
       }
       // Tap your emoji: it spins, hops or wiggles (a different one each tap).
       const me = $('.done-avatar', root);
@@ -1557,16 +1591,16 @@ function renderLetters(p, sel) {
   app.innerHTML = `
     ${header(p, { back: '#/' })}
     <main class="card">
-      <h1 class="title">Letters <span class="fa" lang="fa">الفبا</span></h1>
-      <p class="lead">${known.size} of ${all.length} learned. Tap a letter to see its shapes; in the words, tap any letter to see which it is.</p>
+      <h1 class="title">${tr('Letters')} <span class="fa" lang="fa">الفبا</span></h1>
+      <p class="lead">${tr('{known} of {total} learned. Tap a letter to see its shapes; in the words, tap any letter to see which it is.', { known: known.size, total: all.length })}</p>
       <div class="letter-grid" dir="rtl">
         ${all.map(l => `<a class="letter ${known.has(l) ? 'known' : ''} ${l === sel ? 'sel' : ''}" href="#/letters/${encodeURIComponent(l)}">${fa(l)}<small>${esc(LETTERS[l].pg)}</small></a>`).join('')}
       </div>
       ${sel && LETTERS[sel] ? letterDetail(p, sel, known) : ''}
-      <h2 class="digits-head">Numbers <span class="fa" lang="fa">عددها</span></h2>
-      <p class="lead">Persian digits are written left to right, like English ones: ${fa('۲۰۲۶')} is 2026.</p>
+      <h2 class="digits-head">${tr('Numbers')} <span class="fa" lang="fa">عددها</span></h2>
+      <p class="lead">${tr('Persian digits are written left to right, like English ones: {example} is 2026.', { example: fa('۲۰۲۶') })}</p>
       <div class="digit-row">${[...DIGITS].map((d, i) => `<span class="digit"><span class="fa" lang="fa">${d}</span><small>${i}</small></span>`).join('')}</div>
-      <div class="row center"><a class="btn primary" href="#/numbers">🔢 Practice the numbers</a></div>
+      <div class="row center"><a class="btn primary" href="#/numbers">🔢 ${tr('Practice the numbers')}</a></div>
     </main>`;
   const detail = $('.letter-detail', app);
   if (detail) {
@@ -1580,12 +1614,12 @@ function renderLetters(p, sel) {
   if (wb) wb.onclick = () => {
     wb.hidden = true;
     const f = forms(sel);
-    const steps = [['Write', sel], ...['initial', 'medial', 'final'].filter(k => f[k]).map(k => [{ initial: 'At the start of a word:', medial: 'In the middle of a word:', final: 'At the end of a word:' }[k], f[k]])];
+    const steps = [[tr('Write'), sel], ...['initial', 'medial', 'final'].filter(k => f[k]).map(k => [{ initial: tr('At the start of a word:'), medial: tr('In the middle of a word:'), final: tr('At the end of a word:') }[k], f[k]])];
     const host = $('.letter-detail .trace-host', app);
     const step = i => {
       if (!host.isConnected) return;
       if (i >= steps.length) {
-        host.innerHTML = `<p class="write-done">✍️ <b>\u2067آفرین!\u2069</b> You wrote every shape of ${fa(sel)}.</p><div class="row center"><button class="btn primary write-again">✍️ Again</button></div>`;
+        host.innerHTML = `<p class="write-done">✍️ <b>\u2067آفرین!\u2069</b> ${tr('You wrote every shape of {letter}.', { letter: fa(sel) })}</p><div class="row center"><button class="btn primary write-again">✍️ ${tr('Again')}</button></div>`;
         sound.ding();
         $('.write-again', host).onclick = () => step(0);
         return;
@@ -1593,8 +1627,8 @@ function renderLetters(p, sel) {
       host.innerHTML = `<p class="write-step">${steps.length > 1 ? `<span class="n">${i + 1} / ${steps.length}</span> ` : ''}${esc(steps[i][0])} ${fa(alone(steps[i][1]))}</p><div class="trace-mount"></div>`;
       mountTrace($('.trace-mount', host), steps[i][1], {
         onResult: (ok, sc) => {
-          if (!ok) return toast(sc?.message || 'Try to follow the shape');
-          toast('\u2067آفرین!\u2069 Well written');
+          if (!ok) return toast(sc?.message || tr('Try to follow the shape'));
+          toast(`\u2067آفرین!\u2069 ${tr('Well written')}`);
           setTimeout(() => step(i + 1), 900);
         },
       });
@@ -1616,13 +1650,13 @@ function letterDetail(p, l, known) {
         <div class="intro-big">${fa(l)}</div>
         <div>
           <div class="intro-name">${fa(info.name)} <span class="pg">${esc(info.pg)}</span></div>
-          <div class="intro-sound">says <b>${esc(info.sound)}</b></div>
-          ${info.isolatedOnly ? '<div class="hint">Only at the start of a word (or after a letter that doesn’t join).</div>' : info.join === 'R' ? '<div class="hint">Never joins the letter after it.</div>' : ''}
+          <div class="intro-sound">${tr('says <b>{sound}</b>', { sound: esc(info.sound) })}</div>
+          ${info.isolatedOnly ? `<div class="hint">${tr('Only at the start of a word (or after a letter that doesn’t join).')}</div>` : info.join === 'R' ? `<div class="hint">${tr('Never joins the letter after it.')}</div>` : ''}
         </div>
       </div>
       ${whereHTML(info, known)}
       <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>
-        ${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(alone(f[x]))}</span><small>${x}</small></div>`).join('')}
+        ${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(alone(f[x]))}</span><small>${FORM_NAME[x]}</small></div>`).join('')}
       </div>
       ${known.has(l) ? `<div class="examples">${ex.map(w => `<div class="example" data-en="${esc(w.en)}" data-pg="${esc(w.pg)}">
           <span class="fa" lang="fa" dir="rtl">${wordHTML(shownLetters(w, vowelsOn(p)), { cls: i => [...w.letters[i]][0] === l ? 'hl' : '', attrs: letterAttr(w) })}</span>
@@ -1631,10 +1665,10 @@ function letterDetail(p, l, known) {
           ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}
         </div>`).join('')}</div>
       <div class="row center">
-        <button class="btn write-btn">✍️ Practice writing</button>
-        <a class="btn" href="#/lesson/${UNITS.findIndex(u => u.letters.includes(l))}">📘 Its lesson</a>
+        <button class="btn write-btn">✍️ ${tr('Practice writing')}</button>
+        <a class="btn" href="#/lesson/${UNITS.findIndex(u => u.letters.includes(l))}">📘 ${tr('Its lesson')}</a>
       </div>
-      <div class="trace-host"></div>` : '<p class="hint">You’ll learn this letter later.</p>'}
+      <div class="trace-host"></div>` : `<p class="hint">${tr('You’ll learn this letter later.')}</p>`}
     </section>`;
 }
 
@@ -1657,83 +1691,87 @@ function renderSettings(p) {
     <main class="card narrow">
       <h1 class="title">${avatarHTML(p.avatar)} ${esc(p.name)}</h1>
       <form class="form player-form" autocomplete="off">
-        <fieldset><legend>Player</legend>
-          <label>Name <input name="pname" maxlength="24" value="${esc(p.name)}"></label>
+        <fieldset><legend>${tr('Player')}</legend>
+          <label>${tr('Name')} <input name="pname" maxlength="24" value="${esc(p.name)}"></label>
           ${avatarPickerHTML(p.avatar)}
         </fieldset>
       </form>
       <form class="form settings">
-        <h2 class="form-head">Learning</h2>
-        <fieldset><legend>Show with each word</legend>
-          <label class="check"><input type="checkbox" name="english" ${st.english ? 'checked' : ''}><span>English meaning</span></label>
-          <label class="check"><input type="checkbox" name="pinglish" ${st.pinglish ? 'checked' : ''}><span>Pinglish spelling <small>(naan, khaane…)</small></span></label>
+        <h2 class="form-head">${tr('Learning')}</h2>
+        <fieldset><legend>${tr('Show with each word')}</legend>
+          <label class="check"><input type="checkbox" name="english" ${st.english ? 'checked' : ''}><span>${tr('English meaning')}</span></label>
+          <label class="check"><input type="checkbox" name="pinglish" ${st.pinglish ? 'checked' : ''}><span>${tr('Pinglish spelling')} <small>(naan, khaane…)</small></span></label>
         </fieldset>
-        <fieldset><legend>Vowel marks (اِعراب)</legend>
-          <label class="radio"><input type="radio" name="vowels" value="auto" ${(st.vowels ?? 'auto') === 'auto' ? 'checked' : ''}><span>Automatic <small>(shown in early lessons, then faded out, as in school books)</small></span></label>
-          <label class="radio"><input type="radio" name="vowels" value="on" ${st.vowels === 'on' ? 'checked' : ''}><span>Always <small>(سَبَد)</small></span></label>
-          <label class="radio"><input type="radio" name="vowels" value="off" ${st.vowels === 'off' ? 'checked' : ''}><span>Never <small>(سبد)</small></span></label>
+        <fieldset><legend>${tr('Vowel marks')} (اِعراب)</legend>
+          <label class="radio"><input type="radio" name="vowels" value="auto" ${(st.vowels ?? 'auto') === 'auto' ? 'checked' : ''}><span>${tr('Automatic <small>(shown in early lessons, then faded out, as in school books)</small>')}</span></label>
+          <label class="radio"><input type="radio" name="vowels" value="on" ${st.vowels === 'on' ? 'checked' : ''}><span>${tr('Always')} <small>(سَبَد)</small></span></label>
+          <label class="radio"><input type="radio" name="vowels" value="off" ${st.vowels === 'off' ? 'checked' : ''}><span>${tr('Never')} <small>(سبد)</small></span></label>
         </fieldset>
-        <fieldset><legend>Letter style</legend>
-          <label class="radio"><input type="radio" name="letterStyle" value="naskh" ${(st.letterStyle ?? 'naskh') === 'naskh' ? 'checked' : ''}><span>Book style <span class="fa ff-naskh" lang="fa">نان و پنیر</span> <small>(Naskh, like handwriting)</small></span></label>
-          <label class="radio"><input type="radio" name="letterStyle" value="vazir" ${st.letterStyle === 'vazir' ? 'checked' : ''}><span>Modern <span class="fa ff-vazir" lang="fa">نان و پنیر</span> <small>(Vazirmatn, like phones and signs)</small></span></label>
+        <fieldset><legend>${tr('Letter style')}</legend>
+          <label class="radio"><input type="radio" name="letterStyle" value="naskh" ${(st.letterStyle ?? 'naskh') === 'naskh' ? 'checked' : ''}><span>${tr('Book style')} <span class="fa ff-naskh" lang="fa">نان و پنیر</span> <small>${tr('(Naskh, like handwriting)')}</small></span></label>
+          <label class="radio"><input type="radio" name="letterStyle" value="vazir" ${st.letterStyle === 'vazir' ? 'checked' : ''}><span>${tr('Modern')} <span class="fa ff-vazir" lang="fa">نان و پنیر</span> <small>${tr('(Vazirmatn, like phones and signs)')}</small></span></label>
         </fieldset>
-        <fieldset><legend>On-screen keyboard</legend>
-          <label class="radio"><input type="radio" name="keyboard" value="alpha" ${st.keyboard === 'alpha' ? 'checked' : ''}><span>Alphabet order <small>(only letters you know)</small></span></label>
-          <label class="radio"><input type="radio" name="keyboard" value="isiri" ${st.keyboard === 'isiri' ? 'checked' : ''}><span>Standard Persian layout <small>(ISIRI 2901, like a real keyboard)</small></span></label>
+        <fieldset><legend>${tr('On-screen keyboard')}</legend>
+          <label class="radio"><input type="radio" name="keyboard" value="alpha" ${st.keyboard === 'alpha' ? 'checked' : ''}><span>${tr('Alphabet order <small>(only letters you know)</small>')}</span></label>
+          <label class="radio"><input type="radio" name="keyboard" value="isiri" ${st.keyboard === 'isiri' ? 'checked' : ''}><span>${tr('Standard Persian layout <small>(ISIRI 2901, like a real keyboard)</small>')}</span></label>
         </fieldset>
-        <fieldset><legend>Progress</legend>
-          <label>Letters unlocked
-            <select name="unitsDone">${UNITS.map((u, i) => `<option value="${i}" ${p.unitsDone === i ? 'selected' : ''}>${i} lessons</option>`).join('')}<option value="${UNITS.length}" ${p.unitsDone === UNITS.length ? 'selected' : ''}>All ${UNITS.length} lessons</option></select>
+        <fieldset><legend>${tr('Progress')}</legend>
+          <label>${tr('Letters unlocked')}
+            <select name="unitsDone">${UNITS.map((u, i) => `<option value="${i}" ${p.unitsDone === i ? 'selected' : ''}>${trn('{n} lesson', '{n} lessons', i)}</option>`).join('')}<option value="${UNITS.length}" ${p.unitsDone === UNITS.length ? 'selected' : ''}>${tr('All {n} lessons', { n: UNITS.length })}</option></select>
           </label>
-          <small class="hint">Skip ahead if you already know some letters.</small>
+          <small class="hint">${tr('Skip ahead if you already know some letters.')}</small>
         </fieldset>
-        <h2 class="form-head">App</h2>
-        <fieldset><legend>Sound</legend>
-          <label class="check"><input type="checkbox" name="sound" ${st.sound !== false ? 'checked' : ''}> <span>Sound effects <small>(a ding for right answers, a meow when you finish)</small></span></label>
+        <h2 class="form-head">${tr('App')}</h2>
+        <fieldset><legend>${tr('Sound')}</legend>
+          <label class="check"><input type="checkbox" name="sound" ${st.sound !== false ? 'checked' : ''}> <span>${tr('Sound effects <small>(a ding for right answers, a meow when you finish)</small>')}</span></label>
         </fieldset>
-        <fieldset><legend>Theme</legend>
-          <label class="radio"><input type="radio" name="theme" value="light" ${themeMode(p) === 'light' ? 'checked' : ''}> <span>Light <small>(the default)</small></span></label>
-          <label class="radio"><input type="radio" name="theme" value="dark" ${themeMode(p) === 'dark' ? 'checked' : ''}> <span>Dark</span></label>
-          <label class="radio"><input type="radio" name="theme" value="auto" ${themeMode(p) === 'auto' ? 'checked' : ''}> <span>Automatic <small>(follows this device's setting)</small></span></label>
-          <small class="hint">For everyone on this device. The ${MOON.replace('width="20" height="20"', 'width="14" height="14" style="vertical-align:-2px"')} button on “Who’s playing?” switches it too.</small>
+        <fieldset><legend>${tr('Theme')}</legend>
+          <label class="radio"><input type="radio" name="theme" value="light" ${themeMode(p) === 'light' ? 'checked' : ''}> <span>${tr('Light <small>(the default)</small>')}</span></label>
+          <label class="radio"><input type="radio" name="theme" value="dark" ${themeMode(p) === 'dark' ? 'checked' : ''}> <span>${tr('Dark')}</span></label>
+          <label class="radio"><input type="radio" name="theme" value="auto" ${themeMode(p) === 'auto' ? 'checked' : ''}> <span>${tr('Automatic <small>(follows this device\'s setting)</small>')}</span></label>
+          <small class="hint">${tr('For everyone on this device. The {icon} button on “Who’s playing?” switches it too.', { icon: MOON.replace('width="20" height="20"', 'width="14" height="14" style="vertical-align:-2px"') })}</small>
+        </fieldset>
+        <fieldset><legend>${tr('Language')}</legend>
+          ${LANGS.map(l => `<label class="radio"><input type="radio" name="lang" value="${l}" ${l === lang ? 'checked' : ''}> <span lang="${l}">${langName(l)}</span></label>`).join('\n          ')}
+          <small class="hint">${tr('For everyone on this device: the app and the meanings of words.')}</small>
         </fieldset>
       </form>
-      <h2>Install</h2>
+      <h2>${tr('Install')}</h2>
       ${installSettingsHTML()}
-      ${remind.supported() ? `<h2>Reminders</h2>
-      <label class="check"><input type="checkbox" id="remind" ${remind.isOn() ? 'checked' : ''}> <span>Remind me in the evening if nobody has played that day</span></label>
-      <p class="hint">On Android, with Eneri installed. Chrome decides exactly when it checks, about once a day. <span class="remind-status"></span></p>` : ''}
-      <h2>Google Drive sync</h2>
+      ${remind.supported() ? `<h2>${tr('Reminders')}</h2>
+      <label class="check"><input type="checkbox" id="remind" ${remind.isOn() ? 'checked' : ''}> <span>${tr('Remind me in the evening if nobody has played that day')}</span></label>
+      <p class="hint">${tr('On Android, with Eneri installed. Chrome decides exactly when it checks, about once a day.')} <span class="remind-status"></span></p>` : ''}
+      <h2>${tr('Google Drive sync')}</h2>
       ${driveSettingsHTML()}
-      <h2>Backup</h2>
-      <p class="hint">Progress is saved in this browser only. Save a backup to keep it safe or to move it to another device. On a phone, <b>Save backup</b> opens the share sheet, so you can pick <b>Google Drive</b>; <b>Restore backup</b> can open files from Drive too.</p>
+      <h2>${tr('Backup')}</h2>
+      <p class="hint">${tr('Progress is saved in this browser only. Save a backup to keep it safe or to move it to another device. On a phone, <b>Save backup</b> opens the share sheet, so you can pick <b>Google Drive</b>; <b>Restore backup</b> can open files from Drive too.')}</p>
       <div class="row">
-        <button class="btn" id="export">💾 Save backup</button>
-        <label class="btn">📂 Restore backup<input type="file" id="import" accept="application/json,.json,text/plain" hidden></label>
+        <button class="btn" id="export">💾 ${tr('Save backup')}</button>
+        <label class="btn">📂 ${tr('Restore backup')}<input type="file" id="import" accept="application/json,.json,text/plain" hidden></label>
       </div>
-      <h2>Players</h2>
+      <h2>${tr('Players')}</h2>
       <div class="row">
-        <a class="btn" href="#/profiles">Switch player</a>
-        <button class="btn danger" id="delete">Delete ${esc(p.name)}</button>
+        <a class="btn" href="#/profiles">${tr('Switch player')}</a>
+        <button class="btn danger" id="delete">${tr('Delete {name}', { name: esc(p.name) })}</button>
       </div>
-      <h2>Help &amp; feedback</h2>
-      <p class="hint">Something not working, a word that’s wrong, or an idea? Tell us: the message starts with a few details about this device, to help find the problem.</p>
+      <h2>${tr('Help &amp; feedback')}</h2>
+      <p class="hint">${tr('Something not working, a word that’s wrong, or an idea? Tell us: the message starts with a few details about this device, to help find the problem.')}</p>
       <div class="row">
-        <a class="btn" href="${esc(reportURL('github', p))}" target="_blank" rel="noopener">🐞 Report on GitHub</a>
-        <a class="btn" href="${esc(reportURL('email', p))}">✉️ Email eneri@behdad.org</a>
+        <a class="btn" href="${esc(reportURL('github', p))}" target="_blank" rel="noopener">🐞 ${tr('Report on GitHub')}</a>
+        <a class="btn" href="${esc(reportURL('email', p))}">✉️ ${tr('Email {address}', { address: 'eneri@behdad.org' })}</a>
       </div>
-      <details class="report-info"><summary>What the message includes</summary><pre>${esc(deviceInfo(p))}</pre><p class="hint">No names, photos or email addresses; you can edit it before sending.</p></details>
-      <p class="hint"><a href="about.html">About Eneri</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+      <details class="report-info"><summary>${tr('What the message includes')}</summary><pre translate="no">${esc(deviceInfo(p))}</pre><p class="hint">${tr('No names, photos or email addresses; you can edit it before sending.')}</p></details>
+      <p class="hint"><a href="about.html">${tr('About Eneri')}</a> · <a href="privacy.html">${tr('Privacy')}</a> · <a href="terms.html">${tr('Terms')}</a></p>
     </main>`;
   const rm = $('#remind', app);
   if (rm) rm.onchange = async () => {
     const out = $('.remind-status', app);
     out.textContent = '';
-    if (!rm.checked) { await remind.turnOff(); toast('Reminders off'); return; }
+    if (!rm.checked) { await remind.turnOff(); toast(tr('Reminders off')); return; }
     const why = await remind.turnOn();
     if (why) { rm.checked = false; out.textContent = why; return; }
     remind.watch();
-    toast('🔔 Reminders on');
+    toast(`🔔 ${tr('Reminders on')}`);
   };
   const pform = $('form.player-form', app);
   const refreshTitle = () => { const q = store.current(); $('main h1.title', app).innerHTML = `${avatarHTML(q.avatar)} ${esc(q.name)}`; $('.top .avatar', app) && ($('.top .avatar', app).innerHTML = avatarHTML(q.avatar)); };
@@ -1742,7 +1780,7 @@ function renderSettings(p) {
     if (!name) { e.target.value = store.current().name; return; }
     store.update(q => { q.name = name; });
     refreshTitle();
-    toast('Saved');
+    toast(tr('Saved'));
   };
   wireAvatarPicker(pform, a => { store.update(q => { q.avatar = a; }); refreshTitle(); });
   pform.onsubmit = e => e.preventDefault();
@@ -1760,7 +1798,8 @@ function renderSettings(p) {
     });
     document.body.classList.toggle('style-vazir', store.current()?.settings.letterStyle === 'vazir');
     setThemeMode(f.get('theme'));
-    toast('Saved');
+    toast(tr('Saved'));
+    if (f.get('lang') && f.get('lang') !== lang) setLang(f.get('lang'));
   };
   wireInstall();
   wireDrive();
@@ -1771,8 +1810,8 @@ function renderSettings(p) {
     try {
       const file = new File([blob], name, { type: 'application/json' });
       if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'Eneri backup' });
-        toast('Backup shared');
+        await navigator.share({ files: [file], title: tr('Eneri backup') });
+        toast(tr('Backup shared'));
         return;
       }
     } catch (err) {
@@ -1789,14 +1828,14 @@ function renderSettings(p) {
     if (!file) return;
     try {
       store.importJSON(await file.text());
-      toast('Backup restored');
+      toast(tr('Backup restored'));
       go('#/profiles');
     } catch (err) {
-      toast('That file is not an Eneri backup');
+      toast(tr('That file is not an Eneri backup'));
     }
   };
   $('#delete', app).onclick = () => {
-    if (confirm(`Delete ${p.name} and all their progress?\n\nThis can’t be undone.${drive.connected() ? ' It’s also removed from Google Drive and your other synced devices.' : ''}`)) {
+    if (confirm(tr('Delete {name} and all their progress?\n\nThis can’t be undone.', { name: p.name }) + (drive.connected() ? ` ${tr('It’s also removed from Google Drive and your other synced devices.')}` : ''))) {
       store.deleteProfile(p.id);
       go('#/profiles');
     }
@@ -1807,7 +1846,7 @@ function renderSettings(p) {
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/^(localhost|127\.)/.test(location.hostname)) {
   remind.watch();
-  navigator.serviceWorker.register('sw.js?v=d54d8766c0').catch(() => {});
+  navigator.serviceWorker.register('sw.js?v=5487ac4076').catch(() => {});
 }
 route();
 if (drive.connected()) {
@@ -1840,11 +1879,11 @@ function flushBadges() {
 
 function celebrate(list) {
   const b = list.length === 1 ? list[0]
-    : { icon: list.map(x => x.icon).join(''), name: `${list.length} new badges`, desc: list.map(x => x.name).join(' · ') };
+    : { icon: list.map(x => x.icon).join(''), name: tr('{n} new badges', { n: list.length }), desc: list.map(x => x.name).join(' · ') };
   const el = document.createElement('div');
   el.className = 'badge-pop';
   el.setAttribute('role', 'status');
-  el.innerHTML = `<img src="icons/cat.svg?v=799ddd03e9" alt="" width="64" height="64"><div><small>${list.length === 1 ? 'New badge!' : 'New badges!'}</small><b>${b.icon} ${esc(b.name)}</b><span>${esc(b.desc)}</span></div>`;
+  el.innerHTML = `<img src="icons/cat.svg?v=799ddd03e9" alt="" width="64" height="64"><div><small>${list.length === 1 ? tr('New badge!') : tr('New badges!')}</small><b>${b.icon} ${esc(b.name)}</b><span>${esc(b.desc)}</span></div>`;
   document.body.append(el);
   setTimeout(() => el.classList.add('show'), 20);
   sound.meow({ pitch: 1.15 });

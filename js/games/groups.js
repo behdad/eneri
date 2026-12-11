@@ -1,12 +1,13 @@
 // Groups (دسته): a daily Connections-style game.  Sixteen words, four
 // hidden groups: by meaning (animals, food…) or by letters (starts with ب…).
 
-import { CATEGORIES } from '../data/categories.js?v=6ce9bb7135';
-import { LETTERS } from '../data/letters.js?v=029b3437cf';
-import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=f99233250d';
+import { CATEGORIES } from '../data/categories.js?v=231c21f576';
+import { LETTERS } from '../data/letters.js?v=98c0d3efb0';
+import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=5db14b4e45';
 import { esc, rng, shuffle, $, $$, toast } from '../util.js?v=629645faed';
 import * as store from '../store.js?v=54ce783302';
-import { celebrate as flair } from '../flair.js?v=6eaf1735ef';
+import { celebrate as flair } from '../flair.js?v=8866459344';
+import { tr, trn } from '../i18n.js?v=70d22229ac';
 
 // Show the how-to box until the player has finished this game once.
 function firstTime(p, key) {
@@ -32,9 +33,9 @@ function candidateGroups(p) {
   for (const l of knownLetters(p.unitsDone)) {
     if (l === 'ا' || LETTERS[l].join === 'U') continue;
     const starts = pool.filter(w => first(w) === l).map(w => w.fa);
-    if (starts.length >= 4) groups.push({ id: 'start-' + l, en: `Start with ${l}`, fa: `اول ${l}`, emoji: '🔤', kind: 'letter', letter: l, words: new Set(starts) });
+    if (starts.length >= 4) groups.push({ id: 'start-' + l, en: tr('Start with {l}', { l }), fa: `اول ${l}`, emoji: '🔤', kind: 'letter', letter: l, words: new Set(starts) });
     const ends = pool.filter(w => last(w) === l && w.letters.length > 1).map(w => w.fa);
-    if (ends.length >= 4) groups.push({ id: 'end-' + l, en: `End with ${l}`, fa: `آخر ${l}`, emoji: '🔚', kind: 'letter', letter: l, words: new Set(ends) });
+    if (ends.length >= 4) groups.push({ id: 'end-' + l, en: tr('End with {l}', { l }), fa: `آخر ${l}`, emoji: '🔚', kind: 'letter', letter: l, words: new Set(ends) });
   }
   return groups;
 }
@@ -71,8 +72,8 @@ function groupInfo(id) {
   if (c) return { en: c.en, fa: c.fa, emoji: c.emoji };
   const [kind, l] = id.split('-');
   return kind === 'start'
-    ? { en: `Start with ${l}`, fa: `اولش ${l}`, emoji: '🔤' }
-    : { en: `End with ${l}`, fa: `آخرش ${l}`, emoji: '🔚' };
+    ? { en: tr('Start with {l}', { l }), fa: `اولش ${l}`, emoji: '🔤' }
+    : { en: tr('End with {l}', { l }), fa: `آخرش ${l}`, emoji: '🔚' };
 }
 
 function dayState(p) {
@@ -81,16 +82,16 @@ function dayState(p) {
 
 export function groupsStatus(p) {
   const s = dayState(p);
-  if (s?.done) return { state: 'done', label: s.won ? `Solved · ${s.mistakes} mistake${s.mistakes === 1 ? '' : 's'}` : 'Better luck tomorrow' };
-  if (s) return { state: 'started', label: `${s.solved.length} / 4 groups` };
-  if (!makePuzzle(p)) return { state: 'locked', label: 'Learn a few more letters' };
-  return { state: 'new', label: 'Play' };
+  if (s?.done) return { state: 'done', label: s.won ? trn('Solved · {n} mistake', 'Solved · {n} mistakes', s.mistakes) : tr('Better luck tomorrow') };
+  if (s) return { state: 'started', label: tr('{n} / 4 groups', { n: s.solved.length }) };
+  if (!makePuzzle(p)) return { state: 'locked', label: tr('Learn a few more letters') };
+  return { state: 'new', label: tr('Play') };
 }
 
 export function renderGroups(root, p) {
   const puzzle = dayState(p)?.puzzle ?? makePuzzle(p);
   if (!puzzle) {
-    root.innerHTML = `<h1 class="title">Groups <span class="fa" lang="fa">دسته</span></h1><p class="lead">Learn a few more letters to unlock this game.</p><a class="btn primary" href="#/">Back to lessons</a>`;
+    root.innerHTML = `<h1 class="title">${tr('Groups')} <span class="fa" lang="fa">دسته</span></h1><p class="lead">${tr('Learn a few more letters to unlock this game.')}</p><a class="btn primary" href="#/">${tr('Back to lessons')}</a>`;
     return;
   }
   const st = p.settings;
@@ -108,24 +109,23 @@ export function renderGroups(root, p) {
   function kinds() {
     const m = puzzle.filter(g => CATEGORIES.some(c => c.key === g.id)).length;
     const l = puzzle.length - m;
-    const part = (n, what) => `${n} group${n === 1 ? '' : 's'} by ${what}`;
-    return [m && part(m, 'meaning'), l && part(l, 'letters')].filter(Boolean).join(', ') + '.';
+    return [m && trn('{n} group by meaning', '{n} groups by meaning', m), l && trn('{n} group by letters', '{n} groups by letters', l)].filter(Boolean).join(', ') + '.';
   }
 
   function render() {
     const remaining = order.filter(f => !state.solved.includes(groupOf(f)));
     root.innerHTML = `
-      <h1 class="title">Groups <span class="fa" lang="fa">دسته</span></h1>
+      <h1 class="title">${tr('Groups')} <span class="fa" lang="fa">دسته</span></h1>
       <details class="howto" ${firstTime(p, 'groups') ? 'open' : ''}>
-        <summary>How to play</summary>
+        <summary>${tr('How to play')}</summary>
         <ol>
-          <li>These 16 words make <b>4 secret groups</b> of 4.</li>
-          <li>Tap <b>4 words</b> you think belong together, then press <b>Submit</b>.</li>
-          <li>A group shares a <b>meaning</b> (like 🐾 animals or 🎨 colors) or a <b>letter</b> (like all starting with ن).</li>
-          <li>“One away” means 3 of your 4 were right. You can make 4 mistakes.</li>
+          <li>${tr('These 16 words make <b>4 secret groups</b> of 4.')}</li>
+          <li>${tr('Tap <b>4 words</b> you think belong together, then press <b>Submit</b>.')}</li>
+          <li>${tr('A group shares a <b>meaning</b> (like 🐾 animals or 🎨 colors) or a <b>letter</b> (like all starting with ن).')}</li>
+          <li>${tr('“One away” means 3 of your 4 were right. You can make 4 mistakes.')}</li>
         </ol>
       </details>
-      <p class="lead small">Today: ${kinds()}</p>
+      <p class="lead small">${tr('Today: {kinds}', { kinds: kinds() })}</p>
       <div class="groups-board">
         ${state.solved.map(gi => solvedRow(gi, fresh.has(gi))).join('')}
         <div class="groups-grid" dir="rtl">
@@ -136,12 +136,12 @@ export function renderGroups(root, p) {
         </div>
       </div>
       ${state.done ? '' : `
-      <div class="mistakes">${sel.size} of 4 selected · Mistakes left: ${'●'.repeat(MISTAKES - state.mistakes)}${'○'.repeat(state.mistakes)}</div>
+      <div class="mistakes">${tr('{n} of 4 selected · Mistakes left: {dots}', { n: sel.size, dots: '●'.repeat(MISTAKES - state.mistakes) + '○'.repeat(state.mistakes) })}</div>
       <div class="row center">
-        <button class="btn pics" aria-pressed="${pics}">${pics ? '🙈 Hide pictures' : '🖼️ Show pictures'}</button>
-        <button class="btn shuffle">Shuffle</button>
-        <button class="btn clear" ${sel.size ? '' : 'disabled'}>Deselect</button>
-        <button class="btn primary submit" ${sel.size === 4 ? '' : 'disabled'}>Submit</button>
+        <button class="btn pics" aria-pressed="${pics}">${pics ? tr('🙈 Hide pictures') : tr('🖼️ Show pictures')}</button>
+        <button class="btn shuffle">${tr('Shuffle')}</button>
+        <button class="btn clear" ${sel.size ? '' : 'disabled'}>${tr('Deselect')}</button>
+        <button class="btn primary submit" ${sel.size === 4 ? '' : 'disabled'}>${tr('Submit')}</button>
       </div>`}
       <div class="end"></div>`;
     fresh = new Set();
@@ -187,7 +187,7 @@ export function renderGroups(root, p) {
       if (state.solved.length === 4) end(true);
     } else {
       state.mistakes++;
-      toast(best === 3 ? 'One away!' : 'Not a group');
+      toast(best === 3 ? tr('One away!') : tr('Not a group'));
       $$('.gtile.on', root).forEach(b => b.classList.add('shake'));
       if (state.mistakes >= MISTAKES) {
         // Reveal the rest.
@@ -203,14 +203,14 @@ export function renderGroups(root, p) {
     state.done = true;
     state.won = won;
     store.update(q => { store.addXP(q, won ? 10 + 2 * (MISTAKES - state.mistakes) : 3); store.markActive(q); });
-    if (won) flair({ text: 'آفرین!', sub: 'Meow! All four groups!' });
+    if (won) flair({ text: 'آفرین!', sub: tr('Meow! All four groups!') });
   }
 
   function finish() {
     const end = $('.end', root);
     end.innerHTML = `
-      <p class="result">${state.won ? (state.mistakes ? 'Solved!' : 'Perfect!') : 'Here are the groups.'}</p>
-      <div class="row center"><a class="btn primary" href="#/">Home</a></div>`;
+      <p class="result">${state.won ? (state.mistakes ? tr('Solved!') : tr('Perfect!')) : tr('Here are the groups.')}</p>
+      <div class="row center"><a class="btn primary" href="#/">${tr('Home')}</a></div>`;
   }
 
   render();

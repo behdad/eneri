@@ -1,12 +1,13 @@
 // Derived content: each word and sentence is tagged with the lesson (unit)
 // at which all of its letters are known.
 
-import { LETTERS, UNITS } from './data/letters.js?v=029b3437cf';
+import { LETTERS, UNITS } from './data/letters.js?v=98c0d3efb0';
 import { WORDS } from './data/words.js?v=a72647e925';
 import { STORIES } from './data/stories.js?v=2d02445647';
+import { meaning } from './i18n.js?v=70d22229ac';
 import { SENTENCES } from './data/sentences.js?v=bc47e424b3';
 import { vocalize } from './vowels.js?v=09997f61a5';
-import { normalize, splitLetters, lettersOf } from './persian.js?v=d25a07e14c';
+import { normalize, splitLetters, lettersOf } from './persian.js?v=16435533cd';
 
 export const UNIT_OF_LETTER = {};
 UNITS.forEach((u, i) => u.letters.forEach(l => { UNIT_OF_LETTER[l] = i; }));
@@ -30,7 +31,9 @@ const PICS = {
   'آرد': 'pics/aard.svg?v=a3e726d350', 'تخته': 'pics/takhte.svg?v=ce46e47ed9',
 };
 
+// (`en` is the meaning in the interface's language: English unless i18n.js says otherwise.)
 export const WORD_LIST = WORDS.map(([fa, pg, en, emoji]) => {
+  en = meaning.word(fa, en);
   fa = normalize(fa);
   if (!emoji && PICS[fa]) emoji = `<img class="pic" src="${PICS[fa]}" alt="${en}">`;
   const voc = vocalize(fa, pg);
@@ -60,6 +63,7 @@ export function shownLetters(w, on) {
 export const WORD_BY_FA = Object.fromEntries(WORD_LIST.map(w => [w.fa, w]));
 
 export const SENTENCE_LIST = SENTENCES.map(([fa, en, blank]) => {
+  en = meaning.sentence(fa, en);
   fa = normalize(fa);
   blank = normalize(blank);
   return { fa, en, blank, unit: unitOfText(fa) };
@@ -92,6 +96,7 @@ export function shownSentence(text, on) {
 // Stories unlock when every letter in them is known.
 export const STORY_LIST = STORIES.map(st => ({
   ...st,
-  lines: st.lines.map(([fa, en]) => ({ fa: normalize(fa), en })),
+  en: meaning.title(st.title, st.en),
+  lines: st.lines.map(([fa, en]) => ({ fa: normalize(fa), en: meaning.sentence(fa, en) })),
   unit: Math.max(...st.lines.map(([fa]) => unitOfText(fa))),
 })).sort((a, b) => a.unit - b.unit);

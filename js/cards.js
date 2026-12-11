@@ -2,11 +2,12 @@
 // Self-graded: "Again" puts the card back a few places, "Got it" retires it
 // for this session.  Both update the word's strength.
 
-import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=029b3437cf';
-import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=f99233250d';
-import { forms, wordHTML, alone } from './persian.js?v=d25a07e14c';
+import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=98c0d3efb0';
+import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=5db14b4e45';
+import { forms, wordHTML, alone } from './persian.js?v=16435533cd';
 import { esc, shuffle, $, $$ } from './util.js?v=629645faed';
 import * as store from './store.js?v=54ce783302';
+import { tr } from './i18n.js?v=70d22229ac';
 
 const SESSION = 20;
 
@@ -21,8 +22,10 @@ function deckFor(p, kind) {
     .sort((a, b) => a.s - b.s);
 }
 
-const HINT_FRONT = 'Think of the answer, then tap the card to flip it. ';
-const HINT_BACK = 'Did you know it? Swipe right if you did, left to see it again. ';
+const HINT_FRONT = tr('Think of the answer, then tap the card to flip it. ');
+const HINT_BACK = tr('Did you know it? Swipe right if you did, left to see it again. ');
+// The name of a letter form, as shown under it (the keys are forms()'s).
+const FORM_NAME = { isolated: tr('isolated'), initial: tr('initial'), medial: tr('medial'), final: tr('final') };
 
 export function renderCards(root, p) {
   const st = p.settings;
@@ -39,7 +42,7 @@ export function renderCards(root, p) {
 
   function front(c) {
     if (c.kind === 'letter') {
-      if (reverse) return `<div class="card-hint">Which letter says…</div><div class="pg huge">${esc(LETTERS[c.l].sound)}</div><div class="hint">${esc(LETTERS[c.l].pg)}</div>`;
+      if (reverse) return `<div class="card-hint">${tr('Which letter says…')}</div><div class="pg huge">${esc(LETTERS[c.l].sound)}</div><div class="hint">${esc(LETTERS[c.l].pg)}</div>`;
       return `<div class="fa huge" lang="fa">${esc(alone(c.l))}</div>`;
     }
     const w = c.w;
@@ -55,9 +58,9 @@ export function renderCards(root, p) {
       const f = forms(c.l);
       return `
         <div class="fa huge" lang="fa">${esc(alone(c.l))}</div>
-        <div class="lname">name: <span class="fa" lang="fa">${esc(info.name)}</span> <i class="pg">${esc(info.pg)}</i> · says <b>${esc(info.sound)}</b></div>
-        ${reverse && SOUND_GROUPS.some(g => g.includes(c.l)) ? `<div class="hint">Same sound: ${SOUND_GROUPS.find(g => g.includes(c.l)).map(x => `<span class="fa" lang="fa">${esc(x)}</span>`).join(' ')}</div>` : ''}
-        <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(alone(f[x]))}</span><small>${x}</small></div>`).join('')}</div>`;
+        <div class="lname">${tr('name: {name}', { name: `<span class="fa" lang="fa">${esc(info.name)}</span> <i class="pg">${esc(info.pg)}</i>` })} · ${tr('says <b>{sound}</b>', { sound: esc(info.sound) })}</div>
+        ${reverse && SOUND_GROUPS.some(g => g.includes(c.l)) ? `<div class="hint">${tr('Same sound: {letters}', { letters: SOUND_GROUPS.find(g => g.includes(c.l)).map(x => `<span class="fa" lang="fa">${esc(x)}</span>`).join(' ') })}</div>` : ''}
+        <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(alone(f[x]))}</span><small>${FORM_NAME[x]}</small></div>`).join('')}</div>`;
     }
     const w = c.w;
     return `
@@ -70,33 +73,33 @@ export function renderCards(root, p) {
   function render() {
     const c = queue[0];
     root.innerHTML = `
-      <h1 class="title">Flashcards <span class="fa" lang="fa">کارت‌ها</span></h1>
+      <h1 class="title">${tr('Flashcards')} <span class="fa" lang="fa">کارت‌ها</span></h1>
       <div class="row center card-opts">
-        <div class="seg" role="group" aria-label="Deck">
-          <button class="segb ${kind === 'words' ? 'on' : ''}" data-kind="words">Words</button>
-          <button class="segb ${kind === 'letters' ? 'on' : ''}" data-kind="letters">Letters</button>
+        <div class="seg" role="group" aria-label="${tr('Deck')}">
+          <button class="segb ${kind === 'words' ? 'on' : ''}" data-kind="words">${tr('Words')}</button>
+          <button class="segb ${kind === 'letters' ? 'on' : ''}" data-kind="letters">${tr('Letters')}</button>
         </div>
-        <div class="seg" role="group" aria-label="Direction">
-          <button class="segb ${!reverse ? 'on' : ''}" data-rev="0">${kind === 'words' ? 'Persian first' : 'Letter first'}</button>
-          <button class="segb ${reverse ? 'on' : ''}" data-rev="1">${kind === 'words' ? 'Picture first' : 'Sound first'}</button>
+        <div class="seg" role="group" aria-label="${tr('Direction')}">
+          <button class="segb ${!reverse ? 'on' : ''}" data-rev="0">${kind === 'words' ? tr('Persian first') : tr('Letter first')}</button>
+          <button class="segb ${reverse ? 'on' : ''}" data-rev="1">${kind === 'words' ? tr('Picture first') : tr('Sound first')}</button>
         </div>
       </div>
       ${c ? `
-        <div class="flash ${flipped ? 'flipped' : ''}" tabindex="0" role="button" aria-label="Flip card">
+        <div class="flash ${flipped ? 'flipped' : ''}" tabindex="0" role="button" aria-label="${tr('Flip card')}">
           <div class="flash-inner">
             <div class="flash-face flash-front">${front(c)}</div>
             <div class="flash-face flash-back">${back(c)}</div>
           </div>
         </div>
-        <p class="hint">${flipped ? HINT_BACK : HINT_FRONT}<span class="count">${got} learned · ${queue.length} to go</span></p>
+        <p class="hint">${flipped ? HINT_BACK : HINT_FRONT}<span class="count">${tr('{learned} learned · {left} to go', { learned: got, left: queue.length })}</span></p>
         <div class="row center grade" ${flipped ? '' : 'hidden'}>
-          <button class="btn again">↺ Again</button>
-          <button class="btn primary good">✓ Got it</button>
+          <button class="btn again">${tr('↺ Again')}</button>
+          <button class="btn primary good">${tr('✓ Got it')}</button>
         </div>`
       : `<div class="done-screen">
           <img class="mascot bounce" src="icons/cat.svg?v=799ddd03e9" alt="" width="120" height="120">
-          <p class="lead">Deck done: ${got} of ${seen} on the first try.</p>
-          <div class="row center"><button class="btn primary again-deck">Another round</button><a class="btn" href="#/">Home</a></div>
+          <p class="lead">${tr('Deck done: {got} of {seen} on the first try.', { got, seen })}</p>
+          <div class="row center"><button class="btn primary again-deck">${tr('Another round')}</button><a class="btn" href="#/">${tr('Home')}</a></div>
         </div>`}`;
     $$('.segb[data-kind]', root).forEach(b => b.onclick = () => { kind = b.dataset.kind; start(); });
     $$('.segb[data-rev]', root).forEach(b => b.onclick = () => { reverse = b.dataset.rev === '1'; start(); });

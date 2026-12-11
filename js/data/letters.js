@@ -5,6 +5,8 @@
 //       'R' = right-joining only (never connects to the following letter),
 //       'U' = non-joining.
 
+import { meaning } from '../i18n.js?v=70d22229ac';
+
 export const LETTERS = {
   // آ only starts a word (or follows a non-joining letter), so it is only
   // ever seen in its isolated form.
@@ -113,6 +115,13 @@ export const UNITS = [
 // all their letters are known.
 
 // Letters that make the same sound, for “right sound, wrong letter” feedback.
+// The notes in the interface's language (i18n.js).
+for (const u of UNITS) u.note = meaning.note(u.note);
+for (const L of Object.values(LETTERS)) {
+  L.sound = meaning.note(L.sound);
+  for (const w of Object.values(L.where ?? {})) w[0] = meaning.note(w[0]);
+}
+
 export const SOUND_GROUPS = [
   ['س', 'ص', 'ث'],
   ['ز', 'ذ', 'ض', 'ظ'],
