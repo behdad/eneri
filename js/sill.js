@@ -39,7 +39,8 @@ function headTap(cat) {
   }, true);
 }
 
-// Left alone a while, the big cat dozes off ("z z z"); a tap wakes it up
+// Left alone a while, the big cat announces "Time for me to take a nap!"
+// (a nod to a certain green owl) and dozes off ("z z z"); a tap wakes it up
 // with a stretch and a sleepy meow.  cat._wake() says if it was asleep.
 export function sleepyCat(cat, after = 30000) {
   const svg = $('svg', cat), events = ['pointerdown', 'keydown', 'scroll'];
@@ -48,6 +49,7 @@ export function sleepyCat(cat, after = 30000) {
     if (!svg.classList.contains('sleep')) return false;
     svg.classList.remove('sleep');
     $('.zzz', cat)?.remove();
+    $('.nap-say', cat)?.remove();
     svg.classList.add('stretch');
     setTimeout(() => svg.classList.remove('stretch'), 1000);
     sound.meow({ pitch: 0.8 });
@@ -60,7 +62,9 @@ export function sleepyCat(cat, after = 30000) {
     if (!cat.isConnected) return stop();
     svg.classList.remove('swat', 'spin');
     svg.classList.add('idle', 'sleep');
-    cat.insertAdjacentHTML('beforeend', '<span class="zzz" aria-hidden="true"><span>z</span><span>z</span><span>z</span></span>');
+    cat.insertAdjacentHTML('beforeend', '<span class="zzz" aria-hidden="true"><span>z</span><span>z</span><span>z</span></span><span class="nap-say" role="status">Time for me to take a nap!</span>');
+    const say = $('.nap-say', cat);
+    setTimeout(() => { say?.classList.add('out'); setTimeout(() => say?.remove(), 400); }, 3200);
   };
   function poke() {
     if (!cat.isConnected) return stop();
