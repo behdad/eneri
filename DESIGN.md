@@ -624,7 +624,9 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   behind a shutter along the sill; the cat wakes with a start, drops its
   yarn (it bounces on the sill) and watches it; the mouse sniffs and
   squeaks, the cat swats, the mouse dashes back, and the cat scoops its
-  yarn back up (sill.js mouse(), #/fun/mouse).
+  yarn back up (sill.js mouse(), #/fun/mouse).  Only on a focused page,
+  and once per quiet spell: after a visit, none until someone touches the
+  page again, so a page left open doesn't meow every half a minute.
 - The cat is Pishi (پیشی, what Persian-speaking kids call a kitty): named
   only on the About page and in the riddle's labels, not all over.
 - On "Who's playing?" the shutters' butterfly visits: 20 seconds in (after

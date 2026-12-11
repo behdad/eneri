@@ -7,6 +7,10 @@ import { $ } from './util.js?v=629645faed';
 import * as sound from './sound.js?v=b650d926ee';
 import { tr } from './i18n.js?v=fade6ed1fd';
 
+// When someone last touched the page (for the mouse: sill below).
+let userAt = 0;
+['pointerdown', 'pointermove', 'keydown', 'scroll'].forEach(e => addEventListener(e, () => { userAt = performance.now(); }, { capture: true, passive: true }));
+
 // Everything, for the cat in a .sill (sleepAfter: ms of quiet before it dozes).
 export function windowCat(cat, { sleepAfter = 30000 } = {}) {
   sleepyCat(cat, sleepAfter);
@@ -503,11 +507,20 @@ export function sillToys(sill) {
   };
   sill._mouse = mouse;
   // When: a few seconds into a nap, most naps (not if it wakes first).
+  // But only on a page someone is looking at, and once per quiet spell:
+  // after a visit, no more until they touch the page again (else a page
+  // left open meows every half a minute, forever).
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let napTimer;
+    let napTimer, mouseAt = -1;
+    const welcome = () => document.hasFocus() && !document.hidden && userAt > mouseAt;
     new MutationObserver(() => {
       if (!sill.isConnected) return;
-      if (csvg.classList.contains('sleep')) { if (!napTimer && Math.random() < 0.7) napTimer = setTimeout(() => { napTimer = null; if (csvg.classList.contains('sleep')) mouse(); }, 5000 + Math.random() * 4000); }
+      if (csvg.classList.contains('sleep')) {
+        if (!napTimer && Math.random() < 0.7) napTimer = setTimeout(async () => {
+          napTimer = null;
+          if (csvg.classList.contains('sleep') && welcome() && await mouse()) mouseAt = performance.now();
+        }, 5000 + Math.random() * 4000);
+      }
       else { clearTimeout(napTimer); napTimer = null; }
     }).observe(csvg, { attributes: true, attributeFilter: ['class'] });
   }
