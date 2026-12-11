@@ -979,9 +979,9 @@ body.style-vazir .fa { line-height: 1.7; }
 .lname .fa { font-size: 1.3em; color: var(--ink); }
 
 /* Continue card */
-/* The first row: Continue (wide) and Practice beside it; stacked on phones. */
+/* The first row: Practice, then Continue (wide); stacked below 800px. */
 .start-row { display: grid; gap: .8rem; margin-bottom: 1.4rem; }
-@media (min-width: 800px) { .start-row:has(.continue-card):has(.practice-card) { grid-template-columns: 2fr 1fr; } }
+@media (min-width: 800px) { .start-row:has(.continue-card):has(.practice-card) { grid-template-columns: 1fr 2fr; } }
 .practice-card {
   display: flex; align-items: center; gap: .8rem;
   padding: .9rem 1.1rem;

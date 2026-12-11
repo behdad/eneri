@@ -1194,13 +1194,13 @@ function renderHome(p) {
       ${installHTML()}
       ${goalHTML(p)}
       <div class="start-row">
+      ${practiceCardHTML(p)}
       ${next < UNITS.length ? `
       <a class="continue-card" href="#/lesson/${next}">
         <span class="cc-letter">${fa(UNITS[next].letters.slice(0, 2).join(' '))}</span>
         <span class="cc-text"><small>${next === 0 ? 'Start here' : 'Continue'}</small><b>Lesson ${next + 1}: ${UNITS[next].letters.length > 1 ? 'new letters' : 'new letter'} ${UNITS[next].letters.map(l => fa(l)).join(' ')}</b></span>
         <span class="cc-go" aria-hidden="true">→</span>
-      </a>` : `<p class="lead center">🎉 You’ve learned every letter! Keep practicing with the daily puzzles, flashcards and Practice.</p>`}
-      ${practiceCardHTML(p)}
+      </a>` : `<p class="lead center">🎉 You’ve learned every letter! Keep practicing with Review, the daily puzzles and flashcards.</p>`}
       </div>
       <section class="today">
         <h2>Today’s puzzles</h2>
@@ -1256,13 +1256,14 @@ function wireJumps(p) {
   });
 }
 
-// Practice, beside Continue: the other thing to do every day.
+// Review (#/practice), before Continue: the everyday thing (a new lesson is for when
+// you're ready; nobody's expected to do one a day).
 function practiceCardHTML(p) {
   if (!p.unitsDone) return '';
   const n = reviewCount(p);
   return `<a class="practice-card" href="#/practice">
     <span class="pc-icon" aria-hidden="true">🔁</span>
-    <span class="cc-text"><small>Practice</small><b>${n ? `${n} words to review` : 'Review your words'}</b></span>
+    <span class="cc-text"><small>Review</small><b>${n ? `${n} word${n === 1 ? '' : 's'}` : 'Your words'}</b></span>
     <span class="cc-go" aria-hidden="true">→</span>
   </a>`;
 }
@@ -1384,7 +1385,7 @@ function renderLesson(p, unit) {
             <img class="mascot bounce" src="icons/cat.svg?v=799ddd03e9" alt="" width="140" height="140">
             ${p.avatar ? `<span class="done-avatar" aria-hidden="true">${avatarHTML(p.avatar)}</span>` : ''}
           </div>
-          <h1 class="title">${unit === 'practice' ? 'Practice done!' : unit === 'numbers' ? 'Numbers done!' : 'Lesson complete!'}</h1>
+          <h1 class="title">${unit === 'practice' ? 'Review done!' : unit === 'numbers' ? 'Numbers done!' : 'Lesson complete!'}</h1>
           ${stars ? `<div class="lesson-stars" aria-label="${stars} of 3 stars">${'⭐'.repeat(stars)}<span class="dim">${'⭐'.repeat(3 - stars)}</span></div>
           ${stars < 3 ? '<p class="hint">Get every answer right first time for 3 stars.</p>' : ''}` : ''}
           ${unlocked ? `<p class="lead">You learned ${unlocked.map(l => fa(l, 'big-inline')).join(' ')}</p>` : ''}
