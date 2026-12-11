@@ -22,7 +22,7 @@ import { celebrate as flair, cheer, finale } from './flair.js?v=6eaf1735ef';
 import * as sound from './sound.js?v=b650d926ee';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=511ac64897';
 import { windowCat, sillToys, riddleHint } from './sill.js?v=8d273d89d7';
-import { flutter } from './butterfly.js?v=41b358ded7';
+import { flutter } from './butterfly.js?v=123ed4d9f9';
 import { riddle } from './riddles.js?v=16b6e035e1';
 import * as remind from './remind.js?v=86267336c9';
 
@@ -958,8 +958,7 @@ function renderProfiles() {
   $('svg', cat).classList.toggle('glow', night);
   windowCat(cat, { sleepAfter: night ? 12000 : 30000 });
   riddleHint(cat, riddle);
-  // A soft rainbow wash behind the page, and the shutters' butterfly out and about (butterfly.js).
-  app.insertAdjacentHTML('afterbegin', '<div class="front-wash" aria-hidden="true"></div>');
+  // The shutters' butterfly, out and about (butterfly.js).
   flutter(app, { cat });
   cat.onclick = () => {
     if (cat._wake()) return;

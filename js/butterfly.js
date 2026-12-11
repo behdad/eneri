@@ -1,6 +1,7 @@
 // The butterfly from the shutters' backs, out and about on "Who's
 // playing?": a few seconds in, it flutters in from an edge and wanders on
-// smooth, curving paths, facing where it's going; now and then it settles
+// smooth, curving paths, upright and leaning a little into its way (a
+// butterfly, not a beetle); now and then it settles
 // for a few seconds, flapping slowly.  Tap it and it startles off to the
 // other side.  When it flies near the window, Pishi's eye follows it, and
 // if it comes close, the cat swats.  Only the butterfly itself takes taps.
@@ -66,7 +67,8 @@ export function flutter(host, { cat = null, delay = 3000 } = {}) {
       }
     }
     const bob = restUntil ? 0 : Math.sin(now / 240) * 5;
-    el.style.transform = `translate(${pos[0].toFixed(1)}px, ${(pos[1] + bob).toFixed(1)}px) rotate(${(head + Math.PI / 2).toFixed(3)}rad)`;
+    const lean = restUntil ? 0 : Math.cos(head) * 16 + Math.sin(now / 520) * 5; // degrees: upright, leaning into its way
+    el.style.transform = `translate(${pos[0].toFixed(1)}px, ${(pos[1] + bob).toFixed(1)}px) rotate(${lean.toFixed(1)}deg)`;
     // Pishi watches it near the window, now and then.
     if (cat?.isConnected && pupil) {
       const r = csvg.getBoundingClientRect(), k = 200 / r.width;
