@@ -580,7 +580,7 @@ body.style-vazir .fa { line-height: 1.7; }
 .intro-forms > div { display: flex; flex-direction: column; align-items: center; }
 .intro-forms .form { font-size: 2.4rem; line-height: 1.7; }
 .intro-forms small { color: var(--muted); font-size: .85rem; }
-.note { max-width: 34rem; color: var(--ink); }
+.note { max-width: 42rem; color: var(--ink); }
 .note .fa, .lead .fa, .hint .fa { font-size: 1.25em; color: var(--accent); line-height: 1.4; }
 .examples { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: .4rem 0 .2rem; }
 .example {
