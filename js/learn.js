@@ -7,7 +7,7 @@ import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=629645faed
 import * as store from './store.js?v=54ce783302';
 import { PERSIAN_KEYS } from './keyboard.js?v=ec4b16bb52';
 import { CATEGORIES } from './data/categories.js?v=47c2e792b8';
-import { mountTrace } from './trace.js?v=c0c32fe456';
+import { mountTrace } from './trace.js?v=25ab2c9d7a';
 import * as sound from './sound.js?v=b650d926ee';
 import { cheer } from './flair.js?v=a419615ed6';
 import { DIGITS, toFa } from './digits.js?v=22b4280368';
@@ -479,9 +479,11 @@ export function letterTip(el) {
   addEventListener('hashchange', close);
 }
 
-export function writeIn(els) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !els[0]?.animate) return;
-  let t = 300;
+// Write els in, one after another, from `start` ms; returns when (ms) the
+// last is done, so the next card can follow.
+export function writeIn(els, start = 300) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !els[0]?.animate) return start;
+  let t = start;
   els.forEach((el, i) => {
     const text = el.textContent, body = dotless(text), dur = i ? 450 : 900;
     el.style.display = 'inline-block';
@@ -493,6 +495,7 @@ export function writeIn(els) {
       .finished.then(() => setTimeout(() => { el.textContent = text; }, 120), () => { el.textContent = text; });
     t += dur + (i ? 200 : 350);
   });
+  return t;
 }
 
 export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
@@ -794,8 +797,13 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       el.onclick = () => letterTip(el);
       el.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); letterTip(el); } };
     });
-    // The big letter writes itself, then its forms, right to left.
-    $$('.intro-card', stage).forEach(c => writeIn([$('.intro-big .fa', c), ...[...$$('.intro-forms:not([hidden]) .form', c)].reverse()].filter(Boolean)));
+    // One card comes in, its big letter writes itself, then its forms,
+    // right to left; then the next card (they read right to left too).
+    let t = 0;
+    $$('.intro-card', stage).forEach(c => {
+      c.style.animationDelay = `${t}ms`;
+      t = writeIn([$('.intro-big .fa', c), ...[...$$('.intro-forms:not([hidden]) .form', c)].reverse()].filter(Boolean), t + 450);
+    });
     $('.start', stage).onclick = next;
     $('.start', stage).focus({ preventScroll: true }); // (open at the top, not scrolled down to it)
   }

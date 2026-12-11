@@ -5,7 +5,7 @@ import { CATEGORIES } from './data/categories.js?v=47c2e792b8';
 import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=0a8d12a822';
 import { normalize, wordHTML } from './persian.js?v=c69717bfab';
 import { LETTERS } from './data/letters.js?v=5045185f98';
-import { mountTrace } from './trace.js?v=c0c32fe456';
+import { mountTrace } from './trace.js?v=25ab2c9d7a';
 import { esc, $, $$, toast } from './util.js?v=629645faed';
 import { tr, trn } from './i18n.js?v=9e1e90d2e2';
 

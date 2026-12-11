@@ -467,7 +467,7 @@ body.style-vazir .fa { line-height: 1.7; }
 
 .big-letter .fa { font-size: 5.5rem; line-height: 1.6; color: var(--ink); }
 .big-word { margin: .3rem 0; }
-.big-word .fa { font-size: clamp(3rem, 12vw, 4.6rem); line-height: 1.7; }
+.big-word .fa { font-size: clamp(3.4rem, 15vw, 6rem); line-height: 1.7; }
 .sentence .fa { font-size: clamp(1.7rem, 6vw, 2.3rem); }
 
 .choices {
@@ -490,7 +490,7 @@ body.style-vazir .fa { line-height: 1.7; }
 }
 .choice:hover { border-color: var(--accent); }
 .choice:active { transform: translateY(2px); border-bottom-width: 2px; }
-.choice .fa { font-size: 2rem; line-height: 1.6; }
+.choice .fa { font-size: 2.3rem; line-height: 1.6; }
 .choices.letters .choice .fa { font-size: 2.6rem; }
 .choice .emoji { font-size: 2.6rem; }
 .choice.right { border-color: var(--good); background: var(--good-bg); }
@@ -512,7 +512,7 @@ body.style-vazir .fa { line-height: 1.7; }
   border-radius: var(--radius); background: var(--page);
 }
 .q .find-target .fa { font-size: 1.9rem; line-height: 1; }
-.big-word.find .fa { position: relative; z-index: 0; font-size: clamp(4rem, 20vw, 6rem); line-height: 1.9; }
+.big-word.find .fa { position: relative; z-index: 0; font-size: clamp(4.4rem, 24vw, 8.5rem); line-height: 1.8; }
 .find .l[role=button] { position: relative; cursor: pointer; transition: color .15s; }
 .find .l[role=button]::before { content: ''; position: absolute; inset: 0 -.1em; min-width: .5em; }
 .find .l[role=button]::after {
@@ -534,13 +534,19 @@ body.style-vazir .fa { line-height: 1.7; }
 /* Up to three letters share one row, in equal columns, tops aligned. */
 .intro-letters:not(:has(> :nth-child(4))) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
 .intro-letters:not(:has(> :nth-child(4))) > .intro-card { min-width: 0; max-width: none; }
-/* They read right to left, like everything Persian here: a small ← in each
-   gap says so (phones stack them instead). */
+/* They read right to left, like everything Persian here: a small ‹ in each
+   gap (a chevron) says so; phones stack them instead. */
 .intro-card { position: relative; }
 .intro-letters:not(:has(> :nth-child(4))) > .intro-card + .intro-card::after {
-  content: '←'; position: absolute; right: -.5rem; top: 2.4rem; transform: translateX(50%);
-  color: var(--accent); font-size: .95rem; font-weight: 700; line-height: 1; pointer-events: none;
+  content: ''; position: absolute; right: -.5rem; top: 2.6rem; width: .6rem; height: .6rem;
+  border: solid var(--accent); border-width: 0 0 3px 3px; border-radius: 0 0 0 2px;
+  transform: translate(80%, -50%) rotate(45deg); pointer-events: none;
 }
+/* The cards come in one by one, right to left: the order to read them.
+   (renderIntro times each after the one before has written its letters.) */
+@keyframes intro-card-in { from { opacity: 0; transform: translateX(.8rem); } }
+.intro-letters > .intro-card { animation: intro-card-in .4s ease-out backwards; }
+@media (prefers-reduced-motion: reduce) { .intro-letters > .intro-card { animation: none; } }
 .intro-about { color: var(--muted); font-size: .9rem; margin-top: .2rem; }
 .intro-card {
   border: 1px solid var(--accent-border);

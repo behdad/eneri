@@ -149,11 +149,22 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
     ctx.lineJoin = 'round';
     ctx.lineWidth = strokeW;
     ctx.strokeStyle = feedback === 'bad' ? '#c84e4e' : '#333';
+    drawStrokes(ctx);
+  }
+
+  // Each stroke, with a round blob where it starts: a tap is a dot.  (A
+  // near-zero-length line with round caps, the obvious way, shows nothing
+  // in Safari, so a tapped dot neither showed nor counted.)
+  function drawStrokes(c) {
+    c.fillStyle = c.strokeStyle;
     for (const s of strokes) {
-      ctx.beginPath();
-      s.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
-      if (s.length === 1) ctx.lineTo(s[0][0] + 0.1, s[0][1]);
-      ctx.stroke();
+      c.beginPath();
+      c.arc(s[0][0], s[0][1], c.lineWidth / 2, 0, Math.PI * 2);
+      c.fill();
+      if (s.length < 2) continue;
+      c.beginPath();
+      s.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py)));
+      c.stroke();
     }
   }
 
@@ -186,21 +197,11 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
     dctx.lineJoin = 'round';
     // Drawn strokes, thick, for coverage of the glyph.
     dctx.lineWidth = strokeW * 2.4;
-    for (const s of strokes) {
-      dctx.beginPath();
-      s.forEach(([px, py], i) => (i ? dctx.lineTo(px, py) : dctx.moveTo(px, py)));
-      if (s.length === 1) dctx.lineTo(s[0][0] + 0.1, s[0][1]);
-      dctx.stroke();
-    }
+    drawStrokes(dctx);
     const thick = dctx.getImageData(0, 0, W, H).data;
     dctx.clearRect(0, 0, W, H);
     dctx.lineWidth = strokeW;
-    for (const s of strokes) {
-      dctx.beginPath();
-      s.forEach(([px, py], i) => (i ? dctx.lineTo(px, py) : dctx.moveTo(px, py)));
-      if (s.length === 1) dctx.lineTo(s[0][0] + 0.1, s[0][1]);
-      dctx.stroke();
-    }
+    drawStrokes(dctx);
     const thin = dctx.getImageData(0, 0, W, H).data;
     let g = 0, gc = 0, t = 0, tn = 0;
     for (let i = 3; i < glyph.length; i += 4 * 2) { // sample every other pixel
