@@ -4,7 +4,7 @@
 import { CATEGORIES } from '../data/categories.js?v=6ce9bb7135';
 import { LETTERS } from '../data/letters.js?v=029b3437cf';
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=f99233250d';
-import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js?v=e9388ef1a7';
+import { esc, rng, shuffle, $, $$, toast } from '../util.js?v=e7fc70cffc';
 import * as store from '../store.js?v=54ce783302';
 import { celebrate as flair } from '../flair.js?v=b93e17cbe1';
 
@@ -16,7 +16,6 @@ function firstTime(p, key) {
 
 const MISTAKES = 4;
 const COLORS = ['yellow', 'green', 'blue', 'purple'];
-const SQUARES = { yellow: '🟨', green: '🟩', blue: '🟦', purple: '🟪' };
 
 function first(w) { return [...w.letters[0]][0]; }
 function last(w) { return [...w.letters.at(-1)][0]; }
@@ -203,19 +202,10 @@ export function renderGroups(root, p) {
   }
 
   function finish() {
-    const grid = state.guesses.map(g => g.map(gi => SQUARES[COLORS[gi]]).join('')).join('\n');
     const end = $('.end', root);
     end.innerHTML = `
       <p class="result">${state.won ? (state.mistakes ? 'Solved!' : 'Perfect!') : 'Here are the groups.'}</p>
-      <div class="row center">
-        <button class="btn primary share">Share result 📋</button>
-        <a class="btn" href="#/">Home</a>
-      </div>
-      <p class="hint">Share copies your emoji score (no spoilers) to paste into a chat.</p>`;
-    $('.share', end).onclick = async () => {
-      const r = await shareText(`Eneri Groups ${store.today()}\n${grid}`);
-      if (r === 'copied') toast('Copied! Paste it in a chat to compare');
-    };
+      <div class="row center"><a class="btn primary" href="#/">Home</a></div>`;
   }
 
   render();

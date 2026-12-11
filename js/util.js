@@ -43,21 +43,6 @@ export function $$(sel, root = document) {
   return [...root.querySelectorAll(sel)];
 }
 
-export async function shareText(text) {
-  try {
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
-      await navigator.share({ text });
-      return 'shared';
-    }
-  } catch { /* fall through to clipboard */ }
-  try {
-    await navigator.clipboard.writeText(text);
-    return 'copied';
-  } catch {
-    return 'failed';
-  }
-}
-
 export function toast(msg) {
   let t = document.getElementById('toast');
   if (!t) {

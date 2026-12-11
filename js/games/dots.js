@@ -2,8 +2,8 @@
 
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=f99233250d';
 import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=d25a07e14c';
-import { promptHTML } from '../learn.js?v=65b48dce7f';
-import { esc, rng, shuffle, $, $$, shareText, toast } from '../util.js?v=e9388ef1a7';
+import { promptHTML } from '../learn.js?v=5cbccbc145';
+import { esc, rng, shuffle, $, $$, toast } from '../util.js?v=e7fc70cffc';
 import * as store from '../store.js?v=54ce783302';
 import { celebrate as flair } from '../flair.js?v=b93e17cbe1';
 
@@ -188,15 +188,7 @@ export function renderDots(root, p) {
           return `<div class="example"><span class="fa" lang="fa">${esc(w.fa)}</span>${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}<span class="en">${esc(w.en)}</span>${p.settings.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>`;
         }).join('')}
       </div>
-      <div class="row center">
-        <button class="btn primary share">Share result 📋</button>
-        <a class="btn" href="#/">Home</a>
-      </div>
-      <p class="hint">Share copies your emoji score (no spoilers) to paste into a chat.</p>`;
-    $('.share', root).onclick = async () => {
-      const r = await shareText(`Eneri Dots ${store.today()}\n${grid}`);
-      if (r === 'copied') toast('Copied! Paste it in a chat to compare');
-    };
+      <div class="row center"><a class="btn primary" href="#/">Home</a></div>`;
   }
 
   show();

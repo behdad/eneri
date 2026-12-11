@@ -4,9 +4,9 @@
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=f99233250d';
 import { SOUND_GROUPS } from '../data/letters.js?v=029b3437cf';
 import { wordHTML, alone } from '../persian.js?v=d25a07e14c';
-import { promptHTML } from '../learn.js?v=65b48dce7f';
+import { promptHTML } from '../learn.js?v=5cbccbc145';
 import { mountKeyboard } from '../keyboard.js?v=62ded9afe8';
-import { esc, rng, pick, $, shareText, toast } from '../util.js?v=e9388ef1a7';
+import { esc, rng, pick, $, toast } from '../util.js?v=e7fc70cffc';
 import * as store from '../store.js?v=54ce783302';
 import { celebrate as flair } from '../flair.js?v=b93e17cbe1';
 
@@ -62,8 +62,6 @@ export function score(guess, answer) {
   });
   return res;
 }
-
-const SQUARE = { correct: '🟩', present: '🟨', sound: '🟦', absent: '⬜' };
 
 export function renderWordle(root, p) {
   const ans = dayState(p)?.answer ?? answerFor(p);
@@ -168,20 +166,10 @@ export function renderWordle(root, p) {
 
   function finish() {
     paintHint();
-    const grid = state.guesses.map(g => [...score(g, answer)].reverse().map(s => SQUARE[s]).join('')).join('\n');
     const end = $('.end', root);
     end.innerHTML = `
       <p class="result">${state.won ? pick(['<span lang="fa" dir="rtl">آفرین!</span>', 'Brilliant!', '<span lang="fa" dir="rtl">عالی!</span>', 'Well done!']) : 'The word was'} <span class="fa big-inline" lang="fa">${esc(w.fa)}</span></p>
-      <div class="row center">
-        <button class="btn primary share">Share result 📋</button>
-        <a class="btn" href="#/">Home</a>
-      </div>
-      <p class="hint">Share copies your emoji score (no spoilers) to paste into a chat.</p>`;
-    $('.share', end).onclick = async () => {
-      const head = `Eneri Word ${store.today()} ${state.won ? state.guesses.length : 'X'}/${TRIES}${state.hint ? ' 💡' : ''}`;
-      const r = await shareText(`${head}\n${grid}`);
-      if (r === 'copied') toast('Copied! Paste it in a chat to compare');
-    };
+      <div class="row center"><a class="btn primary" href="#/">Home</a></div>`;
     $('.kb', root).innerHTML = '';
   }
 

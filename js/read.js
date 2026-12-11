@@ -2,7 +2,7 @@
 // sentence to reveal its picture and meaning; mark it as read.
 
 import { SENTENCE_LIST, STORY_LIST, WORD_BY_FA, vowelsOn, shownSentence } from './content.js?v=f99233250d';
-import { esc, $$ } from './util.js?v=e9388ef1a7';
+import { esc, $$ } from './util.js?v=e7fc70cffc';
 import * as store from './store.js?v=54ce783302';
 
 export function renderRead(root, p, tab = 'stories') {

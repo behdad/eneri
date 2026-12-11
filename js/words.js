@@ -5,7 +5,7 @@ import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=f992332
 import { normalize, wordHTML } from './persian.js?v=d25a07e14c';
 import { LETTERS } from './data/letters.js?v=029b3437cf';
 import { mountTrace } from './trace.js?v=bacae8ac97';
-import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
+import { esc, $, $$, toast } from './util.js?v=e7fc70cffc';
 
 export function renderWords(root, p) {
   const V = vowelsOn(p);
