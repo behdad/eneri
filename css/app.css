@@ -1612,3 +1612,8 @@ html.dark .riddle-cat svg { filter: drop-shadow(0 0 3px rgb(255 255 255 / 55%)) 
 .jump-target { margin: 0 -.8rem; padding: .1rem .8rem .3rem; border-radius: 14px; }
 .jump-target:target { animation: jump-glow 2.4s ease-out .3s both; }
 @keyframes jump-glow { from { background: var(--accent-surface); box-shadow: 0 0 0 3px var(--accent); } to { background: transparent; box-shadow: 0 0 0 3px transparent; } }
+/* The top bar's avatar opens the player menu: a slight zoom on hover hints it. */
+.top .player-menu-btn { transition: transform .18s ease-out, box-shadow .18s ease-out; cursor: pointer; }
+@media (hover: hover) { .top .player-menu-btn:hover { transform: scale(1.12); box-shadow: 0 4px 12px rgb(90 40 50 / 18%); } }
+.top .player-menu-btn:active { transform: scale(.94); }
+@media (prefers-reduced-motion: reduce) { .top .player-menu-btn { transition: none; } .top .player-menu-btn:hover { transform: none; } }
