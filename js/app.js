@@ -22,6 +22,7 @@ import { celebrate as flair, cheer, finale } from './flair.js?v=c9edfed500';
 import * as sound from './sound.js?v=37b0d5b36e';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=c0077a0a8d';
 import { windowCat, sillToys } from './sill.js?v=91ab9d002c';
+import { riddle } from './riddles.js?v=e5cd01130e';
 import * as remind from './remind.js?v=86267336c9';
 
 const app = document.getElementById('app');
@@ -103,6 +104,7 @@ const FUN = [
   ['word-tile', '🔤', 'Word: tap a tile', 'In the Word game, tap a checked letter to see which letter it is.'],
   ['knock', '🪴', 'Knock it off', 'Tap the basil: it wiggles, the cat gives it a look, and pushes the pot off the sill.'],
   ['yarn', '🧶', 'Give it back!', 'Drag the cat’s ball of yarn far away: it meows and meows, and reaches for it. Let go and it bats it.'],
+  ['riddle', '🤔', 'A riddle', 'Home: tap the little cat on the lesson path; after its stretch it asks a cat riddle.'],
 ];
 
 function renderFun(p, what, extra) {
@@ -144,6 +146,7 @@ function renderFun(p, what, extra) {
       requestAnimationFrame(find);
       return;
     }
+    if (name === 'riddle') { riddle(); return; }
     if (name === 'yarn') {
       const box = $('.fun-write', app);
       box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="The cat">${CAT_SVG}</button></div><p class="hint">Drag the ball of yarn away from the cat, and hold it there.</p></div>`;
@@ -1275,7 +1278,7 @@ function renderHome(p) {
   wireJumps(p);
   animateUnlock();
   const pc = $('.path .path-cat', app);
-  if (pc) pc.onclick = () => nudgeCat(pc);
+  if (pc) pc.onclick = () => { nudgeCat(pc); setTimeout(riddle, 1100); }; // its stretch, then a riddle (riddles.js)
   animateStars();
   animateGoal(p);
   wireInstall();
