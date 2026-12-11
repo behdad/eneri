@@ -504,8 +504,8 @@ listed in `CONTENT-REVIEW.md`.
   swats at it (it catches about 3 in 5, which melt, with a surprised meow);
   a star chimes its note (left to right up a pentatonic scale, so a row of
   taps is a tune); the moon: the cat looks up at it; a shutter swings shut
-  with a creak (both shut, the cat pushes them open); the basil sways and
-  sometimes drops a leaf, which the cat sniffs.  Taps on the cat's ink or
+  with a creak (both shut, the cat pushes them open); the basil: see
+  below.  Taps on the cat's ink or
   near its dot stay the cat's.  #/fun/sill-toys.
 - The path cat: a tap and it stretches, yawns and points at the next
   lesson, which pulses (#/fun/path-cat).
@@ -522,7 +522,7 @@ listed in `CONTENT-REVIEW.md`.
 - `npm run playtest` ends with the windowsill: it taps every toy, slides the
   cat, moves the pointer, draws every sky, and tries the Word tile and the
   path cat.
-- Three taps on the basil in a row: the cat stares, turns around, shuffles
+- A tap on the basil: it wiggles, the cat stares, turns around, shuffles
   over and pushes the pot off the sill; a crash from below; a new pot pops
   up (#/fun/knock).
 - Player cards on "Who's playing?" lean in a little on hover (mouse only).

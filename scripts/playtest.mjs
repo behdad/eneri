@@ -185,7 +185,6 @@ await sill('a star chimes', `const sill = document.querySelector('.sill'), cat =
   for (const s of sill.querySelectorAll('.sill-star')) { const [x, y] = mid(s), t = document.elementFromPoint(x, y); if (cat.contains(t) && t !== cat && t !== cat.firstElementChild) continue; tap(x, y); return s.getAnimations().length > 1 || 'no flare: tapped ' + t.outerHTML.slice(0, 50); }
   return 'no free star';`);
 await sill('the moon: the cat looks up', `const m = document.querySelector('.sill-moon'); tap(...mid(m)); return document.querySelector('.sill #mc-head').getAnimations().length > 0 || 'head still';`);
-await sill('the basil sways', `tap(...mid(document.querySelector('.sill-basil rect'))); return document.querySelector('.sill-leaves').getAnimations().length > 0 || 'still';`);
 await sill('a snowflake: the cat swats', `await sleep(1600); const sill = document.querySelector('.sill'), r = sill.getBoundingClientRect();
   for (const f of sill.querySelectorAll('.sill-flake')) { const [x, y] = mid(f); if (y > r.top + 12 && y < r.bottom - 30 && x < r.left + r.width * .28) { tap(x, y); return sill.querySelector('.mascot-svg').classList.contains('paw') || 'no swat'; } }
   return 'no flake in reach';`);
@@ -195,13 +194,14 @@ await sill('both shutters shut, then the cat opens them', `await sleep(800); con
   await sleep(2400);
   const open = [L, R].every(g => /scale\\(1\\.000/.test(g.getAttribute('transform')));
   return (shut && open) || { shut, open };`);
-await sill('three taps on the basil: the pot goes off the sill, and comes back', `await sleep(1000); const sill = document.querySelector('.sill'), b = sill.querySelector('.sill-basil rect');
-  for (let i = 0; i < 3; i++) { tap(...mid(b)); await sleep(150); }
-  await sleep(3900);
+await sill('a tap on the basil: it wiggles, the pot goes off the sill, and comes back', `await sleep(1000); const sill = document.querySelector('.sill'), b = sill.querySelector('.sill-basil rect');
+  tap(...mid(b)); await sleep(100);
+  const wiggle = sill.querySelector('.sill-leaves').getAnimations().length > 0;
+  await sleep(4000);
   const pot = sill.querySelector('.sill-pot'), gone = pot.style.visibility === 'hidden', moved = sill.querySelector('.mascot-btn').style.left;
   await sleep(3400);
   const back = pot.style.visibility === '' && !pot.getAttribute('transform');
-  return (gone && moved === '11%' && back) || { gone, moved, back };`);
+  return (wiggle && gone && moved === '11%' && back) || { wiggle, gone, moved, back };`);
 await sill('every sky draws', `const { windowSVG } = await import(location.origin + '/js/cat-svg.js?t=' + Date.now());
   return ['day', 'dawn', 'dusk', 'night'].every(phase => [true, false].every(snow => { const s = windowSVG({ phase, snow }); return s.includes('sill-sky') && s.includes('sill-front') && s.includes('class="sill-flake"') === snow; }));`);
 await js(`location.hash = '#/profiles';`); await sleep(900);

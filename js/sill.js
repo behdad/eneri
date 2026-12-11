@@ -238,8 +238,8 @@ export function strokeable(cat) {
 // The window's toys (on "Who's playing?" and #/fun): tap a snowflake and the
 // cat swats at it (sometimes it catches one, which melts); a star chimes
 // its note; the moon: the cat looks up at it; a shutter swings shut (both
-// shut, the cat pushes them open again); the basil sways, sometimes drops a
-// leaf, and the cat leans over to sniff it.  A tap on the cat itself, or
+// shut, the cat pushes them open again); the basil wiggles, and the cat
+// knocks it off the sill.  A tap on the cat itself, or
 // near its dot, is still the cat's.
 export function sillToys(sill) {
   if (!sill || sill._toys || !sill.animate) return;
@@ -313,34 +313,10 @@ export function sillToys(sill) {
     m.animate([{ transform: 'scale(1)', filter: 'none' }, { transform: 'scale(1.15)', filter: 'drop-shadow(0 0 4px #fff6c8)', offset: .3 }, { transform: 'scale(1)', filter: 'none' }], { duration: 1400 });
     sound.chime(0); sound.chime(4);
   };
-  const basil = b => {
-    const leaves = $('.sill-leaves', b);
-    leaves?.animate([{ transform: 'none' }, { transform: 'rotate(-12deg)' }, { transform: 'rotate(9deg)' }, { transform: 'rotate(-5deg)' }, { transform: 'none' }], { duration: 900, easing: 'ease-in-out' });
-    if (Math.random() < 0.4) return;
-    const src = [...leaves.querySelectorAll('ellipse')][Math.floor(Math.random() * 4)];
-    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    g.setAttribute('stroke', '#57765c'); g.setAttribute('stroke-width', '2.2'); g.setAttribute('fill', '#7f9271');
-    g.append(src.cloneNode());
-    b.append(g);
-    const dx = -8 - Math.random() * 10;
-    g.animate([
-      { transform: 'translate(0, 0) rotate(0)' },
-      { transform: `translate(${dx * .5}px, 18px) rotate(40deg)`, offset: .45 },
-      { transform: `translate(${dx}px, 40px) rotate(-10deg)`, offset: .75 },
-      { transform: `translate(${dx}px, 40px) rotate(-10deg)`, opacity: 1, offset: .9 },
-      { transform: `translate(${dx}px, 40px) rotate(-10deg)`, opacity: 0 },
-    ], { duration: 2600, easing: 'ease-in-out' }).finished.then(() => g.remove());
-    setTimeout(() => {
-      wake(); look(center(b), 1300);
-      head?.animate([{ transform: 'none' }, { transform: 'translate(-4px, 4px) rotate(-10deg)', offset: .25 }, { transform: 'translate(-4px, 4px) rotate(-10deg)', offset: .8 }, { transform: 'none' }], { duration: 1400, easing: 'ease-in-out' });
-      setTimeout(() => sound.sniff(), 350);
-    }, 900);
-  };
-
-  // Three taps on the basil in a row: the cat gives you a long look, turns
+  // A tap on the basil: it wiggles, the cat gives it a long look, turns
   // around, shuffles over and pushes the pot off the sill; a crash from
   // below; a new pot pops up, and the cat pretends nothing happened.
-  let basilTaps = [], knocking = false;
+  let knocking = false;
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const tween = (el, dur, f, ease = t => t) => new Promise(done => {
     const t0 = performance.now();
@@ -352,9 +328,11 @@ export function sillToys(sill) {
     if (!pot || knocking || cat._dragging) return;
     knocking = true;
     wake();
+    $('.sill-leaves', pot)?.animate([{ transform: 'none' }, { transform: 'rotate(-12deg)' }, { transform: 'rotate(9deg)' }, { transform: 'rotate(-5deg)' }, { transform: 'none' }], { duration: 900, easing: 'ease-in-out' });
     // The look.
     pupil?.animate([{ transform: 'none' }, { transform: 'translate(-2px, 1px)', offset: .15 }, { transform: 'translate(-2px, 1px)', offset: .85 }, { transform: 'none' }], { duration: 1300 });
     head?.animate([{ transform: 'none' }, { transform: 'rotate(5deg)', offset: .2 }, { transform: 'rotate(5deg)', offset: .8 }, { transform: 'none' }], { duration: 1300 });
+    setTimeout(() => sound.sniff(), 500);
     await wait(1300);
     // Turn around (the paw's on the pot's side now) and shuffle over.
     csvg.style.transition = 'transform .2s';
@@ -402,14 +380,7 @@ export function sillToys(sill) {
     const hit = sel => pts.find(el => el.closest?.(sel))?.closest(sel);
     let done = false;
     const b = hit('.sill-basil'), sh = hit('.sill-shutter');
-    if (b) {
-      const now = performance.now();
-      basilTaps = [...basilTaps.filter(t => now - t < 2500), now];
-      if (knocking) { /* it's busy */ }
-      else if (basilTaps.length >= 3) { basilTaps = []; knock(); }
-      else basil(b);
-      done = true;
-    }
+    if (b) { knock(); done = true; }
     else if (sh && !(sh._s === 1 && cat.contains(top))) { toggleShutter(sh); done = true; }
     else {
       // Small things: the nearest within reach of the finger.
