@@ -72,13 +72,23 @@ export function sleepyCat(cat, after = 30000) {
 }
 
 // The cat's red dot can be dragged around (grab it, or near it); the cat's
-// eye follows it, and let go, it springs back and the cat bats it.  While
+// eye follows it, and taken far, the cat wants it back: it meows and meows
+// and reaches for it.  Let go, it springs back and the cat bats it.  While
 // the dot is held, dragging isn't stroking (cat._dragging).
 export function dotToy(cat) {
   const svg = $('svg', cat), dot = $('#mc-dot', svg), pupil = $('#mc-pupil', svg);
   if (!dot || !dot.animate) return;
   const REST = [170, 70], EYE = [118, 69.5];
-  let held = null, at = [0, 0], moved = false;
+  let held = null, at = [0, 0], moved = false, want = null;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const wanting = on => {
+    if (on === !!want) return;
+    if (!on) { clearInterval(want); want = null; svg.classList.remove('wanting'); return; }
+    if (!still.matches) svg.classList.add('wanting');
+    const mew = () => sound.meow({ pitch: 1.25 + Math.random() * 0.45 });
+    mew();
+    want = setInterval(mew, 1000);
+  };
   const toSvg = e => { const r = svg.getBoundingClientRect(), k = 200 / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; };
   const place = ([x, y]) => {
     at = [x - REST[0], y - REST[1]];
@@ -100,11 +110,15 @@ export function dotToy(cat) {
   cat.addEventListener('pointermove', e => {
     if (held !== e.pointerId) return;
     moved = true;
-    place(toSvg(e));
+    const p = toSvg(e);
+    place(p);
+    const far = Math.hypot(p[0] - REST[0], p[1] - REST[1]);
+    if (far > 45) wanting(true); else if (far < 30) wanting(false);
   });
   const drop = e => {
     if (held !== e.pointerId) return;
     held = null;
+    wanting(false);
     setTimeout(() => { cat._dragging = false; }, 0);
     if (!moved) { svg.classList.remove('dragging'); dot.style.transform = pupil.style.transform = ''; return; }
     cat._dropped = true; // the click that follows isn't a tap

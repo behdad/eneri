@@ -77,6 +77,8 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
     .mascot-svg.idle #mc-eye { animation: mc-blink 4.6s infinite; }
     .mascot-svg.swat #mc-paw { animation: mc-swat .9s ease-in-out; }
     .mascot-svg.paw #mc-paw { animation: mc-swat .7s ease-in-out; }
+    .mascot-svg.wanting #mc-paw { animation: mc-want .45s ease-in-out infinite alternate; }
+    @keyframes mc-want { from { transform: rotate(10deg); } to { transform: rotate(-18deg); } }
     .mascot-svg.swat #mc-dot { animation: mc-fly .9s linear; }
     .mascot-svg.swat #mc-pupil { animation: mc-watch .9s ease-in-out; }
     .mascot-svg.swat #mc-head { animation: mc-nod .9s ease-in-out; }

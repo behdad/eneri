@@ -526,6 +526,8 @@ listed in `CONTENT-REVIEW.md`.
   over and pushes the pot off the sill; a crash from below; a new pot pops
   up (#/fun/knock).
 - Player cards on "Who's playing?" lean in a little on hover (mouse only).
+- Drag the cat's ball of yarn far away and it wants it back: a meow every
+  second and a reaching paw (`.wanting`), until it's let go (#/fun/yarn).
 
 ## Reminders (Android)
 

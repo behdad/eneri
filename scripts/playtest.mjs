@@ -230,6 +230,14 @@ await sill('a tap on the head wiggles it', `await sleep(600); const cat = docume
   cat.dispatchEvent(new PointerEvent('pointerdown', o)); cat.dispatchEvent(new PointerEvent('pointerup', o)); document.dispatchEvent(new PointerEvent('pointerup', o));
   cat.dispatchEvent(new MouseEvent('click', o));
   return (svg.querySelector('#mc-head').getAnimations().some(a => !a.animationName) && !svg.classList.contains('swat')) || 'no wiggle';`);
+await sill('the yarn taken away: the cat meows and reaches, until it\'s let go', `await sleep(600); const cat = document.querySelector('.sill .mascot-btn'), svg = cat.querySelector('svg'), r = svg.getBoundingClientRect(), k = r.width / 200;
+  const x = r.left + 170 * k, y = r.top + 70 * k, o = { bubbles: true, pointerId: 11, isPrimary: true, button: 0 };
+  cat.dispatchEvent(new PointerEvent('pointerdown', { ...o, clientX: x, clientY: y }));
+  for (let i = 1; i <= 10; i++) { cat.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: x + 90 * i / 10, clientY: y - 60 * i / 10 })); await sleep(16); }
+  await sleep(300); const during = svg.classList.contains('wanting');
+  cat.dispatchEvent(new PointerEvent('pointerup', { ...o, clientX: x + 90, clientY: y - 60 })); await sleep(100);
+  const after = svg.classList.contains('wanting'); await sleep(1200);
+  return (during && !after) || { during, after };`);
 await sill('the eye follows the pointer', `await sleep(2600); const p = document.querySelector('.sill #mc-pupil');
   dispatchEvent(new PointerEvent('pointermove', { clientX: 0, clientY: 0 })); await sleep(250);
   return /translate\\(-/.test(p.style.transform) || p.style.transform || ('no move: ' + document.querySelector('.sill .mascot-svg').getAttribute('class') + ' ' + p.getAnimations().map(a => a.animationName || a.playState).join(','));`);
