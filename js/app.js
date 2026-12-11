@@ -110,7 +110,7 @@ const FUN = [
   ['riddle', '🤔', tr('A riddle'), tr('“Who’s playing?”: after a few seconds a ? pops up beside the window; tap it for a cat riddle.')],
   ['mouse', '🐭', tr('A mouse!'), tr('A few seconds into the cat’s nap, now and then, a mouse runs along the sill: the cat wakes, drops its yarn, and swats.')],
   ['butterfly', '🦋', tr('A butterfly'), tr('“Who’s playing?”: the shutters’ butterfly flutters around the page; tap it and it startles off. Near the window, Pishi watches it, and swats.')],
-  ['fishu', '🐡', 'Fishu', ''], // (no words: a name, and a fish to tap)
+  ['fishu', '🐡', 'Fishu', '👆 “Fishu” · 👆👆 “fish fishu”'], // (no words to translate: what it says, as it says it)
 ];
 
 const FORM_NAME = { final: tr('final'), medial: tr('medial'), initial: tr('initial'), isolated: tr('isolated') };
