@@ -509,4 +509,7 @@ listed in `CONTENT-REVIEW.md`.
 - The path cat: a tap and it stretches, yawns and points at the next
   lesson, which pulses (#/fun/path-cat).
 - Word: a tap on a checked tile opens that letter's card (#/fun/word-tile).
+- On the windowsill, picking the cat up slides it along the sill instead
+  (sideways only, within the window's opening); set down, it stays there
+  until the page reloads (`sillLeft`).
 

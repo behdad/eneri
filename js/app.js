@@ -895,11 +895,18 @@ function dotToy(cat) {
 // Pick the cat up: a drag that leaves the cat (a stroke stays on it) lifts
 // it, and it follows the finger, leaning the way it goes; let go, it springs
 // home with a squash, waking up if it was asleep.  Flung, it spins back.
+// On the windowsill, it slides along the sill instead (sideways only,
+// between the window's edges) and stays where it's put (sillLeft).
+let sillLeft = null;
+const SILL_MIN = 11, SILL_MAX = 40, SILL_HOME = 30.84; // the button's left, in % of the sill
 function carryable(cat) {
   if (!cat.animate) return;
+  const sill = cat.closest('.sill');
+  if (sill && sillLeft != null) cat.style.left = `${sillLeft}%`;
   cat.addEventListener('pointerdown', e => {
     if (e.button > 0) return;
     const x0 = e.clientX, y0 = e.clientY, box = cat.getBoundingClientRect();
+    const left0 = sillLeft ?? SILL_HOME, sw = sill?.getBoundingClientRect().width || 1;
     let carrying = false, tilt = 0, v = [0, 0], last = [x0, y0, performance.now()];
     const move = ev => {
       if (ev.pointerId !== e.pointerId || (cat._dragging && !carrying)) return;
@@ -914,10 +921,17 @@ function carryable(cat) {
         svg?.classList.remove('purr', 'sleep');
         $('.zzz', cat)?.remove();
         cat.classList.add('carried');
-        cat.style.transition = 'transform .15s';
-        setTimeout(() => { cat.style.transition = 'none'; }, 150);
+        cat.style.transition = sill ? 'transform .15s, left .2s' : 'transform .15s';
+        setTimeout(() => { cat.style.transition = 'none'; }, 200);
       }
       tilt = Math.max(-25, Math.min(25, tilt * .8 + v[0] * 8));
+      if (sill) {
+        const at = Math.max(SILL_MIN, Math.min(SILL_MAX, left0 + (ev.clientX - x0) / sw * 100));
+        cat.style.left = `${at}%`;
+        cat._at = at;
+        cat.style.transform = `translateY(-8px) rotate(${(tilt * .5).toFixed(1)}deg)`;
+        return;
+      }
       cat.style.transform = `translate(${ev.clientX - x0}px, ${ev.clientY - y0}px) rotate(${tilt.toFixed(1)}deg) scale(.9)`;
     };
     const up = ev => {
@@ -927,6 +941,22 @@ function carryable(cat) {
       document.removeEventListener('pointercancel', up);
       if (!carrying) return;
       cat._carried = true;
+      if (sill) {
+        // Set down where it is, with a little hop and a squash.
+        sillLeft = cat._at ?? left0;
+        const from = cat.style.transform;
+        cat.style.transform = cat.style.transition = '';
+        cat.animate([
+          { transform: from },
+          { transform: 'translateY(3px) scale(1.1, .9)', offset: .55 },
+          { transform: 'none' },
+        ], { duration: 380, easing: 'ease-out' }).finished.then(() => {
+          cat.classList.remove('carried');
+          cat._dragging = false;
+        }, () => {});
+        sound.meow({ pitch: 1.1 });
+        return;
+      }
       const flung = Math.hypot(...v) > 1.2, from = cat.style.transform;
       cat.style.transform = cat.style.transition = '';
       cat.animate([
