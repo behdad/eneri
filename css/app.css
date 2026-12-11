@@ -677,7 +677,7 @@ body.style-vazir .fa { line-height: 1.7; }
   content: '';
   position: absolute;
   left: 50%;
-  bottom: .3em;
+  bottom: 0; /* below the deepest tails (ر, ی, ح) */
   width: .16em;
   height: .16em;
   margin-left: -.08em;
@@ -686,7 +686,7 @@ body.style-vazir .fa { line-height: 1.7; }
   pointer-events: none;
 }
 .dots-word .l.sel { color: var(--accent); }
-.dots-word .l.sel::after { background: var(--accent); width: .5em; height: .08em; margin-left: -.25em; border-radius: 4px; }
+.dots-word .l.sel::after { background: var(--accent); width: .3em; height: .08em; margin-left: -.15em; border-radius: 4px; }
 .dots-word .l.good { color: var(--good); }
 .dots-word .l.bad { color: var(--bad); }
 .picker { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; min-height: 4rem; margin: .4rem 0 1rem; }
