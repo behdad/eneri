@@ -5,11 +5,11 @@ import { UNITS, LETTERS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=f99233250d';
 import { wordHTML, forms, alone } from './persian.js?v=d25a07e14c';
 import { mountTrace } from './trace.js?v=bacae8ac97';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip } from './learn.js?v=78c7fccc25';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip } from './learn.js?v=cc2a676fd0';
 import { esc, $, $$, toast } from './util.js?v=e9388ef1a7';
-import { renderDots, dotsStatus } from './games/dots.js?v=7c531a2d96';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=1998cf1954';
-import { renderGroups, groupsStatus } from './games/groups.js?v=01ac41f640';
+import { renderDots, dotsStatus } from './games/dots.js?v=ff3ce752a0';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=1164333ce7';
+import { renderGroups, groupsStatus } from './games/groups.js?v=ce08ed81f1';
 import { renderCards } from './cards.js?v=a52e820285';
 import { renderRead } from './read.js?v=72d3d59688';
 import { renderStats } from './stats.js?v=b80ad90569';
@@ -17,9 +17,9 @@ import { renderWords } from './words.js?v=9222d671c7';
 import { digitsExercises } from './digits.js?v=766e968240';
 import * as drive from './drive.js?v=f90a831daf';
 import { award, BADGES } from './badges.js?v=aebb786749';
-import { celebrate as flair, cheer } from './flair.js?v=3276f84c1c';
+import { celebrate as flair, cheer, finale } from './flair.js?v=8504bac13b';
 import * as sound from './sound.js?v=33164f9e04';
-import { CAT_SVG } from './cat-svg.js?v=f2bd5ce075';
+import { CAT_SVG } from './cat-svg.js?v=bc4874bf40';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -85,6 +85,11 @@ const FUN = [
   ['cheer', '😘', '5 in a row', 'Your emoji dances and gets kisses; the cat in the feedback bar flips.'],
   ['celebrate', '🎉', 'Celebration', 'The cat jumps, “\u2067آفرین!\u2069”, and dots burst out (end of a game).'],
   ['unlock', '🔓', 'Lesson unlocked', 'Home, with the next lesson popping open on the path.'],
+  ['streak', '🔥', 'Streak goes up', 'First lesson of the day: the day count flips up, the cat and your emoji hop.'],
+  ['stars', '⭐', 'Stars fly home', 'New stars from a lesson fly into its bubble on the path.'],
+  ['sleep', '😴', 'Sleepy cat', 'Left alone 30s on “Who’s playing?”, the cat dozes off. Tap to wake it.'],
+  ['switch', '🔄', 'Switch player', 'Your emoji flies up and flips into the next player’s. (It really switches.)'],
+  ['finale', '🏆', 'Every letter learned', 'The last lesson: the whole alphabet circles your emoji and becomes \u2067آفرین!\u2069'],
 ];
 
 function renderFun(p, what, extra) {
@@ -105,6 +110,45 @@ function renderFun(p, what, extra) {
       requestAnimationFrame(find);
       return;
     }
+    if (name === 'streak') {
+      const box = $('.fun-write', app), n = store.liveStreak(p) || 1;
+      box.innerHTML = `<div class="done-screen"><div class="done-pair"><img class="mascot" src="icons/cat.svg?v=0cbecd7a20" alt="" width="140" height="140">${p?.avatar ? `<span class="done-avatar">${esc(p.avatar)}</span>` : ''}</div>
+        <p class="stats-line">${statHTML('✨', '+12', 'XP')}${statHTML('✅', 9, 'correct')}${statHTML('🔥', n, 'day streak', 'streak')}</p></div>`;
+      box.scrollIntoView({ block: 'center' });
+      return streakTick($('.streak', box), n, n + 1, $('.done-pair', box), 700);
+    }
+    if (name === 'stars') {
+      if (!p || p.unitsDone < 1) return toast('Needs a player who has done a lesson');
+      const unit = p.unitsDone - 1;
+      pendingStars = { unit, from: 0, to: p.stars?.[unit] || 3 };
+      go('#/');
+      let tries = 0;
+      const find = () => {
+        const n = $$('.path .node', app)[unit];
+        if (!n && ++tries < 40) return requestAnimationFrame(find);
+        n?.scrollIntoView({ block: 'center' });
+      };
+      requestAnimationFrame(find);
+      return;
+    }
+    if (name === 'sleep') {
+      const box = $('.fun-write', app);
+      box.innerHTML = `<button class="mascot-btn" aria-label="Wake the cat">${CAT_SVG}</button><p class="hint">It dozes off after a moment of quiet here (30s on the real page). Tap it.</p>`;
+      const cat = $('.mascot-btn', box);
+      $('svg', cat).classList.add('idle');
+      box.scrollIntoView({ block: 'center' });
+      sleepyCat(cat, 1500);
+      cat.onclick = () => cat._wake();
+      return;
+    }
+    if (name === 'switch') {
+      const ps = store.profiles();
+      if (!p || ps.length < 2) return toast('Needs two players');
+      const q = ps[(ps.findIndex(x => x.id === p.id) + 1) % ps.length];
+      store.select(q.id);
+      return flyAvatar($('.top .avatar', app), { swapTo: q.avatar, then: () => go('#/') });
+    }
+    if (name === 'finale') return finale(p?.avatar, UNITS.flatMap(u => u.letters));
     if (name === 'card') {
       const a = $('.fun-letter.on', app);
       a.scrollIntoView({ block: 'center' });
@@ -517,6 +561,73 @@ function flyAvatar(from, { swapTo, then }) {
     });
 }
 
+// Left alone a while, the big cat dozes off ("z z z"); a tap wakes it up
+// with a stretch and a sleepy meow.  cat._wake() says if it was asleep.
+function sleepyCat(cat, after = 30000) {
+  const svg = $('svg', cat), events = ['pointerdown', 'keydown', 'scroll'];
+  let t;
+  cat._wake = () => {
+    if (!svg.classList.contains('sleep')) return false;
+    svg.classList.remove('sleep');
+    $('.zzz', cat)?.remove();
+    svg.classList.add('stretch');
+    setTimeout(() => svg.classList.remove('stretch'), 1000);
+    sound.meow({ pitch: 0.8 });
+    poke();
+    return true;
+  };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const stop = () => { clearTimeout(t); events.forEach(e => removeEventListener(e, poke, true)); };
+  const doze = () => {
+    if (!cat.isConnected) return stop();
+    svg.classList.remove('swat', 'spin');
+    svg.classList.add('idle', 'sleep');
+    cat.insertAdjacentHTML('beforeend', '<span class="zzz" aria-hidden="true"><span>z</span><span>z</span><span>z</span></span>');
+  };
+  function poke() {
+    if (!cat.isConnected) return stop();
+    clearTimeout(t);
+    if (!svg.classList.contains('sleep')) t = setTimeout(doze, after);
+  }
+  events.forEach(e => addEventListener(e, poke, { capture: true, passive: true }));
+  poke();
+}
+
+// The first lesson of the day: the streak's number flips up from the old
+// count to the new one, flames burst from it, and the cat and the
+// player's emoji hop together.
+function statHTML(icon, n, label, cls = '') {
+  return `<span class="${cls}"><b><span class="i" aria-hidden="true">${icon}</span> <span class="n">${n}</span></b><small>${label}</small></span>`;
+}
+
+function streakTick(stat, from, to, pair, wait = 1500) {
+  const n = $('.n', stat);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !n.animate) return;
+  n.textContent = from;
+  setTimeout(() => {
+    if (!stat.isConnected) return;
+    n.animate([{ transform: 'none' }, { transform: 'translateY(-70%) scale(.5)', opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'forwards' }).finished.then(() => {
+      n.textContent = to;
+      n.animate([{ transform: 'translateY(70%) scale(.5)', opacity: 0 }, { transform: 'scale(1.7)', opacity: 1, offset: 0.55 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'ease-out', fill: 'forwards' });
+      stat.classList.add('lit');
+      const r = $('.i', stat).getBoundingClientRect();
+      for (let k = 0; k < 9; k++) {
+        const f = document.createElement('span');
+        f.className = 'spark';
+        f.setAttribute('aria-hidden', 'true');
+        f.textContent = k % 3 ? '🔥' : '✨';
+        f.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px`;
+        document.body.append(f);
+        const a = -Math.PI / 2 + (k - 4) * 0.36, d = 50 + Math.random() * 40;
+        f.animate([{ transform: 'translate(-50%, -50%) scale(.4)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d}px)) scale(1)`, opacity: 0 }],
+          { duration: 800, easing: 'cubic-bezier(.2, .7, .3, 1)' }).finished.then(() => f.remove());
+      }
+      pair?.animate([{ transform: 'none' }, { transform: 'translateY(-22px)', offset: 0.3 }, { transform: 'none', offset: 0.55 }, { transform: 'translateY(-10px)', offset: 0.78 }, { transform: 'none' }], { duration: 900, easing: 'ease-in-out' });
+      sound.meow({ pitch: 1.35 });
+    });
+  }, wait);
+}
+
 // ---- Profiles ------------------------------------------------------------------
 
 function renderProfiles() {
@@ -548,7 +659,9 @@ function renderProfiles() {
   // spins all the way round instead, chasing its tail.
   const cat = $('.mascot-btn', app);
   let taps = [];
+  sleepyCat(cat);
   cat.onclick = () => {
+    if (cat._wake()) return;
     const svg = $('svg', cat), now = performance.now();
     taps = [...taps.filter(t => now - t < 1000), now];
     if (taps.length >= 3 && !svg.classList.contains('spin')) {
@@ -681,6 +794,50 @@ function animateUnlock() {
   nodes.forEach(n => io.observe(n));
 }
 
+// Set when a lesson earns new stars: the next time its bubble is on
+// screen, they fly down into it (once).
+let pendingStars = null;
+
+function starsHTML(p, i) {
+  const ps = pendingStars?.unit === i ? pendingStars : null;
+  const n = Math.max(p.stars?.[i] ?? 0, ps?.to ?? 0);
+  if (!n) return '';
+  return `<span class="node-stars" aria-label="${n} stars">${[1, 2, 3].map(k => `<span class="${k > n ? 'dim' : ps && k > ps.from && k <= ps.to ? 'incoming' : ''}">★</span>`).join('')}</span>`;
+}
+
+function animateStars() {
+  if (!pendingStars) return;
+  const stars = [...$$('.path .node .node-stars .incoming', app)];
+  if (!stars.length) return;
+  const io = new IntersectionObserver(entries => {
+    if (!entries.some(e => e.isIntersecting)) return;
+    io.disconnect();
+    pendingStars = null;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return stars.forEach(s => s.classList.remove('incoming'));
+    stars.forEach((s, j) => {
+      const d = s.getBoundingClientRect(), px = 40;
+      const fly = document.createElement('span');
+      fly.className = 'star-fly';
+      fly.setAttribute('aria-hidden', 'true');
+      fly.textContent = '★';
+      const x0 = innerWidth / 2 + (j - (stars.length - 1) / 2) * 48, y0 = innerHeight * 0.18;
+      fly.style.cssText = `left:${x0}px;top:${y0}px;font-size:${px}px`;
+      document.body.append(fly);
+      const k = parseFloat(getComputedStyle(s).fontSize) / px;
+      fly.animate([
+        { transform: 'translate(-50%, -50%) scale(0) rotate(-90deg)', opacity: 0 },
+        { transform: 'translate(-50%, -50%) scale(1.2) rotate(0deg)', opacity: 1, offset: 0.25 },
+        { transform: `translate(calc(-50% + ${d.left + d.width / 2 - x0}px), calc(-50% + ${d.top + d.height / 2 - y0}px)) scale(${k}) rotate(360deg)`, opacity: 1 },
+      ], { duration: 1000, delay: 250 + j * 180, easing: 'cubic-bezier(.5, 0, .3, 1)', fill: 'forwards' }).finished.then(() => {
+        fly.remove();
+        s.classList.remove('incoming');
+        s.animate([{ transform: 'scale(2)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' });
+      });
+    });
+  }, { threshold: 0.6 });
+  io.observe(stars[0].closest('.node'));
+}
+
 function renderHome(p) {
   app._keyHandler = null;
   const next = p.unitsDone;
@@ -723,7 +880,7 @@ function renderHome(p) {
                 ? `<button class="bubble jump" data-unit="${i}" aria-label="Locked lesson ${i + 1}: jump ahead?">${fa(label)}</button>`
                 : `<a class="bubble" href="#/lesson/${i}" aria-label="Lesson ${i + 1}: ${u.letters.join(' ')}">${fa(label)}</a>`}
               ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i}">${i === 0 ? 'Start here' : 'Next'}</a>` : ''}
-              ${p.stars?.[i] ? `<span class="node-stars" aria-label="${p.stars[i]} stars">${'★'.repeat(p.stars[i])}<span class="dim">${'★'.repeat(3 - p.stars[i])}</span></span>` : ''}
+              ${starsHTML(p, i)}
               <span class="book fa" lang="fa">${esc(u.book)}</span>
             </li>`;
           }).join('')}
@@ -732,6 +889,7 @@ function renderHome(p) {
     </main>`;
   wireJumps(p);
   animateUnlock();
+  animateStars();
   wireInstall();
   wireDrive();
   $$('.tool.locked', app).forEach(b => b.onclick = () => toast('Finish lesson 1 to open this'));
@@ -799,6 +957,7 @@ function renderLesson(p, unit) {
   if (focus) unit = 'practice';
   if (unit !== 'practice' && unit !== 'numbers' && (!(unit >= 0) || unit > p.unitsDone || unit >= UNITS.length)) return go('#/');
   if (unit === 'practice' && p.unitsDone === 0) return go('#/');
+  const streakBefore = store.liveStreak(p);
   const exercises = focus ? buildFocused(p, focus) : unit === 'practice' ? buildPractice(p) : unit === 'numbers' ? digitsExercises(p) : buildLesson(p, unit);
   app.innerHTML = `<main class="card lesson-card"></main>`;
   const root = $('main', app);
@@ -809,8 +968,12 @@ function renderLesson(p, unit) {
       let stars = 0;
       if (typeof unit === 'number') {
         stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
+        const best = store.current().stars?.[unit] ?? 0;
+        if (stars > best) pendingStars = { unit, from: best, to: stars };
         store.update(q => { (q.stars ??= {})[unit] = Math.max(q.stars[unit] ?? 0, stars); });
       }
+      const streakNow = store.liveStreak(store.current());
+      const last = unlocked => unlocked && store.current().unitsDone >= UNITS.length;
       if (typeof unit === 'number' && unit === p.unitsDone) {
         store.update(q => { q.unitsDone = Math.max(q.unitsDone, unit + 1); });
         unlocked = UNITS[unit].letters;
@@ -826,8 +989,7 @@ function renderLesson(p, unit) {
           ${stars ? `<div class="lesson-stars" aria-label="${stars} of 3 stars">${'⭐'.repeat(stars)}<span class="dim">${'⭐'.repeat(3 - stars)}</span></div>
           ${stars < 3 ? '<p class="hint">Get every answer right first time for 3 stars.</p>' : ''}` : ''}
           ${unlocked ? `<p class="lead">You learned ${unlocked.map(l => fa(l, 'big-inline')).join(' ')}</p>` : ''}
-          <p class="stats-line">${[['✨', `+${xp}`, 'XP'], ['✅', correct, 'correct'], ['🔁', mistakes, 'retried'], ['🔥', store.liveStreak(store.current()), 'day streak']]
-            .map(([i, n, label]) => `<span><b><span aria-hidden="true">${i}</span> ${n}</b><small>${label}</small></span>`).join('')}</p>
+          <p class="stats-line">${statHTML('✨', `+${xp}`, 'XP')}${statHTML('✅', correct, 'correct')}${statHTML('🔁', mistakes, 'retried')}${statHTML('🔥', streakNow, 'day streak', 'streak')}</p>
           <div class="row center">
             <a class="btn" href="#/">Home</a>
             ${typeof unit === 'number' && unit + 1 < UNITS.length ? `<a class="btn primary" href="#/lesson/${unit + 1}">Next lesson</a>` : ''}
@@ -843,7 +1005,10 @@ function renderLesson(p, unit) {
           </div>`).join('')}</div>` : ''}
         </div>`;
       app._keyHandler = null;
-      flair({ text: 'آفرین!', sub: typeof unit === 'number' ? 'Meow! Lesson done!' : 'Meow! Well practiced!', anchor: $('.done-screen .mascot', root) });
+      if (last(unlocked)) setTimeout(() => finale(p.avatar, UNITS.flatMap(u => u.letters)), 300);
+      else flair({ text: 'آفرین!', sub: typeof unit === 'number' ? 'Meow! Lesson done!' : 'Meow! Well practiced!', anchor: $('.done-screen .mascot', root) });
+      // The first lesson of the day: the streak flips up.
+      if (streakNow > streakBefore) streakTick($('.stats-line .streak', root), streakBefore, streakNow, $('.done-pair', root));
       setTimeout(flushBadges, 2400);
       const pm = $('.practice-missed', root);
       if (pm) pm.onclick = () => renderLesson(store.current(), { focus: missed });

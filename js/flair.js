@@ -78,3 +78,48 @@ export function cheer(avatar) {
   document.body.append(el);
   setTimeout(() => el.remove(), 2300);
 }
+
+// The last lesson done: every letter of the alphabet bursts out from the
+// middle, circles the player's emoji, and gathers into a big آفرین!
+// About 6.5s; a tap ends it sooner.
+export function finale(avatar, letters) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const o = document.createElement('div');
+  o.className = 'finale';
+  o.setAttribute('aria-hidden', 'true');
+  o.innerHTML = `<span class="finale-avatar"></span><span class="finale-word" lang="fa" dir="rtl">آفرین!</span>`;
+  o.firstChild.textContent = avatar || '🐱';
+  document.body.append(o);
+  sound.fanfare();
+  const end = () => { o.classList.add('out'); setTimeout(() => o.remove(), 500); };
+  o.addEventListener('pointerdown', end);
+  setTimeout(end, reduce ? 3000 : 6500);
+  if (reduce || !o.animate) return;
+  sound.meow({ delay: 1.4, pitch: 1.2 });
+  sound.meow({ delay: 4.3, pitch: 1.4 });
+  const W = innerWidth, H = innerHeight, R = Math.min(W * 0.4, H * 0.3, 260);
+  const pos = (x, y, k) => `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${k})`;
+  letters.forEach((l, i) => {
+    const s = document.createElement('span');
+    s.className = 'finale-l fa';
+    s.lang = 'fa';
+    s.textContent = l === 'ه' ? '\uFEE9' : l; // the round ه (see alone() in persian.js)
+    s.style.color = ['var(--accent)', '#e0a800', 'var(--good)', 'var(--sound)'][i % 4];
+    o.append(s);
+    const a0 = (i / letters.length) * 2 * Math.PI;
+    const bx = (Math.random() - 0.5) * W * 0.85, by = (Math.random() - 0.5) * H * 0.75;
+    const frames = [
+      { transform: pos(0, 0, 0.2), opacity: 0, offset: 0 },
+      { transform: pos(bx, by, 1.4), opacity: 1, offset: 0.14, easing: 'ease-in-out' },
+    ];
+    // Round the emoji: a turn and a quarter.
+    for (let k = 0; k <= 24; k++) {
+      const a = a0 + (k / 24) * 2.5 * Math.PI;
+      frames.push({ transform: pos(R * Math.cos(a), R * 0.85 * Math.sin(a), 1), opacity: 1, offset: 0.3 + (k / 24) * 0.42 });
+    }
+    // …and into the word, under it.
+    frames.push({ transform: pos((Math.random() - 0.5) * 120, H * 0.12, 0.3), opacity: 0, offset: 0.86 });
+    frames.push({ transform: pos(0, H * 0.12, 0.3), opacity: 0, offset: 1 });
+    s.animate(frames, { duration: 5600, delay: i * 15, fill: 'forwards' });
+  });
+}

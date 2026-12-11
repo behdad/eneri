@@ -89,6 +89,14 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
     }
     @keyframes mc-watch { 0%, 40% { transform: translate(0, 0); } 64% { transform: translate(-1px, -2px); } 90%, 100% { transform: translate(0, 0); } }
     @keyframes mc-nod { 0%, 40% { transform: rotate(0deg); } 64% { transform: rotate(-3deg) translateY(-3px); } 90%, 100% { transform: rotate(0deg); } }
+    /* Left alone a while (sleepyCat in app.js), the cat dozes: its eye
+       shut, its paw down, the dot still, its head nodding slowly. */
+    .mascot-svg.sleep #mc-eye { animation: none; transform: scaleY(.08); }
+    .mascot-svg.sleep #mc-paw { animation: none; transform: rotate(75deg); transition: transform .9s ease-in-out; }
+    .mascot-svg.sleep #mc-dot { animation: none; }
+    .mascot-svg.sleep #mc-head { animation: mc-doze 3.6s ease-in-out infinite; }
+    .mascot-svg.sleep #mc-tail { animation: mc-sway 8s ease-in-out infinite; }
+    @keyframes mc-doze { 0%, 100% { transform: rotate(5deg) translateY(5px); } 50% { transform: rotate(8deg) translateY(8px); } }
     @media (prefers-reduced-motion: reduce) {
       .mascot-svg #mc-tail, #mc-paw, .mascot-svg #mc-dot, .mascot-svg #mc-eye, .mascot-svg #mc-pupil, .mascot-svg #mc-head { animation: none; }
     }
