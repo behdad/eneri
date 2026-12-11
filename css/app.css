@@ -515,28 +515,24 @@ body.style-vazir .fa { line-height: 1.7; }
 .big-word.find .fa { position: relative; z-index: 0; font-size: clamp(4.4rem, 24vw, 8.5rem); line-height: 1.8; }
 .find .l[tabindex] { position: relative; cursor: pointer; transition: color .15s; }
 .big-word.find { cursor: pointer; } /* (the whole word takes the tap: the nearest letter) */
-/* With a mouse, the letter a click would pick: a soft box behind it. */
-.find .l[tabindex] { transition: color .15s, font-size .18s ease-out; }
-/* (line-height 0: the bigger letter mustn't make the line taller, or the
-   whole word jumps.)  The box: the word's ink, as measured in renderFind
-   (--ink-up / --ink-down, in the word's em), plus .12em all round, from
-   the enlarged letter's em box (Naskh's: 1.066 up, .632 down). */
-.find .l[tabindex].hover { --k: 1.18; color: var(--accent); font-size: 1.18em; line-height: 0; }
-.find .l[tabindex].hover::before { content: ''; position: absolute; z-index: -1; inset: calc(1.066em - (var(--ink-up, .7) + .12) * 1em / var(--k)) -.03em calc(.632em - (var(--ink-down, .3) + .12) * 1em / var(--k)); background: var(--accent-surface); border-radius: .12em; box-shadow: 0 0 0 .03em var(--accent-border); pointer-events: none; }
+/* With a mouse, the letter a click would pick: in color, on a soft box
+   that fits the word's ink (--ink-up / --ink-down, measured in
+   renderFind, in em above / below the baseline; Naskh's em box, which
+   the span is, runs 1.066em up and .632em down).  Nothing changes size,
+   so nothing moves. */
+.find .l[tabindex].hover { color: var(--accent); }
+.find .l[tabindex].hover::before { content: ''; position: absolute; z-index: -1; inset: calc(1.066em - (var(--ink-up, .7) + .12) * 1em) -.03em calc(.632em - (var(--ink-down, .3) + .12) * 1em); background: var(--accent-surface); border-radius: .12em; box-shadow: 0 0 0 .03em var(--accent-border); pointer-events: none; }
 .find .l[tabindex].hover.hl { color: var(--good); }
-.find .l[tabindex] { --k: 1; }
-/* The dot under each letter, .47em below the baseline whatever the
-   letter's size (--k: how much a hovered letter is enlarged; Noto Naskh's
-   em box runs 1.066em above the baseline and .632em below). */
+/* The dot under each letter. */
 .find .l[tabindex]::after {
-  content: ''; position: absolute; left: 50%; bottom: calc(.632em - .472em / var(--k));
-  width: calc(.14em / var(--k)); height: calc(.14em / var(--k)); margin-left: calc(-.07em / var(--k)); border-radius: 50%;
+  content: ''; position: absolute; left: 50%; bottom: .16em;
+  width: .14em; height: .14em; margin-left: -.07em; border-radius: 50%;
   background: var(--accent-border); pointer-events: none;
   transition: width .15s, margin .15s, background .15s;
 }
 .find .l.hl { color: var(--good); }
-.find .l.hl::after { background: var(--good); width: calc(.22em / var(--k)); height: calc(.07em / var(--k)); margin-left: calc(-.11em / var(--k)); border-radius: 4px; }
-.find .l.miss::after { background: var(--bad); width: calc(.22em / var(--k)); height: calc(.07em / var(--k)); margin-left: calc(-.11em / var(--k)); border-radius: 4px; }
+.find .l.hl::after { background: var(--good); width: .22em; height: .07em; margin-left: -.11em; border-radius: 4px; }
+.find .l.miss::after { background: var(--bad); width: .22em; height: .07em; margin-left: -.11em; border-radius: 4px; }
 .find-count { display: flex; align-items: center; justify-content: center; gap: .6rem; margin: -.4rem 0 .4rem; color: var(--muted); font-weight: 700; }
 .find-pips { display: inline-flex; gap: .3rem; }
 .find-pips i { width: .8rem; height: .8rem; border-radius: 50%; border: 2px solid var(--accent-border); }
