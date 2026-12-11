@@ -28,6 +28,45 @@ async function withEars(url, size) {
   return c.toDataURL('image/jpeg', 0.85);
 }
 
+// Effects, picked after the shot: each maps a pixel's colour (0–255) to a
+// new one.  Poster: three inks, navy, Eneri red and cream.  Psychedelic: the picture's light and shade become bands of
+// rainbow, starting from the hue that was there.
+const lum = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
+const hsl = (h, s, l) => {
+  const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = n => 255 * (l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)));
+  return [f(0), f(8), f(4)];
+};
+const hueOf = (r, g, b) => {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+  if (!d) return 0;
+  const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return h * 60;
+};
+const curve = v => Math.max(0, Math.min(255, (v - 128) * 1.15 + 128)); // a little more contrast
+export const EFFECTS = [
+  { key: 'none', label: 'Original' },
+  { key: 'bw', label: 'Black & white', px: (r, g, b) => { const y = curve(lum(r, g, b)); return [y, y, y]; } },
+  { key: 'poster', label: 'Poster', px: (r, g, b) => { const y = curve(lum(r, g, b)); return y < 85 ? [31, 42, 78] : y < 165 ? [200, 78, 78] : [255, 236, 204]; } },
+  { key: 'trippy', label: 'Psychedelic', px: (r, g, b) => {
+    const y = lum(r, g, b) / 255, band = Math.round(y * 6) / 6;
+    return hsl((hueOf(r, g, b) * 0.3 + band * 600 + 280) % 360, 1, 0.3 + band * 0.45);
+  } },
+];
+let effect = 'none'; // remembered while the page is open
+async function withEffect(url, key, size) {
+  const fx = EFFECTS.find(e => e.key === key);
+  if (!fx?.px) return url;
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d');
+  g.drawImage(await load(url), 0, 0, size, size);
+  const im = g.getImageData(0, 0, size, size), d = im.data;
+  for (let i = 0; i < d.length; i += 4) [d[i], d[i + 1], d[i + 2]] = fx.px(d[i], d[i + 1], d[i + 2]);
+  g.putImageData(im, 0, 0);
+  return c.toDataURL('image/jpeg', 0.85);
+}
+
 // The middle square of an image (a <video> or <img>), size×size, as a JPEG.
 function square(src, w, h, size, mirror) {
   const side = Math.min(w, h), c = document.createElement('canvas');
@@ -71,6 +110,7 @@ export function photobooth({ size = 160 } = {}) {
           <label class="btn booth-upload" title="Upload a picture (or paste one)">🖼️ Upload<input type="file" accept="image/*" hidden></label>
         </div>
         <p class="booth-paste">You can also paste a picture here.</p>
+        <div class="booth-fx" role="radiogroup" aria-label="Effect" hidden>${EFFECTS.map(e => `<button type="button" role="radio" aria-checked="false" data-fx="${e.key}"><img alt=""><span>${e.label}</span></button>`).join('')}</div>
         <div class="row center booth-keep" hidden>
           <button type="button" class="btn booth-again">↺ Again</button>
           <button type="button" class="btn primary booth-use">✓ Use it</button>
@@ -79,7 +119,7 @@ export function photobooth({ size = 160 } = {}) {
     document.body.append(o);
     const $ = s => o.querySelector(s);
     const video = $('video'), still = $('.booth-still'), count = $('.booth-count'), msg = $('.booth-msg');
-    let stream = null, shot = null, busy = false;
+    let stream = null, shot = null, busy = false, looks = {};
 
     const close = url => {
       stream?.getTracks().forEach(t => t.stop());
@@ -114,10 +154,27 @@ export function photobooth({ size = 160 } = {}) {
     if (!hasCamera()) { o.classList.add('failed'); msg.textContent = 'Upload a picture, or paste one.'; }
 
     // A picture from the camera, a file or the clipboard: show it, keep it?
-    const show = url => {
+    const pickFx = key => {
+      effect = key;
+      $$fx().forEach(b => b.setAttribute('aria-checked', String(b.dataset.fx === key)));
+      if (looks[key]) still.src = looks[key];
+    };
+    const $$fx = () => [...o.querySelectorAll('.booth-fx button')];
+    const show = async url => {
       shot = url;
+      looks = { none: url };
       still.src = url;
       still.hidden = false;
+      $('.booth-fx').hidden = false;
+      pickFx(effect);
+      // Each effect's preview, at the size the picture will be.
+      for (const e of EFFECTS) {
+        const b = o.querySelector(`.booth-fx [data-fx="${e.key}"]`);
+        try { looks[e.key] = await withEffect(url, e.key, size); } catch { looks[e.key] = url; }
+        if (shot !== url) return; // taken again meanwhile
+        b.querySelector('img').src = looks[e.key];
+        if (e.key === effect) still.src = looks[e.key];
+      }
       video.hidden = true;
       o.classList.add('has-shot');
       msg.textContent = 'Keep this one?';
@@ -163,14 +220,17 @@ export function photobooth({ size = 160 } = {}) {
       msg.textContent = o.classList.contains('failed') ? 'Upload a picture, or paste one.' : 'Look at the camera and smile!';
       $('.booth-take').hidden = false;
       $('.booth-keep').hidden = true;
+      $('.booth-fx').hidden = true;
     };
+    $$fx().forEach(b => b.onclick = () => pickFx(b.dataset.fx));
     const earsBtn = $('.booth-ears');
     const setEars = on => { ears = on; o.classList.toggle('ears', on); earsBtn.setAttribute('aria-pressed', String(on)); };
     setEars(ears);
     earsBtn.onclick = () => { setEars(!ears); if (ears) $('.booth-ears-on').animate?.([{ transform: 'translateY(-18%) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.3, 1.5, .5, 1)' }); };
     $('.booth-use').onclick = async () => {
-      if (!ears) return close(shot);
-      try { close(await withEars(shot, size)); } catch { close(shot); }
+      const pic = looks[effect] ?? shot;
+      if (!ears) return close(pic);
+      try { close(await withEars(pic, size)); } catch { close(pic); }
     };
   });
 }

@@ -1525,3 +1525,11 @@ html.dark .path-cat { filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 70%)); }
 .fb-confuse .hl-wrong { color: var(--accent); text-decoration: line-through; text-decoration-thickness: 2px; }
 html.dark .fb-confuse .hl-right { color: #7fd08f; }
 .word-tip .tip-voc { font-size: 1.35em; margin-inline-end: .15em; vertical-align: -.1em; }
+/* Photobooth effects, picked after the shot (photobooth.js EFFECTS). */
+.booth-fx { display: flex; justify-content: center; gap: .5rem; margin: -.2rem 0 .9rem; }
+.booth-fx button { display: flex; flex-direction: column; align-items: center; gap: .25rem; width: 4.4rem; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: .72rem; line-height: 1.15; cursor: pointer; }
+.booth-fx img { width: 3.2rem; height: 3.2rem; border-radius: 50%; object-fit: cover; background: var(--accent-surface); box-shadow: 0 0 0 2px var(--accent-border); transition: box-shadow .15s, transform .15s; }
+.booth-fx img:not([src]) { visibility: visible; }
+.booth-fx [aria-checked="true"] { color: var(--ink); font-weight: 700; }
+.booth-fx [aria-checked="true"] img { box-shadow: 0 0 0 3px var(--accent); transform: scale(1.08); }
+.booth-fx button:focus-visible img { outline: 2px solid var(--accent); outline-offset: 3px; }
