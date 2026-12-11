@@ -406,7 +406,7 @@ export function sillToys(sill) {
 
   let ate = false;
   sill.addEventListener('pointerdown', e => {
-    if (e.button > 0) return;
+    if (e.button > 0 || e.target.closest?.('.sill-hint')) return; // (the riddle bubble is its own)
     const pts = document.elementsFromPoint(e.clientX, e.clientY);
     const top = pts[0];
     // The cat's own: its ink, its "z z z", and around its dot.
@@ -467,4 +467,45 @@ export function eyesFollow(cat) {
   };
   addEventListener('pointermove', follow, { passive: true });
   addEventListener('pointerdown', follow, { passive: true });
+}
+
+// Now and then a little "?" bubble pops up by the windowsill cat's head;
+// tap it and the cat asks a riddle (onAsk; riddles.js).  Taps on the cat
+// itself stay the cat's.  It goes while the cat is carried or asleep, and
+// after a riddle it comes back later.
+export function riddleHint(cat, onAsk, { first = 2500, again = 25000 } = {}) {
+  const sill = cat.closest('.sill'), svg = $('svg', cat);
+  if (!sill) return;
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'sill-hint';
+  b.hidden = true;
+  b.setAttribute('aria-label', 'The cat has a riddle for you');
+  b.textContent = '?';
+  sill.append(b);
+  let t;
+  const place = () => {
+    const sr = sill.getBoundingClientRect(), cr = cat.getBoundingClientRect();
+    b.style.left = `${((cr.left - sr.left + cr.width * 0.76) / sr.width * 100).toFixed(2)}%`;
+    b.style.top = `${((cr.top - sr.top + cr.height * 0.02) / sr.height * 100).toFixed(2)}%`;
+  };
+  const show = () => {
+    if (!sill.isConnected) return;
+    if (cat._dragging || svg.classList.contains('sleep') || document.querySelector('.riddle')) { t = setTimeout(show, 4000); return; }
+    place();
+    b.hidden = false;
+    b.animate?.([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 400, easing: 'ease-out' });
+  };
+  const hide = () => { b.hidden = true; };
+  b.onclick = e => {
+    e.stopPropagation();
+    hide();
+    onAsk();
+    clearTimeout(t);
+    t = setTimeout(show, again);
+  };
+  cat.addEventListener('pointerdown', () => { if (!b.hidden) place(); });
+  new MutationObserver(() => { if (cat._dragging || svg.classList.contains('sleep')) hide(); })
+    .observe(svg, { attributes: true, attributeFilter: ['class'] });
+  t = setTimeout(show, first);
 }

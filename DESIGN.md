@@ -566,7 +566,9 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   there" in the last lessons.  What fits now comes up twice as often; on
   Yalda (Dec 20/21), Nowruz (Mar 20/21) and New Year's Day that day's
   greeting wins.
-- Tap the little cat on the lesson path: after its stretch it asks a cat
-  riddle in a popup ("What do you call a cat with a thousand feet?" → "A
-  caterpillar!"); "Another one!" for the next.  `js/riddles.js`: 22 of
+- On "Who's playing?", a little ? bubble pops up by the windowsill cat's
+  head (2.5s in, and again 25s after a riddle; not while it's carried or
+  asleep; sill.js riddleHint).  Tap it: a cat riddle in a popup ("What do
+  you call a cat with a thousand feet?" → "A caterpillar!"); "Another
+  one!" for the next.  `js/riddles.js`: 22 of
   them, in a shuffled order that carries on across visits (#/fun/riddle).

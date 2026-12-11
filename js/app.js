@@ -21,7 +21,7 @@ import { award, BADGES } from './badges.js?v=4b765af291';
 import { celebrate as flair, cheer, finale } from './flair.js?v=c9edfed500';
 import * as sound from './sound.js?v=37b0d5b36e';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=c0077a0a8d';
-import { windowCat, sillToys } from './sill.js?v=91ab9d002c';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=a14cf3bcc8';
 import { riddle } from './riddles.js?v=e5cd01130e';
 import * as remind from './remind.js?v=86267336c9';
 
@@ -104,7 +104,7 @@ const FUN = [
   ['word-tile', '🔤', 'Word: tap a tile', 'In the Word game, tap a checked letter to see which letter it is.'],
   ['knock', '🪴', 'Knock it off', 'Tap the basil: it wiggles, the cat gives it a look, and pushes the pot off the sill.'],
   ['yarn', '🧶', 'Give it back!', 'Drag the cat’s ball of yarn far away: it meows and meows, and reaches for it. Let go and it bats it.'],
-  ['riddle', '🤔', 'A riddle', 'Home: tap the little cat on the lesson path; after its stretch it asks a cat riddle.'],
+  ['riddle', '🤔', 'A riddle', '“Who’s playing?”: now and then a ? pops up by the windowsill cat’s head; tap it for a cat riddle.'],
 ];
 
 function renderFun(p, what, extra) {
@@ -146,7 +146,16 @@ function renderFun(p, what, extra) {
       requestAnimationFrame(find);
       return;
     }
-    if (name === 'riddle') { riddle(); return; }
+    if (name === 'riddle') {
+      const box = $('.fun-write', app);
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="The cat">${CAT_SVG}</button></div><p class="hint">Tap the ? by the cat’s head.</p></div>`;
+      const cat = $('.mascot-btn', box);
+      $('svg', cat).classList.add('idle');
+      windowCat(cat, { sleepAfter: 60000 });
+      riddleHint(cat, riddle, { first: 600 });
+      box.scrollIntoView({ block: 'center' });
+      return;
+    }
     if (name === 'yarn') {
       const box = $('.fun-write', app);
       box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="The cat">${CAT_SVG}</button></div><p class="hint">Drag the ball of yarn away from the cat, and hold it there.</p></div>`;
@@ -910,6 +919,7 @@ function renderProfiles() {
   const night = skyNow().phase === 'night';
   $('svg', cat).classList.toggle('glow', night);
   windowCat(cat, { sleepAfter: night ? 12000 : 30000 });
+  riddleHint(cat, riddle);
   cat.onclick = () => {
     if (cat._wake()) return;
     const svg = $('svg', cat), now = performance.now();
@@ -1278,7 +1288,7 @@ function renderHome(p) {
   wireJumps(p);
   animateUnlock();
   const pc = $('.path .path-cat', app);
-  if (pc) pc.onclick = () => { nudgeCat(pc); setTimeout(riddle, 1100); }; // its stretch, then a riddle (riddles.js)
+  if (pc) pc.onclick = () => nudgeCat(pc);
   animateStars();
   animateGoal(p);
   wireInstall();

@@ -238,6 +238,11 @@ await sill('the yarn taken away: the cat meows and reaches, until it\'s let go',
   cat.dispatchEvent(new PointerEvent('pointerup', { ...o, clientX: x + 90, clientY: y - 60 })); await sleep(100);
   const after = svg.classList.contains('wanting'); await sleep(1200);
   return (during && !after) || { during, after };`);
+await sill('the ? by the cat asks a riddle', `const h = document.querySelector('.sill .sill-hint'); if (!h || h.hidden) return 'no ?';
+  h.click(); await sleep(200); if (!document.querySelector('.riddle-q')) return 'no riddle';
+  document.querySelector('.riddle-show').click(); await sleep(200); const ok = !document.querySelector('.riddle-a').hidden;
+  document.querySelector('.riddle-done').click(); await sleep(300);
+  return (ok && !document.querySelector('.riddle') && h.hidden) || 'no answer';`);
 await sill('the eye follows the pointer', `await sleep(2600); const p = document.querySelector('.sill #mc-pupil');
   dispatchEvent(new PointerEvent('pointermove', { clientX: 0, clientY: 0 })); await sleep(250);
   return /translate\\(-/.test(p.style.transform) || p.style.transform || ('no move: ' + document.querySelector('.sill .mascot-svg').getAttribute('class') + ' ' + p.getAnimations().map(a => a.animationName || a.playState).join(','));`);
@@ -247,10 +252,6 @@ await sill('Word: a tile shows its letter', `document.querySelectorAll('.fun-wri
 await js(`const url = performance.getEntriesByType('resource').map(e => e.name).find(n => /\\/js\\/store\\.js\\?v=/.test(n)); const s = await import(url); s.update(p => { p.unitsDone = 9; });`);
 await js(`location.hash = '#/fun/path-cat';`); await sleep(1500);
 await sill('the path cat stretches', `const c = document.querySelector('.path .path-cat'); return (c && c.getAnimations().length > 0) || 'still';`);
-await sill('the path cat asks a riddle', `await sleep(1600); const q = document.querySelector('.riddle-q'); if (!q) return 'no riddle';
-  document.querySelector('.riddle-show').click(); await sleep(200); const a = document.querySelector('.riddle-a');
-  const ok = !a.hidden && a.textContent.length > 2; document.querySelector('.riddle-done').click(); await sleep(300);
-  return (ok && !document.querySelector('.riddle')) || 'no answer';`);
 
 console.log(failures.length ? `\n${failures.length} problem(s)` : '\nAll good');
 quit(failures.length ? 1 : 0);
