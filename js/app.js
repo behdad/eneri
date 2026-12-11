@@ -90,13 +90,13 @@ const FUN = [
   ['streak', '🔥', 'Streak goes up', 'First lesson of the day: the day count flips up, the cat and your emoji hop.'],
   ['stars', '⭐', 'Stars fly home', 'New stars from a lesson fly into its bubble on the path.'],
   ['sleep', '😴', 'Sleepy cat', 'Left alone 30s on “Who’s playing?”, the cat dozes off. Tap to wake it, stroke it (drag across it) to make it purr, drag its red dot around, or pull it off its spot to carry it.'],
-  ['window', '🌙', 'The window', 'The view behind the cat follows the clock and the season: day, dusk, night (the cat’s eyes glow, and it dozes sooner), dawn; snow from November to March. Tap to step through them.'],
-  ['word-win', '🟩', 'Word: a win', 'The winning row hops, right to left, with a ding.'],
-  ['walk', '🐾', 'The cat walks the path', 'Home, after a lesson: the little cat trots from it to the next one, and sits there.'],
   ['goal', '🎯', 'Daily goal reached', 'Home, with today’s goal bar filling up the moment you pass it.'],
   ['switch', '🔄', 'Switch player', 'Your emoji flies up and flips into the next player’s. (It really switches.)'],
   ['lesson-done', '🎊', 'Lesson complete', 'The letters you know (the new ones bigger) circle your emoji and become \u2067آفرین!\u2069'],
   ['finale', '🏆', 'Every letter learned', 'The last lesson: the same, longer, with the whole alphabet.'],
+  ['window', '🌙', 'The window', 'The view behind the cat follows the clock and the season: day, dusk, night (the cat’s eyes glow, and it dozes sooner), dawn; snow from November to March. Tap to step through them.'],
+  ['word-win', '🟩', 'Word: a win', 'The winning row hops, right to left, with a ding.'],
+  ['walk', '🐾', 'The cat walks the path', 'Home, after a lesson: the little cat trots from it to the next one, and sits there.'],
 ];
 
 function renderFun(p, what, extra) {
