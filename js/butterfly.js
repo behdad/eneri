@@ -1,5 +1,5 @@
 // The butterfly from the shutters' backs, out and about on "Who's
-// playing?": a few seconds in, it flutters in from an edge and wanders on
+// playing?", in the upper third of the screen: a few seconds in, it flutters in from an edge and wanders on
 // smooth, curving paths, upright and leaning a little into its way (a
 // butterfly, not a beetle); now and then it settles
 // for a few seconds, flapping slowly.  Tap it and it startles off to the
@@ -34,12 +34,12 @@ export function flutter(host, { cat = null, delay = 3000 } = {}) {
   const W = () => innerWidth, H = () => innerHeight, M = 28;
   const pick = (far = false) => {
     let x, y, tries = 0;
-    do { x = M + Math.random() * (W() - 2 * M); y = 70 + Math.random() * (H() - 70 - M); }
-    while (far && Math.hypot(x - pos[0], y - pos[1]) < Math.min(W(), H()) * 0.5 && ++tries < 12);
+    do { x = M + Math.random() * (W() - 2 * M); y = 40 + Math.random() * Math.max(40, H() / 3 - 40); } // the upper third
+    while (far && Math.abs(x - pos[0]) < W() * 0.4 && ++tries < 12);
     return [x, y];
   };
   const fromLeft = Math.random() < 0.5;
-  const pos = [fromLeft ? -30 : W() + 30, H() * (0.25 + Math.random() * 0.4)];
+  const pos = [fromLeft ? -30 : W() + 30, H() * (0.1 + Math.random() * 0.2)];
   let head = fromLeft ? 0 : Math.PI, target = pick(), speed = 70, boost = 0, restUntil = 0, last = 0;
   let watchUntil = 0, nextWatch = 0, swatted = 0;
   const pupil = cat?.querySelector('#mc-pupil'), csvg = cat?.querySelector('svg');
