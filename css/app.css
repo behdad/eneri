@@ -1566,15 +1566,16 @@ html.dark .fb-confuse .hl-right { color: #7fd08f; }
 .hello-name { color: var(--accent); }
 .hello-letter { font-family: var(--naskh); color: var(--accent); font-size: 1.15em; }
 /* Cat riddles (riddles.js): the whole cat, asking in a speech bubble. */
-.riddle { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1rem; background: rgb(0 0 0 / 45%); animation: fade-in .2s; }
+.riddle { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1rem; background: color-mix(in srgb, var(--surface) 55%, transparent); -webkit-backdrop-filter: blur(10px) saturate(.8); backdrop-filter: blur(10px) saturate(.8); animation: fade-in .2s; } /* a light frosted page, so the black cat stands out */
 .riddle.out { opacity: 0; transition: opacity .2s; }
-.riddle-card { position: relative; width: min(100%, 360px); padding: 1.2rem 1.2rem 1.1rem; border-radius: 18px; background: var(--surface); text-align: center; box-shadow: 0 20px 50px rgb(0 0 0 / 30%); animation: pop .25s; transform-origin: 50% 100%; }
-.riddle-card::after { content: ''; position: absolute; left: 50%; bottom: -15px; margin-left: -16px; border: 16px solid transparent; border-top-color: var(--surface); border-bottom: 0; } /* the bubble's tail, to the cat */
+.riddle-card { position: relative; width: min(100%, 360px); padding: 1.2rem 1.2rem 1.1rem; border-radius: 18px; background: var(--surface); text-align: center; box-shadow: 0 0 0 2px var(--accent), 0 16px 40px rgb(0 0 0 / 22%); animation: pop .25s; transform-origin: 50% 100%; }
+.riddle-card::after { content: ''; position: absolute; left: 50%; bottom: -15px; margin-left: -16px; border: 16px solid transparent; border-top-color: var(--accent); border-bottom: 0; } /* the bubble's tail, to the cat */
 .riddle-cat { width: 170px; margin-top: .6rem; animation: pop .3s .05s both; }
-.riddle-cat svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 18px rgb(0 0 0 / 35%)); }
+.riddle-cat svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 8px 14px rgb(0 0 0 / 25%)); }
 .riddle-q { margin: .2rem 0 1rem; font: 700 1.3rem/1.35 'Playfair Display', serif; color: var(--ink); text-wrap: balance; }
 .riddle-a { margin: 0 0 1rem; font: 700 1.6rem/1.3 'Anton', 'Lalezar', sans-serif; letter-spacing: .01em; color: var(--accent); text-wrap: balance; }
 .riddle-more { gap: .5rem; }
+html.dark .riddle-cat svg { filter: drop-shadow(0 0 3px rgb(255 255 255 / 55%)) drop-shadow(0 0 20px rgb(255 255 255 / 25%)); } /* a glow, so the black cat shows on the dark page */
 /* While it asks, the windowsill cat is away from the window (in the popup). */
 .sill .mascot-btn { transition: opacity .25s, scale .25s; }
 .sill .mascot-btn.riddling { opacity: 0; scale: .7; pointer-events: none; }
