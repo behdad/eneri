@@ -486,3 +486,17 @@ tracing, which work on the bare letters.
 
 Content to check by hand (spellings, glosses, Pinglish, unit placement) is
 listed in `CONTENT-REVIEW.md`.
+
+## The window, the path cat, the Word win
+
+- The window behind the big cat (`windowSVG()` in cat-svg.js) follows the
+  viewer's clock: day, dusk (sun setting behind the mountain), night (stars,
+  a moon; the cat's eyes glow and it dozes after 12s instead of 30s), dawn.
+  Rough sunrise/sunset per month. Snow falls November to March. No weather
+  lookup: no outside requests. #/fun/window steps through them.
+- The cat's eyes glow (and the pupil widens) in the dark theme too.
+- After a lesson, the little cat on the lesson path hops from the lesson
+  just done to the next one and sits by its bubble (#/fun/walk).
+- Word: the winning row hops right to left after its flip, dings, then the
+  celebration (#/fun/word-win).
+

@@ -101,6 +101,12 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
     .mascot-svg.dragging { overflow: visible; }
     .mascot-svg.dragging #mc-dot, .mascot-svg.dragging #mc-pupil { animation: none; }
     /* Stroked (strokeable in app.js): the eye shut in contentment. */
+    /* At night (the dark theme, or night outside the window): the eyes
+       glow and the pupil opens wide. */
+    html.dark .mascot-svg #mc-eye > path, html.dark .mascot-svg #mc-wink,
+    .mascot-svg.glow #mc-eye > path, .mascot-svg.glow #mc-wink { fill: #ffd84d; filter: drop-shadow(0 0 2px #ffe58a) drop-shadow(0 0 6px rgb(255 210 70 / 75%)); }
+    html.dark .mascot-svg #mc-wink, .mascot-svg.glow #mc-wink { fill: none; stroke: #ffd84d; }
+    html.dark .mascot-svg #mc-pupil ellipse, .mascot-svg.glow #mc-pupil ellipse { transform: scaleX(2); transform-box: fill-box; transform-origin: center; transition: transform .6s; }
     .mascot-svg.purr #mc-eye { animation: none; transform: scaleY(.15); transition: transform .2s; }
     @keyframes mc-doze { 0%, 100% { transform: rotate(5deg) translateY(5px); } 50% { transform: rotate(8deg) translateY(8px); } }
     @media (prefers-reduced-motion: reduce) {
@@ -139,7 +145,7 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
       </g>
     </g>
     <!-- winking eye -->
-    <path d="M66 70 C 72 76, 82 76, 88 69" fill="none" stroke="#f3c63c" stroke-width="3.5" stroke-linecap="round"/>
+    <path id="mc-wink" d="M66 70 C 72 76, 82 76, 88 69" fill="none" stroke="#f3c63c" stroke-width="3.5" stroke-linecap="round"/>
     <!-- nose and smirk -->
     <path d="M93 84 l 6 0 l -3 4 z" fill="#e7a1a8"/>
     <path d="M96 88 C 96 93, 90 95, 86 92 M 96 88 C 98 94, 106 96, 112 89" fill="none" stroke="#e7a1a8" stroke-width="2.2" stroke-linecap="round"/>
@@ -155,18 +161,66 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
 // with open shutters and a pot of basil, from behdad.org/games (its
 // art/eneri-cat.svg, without the wall and the cat).  The live cat goes in
 // front of it, sitting on the sill as it does there (see .sill in app.css).
-export const WINDOW_SVG = `<svg class="sill-window" xmlns="http://www.w3.org/2000/svg" viewBox="100 4 334 180" aria-hidden="true">
+// The view follows the clock and the season: day, a pink dusk with a low
+// sun, a starry night with a moon, a peach dawn; snow falls November to
+// March.  skyNow() says which; #/fun/window shows them all.
+
+// Rough sunrise and sunset by month, in local clock time (mid-northern
+// latitudes, with summer time).
+const SUN = [[8.4, 16.8], [7.7, 17.7], [7.4, 19.3], [6.6, 20.1], [5.8, 20.9], [5.3, 21.5],
+  [5.5, 21.4], [6.2, 20.7], [7.0, 19.6], [7.8, 18.5], [7.6, 16.9], [8.3, 16.5]];
+export function skyNow(d = new Date()) {
+  const [rise, set] = SUN[d.getMonth()], h = d.getHours() + d.getMinutes() / 60, m = d.getMonth();
+  const phase = h < rise - 0.6 || h > set + 0.8 ? 'night' : h < rise + 0.6 ? 'dawn' : h > set - 0.6 ? 'dusk' : 'day';
+  return { phase, snow: m >= 10 || m <= 2 };
+}
+
+const STARS = [[92, 30], [118, 52], [150, 26], [176, 44], [205, 22], [232, 40], [262, 28], [290, 50], [306, 30], [135, 70], [250, 64], [100, 76]];
+const SKIES = {
+  day: { top: '#cde5df', bottom: '#dcede6', mount: '#c1d7ca', cap: '#f5faf8', hill: '#adc9b8', extra: '' },
+  dawn: { top: '#f1c7bb', bottom: '#f8e7d6', mount: '#c6c3bf', cap: '#fbefea', hill: '#b0b8a6', extra: '<circle cx="110" cy="106" r="12" fill="#fbe1a6"/>' },
+  dusk: { top: '#e3958f', bottom: '#f5cd9b', mount: '#b199a2', cap: '#f6dcdc', hill: '#998a93', extra: '<circle cx="110" cy="108" r="13" fill="#fcc77e"/>' },
+  night: { top: '#1b2744', bottom: '#33436a', mount: '#4a5c82', cap: '#d3ddef', hill: '#2c3b58',
+    extra: STARS.map(([x, y], i) => `<circle class="sill-star" cx="${x}" cy="${y}" r="${i % 3 ? 0.9 : 1.4}" fill="#fff" style="animation-delay:-${(i * 0.7).toFixed(1)}s"/>`).join('')
+      + '<path d="M290 30a12 12 0 1 0 9 19 10 10 0 1 1-9-19Z" fill="#f4ecd2"/>' },
+};
+// Snowflakes, falling past the window (clipped to the view).
+function flakes() {
+  let out = '<g clip-path="url(#sill-view)">';
+  for (let i = 0; i < 22; i++) {
+    const x = 80 + ((i * 53) % 238), r = 0.9 + (i % 4) * 0.45, dur = 6 + (i % 5) * 1.3, dx = ((i % 3) - 1) * 8;
+    out += `<circle class="sill-flake" cx="${x}" cy="10" r="${r.toFixed(2)}" fill="#fff" stroke="#7d9a96" stroke-opacity=".35" stroke-width=".4" style="--dx:${dx}px;animation-duration:${dur.toFixed(1)}s;animation-delay:-${((i * 1.7) % dur).toFixed(1)}s"/>`;
+  }
+  return out + '</g>';
+}
+
+export function windowSVG({ phase, snow } = skyNow()) {
+  const sky = SKIES[phase] ?? SKIES.day;
+  return `<svg class="sill-window ${phase}" xmlns="http://www.w3.org/2000/svg" viewBox="100 4 334 180" aria-hidden="true">
+  <defs>
+    <linearGradient id="sill-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky.top}"/><stop offset="1" stop-color="${sky.bottom}"/></linearGradient>
+    <clipPath id="sill-view"><rect x="77" y="18" width="244" height="149"/></clipPath>
+  </defs>
+  <style>
+    .sill-flake { animation: sill-fall 8s linear infinite; opacity: .9; }
+    @keyframes sill-fall { from { transform: translate(0, 0); } to { transform: translate(var(--dx), 165px); } }
+    .sill-star { animation: sill-twinkle 3.2s ease-in-out infinite; }
+    @keyframes sill-twinkle { 50% { opacity: .35; } }
+    @media (prefers-reduced-motion: reduce) { .sill-flake, .sill-star { animation: none; } }
+  </style>
   <g transform="translate(68)">
     <rect x="67" y="10" width="265" height="171" rx="4" fill="#d1b997"/>
     <rect x="71" y="12" width="256" height="161" rx="3" fill="#50817d"/>
-    <rect x="77" y="18" width="244" height="149" fill="#d4e8df"/>
-    <path d="M77 135 142 81l37 33 43-28 64 38 35-22v65H77Z" fill="#c1d7ca"/>
-    <g fill="#f5faf8"><!-- snow on the peaks: Edmonton, after all -->
+    <rect x="77" y="18" width="244" height="149" fill="url(#sill-sky)"/>
+    ${sky.extra}
+    <path d="M77 135 142 81l37 33 43-28 64 38 35-22v65H77Z" fill="${sky.mount}"/>
+    <g fill="${sky.cap}"><!-- snow on the peaks: Edmonton, after all -->
       <path d="M142 81 125.8 94.5 131 92l4 4 5-4 5 3.5 5-3.5 7.7 3Z"/>
       <path d="M222 86 203.6 98l5.4-3 5 4 6-4 6 3.5 6-3.5 10.2 3Z"/>
       <path d="M321 102 306.7 111l5.3-1.5 4 2.5 5-2Z"/>
     </g>
-    <path d="M77 145q65-26 106-10t138-3v35H77Z" fill="#adc9b8"/>
+    <path d="M77 145q65-26 106-10t138-3v35H77Z" fill="${sky.hill}"/>
+    ${snow ? flakes() : ''}
     <rect x="60" y="169" width="279" height="8" rx="2" fill="#65958d"/>
     <path d="M66 177h267l-5 5H71Z" fill="#487571"/>
     <g id="sill-shutter">
@@ -190,3 +244,4 @@ export const WINDOW_SVG = `<svg class="sill-window" xmlns="http://www.w3.org/200
     </g>
   </g>
 </svg>`;
+}

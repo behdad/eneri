@@ -10,7 +10,7 @@ import { card as shareCard, share, shareLabel } from './share.js?v=efc00c7496';
 import { photobooth } from './photobooth.js?v=1167c0cb57';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=629645faed';
 import { renderDots, dotsStatus } from './games/dots.js?v=b08476a04c';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=2c1e4e3e9e';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=1ebead7e4a';
 import { renderGroups, groupsStatus } from './games/groups.js?v=d1d1d7009e';
 import { renderCards } from './cards.js?v=6e650ef58c';
 import { renderRead } from './read.js?v=4f281777c2';
@@ -21,7 +21,7 @@ import * as drive from './drive.js?v=5076354cab';
 import { award, BADGES } from './badges.js?v=4b765af291';
 import { celebrate as flair, cheer, finale } from './flair.js?v=4f7f8fb552';
 import * as sound from './sound.js?v=d7d01099b3';
-import { CAT_SVG, WINDOW_SVG } from './cat-svg.js?v=a954824acc';
+import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=042ca097b2';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -90,6 +90,9 @@ const FUN = [
   ['streak', '🔥', 'Streak goes up', 'First lesson of the day: the day count flips up, the cat and your emoji hop.'],
   ['stars', '⭐', 'Stars fly home', 'New stars from a lesson fly into its bubble on the path.'],
   ['sleep', '😴', 'Sleepy cat', 'Left alone 30s on “Who’s playing?”, the cat dozes off. Tap to wake it, stroke it (drag across it) to make it purr, drag its red dot around, or pull it off its spot to carry it.'],
+  ['window', '🌙', 'The window', 'The view behind the cat follows the clock and the season: day, dusk, night (the cat’s eyes glow, and it dozes sooner), dawn; snow from November to March. Tap to step through them.'],
+  ['word-win', '🟩', 'Word: a win', 'The winning row hops, right to left, with a ding.'],
+  ['walk', '🐾', 'The cat walks the path', 'Home, after a lesson: the little cat trots from it to the next one, and sits there.'],
   ['goal', '🎯', 'Daily goal reached', 'Home, with today’s goal bar filling up the moment you pass it.'],
   ['switch', '🔄', 'Switch player', 'Your emoji flies up and flips into the next player’s. (It really switches.)'],
   ['lesson-done', '🎊', 'Lesson complete', 'The letters you know (the new ones bigger) circle your emoji and become \u2067آفرین!\u2069'],
@@ -135,9 +138,53 @@ function renderFun(p, what, extra) {
       requestAnimationFrame(find);
       return;
     }
+    if (name === 'window') {
+      const box = $('.fun-write', app);
+      const all = ['day', 'dusk', 'night', 'dawn'];
+      let k = all.indexOf(skyNow().phase), snow = skyNow().snow;
+      const show = () => {
+        const phase = all[k];
+        box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase, snow })}<button class="mascot-btn" aria-label="Next">${CAT_SVG}</button></div>
+          <div class="row center"><button class="btn small sky-next">${{ day: '☀️ Day', dusk: '🌇 Dusk', night: '🌙 Night', dawn: '🌅 Dawn' }[phase]} → next</button><button class="btn small sky-snow">${snow ? '❄️ Snow: on' : '❄️ Snow: off'}</button></div></div>`;
+        const svg = $('.mascot-btn svg', box);
+        svg.classList.add('idle');
+        svg.classList.toggle('glow', phase === 'night');
+        $('.sky-next', box).onclick = $('.mascot-btn', box).onclick = () => { k = (k + 1) % all.length; show(); };
+        $('.sky-snow', box).onclick = () => { snow = !snow; show(); };
+      };
+      show();
+      box.scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (name === 'word-win') {
+      const box = $('.fun-write', app);
+      const word = ['ز', 'ن', 'ب', 'و', 'ر'];
+      const play = () => {
+        box.innerHTML = `<div class="fun-demo"><div class="game"><div class="board" style="--len:5"><div class="brow scored flip" dir="rtl">${word.map((l, i) => `<span class="cell correct" style="--d:${i}"><span class="fa" lang="fa">${esc(alone(l))}</span></span>`).join('')}<span class="joined fa" lang="fa">${wordHTML(word)}</span></div></div></div><p class="hint">Tap to play it again.</p></div>`;
+        const row = $('.brow', box);
+        winWave(row, 5);
+        box.onclick = play;
+      };
+      play();
+      box.scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (name === 'walk') {
+      if (!p || p.unitsDone < 1 || p.unitsDone >= UNITS.length) return toast('Needs a player who has done a lesson');
+      pendingUnlock = p.unitsDone;
+      go('#/');
+      let tries = 0;
+      const find = () => {
+        const n = $('.path .node[data-unlock="unlocking"]', app);
+        if (!n && ++tries < 40) return requestAnimationFrame(find);
+        n?.scrollIntoView({ block: 'center' });
+      };
+      requestAnimationFrame(find);
+      return;
+    }
     if (name === 'sleep') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="sill">${WINDOW_SVG}<button class="mascot-btn" aria-label="Wake the cat">${CAT_SVG}</button></div><p class="hint">It dozes off after a moment of quiet here (30s on the real page). Tap it.</p>`;
+      box.innerHTML = `<div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="Wake the cat">${CAT_SVG}</button></div><p class="hint">It dozes off after a moment of quiet here (30s on the real page). Tap it.</p>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       box.scrollIntoView({ block: 'center' });
@@ -947,7 +994,7 @@ function renderProfiles() {
   app.innerHTML = `
     ${header(null)}
     <main class="card center">
-      <div class="sill">${WINDOW_SVG}<button class="mascot-btn" aria-label="Pet the cat">${CAT_SVG}</button></div>
+      <div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="Pet the cat">${CAT_SVG}</button></div>
       <h1 class="title">Who’s playing?</h1>
       ${installHTML()}
       <p class="lead">Learn to read and write Persian, one letter at a time.<br><span class="fa" lang="fa" dir="rtl">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
@@ -970,7 +1017,10 @@ function renderProfiles() {
   // spins all the way round instead, chasing its tail.
   const cat = $('.mascot-btn', app);
   let taps = [];
-  sleepyCat(cat);
+  // At night outside the window, the cat's eyes glow and it dozes sooner.
+  const night = skyNow().phase === 'night';
+  $('svg', cat).classList.toggle('glow', night);
+  sleepyCat(cat, night ? 12000 : 30000);
   dotToy(cat);
   strokeable(cat);
   carryable(cat);
@@ -1129,8 +1179,44 @@ function animateUnlock() {
     io.disconnect();
     pendingUnlock = null;
     nodes.forEach(n => n.classList.add(n.dataset.unlock));
+    walkCat();
   }, { threshold: 0.6 });
   nodes.forEach(n => io.observe(n));
+}
+
+// The little cat on the path trots from the lesson just done to the one
+// it unlocked, in a few hops, and sits on it.
+function walkCat() {
+  const from = $('.path .node[data-unlock="just-done"] .bubble', app), to = $('.path .node.next .bubble', app);
+  const sit = $('.path .node.next .path-cat', app);
+  if (!sit) return;
+  if (!from || !to || !sit.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return sit.classList.remove('away');
+  const a = from.getBoundingClientRect(), b = sit.getBoundingClientRect(), size = b.width;
+  const x0 = a.left + a.width / 2 - size / 2 + scrollX, y0 = a.top - size * 0.8 + scrollY;
+  const x1 = b.left + scrollX, y1 = b.top + scrollY;
+  const cat = document.createElement('img');
+  cat.src = sit.src; cat.alt = ''; cat.className = 'path-cat walking';
+  cat.style.cssText = `left:${x0}px;top:${y0}px;width:${size}px;height:${size}px`;
+  document.body.append(cat);
+  const hops = 4, face = x1 >= x0 ? 1 : -1, frames = [];
+  for (let k = 0; k <= hops * 2; k++) {
+    const t = k / (hops * 2), up = k % 2 ? -18 : 0;
+    frames.push({ transform: `translate(${(x1 - x0) * t}px, ${(y1 - y0) * t + up}px) scaleX(${face})`, offset: t });
+  }
+  cat.animate(frames, { duration: 1300, delay: 350, easing: 'ease-in-out', fill: 'both' }).finished.then(() => {
+    cat.remove();
+    sit.classList.remove('away');
+    sit.animate([{ transform: 'scale(1.2, .8)' }, { transform: 'none' }], { duration: 250, easing: 'ease-out' });
+    sound.meow({ pitch: 1.3 });
+  });
+}
+
+// The Word game's winning row hops, right to left, then dings.
+export function winWave(row, len) {
+  if (!row || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const flipped = 500 + (len - 1) * 120;
+  setTimeout(() => row.classList.add('wave'), flipped + 60);
+  setTimeout(() => sound.ding(), flipped + 60 + (len - 1) * 90 + 180);
 }
 
 // Set when a lesson earns new stars: the next time its bubble is on
@@ -1218,7 +1304,7 @@ function renderHome(p) {
               ${state === 'locked'
                 ? `<button class="bubble jump" data-unit="${i}" aria-label="Locked lesson ${i + 1}: jump ahead?">${fa(label)}</button>`
                 : `<a class="bubble" href="#/lesson/${i}" aria-label="Lesson ${i + 1}: ${u.letters.join(' ')}">${fa(label)}</a>`}
-              ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i}">${i === 0 ? 'Start here' : 'Next'}</a>` : ''}
+              ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i}">${i === 0 ? 'Start here' : 'Next'}</a><img class="path-cat${unlock ? ' away' : ''}" src="icons/cat.svg?v=0cbecd7a20" alt="" width="40" height="40">` : ''}
               ${starsHTML(p, i)}
               <span class="book fa" lang="fa">${esc(u.book)}</span>
             </li>`;

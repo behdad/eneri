@@ -1468,3 +1468,15 @@ html.dark .sill-window { filter: brightness(.72) saturate(.85); }
 .report-info { margin: .6rem 0; color: var(--muted); font-size: .9rem; }
 .report-info summary { cursor: pointer; }
 .report-info pre { white-space: pre-wrap; word-break: break-word; font-size: .78rem; padding: .6rem .8rem; border-radius: var(--radius); background: var(--accent-surface); color: var(--ink); }
+
+/* Word: the winning row hops, right to left (wordle.js). */
+.brow.wave .cell { animation: word-hop .5s calc(var(--d) * .09s) cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes word-hop { 0%, 100% { transform: none; } 40% { transform: translateY(-16px) scale(1.06); } 70% { transform: translateY(2px) scale(1.04, .94); } }
+/* The little cat on the lesson path (app.js walkCat). */
+.node { position: relative; }
+.path-cat { position: absolute; top: -30px; right: -14px; width: 40px; height: 40px; pointer-events: none; z-index: 2; }
+.path-cat.away { visibility: hidden; }
+.path-cat.walking { position: absolute; top: 0; right: auto; z-index: 30; transform-origin: 50% 90%; }
+html.dark .path-cat { filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 70%)); }
+.fun-demo { width: 100%; }
+.fun-demo .board { margin: 0 auto; }

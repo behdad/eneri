@@ -9,6 +9,7 @@ import { mountKeyboard } from '../keyboard.js?v=5332e640f5';
 import { esc, rng, pick, $, toast } from '../util.js?v=629645faed';
 import * as store from '../store.js?v=54ce783302';
 import { celebrate as flair } from '../flair.js?v=4f7f8fb552';
+import * as sound from '../sound.js?v=d7d01099b3';
 
 // Show the how-to box until the player has finished this game once.
 function firstTime(p, key) {
@@ -176,7 +177,17 @@ export function renderWordle(root, p) {
     kb.setState(keyStates());
     if (state.done) {
       finish();
-      if (state.won) flair({ text: 'آفرین!', sub: 'Meow! You found the word!' });
+      if (state.won) {
+        // The winning row hops right to left (after its flip), dings, and
+        // then the celebration.
+        const row = board.children[state.guesses.length - 1], flipped = 500 + (len - 1) * 120;
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!still) {
+          setTimeout(() => row?.classList.add('wave'), flipped + 60);
+          setTimeout(() => sound.ding(), flipped + 60 + (len - 1) * 90 + 180);
+        }
+        setTimeout(() => flair({ text: 'آفرین!', sub: 'Meow! You found the word!' }), still ? 0 : flipped + 60 + (len - 1) * 90 + 600);
+      }
     }
   }
 
