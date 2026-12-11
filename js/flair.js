@@ -111,7 +111,7 @@ export function finale(avatar, letters, { fresh = [], long = false } = {}) {
     s.style.color = ['var(--accent)', '#e0a800', 'var(--good)', 'var(--sound)'][i % 4];
     const big = fresh.includes(l) ? 1.6 : 1;
     o.append(s);
-    const a0 = (i / letters.length) * 2 * Math.PI;
+    const a0 = -Math.PI / 2 - (i / letters.length) * 2 * Math.PI; // from the top, anticlockwise (right to left)
     const bx = (Math.random() - 0.5) * W * 0.85, by = (Math.random() - 0.5) * H * 0.75;
     const frames = [
       { transform: pos(0, 0, 0.2), opacity: 0, offset: 0 },
