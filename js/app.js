@@ -577,7 +577,8 @@ document.addEventListener('click', e => {
 // Language (i18n.js): the device's, like the theme.  Beside the day/night
 // button, the current one's code (EN, DE); a tap opens a menu of them, each
 // named in itself.  Choosing one reloads the page in it.
-const langButtonHTML = () => `<button class="icon-btn lang-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${tr('Language')}: ${langName(lang)}" title="${tr('Language')}">${lang === 'xx' ? 'XX' : lang.toUpperCase()}</button>`;
+// Highlighted when it isn't English (the default), so it's easy to see and undo.
+const langButtonHTML = () => `<button class="icon-btn lang-btn${lang === 'en' ? '' : ' on'}" aria-haspopup="menu" aria-expanded="false" aria-label="${tr('Language')}: ${langName(lang)}" title="${tr('Language')}">${lang === 'xx' ? 'XX' : lang.toUpperCase()}</button>`;
 document.addEventListener('click', e => {
   const btn = e.target.closest('.lang-btn'), open = $('.lang-menu');
   if (open && !e.target.closest('.lang-menu')) {

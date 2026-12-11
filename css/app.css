@@ -1306,6 +1306,7 @@ button.avatar { cursor: pointer; padding: 0; font: inherit; font-size: 1.4rem; }
 .pm-avatar { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--accent-surface); font-size: 1.15rem; }
 .pm-check { margin-inline-start: auto; color: var(--accent); }
 .lang-btn { font: 700 .8rem/1 'PT Sans', sans-serif; letter-spacing: .04em; }
+.lang-btn.on { background: var(--accent-surface); color: var(--accent); border-color: var(--accent); }
 .lang-menu { min-width: 10rem; }
 .pg-key { margin: .6rem 0 1rem; }
 .pg-key summary { cursor: pointer; font-weight: 700; color: var(--accent); }

@@ -389,6 +389,9 @@ comes next, then Swedish).
   sch…), a collapsed "So liest du Pinglish" key with an example word per
   sound, on the Letters page and under the Pinglish setting (`PINGLISH` in
   de.js; the test checks each example is a word with that sound in it).
+- **No browser translation:** `<html translate="no">` and Google's
+  `notranslate` meta.  Chrome offers to translate a German page, and its
+  translator mangles the Persian, Pinglish and digits being learned.
 - The evening reminder's texts are left translated in the note the page
   writes for the service worker (`remind.js`), which can't load i18n.js.
 
