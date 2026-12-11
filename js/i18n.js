@@ -40,7 +40,7 @@ function pick() {
 }
 
 export const lang = pick();
-const LOAD = { de: () => import('./i18n/de.js?v=145fdbbb0e') };
+const LOAD = { de: () => import('./i18n/de.js?v=abfb17a268') };
 let dict = {};
 if (LOAD[lang]) {
   try { dict = await LOAD[lang](); } catch (e) { console.warn('Eneri: no dictionary for', lang, e); }
