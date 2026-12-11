@@ -216,11 +216,16 @@ window.addEventListener('hashchange', () => {
 });
 
 // The names in the top row go to the app's plain address ("Who's
-// playing?"), without a #… and without reloading the page.
+// playing?"), without a #… and without reloading the page.  Three quick
+// taps on either open the #/fun page instead.
+let titleTaps = [];
 document.addEventListener('click', e => {
   const a = e.target.closest('a.home-link');
   if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
+  const now = performance.now();
+  titleTaps = [...titleTaps.filter(t => now - t < 1200), now];
+  if (titleTaps.length >= 3) { titleTaps = []; return go('#/fun'); }
   if (location.hash) history.pushState(null, '', location.pathname + location.search);
   currentHash = '';
   route();
