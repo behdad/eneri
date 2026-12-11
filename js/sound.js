@@ -1,12 +1,17 @@
 // Sound effects, synthesized with Web Audio (no files): a ding for right
 // answers, a soft bonk for wrong ones, a meow and a little fanfare for
-// finishing.  Off when the player turns Sounds off in Settings.
+// finishing.  Off when the player turns Sounds off in Settings, except on
+// "Who's playing?", which is nobody's yet (the app's front page: the cat
+// there always meows, whoever played last).
 
 import * as store from './store.js?v=54ce783302';
 
 let ctx = null;
+let anyone = false;
+// On a page that belongs to no player (app.js sets it per page).
+export function forAnyone(on) { anyone = on; }
 function audio() {
-  if (store.current()?.settings?.sound === false) return null;
+  if (!anyone && store.current()?.settings?.sound === false) return null;
   try {
     ctx ??= new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === 'suspended') ctx.resume();

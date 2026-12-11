@@ -5,25 +5,25 @@ import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=046cc7781b';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=e17b95cf6c';
 import { wordHTML, forms, alone } from './persian.js?v=8f616703d6';
 import { mountTrace } from './trace.js?v=c52e3f9ca5';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=99eb919314';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=d5acb35f85';
 import { card as shareCard, canShare, share, shareLabel } from './share.js?v=61a65e9bca';
-import { photobooth } from './photobooth.js?v=3ed8fd7117';
+import { photobooth } from './photobooth.js?v=0e17d0bf77';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=629645faed';
-import { renderDots, dotsStatus } from './games/dots.js?v=0afc2fb2ba';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=eca0e5b146';
-import { renderGroups, groupsStatus } from './games/groups.js?v=8128903864';
+import { renderDots, dotsStatus } from './games/dots.js?v=f4072e724b';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=d9e87918b8';
+import { renderGroups, groupsStatus } from './games/groups.js?v=043aacd741';
 import { renderCards } from './cards.js?v=1ff146c04a';
 import { renderRead } from './read.js?v=7270d975a0';
-import { renderStats } from './stats.js?v=0f1637933b';
+import { renderStats } from './stats.js?v=a981ce47f2';
 import { digitsExercises, DIGITS } from './digits.js?v=50df2b82fa';
 import * as drive from './drive.js?v=dc2a17cc9c';
 import { award, BADGES } from './badges.js?v=3edae0d033';
-import { celebrate as flair, cheer, finale } from './flair.js?v=74861237ed';
-import * as sound from './sound.js?v=b650d926ee';
+import { celebrate as flair, cheer, finale } from './flair.js?v=047479c8a5';
+import * as sound from './sound.js?v=543e24b1c8';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=511ac64897';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=e7db55b0fe';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=4650ce4a92';
 import { flutter } from './butterfly.js?v=362e820530';
-import { riddle } from './riddles.js?v=16b6e035e1';
+import { riddle } from './riddles.js?v=d414c735e9';
 import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=f14538aac2';
 import * as remind from './remind.js?v=7b34672e65';
 
@@ -44,6 +44,7 @@ function route() {
   document.body.classList.toggle('style-vazir', p?.settings.letterStyle === 'vazir');
   applyTheme(p);
   setTimeout(flushBadges, 600);
+  sound.forAnyone(false); // (renderProfiles turns it on)
   const [, view, arg] = (location.hash || '#/').split('/');
   if (view === 'fun') return renderFun(p, arg, (location.hash.split('/')[3] ?? ''));
   if (!p && view !== 'new') return renderProfiles();
@@ -961,6 +962,7 @@ const ALPHABET = [...ALPHABET_ORDER, ...UNITS.flatMap(u => u.letters).filter(l =
 // ---- Profiles ------------------------------------------------------------------
 
 function renderProfiles() {
+  sound.forAnyone(true);
   const ps = store.profiles();
   app._keyHandler = null;
   app.innerHTML = `
