@@ -87,7 +87,7 @@ const FUN = [
   ['unlock', '🔓', 'Lesson unlocked', 'Home, with the next lesson popping open on the path.'],
   ['streak', '🔥', 'Streak goes up', 'First lesson of the day: the day count flips up, the cat and your emoji hop.'],
   ['stars', '⭐', 'Stars fly home', 'New stars from a lesson fly into its bubble on the path.'],
-  ['sleep', '😴', 'Sleepy cat', 'Left alone 30s on “Who’s playing?”, the cat dozes off. Tap to wake it, stroke it (drag across it) to make it purr, or drag its red dot around.'],
+  ['sleep', '😴', 'Sleepy cat', 'Left alone 30s on “Who’s playing?”, the cat dozes off. Tap to wake it, stroke it (drag across it) to make it purr, drag its red dot around, or pull it off its spot to carry it.'],
   ['goal', '🎯', 'Daily goal reached', 'Home, with today’s goal bar filling up the moment you pass it.'],
   ['switch', '🔄', 'Switch player', 'Your emoji flies up and flips into the next player’s. (It really switches.)'],
   ['lesson-done', '🎊', 'Lesson complete', 'The letters you know (the new ones bigger) circle your emoji and become \u2067آفرین!\u2069'],
@@ -142,6 +142,7 @@ function renderFun(p, what, extra) {
       sleepyCat(cat, 1500);
       dotToy(cat);
       strokeable(cat);
+      carryable(cat);
       cat.onclick = () => cat._wake();
       return;
     }
@@ -752,13 +753,68 @@ function dotToy(cat) {
   cat.addEventListener('click', e => { if (cat._dropped) { cat._dropped = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 }
 
+// Pick the cat up: a drag that leaves the cat (a stroke stays on it) lifts
+// it, and it follows the finger, leaning the way it goes; let go, it springs
+// home with a squash, waking up if it was asleep.  Flung, it spins back.
+function carryable(cat) {
+  if (!cat.animate) return;
+  cat.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    const x0 = e.clientX, y0 = e.clientY, box = cat.getBoundingClientRect();
+    let carrying = false, tilt = 0, v = [0, 0], last = [x0, y0, performance.now()];
+    const move = ev => {
+      if (ev.pointerId !== e.pointerId || (cat._dragging && !carrying)) return;
+      const t = performance.now(), dt = Math.max(1, t - last[2]);
+      v = [(ev.clientX - last[0]) / dt, (ev.clientY - last[1]) / dt];
+      last = [ev.clientX, ev.clientY, t];
+      if (!carrying) {
+        const out = ev.clientX < box.left - 12 || ev.clientX > box.right + 12 || ev.clientY < box.top - 12 || ev.clientY > box.bottom + 12;
+        if (!out) return;
+        carrying = true; cat._dragging = true;
+        const svg = $('svg', cat);
+        svg?.classList.remove('purr', 'sleep');
+        $('.zzz', cat)?.remove();
+        cat.classList.add('carried');
+        cat.style.transition = 'transform .15s';
+        setTimeout(() => { cat.style.transition = 'none'; }, 150);
+      }
+      tilt = Math.max(-25, Math.min(25, tilt * .8 + v[0] * 8));
+      cat.style.transform = `translate(${ev.clientX - x0}px, ${ev.clientY - y0}px) rotate(${tilt.toFixed(1)}deg) scale(.9)`;
+    };
+    const up = ev => {
+      if (ev.pointerId !== e.pointerId) return;
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', up);
+      document.removeEventListener('pointercancel', up);
+      if (!carrying) return;
+      cat._carried = true;
+      const flung = Math.hypot(...v) > 1.2, from = cat.style.transform;
+      cat.style.transform = cat.style.transition = '';
+      cat.animate([
+        { transform: from },
+        { transform: `rotate(${flung ? (v[0] > 0 ? 360 : -360) : 0}deg)`, offset: .7 },
+        { transform: 'translateY(4px) scale(1.12, .88)', offset: .85 },
+        { transform: 'none' },
+      ], { duration: flung ? 850 : 600, easing: 'cubic-bezier(.3, 1.2, .5, 1)' }).finished.then(() => {
+        cat.classList.remove('carried');
+        cat._dragging = false;
+      }, () => {});
+      sound.meow({ pitch: flung ? 1.3 : 1 });
+    };
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', up);
+    document.addEventListener('pointercancel', up);
+  });
+  cat.addEventListener('click', e => { if (cat._carried) { cat._carried = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+}
+
 // Stroke the cat (drag a finger, or the mouse with the button down, across
 // it): it shuts its eye, purrs, and hearts float up.  A stroke isn't a tap,
 // so it doesn't also swat.
 function strokeable(cat) {
   const svg = $('svg', cat);
   let last = null, dist = 0, stroked = false, purredAt = 0, t;
-  cat.style.touchAction = 'pan-y'; // sideways strokes are ours, the page still scrolls
+  cat.style.touchAction = 'none'; // strokes and carrying are ours
   cat.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; dist = 0; stroked = false; });
   cat.addEventListener('pointermove', e => {
     if (!last || cat._dragging || (e.pointerType === 'mouse' && !e.buttons)) return;
@@ -860,6 +916,7 @@ function renderProfiles() {
   sleepyCat(cat);
   dotToy(cat);
   strokeable(cat);
+  carryable(cat);
   cat.onclick = () => {
     if (cat._wake()) return;
     const svg = $('svg', cat), now = performance.now();

@@ -1385,3 +1385,4 @@ html { touch-action: manipulation; }
 /* The title cat can be dragged (app.js). */
 .brand-cat { touch-action: none; -webkit-user-drag: none; user-select: none; cursor: grab; position: relative; }
 .brand-cat.held { z-index: 40; cursor: grabbing; }
+.mascot-btn.carried { z-index: 40; cursor: grabbing; }
