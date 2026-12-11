@@ -548,6 +548,6 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   and what tells them apart (learn.js confusionHTML).
 - The word tip shows the word with its vowel marks when they're hidden.
 - Photobooth effects, picked after the shot (or on an uploaded picture):
-  Original, Black & white, Poster (three inks: navy, Eneri red, cream) and
-  Psychedelic (light and shade become rainbow bands).  The booth works at 560px (sharp in the big circle) and shrinks
+  Original, Black & white, Inverted (a negative) and Psychedelic (light and
+  shade run round the rainbow, swirling out from the middle).  The booth works at 560px (sharp in the big circle) and shrinks
   to 160×160 when kept, which smooths the effects' edges; ears go on last.

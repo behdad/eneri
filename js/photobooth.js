@@ -35,8 +35,8 @@ async function finish(url, size, ears) {
 const BIG = 560;
 
 // Effects, picked after the shot: each maps a pixel's colour (0–255) to a
-// new one.  Poster: three inks, navy, Eneri red and cream.  Psychedelic: the picture's light and shade become bands of
-// rainbow, starting from the hue that was there.
+// new one (Inverted: a photo negative).  Psychedelic:
+// light and shade run round the rainbow, swirling out from the middle.
 const lum = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
 const hsl = (h, s, l) => {
   const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
@@ -53,10 +53,10 @@ const curve = v => Math.max(0, Math.min(255, (v - 128) * 1.15 + 128)); // a litt
 export const EFFECTS = [
   { key: 'none', label: 'Original' },
   { key: 'bw', label: 'Black & white', px: (r, g, b) => { const y = curve(lum(r, g, b)); return [y, y, y]; } },
-  { key: 'poster', label: 'Poster', px: (r, g, b) => { const y = curve(lum(r, g, b)); return y < 85 ? [31, 42, 78] : y < 165 ? [200, 78, 78] : [255, 236, 204]; } },
-  { key: 'trippy', label: 'Psychedelic', px: (r, g, b) => {
-    const y = lum(r, g, b) / 255, band = Math.round(y * 6) / 6;
-    return hsl((hueOf(r, g, b) * 0.3 + band * 600 + 280) % 360, 1, 0.3 + band * 0.45);
+  { key: 'invert', label: 'Inverted', px: (r, g, b) => [255 - r, 255 - g, 255 - b] },
+  { key: 'trippy', label: 'Psychedelic', px: (r, g, b, d) => {
+    const y = lum(r, g, b) / 255;
+    return hsl((y * 640 + hueOf(r, g, b) * 0.35 + d * 260 + 280) % 360, 0.95, 0.32 + y * 0.4);
   } },
 ];
 let effect = 'none'; // remembered while the page is open
@@ -68,7 +68,10 @@ async function withEffect(url, key, size) {
   const g = c.getContext('2d');
   g.drawImage(await load(url), 0, 0, size, size);
   const im = g.getImageData(0, 0, size, size), d = im.data;
-  for (let i = 0; i < d.length; i += 4) [d[i], d[i + 1], d[i + 2]] = fx.px(d[i], d[i + 1], d[i + 2]);
+  for (let i = 0; i < d.length; i += 4) {
+    const p = i / 4, x = p % size / size - 0.5, y = (p / size | 0) / size - 0.5; // (d: how far from the middle, 0–0.7)
+    [d[i], d[i + 1], d[i + 2]] = fx.px(d[i], d[i + 1], d[i + 2], Math.hypot(x, y));
+  }
   g.putImageData(im, 0, 0);
   return c.toDataURL('image/jpeg', 0.85);
 }
