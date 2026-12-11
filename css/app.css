@@ -867,7 +867,8 @@ body.style-vazir .fa { line-height: 1.7; }
 }
 .gtile .fa { font-size: clamp(1.15rem, 4.6vw, 1.6rem); line-height: 1.5; }
 .gtile.on { background: var(--ink); border-color: var(--ink); color: #fff; }
-.solved { border-radius: var(--radius); padding: .5rem .8rem; animation: pop .25s; }
+.solved { border-radius: var(--radius); padding: .5rem .8rem; }
+.solved.new { animation: pop .25s; }
 .solved.yellow { background: #f6e3a1; }
 .solved.green { background: #bfe0b8; }
 .solved.blue { background: #bcd3ee; }

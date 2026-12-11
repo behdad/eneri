@@ -101,6 +101,9 @@ export function renderGroups(root, p) {
   const groupOf = f => puzzle.findIndex(g => g.words.includes(f));
 
   let pics = false;
+  // Groups solved since the last render: only they pop in (every tap
+  // re-renders the board).
+  let fresh = new Set();
 
   function kinds() {
     const m = puzzle.filter(g => CATEGORIES.some(c => c.key === g.id)).length;
@@ -124,7 +127,7 @@ export function renderGroups(root, p) {
       </details>
       <p class="lead small">Today: ${kinds()}</p>
       <div class="groups-board">
-        ${state.solved.map(gi => solvedRow(gi)).join('')}
+        ${state.solved.map(gi => solvedRow(gi, fresh.has(gi))).join('')}
         <div class="groups-grid" dir="rtl">
           ${remaining.map(f => {
             const w = WORD_BY_FA[f];
@@ -141,6 +144,7 @@ export function renderGroups(root, p) {
         <button class="btn primary submit" ${sel.size === 4 ? '' : 'disabled'}>Submit</button>
       </div>`}
       <div class="end"></div>`;
+    fresh = new Set();
     $$('.gtile', root).forEach(b => b.onclick = () => {
       if (state.done) return;
       const f = b.dataset.f;
@@ -156,10 +160,10 @@ export function renderGroups(root, p) {
     } else finish();
   }
 
-  function solvedRow(gi) {
+  function solvedRow(gi, isNew) {
     const g = puzzle[gi];
     const info = groupInfo(g.id);
-    return `<div class="solved ${COLORS[gi]}">
+    return `<div class="solved ${COLORS[gi]}${isNew ? ' new' : ''}">
       <div class="solved-name">${info.emoji} <span class="fa" lang="fa">${esc(info.fa)}</span> · ${esc(info.en)}</div>
       <div class="solved-words">${g.words.map(f => {
         const w = WORD_BY_FA[f];
@@ -177,6 +181,7 @@ export function renderGroups(root, p) {
     const best = Math.max(...Object.values(counts));
     if (best === 4) {
       state.solved.push(gis[0]);
+      fresh.add(gis[0]);
       picked.forEach(f => store.update(q => store.recordAnswer(q, f, true)));
       sel.clear();
       if (state.solved.length === 4) end(true);
@@ -186,7 +191,7 @@ export function renderGroups(root, p) {
       $$('.gtile.on', root).forEach(b => b.classList.add('shake'));
       if (state.mistakes >= MISTAKES) {
         // Reveal the rest.
-        puzzle.forEach((_, gi) => { if (!state.solved.includes(gi)) state.solved.push(gi); });
+        puzzle.forEach((_, gi) => { if (!state.solved.includes(gi)) { state.solved.push(gi); fresh.add(gi); } });
         end(false);
       }
     }

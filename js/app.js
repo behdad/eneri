@@ -9,7 +9,7 @@ import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn
 import { esc, $, $$, toast } from './util.js?v=e7fc70cffc';
 import { renderDots, dotsStatus } from './games/dots.js?v=92f60eecee';
 import { renderWordle, wordleStatus } from './games/wordle.js?v=b563ec60aa';
-import { renderGroups, groupsStatus } from './games/groups.js?v=a0b89a24d5';
+import { renderGroups, groupsStatus } from './games/groups.js?v=1438f4affe';
 import { renderCards } from './cards.js?v=58bc346021';
 import { renderRead } from './read.js?v=ba81faddae';
 import { renderStats } from './stats.js?v=a9b2c6ce72';
