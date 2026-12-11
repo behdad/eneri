@@ -22,7 +22,7 @@ import { award, BADGES } from './badges.js?v=4b765af291';
 import { celebrate as flair, cheer, finale } from './flair.js?v=1d866555e4';
 import * as sound from './sound.js?v=3dbbd3435c';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=8533a5123b';
-import { windowCat, sillToys } from './sill.js?v=e6352c7e43';
+import { windowCat, sillToys } from './sill.js?v=2faa2724b9';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];

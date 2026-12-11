@@ -13,6 +13,30 @@ export function windowCat(cat, { sleepAfter = 30000 } = {}) {
   dotToy(cat);
   strokeable(cat);
   carryable(cat);
+  headTap(cat);
+}
+
+// The head and ears, in the cat's 200×200 drawing: above the body's top.
+function onHead(svg, x, y) {
+  const r = svg.getBoundingClientRect(), k = 200 / r.width, sx = (x - r.left) * k, sy = (y - r.top) * k;
+  return sy < 108 && sx > 46 && sx < 146;
+}
+
+// A tap on the head: it wiggles side to side, with a little "mrrp" (a tap
+// on the body is still a swat, and three a spin; asleep, any tap wakes it).
+function headTap(cat) {
+  const svg = $('svg', cat), head = $('#mc-head', svg);
+  if (!head?.animate) return;
+  cat.addEventListener('click', e => {
+    if (!onHead(svg, e.clientX, e.clientY) || svg.classList.contains('sleep') || svg.classList.contains('spin')) return;
+    e.stopImmediatePropagation();
+    if (head.getAnimations().some(a => a.constructor === Animation && a.playState === 'running')) return;
+    head.animate([
+      { transform: 'rotate(0)' }, { transform: 'rotate(-9deg)' }, { transform: 'rotate(8deg)' },
+      { transform: 'rotate(-6deg)' }, { transform: 'rotate(4deg)' }, { transform: 'rotate(0)' },
+    ], { duration: 650, easing: 'ease-in-out' });
+    sound.meow({ pitch: 1.45 });
+  }, true);
 }
 
 // Left alone a while, the big cat dozes off ("z z z"); a tap wakes it up
@@ -63,6 +87,7 @@ export function dotToy(cat) {
     pupil.style.transform = `translate(${(v[0] / n * 3).toFixed(2)}px, ${(v[1] / n * 3).toFixed(2)}px)`;
   };
   cat.addEventListener('pointerdown', e => {
+    cat._dropped = false; // a new press: whatever came before is over
     const [x, y] = toSvg(e);
     if (Math.hypot(x - REST[0], y - REST[1]) > 30) return;
     held = e.pointerId; moved = false; cat._dragging = true;
@@ -97,83 +122,76 @@ export function dotToy(cat) {
   cat.addEventListener('click', e => { if (cat._dropped) { cat._dropped = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 }
 
-// Pick the cat up: a drag that leaves the cat (a stroke stays on it) lifts
-// it, and it follows the finger, leaning the way it goes; let go, it springs
-// home with a squash, waking up if it was asleep.  Flung, it spins back.
-// On the windowsill, it slides along the sill instead (sideways only,
-// between the window's edges) and stays where it's put (sillLeft).
+// Pick the cat up: drag it by the head (by the scruff, as cats are), or
+// press and hold anywhere for a moment; it lifts with a chirp and slides
+// along the sill with the finger (sideways only, within the window's
+// opening), and let go, it lands with a squash and stays there (sillLeft)
+// until the page reloads.  A drag along the body is a stroke (strokeable),
+// never a pick-up.
 let sillLeft = null;
 const SILL_MIN = 11, SILL_MAX = 40, SILL_HOME = 30.84; // the button's left, in % of the sill
+const HOLD = 350, STILL = 8; // ms to hold, px the finger may wander meanwhile
 export function carryable(cat) {
   if (!cat.animate) return;
-  const sill = cat.closest('.sill');
-  if (sill && sillLeft != null) cat.style.left = `${sillLeft}%`;
+  const sill = cat.closest('.sill'), svg = $('svg', cat);
+  if (!sill) return;
+  if (sillLeft != null) cat.style.left = `${sillLeft}%`;
+  cat.addEventListener('contextmenu', e => e.preventDefault()); // a long press isn't a menu
   cat.addEventListener('pointerdown', e => {
-    if (e.button > 0) return;
-    const x0 = e.clientX, y0 = e.clientY, box = cat.getBoundingClientRect();
-    const left0 = sillLeft ?? SILL_HOME, sw = sill?.getBoundingClientRect().width || 1;
-    let carrying = false, tilt = 0, v = [0, 0], last = [x0, y0, performance.now()];
+    cat._carried = false; // a new press: whatever came before is over
+    if (e.button > 0 || cat._dragging) return; // (the dot has it)
+    const x0 = e.clientX, y0 = e.clientY, left0 = sillLeft ?? SILL_HOME, sw = sill.getBoundingClientRect().width || 1;
+    const byHead = onHead(svg, x0, y0);
+    let carrying = false, tilt = 0, lastX = x0, lastT = performance.now();
+    const lift = () => {
+      carrying = true; cat._dragging = true;
+      cat._wake?.();
+      svg?.classList.remove('purr', 'sleep');
+      $('.zzz', cat)?.remove();
+      cat.classList.add('carried');
+      cat.style.transition = 'transform .15s ease-out';
+      cat.style.transform = 'translateY(-8px) scale(1.04)';
+      setTimeout(() => { if (carrying) cat.style.transition = 'none'; }, 160);
+      sound.meow({ pitch: 1.6 });
+      try { navigator.vibrate?.(15); } catch { /* ignore */ }
+    };
+    const timer = setTimeout(lift, HOLD);
     const move = ev => {
-      if (ev.pointerId !== e.pointerId || (cat._dragging && !carrying)) return;
-      const t = performance.now(), dt = Math.max(1, t - last[2]);
-      v = [(ev.clientX - last[0]) / dt, (ev.clientY - last[1]) / dt];
-      last = [ev.clientX, ev.clientY, t];
+      if (ev.pointerId !== e.pointerId) return;
       if (!carrying) {
-        const out = ev.clientX < box.left - 12 || ev.clientX > box.right + 12 || ev.clientY < box.top - 12 || ev.clientY > box.bottom + 12;
-        if (!out) return;
-        carrying = true; cat._dragging = true;
-        const svg = $('svg', cat);
-        svg?.classList.remove('purr', 'sleep');
-        $('.zzz', cat)?.remove();
-        cat.classList.add('carried');
-        cat.style.transition = sill ? 'transform .15s, left .2s' : 'transform .15s';
-        setTimeout(() => { cat.style.transition = 'none'; }, 200);
+        if (Math.hypot(ev.clientX - x0, ev.clientY - y0) <= STILL) return;
+        clearTimeout(timer);
+        if (!byHead) return; // a stroke
+        lift();
       }
-      tilt = Math.max(-25, Math.min(25, tilt * .8 + v[0] * 8));
-      if (sill) {
-        const at = Math.max(SILL_MIN, Math.min(SILL_MAX, left0 + (ev.clientX - x0) / sw * 100));
-        cat.style.left = `${at}%`;
-        cat._at = at;
-        cat.style.transform = `translateY(-8px) rotate(${(tilt * .5).toFixed(1)}deg)`;
-        return;
-      }
-      cat.style.transform = `translate(${ev.clientX - x0}px, ${ev.clientY - y0}px) rotate(${tilt.toFixed(1)}deg) scale(.9)`;
+      const now = performance.now(), v = (ev.clientX - lastX) / Math.max(1, now - lastT);
+      lastX = ev.clientX; lastT = now;
+      tilt = Math.max(-12, Math.min(12, tilt * .8 + v * 4));
+      const at = Math.max(SILL_MIN, Math.min(SILL_MAX, left0 + (ev.clientX - x0) / sw * 100));
+      cat.style.left = `${at}%`;
+      cat._at = at;
+      cat.style.transform = `translateY(-8px) scale(1.04) rotate(${tilt.toFixed(1)}deg)`;
     };
     const up = ev => {
       if (ev.pointerId !== e.pointerId) return;
+      clearTimeout(timer);
       document.removeEventListener('pointermove', move);
       document.removeEventListener('pointerup', up);
       document.removeEventListener('pointercancel', up);
       if (!carrying) return;
-      cat._carried = true;
-      if (sill) {
-        // Set down where it is, with a little hop and a squash.
-        sillLeft = cat._at ?? left0;
-        const from = cat.style.transform;
-        cat.style.transform = cat.style.transition = '';
-        cat.animate([
-          { transform: from },
-          { transform: 'translateY(3px) scale(1.1, .9)', offset: .55 },
-          { transform: 'none' },
-        ], { duration: 380, easing: 'ease-out' }).finished.then(() => {
-          cat.classList.remove('carried');
-          cat._dragging = false;
-        }, () => {});
-        sound.meow({ pitch: 1.1 });
-        return;
-      }
-      const flung = Math.hypot(...v) > 1.2, from = cat.style.transform;
+      cat._carried = true; // the click that follows isn't a tap
+      sillLeft = cat._at ?? left0;
+      const from = cat.style.transform;
       cat.style.transform = cat.style.transition = '';
       cat.animate([
         { transform: from },
-        { transform: `rotate(${flung ? (v[0] > 0 ? 360 : -360) : 0}deg)`, offset: .7 },
-        { transform: 'translateY(4px) scale(1.12, .88)', offset: .85 },
+        { transform: 'translateY(3px) scale(1.1, .9)', offset: .55 },
         { transform: 'none' },
-      ], { duration: flung ? 850 : 600, easing: 'cubic-bezier(.3, 1.2, .5, 1)' }).finished.then(() => {
+      ], { duration: 380, easing: 'ease-out' }).finished.then(() => {
         cat.classList.remove('carried');
         cat._dragging = false;
       }, () => {});
-      sound.meow({ pitch: flung ? 1.3 : 1 });
+      sound.meow({ pitch: 1.1 });
     };
     document.addEventListener('pointermove', move);
     document.addEventListener('pointerup', up);
@@ -368,7 +386,8 @@ export function eyesFollow(cat) {
   let back;
   const follow = e => {
     if (!cat.isConnected) { removeEventListener('pointermove', follow); removeEventListener('pointerdown', follow); return; }
-    if (['sleep', 'purr', 'dragging', 'swat'].some(c => svg.classList.contains(c)) || pupil.getAnimations().some(a => a.playState === 'running' && !a.animationName)) return;
+    // (A toy's look is a plain Animation; the drift back is a CSS transition.)
+    if (['sleep', 'purr', 'dragging', 'swat'].some(c => svg.classList.contains(c)) || pupil.getAnimations().some(a => a.playState === 'running' && a.constructor === Animation)) return;
     const r = svg.getBoundingClientRect(), k = 200 / r.width;
     const v = [(e.clientX - r.left) * k - 118, (e.clientY - r.top) * k - 69.5], n = Math.hypot(...v) || 1;
     const m = Math.min(3, n / 12); // near the eye, it moves less
