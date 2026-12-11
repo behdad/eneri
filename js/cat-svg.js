@@ -229,6 +229,21 @@ export function windowSVG({ phase, snow } = skyNow()) {
     ${snow ? flakes() : ''}
     <rect x="60" y="169" width="279" height="8" rx="2" fill="#65958d"/>
     <path d="M66 177h267l-5 5H71Z" fill="#487571"/>
+    <!-- Basil pot -->
+    <g class="sill-basil" transform="translate(105 158) scale(.8)">
+    <rect x="-24" y="-42" width="46" height="58" fill="transparent"/>
+    <g class="sill-leaves" stroke="#57765c" stroke-width="2.2" fill="#7f9271" stroke-linecap="round">
+    <path d="M1-4Q-2-23 4-37M0-10Q-10-22-18-27M0-15Q9-23 15-26" fill="none"/>
+    <ellipse cx="3" cy="-33" rx="3" ry="7" transform="rotate(19 3 -33)"/>
+    <ellipse cx="-10" cy="-22" rx="6" ry="3" transform="rotate(25 -10 -22)"/>
+    <ellipse cx="-3" cy="-23" rx="3" ry="6" transform="rotate(-35 -3 -23)"/>
+    <ellipse cx="12" cy="-25" rx="7" ry="3" transform="rotate(-26 12 -25)"/>
+    </g>
+    <path d="M-14-7h28l-4 21H-10Z" fill="#b57758"/><rect x="-16" y="-10" width="32" height="6" rx="1.5" fill="#cc9374"/>
+    </g>
+  </g>
+</svg><svg class="sill-window sill-front" xmlns="http://www.w3.org/2000/svg" viewBox="100 4 334 180" aria-hidden="true">
+  <g transform="translate(68)">
     <!-- The shutters swing on a hinge at x=71 (app.js sillToys) -->
     <g class="sill-shutter" data-side="l">
     <path d="M34 6 L71 16 V168 L34 180 Z" fill="#75a19a" stroke="#52827e" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
@@ -244,18 +259,6 @@ export function windowSVG({ phase, snow } = skyNow()) {
     M39 127 L66 123 M39 143 L66 138 M39 160 L66 153"
     fill="none" stroke="#548580" stroke-width="3" vector-effect="non-scaling-stroke"/>
     </g></g>
-    <!-- Basil pot -->
-    <g class="sill-basil" transform="translate(105 158) scale(.8)">
-    <rect x="-24" y="-42" width="46" height="58" fill="transparent"/>
-    <g class="sill-leaves" stroke="#57765c" stroke-width="2.2" fill="#7f9271" stroke-linecap="round">
-    <path d="M1-4Q-2-23 4-37M0-10Q-10-22-18-27M0-15Q9-23 15-26" fill="none"/>
-    <ellipse cx="3" cy="-33" rx="3" ry="7" transform="rotate(19 3 -33)"/>
-    <ellipse cx="-10" cy="-22" rx="6" ry="3" transform="rotate(25 -10 -22)"/>
-    <ellipse cx="-3" cy="-23" rx="3" ry="6" transform="rotate(-35 -3 -23)"/>
-    <ellipse cx="12" cy="-25" rx="7" ry="3" transform="rotate(-26 12 -25)"/>
-    </g>
-    <path d="M-14-7h28l-4 21H-10Z" fill="#b57758"/><rect x="-16" y="-10" width="32" height="6" rx="1.5" fill="#cc9374"/>
-    </g>
   </g>
 </svg>`;
 }

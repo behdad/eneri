@@ -21,7 +21,7 @@ import * as drive from './drive.js?v=5076354cab';
 import { award, BADGES } from './badges.js?v=4b765af291';
 import { celebrate as flair, cheer, finale } from './flair.js?v=6e184b3960';
 import * as sound from './sound.js?v=3dbbd3435c';
-import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=1de2507b68';
+import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=cb650e9d74';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -1321,8 +1321,8 @@ function sillToys(sill) {
   const SHUT = -3.46, shutters = [...sill.querySelectorAll('.sill-shutter')];
   shutters.forEach(g => { g._s = 1; });
   let pushTimer;
-  const swing = (g, to) => {
-    const from = g._s, t0 = performance.now(), dur = 650;
+  const swing = (g, to, dur = 650) => {
+    const from = g._s, t0 = performance.now();
     g._s = to;
     const step = now => {
       const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
@@ -1335,10 +1335,17 @@ function sillToys(sill) {
   const toggleShutter = g => {
     clearTimeout(pushTimer);
     swing(g, g._s === 1 ? SHUT : 1);
+    // Both shut, over the cat: they rattle (a muffled meow from behind),
+    // then burst open, the cat mid-swat.
     if (shutters.every(s => s._s === SHUT)) pushTimer = setTimeout(() => {
-      wake(); paw();
-      setTimeout(() => { shutters.forEach(s => swing(s, 1)); sound.meow({ pitch: 1.1, delay: 0.2 }); }, 250);
-    }, 1100);
+      $('.sill-front', sill)?.animate([{ transform: 'none' }, { transform: 'translateX(2px)' }, { transform: 'translateX(-2px)' }, { transform: 'translateX(1px)' }, { transform: 'none' }], { duration: 300, iterations: 2 });
+      sound.meow({ pitch: 0.8 });
+      pushTimer = setTimeout(() => {
+        wake(); paw();
+        shutters.forEach(s => swing(s, 1, 380));
+        sound.meow({ pitch: 1.25, delay: 0.1 });
+      }, 900);
+    }, 900);
   };
 
   const flake = (f, at) => {
