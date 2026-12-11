@@ -13,9 +13,9 @@ export const hasCamera = () => !!navigator.mediaDevices?.getUserMedia;
 // picture when it's kept.
 const EARS = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="320" height="320">
   <g stroke="#fff" stroke-width="1.4" stroke-linejoin="round">
-    <path d="M20 37 Q21 21 29 12 Q37 17 42 25 Z" fill="#1d1a1b"/><path d="M80 37 Q79 21 71 12 Q63 17 58 25 Z" fill="#1d1a1b"/>
+    <path d="M22 29 Q23 13 31 5 Q39 9 44 17 Z" fill="#1d1a1b"/><path d="M78 29 Q77 13 69 5 Q61 9 56 17 Z" fill="#1d1a1b"/>
   </g>
-  <path d="M24.5 32 Q25.5 23 30 18 Q35 21 37.5 26 Z" fill="#f2a5b4"/><path d="M75.5 32 Q74.5 23 70 18 Q65 21 62.5 26 Z" fill="#f2a5b4"/>
+  <path d="M26.5 24 Q27.5 15 32 10 Q37 13 39.5 18 Z" fill="#f2a5b4"/><path d="M73.5 24 Q72.5 15 68 10 Q63 13 60.5 18 Z" fill="#f2a5b4"/>
 </svg>`;
 let ears = false; // remembered while the page is open
 const load = src => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
