@@ -516,8 +516,11 @@ body.style-vazir .fa { line-height: 1.7; }
 }
 @media (max-width: 520px) {
   .intro-letters { flex-direction: column; align-items: stretch; width: 100%; }
-  .intro-card { display: grid; grid-template-columns: 5rem 1fr; column-gap: .8rem; align-items: center; padding: .4rem .8rem .7rem; direction: ltr; }
-  .intro-card .intro-big { grid-row: span 2; }
+  /* The letter and its name side by side, the pair centered (flexible
+     columns either side), the forms underneath. */
+  .intro-card { display: grid; grid-template-columns: 1fr auto auto 1fr; column-gap: .8rem; align-items: center; padding: .4rem .8rem .7rem; direction: ltr; }
+  .intro-card .intro-big { grid-column: 2; grid-row: span 2; }
+  .intro-card .intro-name, .intro-card .intro-sound { grid-column: 3; }
   .intro-card .intro-big .fa { font-size: 3.8rem; }
   .intro-card .intro-name, .intro-card .intro-sound { text-align: start; }
   .intro-card .intro-forms, .intro-card .where { grid-column: 1 / -1; }
