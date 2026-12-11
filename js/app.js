@@ -1182,6 +1182,27 @@ function animateStars() {
   io.observe(stars[0].closest('.node'));
 }
 
+// The home page's greeting: one of a bunch, picked when the page opens
+// (and kept while it's open), from the time of day, how the player is
+// doing, and a few just for fun.  {n} is the player's name.
+const helloPick = {};
+function helloText(p, d = new Date()) {
+  const h = d.getHours(), streak = store.liveStreak(p), today = store.xpToday(p);
+  const fun = ["What's new, {n}?", "Let's practice, {n}!", "You're back, {n}!", 'Hi {n}! 👋', 'Hey there, {n}!',
+    'Welcome back, {n}!', 'Ready, {n}?', 'Nice to see you, {n}!', "Let's read, {n}!", 'The cat missed you, {n}! 🐈‍⬛'];
+  const time = h < 5 ? ['Up late, {n}? 🌙'] : h < 12 ? ['Good morning, {n}! ☀️'] : h < 18 ? ['Good afternoon, {n}!'] : ['Good evening, {n}! 🌙'];
+  const how = [];
+  if (!p.unitsDone) how.push("Welcome, {n}! Let's start.", 'Hi {n}! Ready for your first letters?');
+  else if (p.unitsDone >= UNITS.length) how.push('You can read every letter, {n}! 🎉');
+  if (streak >= 2) how.push(`${streak} days in a row, {n}! 🔥`);
+  if (today >= store.DAILY_GOAL) how.push('Goal done! Anything else, {n}?', 'Back for more, {n}?');
+  else if (today > 0) how.push('Back for more, {n}?');
+  // What fits now comes up more often than the rest.
+  const all = [...how, ...how, ...time, ...time, ...fun];
+  helloPick[p.id] ??= all[Math.floor(Math.random() * all.length)];
+  return esc(helloPick[p.id]).replace('{n}', `<span class="hello-name">${esc(p.name)}</span>`);
+}
+
 function renderHome(p) {
   app._keyHandler = null;
   const next = p.unitsDone;
@@ -1189,6 +1210,7 @@ function renderHome(p) {
   app.innerHTML = `
     ${header(p)}
     <main class="card">
+      <h1 class="hello">${helloText(p)}</h1>
       ${drive.connected() && drive.getStatus().state === 'expired'
         ? `<div class="install"><span>☁️ Google Drive sync is paused.</span><span class="row"><button class="btn primary small drive-connect">Reconnect</button></span></div>` : ''}
       ${installHTML()}

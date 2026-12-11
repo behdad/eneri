@@ -554,3 +554,10 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   Original, Black & white, Inverted (a negative) and Psychedelic (light and
   shade run round the rainbow, swirling out from the middle).  The booth works at 560px (sharp in the big circle) and shrinks
   to 160×160 when kept, which smooths the effects' edges; ears go on last.
+- Home greets the player at the top (`helloText`): one of a bunch, picked
+  when the page opens and kept while it's open. By the time of day (Good
+  morning / afternoon / evening, Up late?), how they're doing (Welcome!
+  for a new player, N days in a row 🔥, Back for more? after playing
+  today, every letter learned), and a few for fun (What's new, Irene?,
+  Let's practice, Irene!, You're back, Irene!, The cat missed you…).
+  What fits now comes up twice as often.
