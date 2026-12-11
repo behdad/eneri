@@ -157,3 +157,16 @@ export function sniff() {
     src.start(a.currentTime + start);
   }
 }
+
+// A clay pot breaking, somewhere below the window: a thud of noise, then shards.
+export function crash() {
+  const a = audio(); if (!a) return;
+  const n = Math.floor(a.sampleRate * 0.45), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 4;
+  const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = buf; f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 0.7; g.gain.value = 0.5;
+  src.connect(f).connect(g).connect(a.destination);
+  src.start();
+  tone(a, { freq: 150, to: 70, dur: 0.18, vol: 0.2, type: 'triangle' });
+  for (let i = 0; i < 4; i++) tone(a, { freq: 1900 + Math.random() * 1600, start: 0.06 + i * 0.07 + Math.random() * 0.04, dur: 0.07, vol: 0.04, type: 'triangle' });
+}

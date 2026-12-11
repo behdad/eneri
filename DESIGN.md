@@ -522,3 +522,7 @@ listed in `CONTENT-REVIEW.md`.
 - `npm run playtest` ends with the windowsill: it taps every toy, slides the
   cat, moves the pointer, draws every sky, and tries the Word tile and the
   path cat.
+- Three taps on the basil in a row: the cat stares, turns around, shuffles
+  over and pushes the pot off the sill; a crash from below; a new pot pops
+  up (#/fun/knock).
+- Player cards on "Who's playing?" lean in a little on hover (mouse only).

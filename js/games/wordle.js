@@ -4,12 +4,12 @@
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=f99233250d';
 import { SOUND_GROUPS } from '../data/letters.js?v=029b3437cf';
 import { wordHTML, alone } from '../persian.js?v=d25a07e14c';
-import { promptHTML, letterTip } from '../learn.js?v=e127c96d99';
+import { promptHTML, letterTip } from '../learn.js?v=ac621b1bb8';
 import { mountKeyboard } from '../keyboard.js?v=5332e640f5';
 import { esc, rng, pick, $, toast } from '../util.js?v=629645faed';
 import * as store from '../store.js?v=54ce783302';
-import { celebrate as flair } from '../flair.js?v=1d866555e4';
-import * as sound from '../sound.js?v=3dbbd3435c';
+import { celebrate as flair } from '../flair.js?v=c9edfed500';
+import * as sound from '../sound.js?v=37b0d5b36e';
 
 // Show the how-to box until the player has finished this game once.
 function firstTime(p, key) {

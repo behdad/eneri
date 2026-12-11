@@ -195,6 +195,13 @@ await sill('both shutters shut, then the cat opens them', `await sleep(800); con
   await sleep(2400);
   const open = [L, R].every(g => /scale\\(1\\.000/.test(g.getAttribute('transform')));
   return (shut && open) || { shut, open };`);
+await sill('three taps on the basil: the pot goes off the sill, and comes back', `await sleep(1000); const sill = document.querySelector('.sill'), b = sill.querySelector('.sill-basil rect');
+  for (let i = 0; i < 3; i++) { tap(...mid(b)); await sleep(150); }
+  await sleep(3900);
+  const pot = sill.querySelector('.sill-pot'), gone = pot.style.visibility === 'hidden', moved = sill.querySelector('.mascot-btn').style.left;
+  await sleep(3400);
+  const back = pot.style.visibility === '' && !pot.getAttribute('transform');
+  return (gone && moved === '11%' && back) || { gone, moved, back };`);
 await sill('every sky draws', `const { windowSVG } = await import(location.origin + '/js/cat-svg.js?t=' + Date.now());
   return ['day', 'dawn', 'dusk', 'night'].every(phase => [true, false].every(snow => { const s = windowSVG({ phase, snow }); return s.includes('sill-sky') && s.includes('sill-front') && s.includes('class="sill-flake"') === snow; }));`);
 await js(`location.hash = '#/profiles';`); await sleep(900);

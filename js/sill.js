@@ -4,7 +4,7 @@
 // things (snowflakes, stars, the moon, the shutters, the basil) can be
 // tapped.  windowCat() wires all of it; the window itself is cat-svg.js.
 import { $ } from './util.js?v=629645faed';
-import * as sound from './sound.js?v=3dbbd3435c';
+import * as sound from './sound.js?v=37b0d5b36e';
 
 // Everything, for the cat in a .sill (sleepAfter: ms of quiet before it dozes).
 export function windowCat(cat, { sleepAfter = 30000 } = {}) {
@@ -337,6 +337,57 @@ export function sillToys(sill) {
     }, 900);
   };
 
+  // Three taps on the basil in a row: the cat gives you a long look, turns
+  // around, shuffles over and pushes the pot off the sill; a crash from
+  // below; a new pot pops up, and the cat pretends nothing happened.
+  let basilTaps = [], knocking = false;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const tween = (el, dur, f, ease = t => t) => new Promise(done => {
+    const t0 = performance.now();
+    const step = now => { const t = Math.min(1, (now - t0) / dur); el.setAttribute('transform', f(ease(t))); t < 1 ? requestAnimationFrame(step) : done(); };
+    requestAnimationFrame(step);
+  });
+  const knock = async () => {
+    const pot = $('.sill-pot', win);
+    if (!pot || knocking || cat._dragging) return;
+    knocking = true;
+    wake();
+    // The look.
+    pupil?.animate([{ transform: 'none' }, { transform: 'translate(-2px, 1px)', offset: .15 }, { transform: 'translate(-2px, 1px)', offset: .85 }, { transform: 'none' }], { duration: 1300 });
+    head?.animate([{ transform: 'none' }, { transform: 'rotate(5deg)', offset: .2 }, { transform: 'rotate(5deg)', offset: .8 }, { transform: 'none' }], { duration: 1300 });
+    await wait(1300);
+    // Turn around (the paw's on the pot's side now) and shuffle over.
+    csvg.style.transition = 'transform .2s';
+    csvg.style.transform = 'scaleX(-1)';
+    const from = parseFloat(cat.style.left) || SILL_HOME;
+    cat.style.transition = 'left .8s ease-in-out';
+    cat.style.left = `${SILL_MIN}%`;
+    sillLeft = SILL_MIN;
+    if (from - SILL_MIN > 1) cat.animate([{ transform: 'none' }, { transform: 'translateY(-4px)' }, { transform: 'none' }, { transform: 'translateY(-4px)' }, { transform: 'none' }], { duration: 800 });
+    await wait(from - SILL_MIN > 1 ? 850 : 250);
+    cat.style.transition = '';
+    // The push: it tips over its far corner, and falls out of the window.
+    paw();
+    await wait(300);
+    const [px, py] = [97, 169.2];
+    await tween(pot, 380, t => `translate(${px} ${py}) rotate(${(-38 * t).toFixed(2)}) translate(${-px} ${-py})`, t => t * t);
+    await tween(pot, 450, t => `translate(${(-14 * t).toFixed(2)} ${(70 * t * t).toFixed(2)}) translate(${px} ${py}) rotate(${(-38 - 80 * t).toFixed(2)}) translate(${-px} ${-py})`);
+    pot.style.visibility = 'hidden';
+    sound.crash();
+    // Nothing happened.
+    await wait(500);
+    csvg.style.transform = '';
+    await wait(2600);
+    pot.setAttribute('transform', 'translate(105 169) scale(0) translate(-105 -169)');
+    pot.style.visibility = '';
+    sound.tick();
+    await tween(pot, 380, t => { const k = t < .7 ? t / .7 * 1.15 : 1.15 - (t - .7) / .3 * .15; return `translate(105 169) scale(${k.toFixed(3)}) translate(-105 -169)`; });
+    pot.removeAttribute('transform');
+    csvg.style.transition = '';
+    knocking = false;
+  };
+  sill._knock = knock;
+
   eyesFollow(cat);
 
   let ate = false;
@@ -351,7 +402,14 @@ export function sillToys(sill) {
     const hit = sel => pts.find(el => el.closest?.(sel))?.closest(sel);
     let done = false;
     const b = hit('.sill-basil'), sh = hit('.sill-shutter');
-    if (b) { basil(b); done = true; }
+    if (b) {
+      const now = performance.now();
+      basilTaps = [...basilTaps.filter(t => now - t < 2500), now];
+      if (knocking) { /* it's busy */ }
+      else if (basilTaps.length >= 3) { basilTaps = []; knock(); }
+      else basil(b);
+      done = true;
+    }
     else if (sh && !(sh._s === 1 && cat.contains(top))) { toggleShutter(sh); done = true; }
     else {
       // Small things: the nearest within reach of the finger.

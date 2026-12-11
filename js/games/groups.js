@@ -6,7 +6,7 @@ import { LETTERS } from '../data/letters.js?v=029b3437cf';
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=f99233250d';
 import { esc, rng, shuffle, $, $$, toast } from '../util.js?v=629645faed';
 import * as store from '../store.js?v=54ce783302';
-import { celebrate as flair } from '../flair.js?v=1d866555e4';
+import { celebrate as flair } from '../flair.js?v=c9edfed500';
 
 // Show the how-to box until the player has finished this game once.
 function firstTime(p, key) {

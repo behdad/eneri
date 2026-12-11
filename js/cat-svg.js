@@ -255,8 +255,8 @@ export function windowSVG({ phase, snow } = skyNow()) {
     ${snow ? flakes() : ''}
     <rect x="60" y="169" width="279" height="8" rx="2" fill="#65958d"/>
     <path d="M66 177h267l-5 5H71Z" fill="#487571"/>
-    <!-- Basil pot -->
-    <g class="sill-basil" transform="translate(105 158) scale(.8)">
+    <!-- Basil pot (.sill-pot tips and falls: sill.js knock) -->
+    <g class="sill-pot"><g class="sill-basil" transform="translate(105 158) scale(.8)">
     <rect x="-24" y="-42" width="46" height="58" fill="transparent"/>
     <g class="sill-leaves" stroke="#57765c" stroke-width="2.2" fill="#7f9271" stroke-linecap="round">
     <path d="M1-4Q-2-23 4-37M0-10Q-10-22-18-27M0-15Q9-23 15-26" fill="none"/>
@@ -266,7 +266,7 @@ export function windowSVG({ phase, snow } = skyNow()) {
     <ellipse cx="12" cy="-25" rx="7" ry="3" transform="rotate(-26 12 -25)"/>
     </g>
     <path d="M-14-7h28l-4 21H-10Z" fill="#b57758"/><rect x="-16" y="-10" width="32" height="6" rx="1.5" fill="#cc9374"/>
-    </g>
+    </g></g>
   </g>
 </svg><svg class="sill-window sill-front" xmlns="http://www.w3.org/2000/svg" viewBox="100 4 334 180" aria-hidden="true">
   <g transform="translate(68)">

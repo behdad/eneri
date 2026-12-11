@@ -4,7 +4,7 @@ import { UNITS } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=f99233250d';
 import { esc, toast } from './util.js?v=629645faed';
 import * as store from './store.js?v=54ce783302';
-import * as sound from './sound.js?v=3dbbd3435c';
+import * as sound from './sound.js?v=37b0d5b36e';
 import { card, share, shareLabel } from './share.js?v=4d18881ab9';
 import { BADGES } from './badges.js?v=4b765af291';
 

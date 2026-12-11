@@ -5,24 +5,24 @@ import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=f99233250d';
 import { wordHTML, forms, alone } from './persian.js?v=d25a07e14c';
 import { mountTrace } from './trace.js?v=bacae8ac97';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=e127c96d99';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=ac621b1bb8';
 import { card as shareCard, share, shareLabel } from './share.js?v=4d18881ab9';
-import { photobooth } from './photobooth.js?v=f7c74e0497';
+import { photobooth } from './photobooth.js?v=6c8ef0fbb3';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=629645faed';
-import { renderDots, dotsStatus } from './games/dots.js?v=028f4e36dc';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=2e5b818a71';
-import { renderGroups, groupsStatus } from './games/groups.js?v=780e160b66';
+import { renderDots, dotsStatus } from './games/dots.js?v=c7ba682431';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=b1daddb4cd';
+import { renderGroups, groupsStatus } from './games/groups.js?v=bd03010673';
 import { renderCards } from './cards.js?v=324f52a1fa';
 import { renderRead } from './read.js?v=4f281777c2';
-import { renderStats } from './stats.js?v=7f298091cb';
+import { renderStats } from './stats.js?v=178573eb54';
 import { renderWords } from './words.js?v=2668bb15a9';
 import { digitsExercises } from './digits.js?v=a1dd6ba45a';
 import * as drive from './drive.js?v=5076354cab';
 import { award, BADGES } from './badges.js?v=4b765af291';
-import { celebrate as flair, cheer, finale } from './flair.js?v=1d866555e4';
-import * as sound from './sound.js?v=3dbbd3435c';
-import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=8533a5123b';
-import { windowCat, sillToys } from './sill.js?v=2faa2724b9';
+import { celebrate as flair, cheer, finale } from './flair.js?v=c9edfed500';
+import * as sound from './sound.js?v=37b0d5b36e';
+import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=1b01437893';
+import { windowCat, sillToys } from './sill.js?v=625570c517';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -101,6 +101,7 @@ const FUN = [
   ['sill-toys', '❄️', 'Windowsill toys', 'At night, with snow: tap a snowflake (the cat swats at it), the stars (each its own note), the moon, a shutter (close both!), the basil.'],
   ['path-cat', '🐈‍⬛', 'Tap the path cat', 'Home: the little cat by the next lesson stretches, yawns and points at it.'],
   ['word-tile', '🔤', 'Word: tap a tile', 'In the Word game, tap a checked letter to see which letter it is.'],
+  ['knock', '🪴', 'Knock it off', 'Tap the basil three times in a row: the cat gives you a look, and pushes the pot off the sill.'],
 ];
 
 function renderFun(p, what, extra) {
@@ -140,6 +141,16 @@ function renderFun(p, what, extra) {
         n?.scrollIntoView({ block: 'center' });
       };
       requestAnimationFrame(find);
+      return;
+    }
+    if (name === 'knock') {
+      const box = $('.fun-write', app);
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="The cat">${CAT_SVG}</button></div><p class="hint">Tap the basil three times in a row to see it again.</p></div>`;
+      const cat = $('.mascot-btn', box);
+      $('svg', cat).classList.add('idle');
+      windowCat(cat, { sleepAfter: 60000 });
+      box.scrollIntoView({ block: 'center' });
+      setTimeout(() => $('.sill', box)._knock?.(), 600);
       return;
     }
     if (name === 'sill-toys') {

@@ -8,8 +8,8 @@ import * as store from './store.js?v=54ce783302';
 import { PERSIAN_KEYS } from './keyboard.js?v=5332e640f5';
 import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
 import { mountTrace } from './trace.js?v=bacae8ac97';
-import * as sound from './sound.js?v=3dbbd3435c';
-import { cheer } from './flair.js?v=1d866555e4';
+import * as sound from './sound.js?v=37b0d5b36e';
+import { cheer } from './flair.js?v=c9edfed500';
 import { DIGITS, toFa } from './digits.js?v=a1dd6ba45a';
 
 // ---- What a profile can be shown -------------------------------------------

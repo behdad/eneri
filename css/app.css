@@ -275,6 +275,15 @@ body.style-vazir .fa { line-height: 1.7; }
 }
 .profile small { color: var(--muted); font-weight: 400; }
 .profile:hover { border-color: var(--accent); }
+/* Hovering a player (mouse, trackpad): the card leans in a little. */
+.profile { transition: transform .18s ease-out, box-shadow .18s ease-out; }
+.profile .avatar { transition: transform .18s ease-out; }
+@media (hover: hover) {
+  .profile:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 8px 18px rgb(90 40 50 / 14%); }
+  .profile:hover .avatar { transform: scale(1.08); }
+}
+.profile:active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) { .profile, .profile .avatar { transition: none; } .profile:hover, .profile:hover .avatar { transform: none; } }
 .profile.add .avatar { color: var(--accent); }
 
 .form { display: grid; gap: 1.1rem; }
