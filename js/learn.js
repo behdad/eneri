@@ -9,7 +9,7 @@ import { PERSIAN_KEYS } from './keyboard.js?v=5332e640f5';
 import { CATEGORIES } from './data/categories.js?v=6ce9bb7135';
 import { mountTrace } from './trace.js?v=bacae8ac97';
 import * as sound from './sound.js?v=3dbbd3435c';
-import { cheer } from './flair.js?v=6e184b3960';
+import { cheer } from './flair.js?v=1d866555e4';
 import { DIGITS, toFa } from './digits.js?v=a1dd6ba45a';
 
 // ---- What a profile can be shown -------------------------------------------
@@ -523,7 +523,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     if (hot) { sound.meow({ delay: 0.15, pitch: 1.1 }); cheer(profile.avatar); }
     fb.classList.toggle('hot', hot);
     fb.innerHTML = `
-      <img class="fb-cat${ok ? '' : ' hmm'}" src="icons/cat.svg?v=0cbecd7a20" alt="" width="56" height="56">
+      <img class="fb-cat${ok ? '' : ' hmm'}" src="icons/cat.svg?v=799ddd03e9" alt="" width="56" height="56">
       <div class="fb-text">
         <strong>${hot ? `${run} in a row! <span lang="fa" dir="rtl">آفرین!</span>` : ok ? pick(['Nice!', 'Great!', '<span lang="fa" dir="rtl">آفرین!</span>', 'Correct!', '<span lang="fa" dir="rtl">عالی!</span>']) : 'Not quite'}</strong>
         ${!ok && shownAnswer ? `<div>Answer: ${shownAnswer}</div>` : ''}

@@ -53,7 +53,7 @@ export async function card({ title, big, bigFa = false, line = '', sub = '', ava
   g.textBaseline = 'alphabetic';
 
   // The cat and the avatar, side by side.
-  try { g.drawImage(await load('icons/cat.svg?v=0cbecd7a20'), S / 2 - 290, 96, 280, 280); } catch { /* no cat */ }
+  try { g.drawImage(await load('icons/cat.svg?v=799ddd03e9'), S / 2 - 290, 96, 280, 280); } catch { /* no cat */ }
   const ax = S / 2 + 140, ay = 250, ar = 105;
   if (isPhoto(avatar)) {
     try {

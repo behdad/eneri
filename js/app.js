@@ -5,21 +5,21 @@ import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=f99233250d';
 import { wordHTML, forms, alone } from './persian.js?v=d25a07e14c';
 import { mountTrace } from './trace.js?v=bacae8ac97';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=f95ddfa2f6';
-import { card as shareCard, share, shareLabel } from './share.js?v=efc00c7496';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=e127c96d99';
+import { card as shareCard, share, shareLabel } from './share.js?v=4d18881ab9';
 import { photobooth } from './photobooth.js?v=f7c74e0497';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=629645faed';
-import { renderDots, dotsStatus } from './games/dots.js?v=e42f8f56cb';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=8d357e822a';
-import { renderGroups, groupsStatus } from './games/groups.js?v=de2db85456';
-import { renderCards } from './cards.js?v=6e650ef58c';
+import { renderDots, dotsStatus } from './games/dots.js?v=028f4e36dc';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=2e5b818a71';
+import { renderGroups, groupsStatus } from './games/groups.js?v=780e160b66';
+import { renderCards } from './cards.js?v=324f52a1fa';
 import { renderRead } from './read.js?v=4f281777c2';
-import { renderStats } from './stats.js?v=97bc427c48';
+import { renderStats } from './stats.js?v=7f298091cb';
 import { renderWords } from './words.js?v=2668bb15a9';
 import { digitsExercises } from './digits.js?v=a1dd6ba45a';
 import * as drive from './drive.js?v=5076354cab';
 import { award, BADGES } from './badges.js?v=4b765af291';
-import { celebrate as flair, cheer, finale } from './flair.js?v=6e184b3960';
+import { celebrate as flair, cheer, finale } from './flair.js?v=1d866555e4';
 import * as sound from './sound.js?v=3dbbd3435c';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=8533a5123b';
 import { windowCat, sillToys } from './sill.js?v=e6352c7e43';
@@ -123,7 +123,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'streak') {
       const box = $('.fun-write', app), n = store.liveStreak(p) || 1;
-      box.innerHTML = `<div class="done-screen"><div class="done-pair"><img class="mascot" src="icons/cat.svg?v=0cbecd7a20" alt="" width="140" height="140">${p?.avatar ? `<span class="done-avatar">${avatarHTML(p.avatar)}</span>` : ''}</div>
+      box.innerHTML = `<div class="done-screen"><div class="done-pair"><img class="mascot" src="icons/cat.svg?v=799ddd03e9" alt="" width="140" height="140">${p?.avatar ? `<span class="done-avatar">${avatarHTML(p.avatar)}</span>` : ''}</div>
         <p class="stats-line">${statHTML('✨', '+12', 'XP')}${statHTML('✅', 9, 'correct')}${statHTML('🔥', n, 'day streak', 'streak')}</p></div>`;
       box.scrollIntoView({ block: 'center' });
       return streakTick($('.streak', box), n, n + 1, $('.done-pair', box), 700);
@@ -288,7 +288,7 @@ function renderFun(p, what, extra) {
       </div>
       <div class="fun-letters" dir="rtl">${UNITS.flatMap(u => u.letters).map(l => `<a class="fun-letter${l === letter ? ' on' : ''}" href="#/fun/${what === 'card' ? 'card' : 'write'}/${encodeURIComponent(l)}">${fa(l)}</a>`).join(' ')}</div>
       <div class="fun-write"></div>
-      <div class="feedback good fun-fb" hidden><img class="fb-cat" src="icons/cat.svg?v=0cbecd7a20" alt="" width="56" height="56"><div class="fb-text"><strong>5 in a row! <span lang="fa" dir="rtl">آفرین!</span></strong></div></div>
+      <div class="feedback good fun-fb" hidden><img class="fb-cat" src="icons/cat.svg?v=799ddd03e9" alt="" width="56" height="56"><div class="fb-text"><strong>5 in a row! <span lang="fa" dir="rtl">آفرین!</span></strong></div></div>
     </main>`;
   $$('.fun-btn', app).forEach(b => b.onclick = () => run(b.dataset.fun));
   if (what) setTimeout(() => run(what), 50);
@@ -746,14 +746,14 @@ function header(p, { back } = {}) {
   const streak = p ? store.liveStreak(p) : 0;
   return `
     <header class="top">
-      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : `<a class="brand home-link" href="./" aria-label="Eneri"><img class="brand-cat" src="icons/cat.svg?v=0cbecd7a20" alt="">${brandWord()}</a>`}
+      ${back ? `<a class="icon-btn" href="${back}" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : `<a class="brand home-link" href="./" aria-label="Eneri"><img class="brand-cat" src="icons/cat.svg?v=799ddd03e9" alt="">${brandWord()}</a>`}
       ${p ? `<div class="stats">
         <a class="stat streak-stat" href="#/progress" title="${freezeTitle(p, streak)}"><span class="flame">🔥</span> ${streak}${p.streak.freezes ? `<span class="freezes" aria-hidden="true">${'🧊'.repeat(p.streak.freezes)}</span>` : ''}</a>
         <a class="stat" href="#/progress" title="Experience">✨ ${p.xp}</a>
         ${drive.connected() ? `<a class="cloud ${cloudClass()}" href="#/settings" title="${esc(driveStatusText(drive.getStatus()))}" aria-label="${esc(driveStatusText(drive.getStatus()))}">☁️</a>` : ''}
         <button class="avatar player-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${esc(p.name)}: switch player or settings">${avatarHTML(p.avatar)}</button>
       </div>` : `<div class="stats">${themeButtonHTML()}</div>`}
-      <a class="brand-fa home-link" href="./" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg?v=0cbecd7a20" alt=""><span class="fa-word">اِنِری</span></a>
+      <a class="brand-fa home-link" href="./" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg?v=799ddd03e9" alt=""><span class="fa-word">اِنِری</span></a>
     </header>`;
 }
 
@@ -1180,7 +1180,7 @@ function renderHome(p) {
               ${state === 'locked'
                 ? `<button class="bubble jump" data-unit="${i}" aria-label="Locked lesson ${i + 1}: jump ahead?">${fa(label)}</button>`
                 : `<a class="bubble" href="#/lesson/${i}" aria-label="Lesson ${i + 1}: ${u.letters.join(' ')}">${fa(label)}</a>`}
-              ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i}">${i === 0 ? 'Start here' : 'Next'}</a><img class="path-cat${unlock ? ' away' : ''}" src="icons/cat.svg?v=0cbecd7a20" alt="" width="40" height="40">` : ''}
+              ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i}">${i === 0 ? 'Start here' : 'Next'}</a><img class="path-cat${unlock ? ' away' : ''}" src="icons/cat.svg?v=799ddd03e9" alt="" width="40" height="40">` : ''}
               ${starsHTML(p, i)}
               <span class="book fa" lang="fa">${esc(u.book)}</span>
             </li>`;
@@ -1328,7 +1328,7 @@ function renderLesson(p, unit) {
       root.innerHTML = `
         <div class="done-screen">
           <div class="done-pair">
-            <img class="mascot bounce" src="icons/cat.svg?v=0cbecd7a20" alt="" width="140" height="140">
+            <img class="mascot bounce" src="icons/cat.svg?v=799ddd03e9" alt="" width="140" height="140">
             ${p.avatar ? `<span class="done-avatar" aria-hidden="true">${avatarHTML(p.avatar)}</span>` : ''}
           </div>
           <h1 class="title">${unit === 'practice' ? 'Practice done!' : unit === 'numbers' ? 'Numbers done!' : 'Lesson complete!'}</h1>
@@ -1678,7 +1678,7 @@ function celebrate(list) {
   const el = document.createElement('div');
   el.className = 'badge-pop';
   el.setAttribute('role', 'status');
-  el.innerHTML = `<img src="icons/cat.svg?v=0cbecd7a20" alt="" width="64" height="64"><div><small>${list.length === 1 ? 'New badge!' : 'New badges!'}</small><b>${b.icon} ${esc(b.name)}</b><span>${esc(b.desc)}</span></div>`;
+  el.innerHTML = `<img src="icons/cat.svg?v=799ddd03e9" alt="" width="64" height="64"><div><small>${list.length === 1 ? 'New badge!' : 'New badges!'}</small><b>${b.icon} ${esc(b.name)}</b><span>${esc(b.desc)}</span></div>`;
   document.body.append(el);
   setTimeout(() => el.classList.add('show'), 20);
   sound.meow({ pitch: 1.15 });

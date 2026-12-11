@@ -23,7 +23,7 @@ export function celebrate({ text = 'میو!', sub = 'Meow!', meow = true, anchor
   el.innerHTML = `
     <div class="flair-cat">
       <div class="flair-bubble"><span lang="fa" dir="rtl">${text}</span><small>${sub}</small></div>
-      <img src="icons/cat.svg?v=0cbecd7a20" alt="" width="150" height="150">
+      <img src="icons/cat.svg?v=799ddd03e9" alt="" width="150" height="150">
       ${dots}
     </div>`;
   document.body.append(el);
