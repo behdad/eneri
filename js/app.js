@@ -22,6 +22,7 @@ import { celebrate as flair, cheer, finale } from './flair.js?v=6eaf1735ef';
 import * as sound from './sound.js?v=b650d926ee';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=511ac64897';
 import { windowCat, sillToys, riddleHint } from './sill.js?v=8d273d89d7';
+import { flutter } from './butterfly.js?v=41b358ded7';
 import { riddle } from './riddles.js?v=16b6e035e1';
 import * as remind from './remind.js?v=86267336c9';
 
@@ -106,6 +107,7 @@ const FUN = [
   ['yarn', '🧶', 'Give it back!', 'Drag the cat’s ball of yarn far away: it meows and meows, and reaches for it. Let go and it bats it.'],
   ['riddle', '🤔', 'A riddle', '“Who’s playing?”: after a few seconds a ? pops up beside the window; tap it for a cat riddle.'],
   ['mouse', '🐭', 'A mouse!', 'A few seconds into the cat’s nap, now and then, a mouse runs along the sill: the cat wakes, drops its yarn, and swats.'],
+  ['butterfly', '🦋', 'A butterfly', '“Who’s playing?”: the shutters’ butterfly flutters around the page; tap it and it startles off. Near the window, Pishi watches it, and swats.'],
 ];
 
 function renderFun(p, what, extra) {
@@ -145,6 +147,16 @@ function renderFun(p, what, extra) {
         n?.scrollIntoView({ block: 'center' });
       };
       requestAnimationFrame(find);
+      return;
+    }
+    if (name === 'butterfly') {
+      const box = $('.fun-write', app);
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="The cat">${CAT_SVG}</button></div><p class="hint">Tap the butterfly.</p></div>`;
+      const cat = $('.mascot-btn', box);
+      $('svg', cat).classList.add('idle');
+      windowCat(cat, { sleepAfter: 60000 });
+      flutter(box, { cat, delay: 300 });
+      box.scrollIntoView({ block: 'center' });
       return;
     }
     if (name === 'mouse') {
@@ -946,6 +958,9 @@ function renderProfiles() {
   $('svg', cat).classList.toggle('glow', night);
   windowCat(cat, { sleepAfter: night ? 12000 : 30000 });
   riddleHint(cat, riddle);
+  // A soft rainbow wash behind the page, and the shutters' butterfly out and about (butterfly.js).
+  app.insertAdjacentHTML('afterbegin', '<div class="front-wash" aria-hidden="true"></div>');
+  flutter(app, { cat });
   cat.onclick = () => {
     if (cat._wake()) return;
     const svg = $('svg', cat), now = performance.now();

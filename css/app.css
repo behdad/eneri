@@ -1626,3 +1626,24 @@ html.dark .riddle-cat svg { filter: drop-shadow(0 0 3px rgb(255 255 255 / 55%)) 
 @keyframes mouse-run { from { transform: translateY(0) rotate(0); } to { transform: translateY(-9%) rotate(-4deg); } }
 @keyframes mouse-sniff { from { transform: rotate(0); } to { transform: rotate(-3deg) translateY(-3%); } }
 html.dark .sill-mouse { filter: brightness(.8); }
+/* "Who's playing?": a soft rainbow wash behind the page (fading out down
+   the page), and the butterfly that wanders over it (butterfly.js). */
+/* (body isolates, so the wash's z-index: -1 lands above the page's own background.) */
+body { isolation: isolate; }
+.front-wash { position: fixed; top: 0; bottom: 0; left: 0; width: 300vw; z-index: -1; pointer-events: none; opacity: .38;
+  background: linear-gradient(100deg, #ffb3bd, #ffd8b0, #fff3a8, #c4f0c8, #b8dcff, #d9c4ff, #ffb3bd) 0 0 / 150vw 100% repeat-x;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 70%); mask-image: linear-gradient(to bottom, #000, transparent 70%);
+  animation: wash-drift 60s linear infinite; will-change: transform; }
+html.dark .front-wash { opacity: .13; }
+@keyframes wash-drift { to { transform: translateX(-150vw); } } /* one period: seamless */
+.page-butterfly { position: fixed; left: 0; top: 0; z-index: 5; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none; cursor: pointer;
+  filter: drop-shadow(0 3px 3px rgb(40 30 40 / 18%)); -webkit-tap-highlight-color: transparent; }
+.page-butterfly svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.page-butterfly .bw { transform-box: fill-box; animation: bw-flap .16s ease-in-out infinite alternate; }
+.page-butterfly .bw-l { transform-origin: 100% 50%; } /* each wing hinges on the body */
+.page-butterfly .bw-r { transform-origin: 0% 50%; }
+.page-butterfly.resting .bw { animation-duration: .9s; }
+.page-butterfly.startled .bw { animation-duration: .07s; }
+@keyframes bw-flap { to { transform: scaleX(.3); } }
+.fun-demo { position: relative; }
+@media (prefers-reduced-motion: reduce) { .front-wash { animation: none; } }

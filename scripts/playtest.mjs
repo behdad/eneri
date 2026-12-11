@@ -238,6 +238,9 @@ await sill('the yarn taken away: the cat meows and reaches, until it\'s let go',
   cat.dispatchEvent(new PointerEvent('pointerup', { ...o, clientX: x + 90, clientY: y - 60 })); await sleep(100);
   const after = svg.classList.contains('wanting'); await sleep(1200);
   return (during && !after) || { during, after };`);
+await sill('a butterfly flies about', `for (let i = 0; i < 25 && !document.querySelector('.page-butterfly'); i++) await sleep(200);
+  const b = document.querySelector('.page-butterfly'); if (!b) return 'no butterfly'; const t0 = b.style.transform; await sleep(400);
+  if (b.style.transform === t0) return 'still'; b.click(); await sleep(100); return b.classList.contains('startled') || 'not startled';`);
 await sill('a mouse runs by', `const s = document.querySelector('.sill'); const done = s._mouse?.(); await sleep(700);
   if (!s.querySelector('.sill-mouse')) return 'no mouse'; const dropped = s.querySelector('#mc-dot').getAnimations().length > 0;
   const ok = await done; return (ok && dropped && !s.querySelector('.sill-mouse') && !s.querySelector('.mascot-svg').classList.contains('dragging')) || 'mouse stuck';`);
