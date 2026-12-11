@@ -1337,9 +1337,13 @@ html { touch-action: manipulation; }
 @keyframes cat-happy { 0% { transform: none; } 30% { transform: translateY(-26px) rotate(-6deg) scale(1.06); } 60% { transform: translateY(0) rotate(3deg); } 100% { transform: none; } }
 .profile .pstreak { margin-top: -.25rem; color: var(--accent-dark); font-weight: 700; }
 
-/* Long lesson intros: keep Start reachable on phones. */
+/* Long lesson intros: keep Start reachable on phones, on a strip that
+   fades into the card, so what scrolls under it doesn't show through
+   around the button. */
+.start-bar { align-self: stretch; text-align: center; }
 @media (max-width: 520px) {
-  .stage > .btn.start { position: sticky; bottom: max(.8rem, env(safe-area-inset-bottom)); z-index: 2; box-shadow: 0 6px 18px rgb(200 78 78 / 35%); }
+  .stage > .start-bar { position: sticky; bottom: 0; z-index: 2; margin: 0 -1rem; padding: 1.6rem 1rem max(.8rem, env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent, var(--surface) 1.4rem); }
+  .start-bar .btn.start { box-shadow: 0 6px 18px rgb(200 78 78 / 35%); }
 }
 
 /* Quick, light feedback motion (never long enough to wait on). */

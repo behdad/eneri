@@ -566,7 +566,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
           <h2 class="q">Persian numbers</h2>
           <div class="digit-row" dir="ltr">${[...DIGITS].map((d, i) => `<div><span class="fa big-digit">${d}</span><small>${i}</small></div>`).join('')}</div>
           <p class="note">Persian digits are written left to right, like English ones, even inside right-to-left text: ${fa('۲۰۲۶')} is 2026. Watch out: ${fa('۴')} is 4, ${fa('۵')} is 5 and ${fa('۶')} is 6.</p>
-          <button class="btn primary start">Start</button>`;
+          <div class="start-bar"><button class="btn primary start">Start</button></div>`;
         $('.start', stage).onclick = next;
         $('.start', stage).focus();
         return;
@@ -734,7 +734,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
           ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}
         </div>`).join('')}
       </div>
-      <button class="btn primary start">Start</button>`;
+      <div class="start-bar"><button class="btn primary start">Start</button></div>`;
     // Tap a letter in the strip: a bubble with its name and sound.
     $$('.strip [data-l]', stage).forEach(el => {
       el.onclick = () => letterTip(el);
