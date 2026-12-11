@@ -1,0 +1,386 @@
+// The big cat on its windowsill ("Who's playing?" and the #/fun window
+// pages): it dozes off, its dot can be dragged, it can be stroked, picked up
+// and slid along the sill, its eye follows the pointer, and the window's
+// things (snowflakes, stars, the moon, the shutters, the basil) can be
+// tapped.  windowCat() wires all of it; the window itself is cat-svg.js.
+import { $ } from './util.js?v=629645faed';
+import * as sound from './sound.js?v=3dbbd3435c';
+
+// Everything, for the cat in a .sill (sleepAfter: ms of quiet before it dozes).
+export function windowCat(cat, { sleepAfter = 30000 } = {}) {
+  sleepyCat(cat, sleepAfter);
+  sillToys(cat.closest('.sill'));
+  dotToy(cat);
+  strokeable(cat);
+  carryable(cat);
+}
+
+// Left alone a while, the big cat dozes off ("z z z"); a tap wakes it up
+// with a stretch and a sleepy meow.  cat._wake() says if it was asleep.
+export function sleepyCat(cat, after = 30000) {
+  const svg = $('svg', cat), events = ['pointerdown', 'keydown', 'scroll'];
+  let t;
+  cat._wake = () => {
+    if (!svg.classList.contains('sleep')) return false;
+    svg.classList.remove('sleep');
+    $('.zzz', cat)?.remove();
+    svg.classList.add('stretch');
+    setTimeout(() => svg.classList.remove('stretch'), 1000);
+    sound.meow({ pitch: 0.8 });
+    poke();
+    return true;
+  };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const stop = () => { clearTimeout(t); events.forEach(e => removeEventListener(e, poke, true)); };
+  const doze = () => {
+    if (!cat.isConnected) return stop();
+    svg.classList.remove('swat', 'spin');
+    svg.classList.add('idle', 'sleep');
+    cat.insertAdjacentHTML('beforeend', '<span class="zzz" aria-hidden="true"><span>z</span><span>z</span><span>z</span></span>');
+  };
+  function poke() {
+    if (!cat.isConnected) return stop();
+    clearTimeout(t);
+    if (!svg.classList.contains('sleep')) t = setTimeout(doze, after);
+  }
+  events.forEach(e => addEventListener(e, poke, { capture: true, passive: true }));
+  poke();
+}
+
+// The cat's red dot can be dragged around (grab it, or near it); the cat's
+// eye follows it, and let go, it springs back and the cat bats it.  While
+// the dot is held, dragging isn't stroking (cat._dragging).
+export function dotToy(cat) {
+  const svg = $('svg', cat), dot = $('#mc-dot', svg), pupil = $('#mc-pupil', svg);
+  if (!dot || !dot.animate) return;
+  const REST = [170, 70], EYE = [118, 69.5];
+  let held = null, at = [0, 0], moved = false;
+  const toSvg = e => { const r = svg.getBoundingClientRect(), k = 200 / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; };
+  const place = ([x, y]) => {
+    at = [x - REST[0], y - REST[1]];
+    dot.style.transform = `translate(${at[0]}px, ${at[1]}px)`;
+    const v = [x - EYE[0], y - EYE[1]], n = Math.hypot(...v) || 1;
+    pupil.style.transform = `translate(${(v[0] / n * 3).toFixed(2)}px, ${(v[1] / n * 3).toFixed(2)}px)`;
+  };
+  cat.addEventListener('pointerdown', e => {
+    const [x, y] = toSvg(e);
+    if (Math.hypot(x - REST[0], y - REST[1]) > 30) return;
+    held = e.pointerId; moved = false; cat._dragging = true;
+    try { cat.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
+    svg.classList.remove('sleep', 'swat', 'spin');
+    $('.zzz', cat)?.remove();
+    svg.classList.add('idle', 'dragging');
+    e.preventDefault();
+  });
+  cat.addEventListener('pointermove', e => {
+    if (held !== e.pointerId) return;
+    moved = true;
+    place(toSvg(e));
+  });
+  const drop = e => {
+    if (held !== e.pointerId) return;
+    held = null;
+    setTimeout(() => { cat._dragging = false; }, 0);
+    if (!moved) { svg.classList.remove('dragging'); dot.style.transform = pupil.style.transform = ''; return; }
+    cat._dropped = true; // the click that follows isn't a tap
+    const from = `translate(${at[0]}px, ${at[1]}px)`;
+    dot.animate([{ transform: from }, { transform: 'translate(0, 0)' }], { duration: 520, easing: 'cubic-bezier(.3, 1.5, .5, 1)' }).finished.then(() => {
+      svg.classList.remove('dragging');
+      dot.style.transform = pupil.style.transform = '';
+      svg.classList.add('swat');
+      setTimeout(() => svg.classList.remove('swat'), 900);
+      sound.meow({ pitch: 1.1 });
+    });
+  };
+  cat.addEventListener('pointerup', drop);
+  cat.addEventListener('pointercancel', drop);
+  cat.addEventListener('click', e => { if (cat._dropped) { cat._dropped = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+}
+
+// Pick the cat up: a drag that leaves the cat (a stroke stays on it) lifts
+// it, and it follows the finger, leaning the way it goes; let go, it springs
+// home with a squash, waking up if it was asleep.  Flung, it spins back.
+// On the windowsill, it slides along the sill instead (sideways only,
+// between the window's edges) and stays where it's put (sillLeft).
+let sillLeft = null;
+const SILL_MIN = 11, SILL_MAX = 40, SILL_HOME = 30.84; // the button's left, in % of the sill
+export function carryable(cat) {
+  if (!cat.animate) return;
+  const sill = cat.closest('.sill');
+  if (sill && sillLeft != null) cat.style.left = `${sillLeft}%`;
+  cat.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    const x0 = e.clientX, y0 = e.clientY, box = cat.getBoundingClientRect();
+    const left0 = sillLeft ?? SILL_HOME, sw = sill?.getBoundingClientRect().width || 1;
+    let carrying = false, tilt = 0, v = [0, 0], last = [x0, y0, performance.now()];
+    const move = ev => {
+      if (ev.pointerId !== e.pointerId || (cat._dragging && !carrying)) return;
+      const t = performance.now(), dt = Math.max(1, t - last[2]);
+      v = [(ev.clientX - last[0]) / dt, (ev.clientY - last[1]) / dt];
+      last = [ev.clientX, ev.clientY, t];
+      if (!carrying) {
+        const out = ev.clientX < box.left - 12 || ev.clientX > box.right + 12 || ev.clientY < box.top - 12 || ev.clientY > box.bottom + 12;
+        if (!out) return;
+        carrying = true; cat._dragging = true;
+        const svg = $('svg', cat);
+        svg?.classList.remove('purr', 'sleep');
+        $('.zzz', cat)?.remove();
+        cat.classList.add('carried');
+        cat.style.transition = sill ? 'transform .15s, left .2s' : 'transform .15s';
+        setTimeout(() => { cat.style.transition = 'none'; }, 200);
+      }
+      tilt = Math.max(-25, Math.min(25, tilt * .8 + v[0] * 8));
+      if (sill) {
+        const at = Math.max(SILL_MIN, Math.min(SILL_MAX, left0 + (ev.clientX - x0) / sw * 100));
+        cat.style.left = `${at}%`;
+        cat._at = at;
+        cat.style.transform = `translateY(-8px) rotate(${(tilt * .5).toFixed(1)}deg)`;
+        return;
+      }
+      cat.style.transform = `translate(${ev.clientX - x0}px, ${ev.clientY - y0}px) rotate(${tilt.toFixed(1)}deg) scale(.9)`;
+    };
+    const up = ev => {
+      if (ev.pointerId !== e.pointerId) return;
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', up);
+      document.removeEventListener('pointercancel', up);
+      if (!carrying) return;
+      cat._carried = true;
+      if (sill) {
+        // Set down where it is, with a little hop and a squash.
+        sillLeft = cat._at ?? left0;
+        const from = cat.style.transform;
+        cat.style.transform = cat.style.transition = '';
+        cat.animate([
+          { transform: from },
+          { transform: 'translateY(3px) scale(1.1, .9)', offset: .55 },
+          { transform: 'none' },
+        ], { duration: 380, easing: 'ease-out' }).finished.then(() => {
+          cat.classList.remove('carried');
+          cat._dragging = false;
+        }, () => {});
+        sound.meow({ pitch: 1.1 });
+        return;
+      }
+      const flung = Math.hypot(...v) > 1.2, from = cat.style.transform;
+      cat.style.transform = cat.style.transition = '';
+      cat.animate([
+        { transform: from },
+        { transform: `rotate(${flung ? (v[0] > 0 ? 360 : -360) : 0}deg)`, offset: .7 },
+        { transform: 'translateY(4px) scale(1.12, .88)', offset: .85 },
+        { transform: 'none' },
+      ], { duration: flung ? 850 : 600, easing: 'cubic-bezier(.3, 1.2, .5, 1)' }).finished.then(() => {
+        cat.classList.remove('carried');
+        cat._dragging = false;
+      }, () => {});
+      sound.meow({ pitch: flung ? 1.3 : 1 });
+    };
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', up);
+    document.addEventListener('pointercancel', up);
+  });
+  cat.addEventListener('click', e => { if (cat._carried) { cat._carried = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+}
+
+// Stroke the cat (drag a finger, or the mouse with the button down, across
+// it): it shuts its eye, purrs, and hearts float up.  A stroke isn't a tap,
+// so it doesn't also swat.
+export function strokeable(cat) {
+  const svg = $('svg', cat);
+  let last = null, dist = 0, stroked = false, purredAt = 0, t;
+  cat.style.touchAction = 'none'; // strokes and carrying are ours
+  cat.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; dist = 0; stroked = false; });
+  cat.addEventListener('pointermove', e => {
+    if (!last || cat._dragging || (e.pointerType === 'mouse' && !e.buttons)) return;
+    dist += Math.hypot(e.clientX - last[0], e.clientY - last[1]);
+    last = [e.clientX, e.clientY];
+    if (dist < 60) return;
+    dist = 0;
+    stroked = true;
+    svg.classList.add('purr');
+    clearTimeout(t);
+    t = setTimeout(() => svg.classList.remove('purr'), 900);
+    if (performance.now() - purredAt > 1200) { purredAt = performance.now(); sound.purr(); }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const h = document.createElement('span');
+    h.className = 'spark';
+    h.setAttribute('aria-hidden', 'true');
+    h.textContent = Math.random() < 0.7 ? '💗' : '💕';
+    h.style.cssText = `left:${e.clientX}px;top:${e.clientY - 10}px;font-size:1.4rem`;
+    document.body.append(h);
+    const dx = (Math.random() - 0.5) * 40;
+    h.animate([{ transform: 'translate(-50%, -50%) scale(.5)', opacity: 1 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% - 70px)) scale(1.1)`, opacity: 0 }],
+      { duration: 1000, easing: 'ease-out' }).finished.then(() => h.remove());
+  });
+  const end = () => { last = null; };
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => cat.addEventListener(ev, end));
+  cat.addEventListener('click', e => { if (stroked) { stroked = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+}
+
+// The window's toys (on "Who's playing?" and #/fun): tap a snowflake and the
+// cat swats at it (sometimes it catches one, which melts); a star chimes
+// its note; the moon: the cat looks up at it; a shutter swings shut (both
+// shut, the cat pushes them open again); the basil sways, sometimes drops a
+// leaf, and the cat leans over to sniff it.  A tap on the cat itself, or
+// near its dot, is still the cat's.
+export function sillToys(sill) {
+  if (!sill || sill._toys || !sill.animate) return;
+  sill._toys = true;
+  const win = $('.sill-window', sill), cat = $('.mascot-btn', sill), csvg = $('svg', cat);
+  const head = $('#mc-head', csvg), pupil = $('#mc-pupil', csvg);
+  const toCat = (x, y) => { const r = csvg.getBoundingClientRect(), k = 200 / r.width; return [(x - r.left) * k, (y - r.top) * k]; };
+  const center = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const wake = () => { cat._wake?.(); csvg.classList.add('idle'); csvg.classList.remove('sleep'); $('.zzz', cat)?.remove(); };
+  const look = ([x, y], ms = 1200) => {
+    const [cx, cy] = toCat(x, y), v = [cx - 118, cy - 69.5], n = Math.hypot(...v) || 1;
+    const t = `translate(${(v[0] / n * 3).toFixed(2)}px, ${(v[1] / n * 3).toFixed(2)}px)`;
+    pupil?.animate([{ transform: 'none' }, { transform: t, offset: .15 }, { transform: t, offset: .85 }, { transform: 'none' }], { duration: ms });
+  };
+  const paw = () => { csvg.classList.remove('paw'); void csvg.getBBox?.(); csvg.classList.add('paw'); setTimeout(() => csvg.classList.remove('paw'), 700); };
+
+  // The shutters: their scale about the hinge, 1 open, -3.46 shut.
+  const SHUT = -3.46, shutters = [...sill.querySelectorAll('.sill-shutter')];
+  shutters.forEach(g => { g._s = 1; });
+  let pushTimer;
+  const swing = (g, to, dur = 650) => {
+    const from = g._s, t0 = performance.now();
+    g._s = to;
+    const step = now => {
+      const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+      g.setAttribute('transform', `translate(71 0) scale(${(from + (to - from) * e).toFixed(3)} 1) translate(-71 0)`);
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    sound.creak();
+  };
+  const toggleShutter = g => {
+    clearTimeout(pushTimer);
+    swing(g, g._s === 1 ? SHUT : 1);
+    // Both shut, over the cat: they rattle (a muffled meow from behind),
+    // then burst open, the cat mid-swat.
+    if (shutters.every(s => s._s === SHUT)) pushTimer = setTimeout(() => {
+      $('.sill-front', sill)?.animate([{ transform: 'none' }, { transform: 'translateX(2px)' }, { transform: 'translateX(-2px)' }, { transform: 'translateX(1px)' }, { transform: 'none' }], { duration: 300, iterations: 2 });
+      sound.meow({ pitch: 0.8 });
+      pushTimer = setTimeout(() => {
+        wake(); paw();
+        shutters.forEach(s => swing(s, 1, 380));
+        sound.meow({ pitch: 1.25, delay: 0.1 });
+      }, 900);
+    }, 900);
+  };
+
+  const flake = (f, at) => {
+    wake(); look(at, 900); paw();
+    if (Math.random() < 0.4 || f._gone) return; // missed
+    f._gone = true;
+    setTimeout(() => {
+      const r = sill.getBoundingClientRect(), [x, y] = center(f);
+      f.style.visibility = 'hidden';
+      f.addEventListener('animationiteration', () => { f.style.visibility = ''; f._gone = false; }, { once: true });
+      const m = document.createElement('span');
+      m.className = 'sill-melt';
+      m.style.left = `${x - r.left}px`; m.style.top = `${y - r.top}px`;
+      sill.append(m);
+      m.animate([{ transform: 'translate(-50%, -50%) scale(1)', opacity: 1 }, { transform: 'translate(-50%, -50%) scale(2.6)', opacity: 0 }], { duration: 700, easing: 'ease-out' }).finished.then(() => m.remove());
+      sound.meow({ pitch: 1.7 });
+    }, 260);
+  };
+  const star = s => {
+    s.animate([{ transform: 'scale(1)' }, { transform: 'scale(3.4)', offset: .25 }, { transform: 'scale(1)' }], { duration: 900, easing: 'ease-out' });
+    sound.chime(+s.dataset.n || 0);
+  };
+  const moon = m => {
+    wake(); look(center(m), 1900);
+    head?.animate([{ transform: 'none' }, { transform: 'rotate(-7deg)', offset: .2 }, { transform: 'rotate(-7deg)', offset: .8 }, { transform: 'none' }], { duration: 1900, easing: 'ease-in-out' });
+    m.animate([{ transform: 'scale(1)', filter: 'none' }, { transform: 'scale(1.15)', filter: 'drop-shadow(0 0 4px #fff6c8)', offset: .3 }, { transform: 'scale(1)', filter: 'none' }], { duration: 1400 });
+    sound.chime(0); sound.chime(4);
+  };
+  const basil = b => {
+    const leaves = $('.sill-leaves', b);
+    leaves?.animate([{ transform: 'none' }, { transform: 'rotate(-12deg)' }, { transform: 'rotate(9deg)' }, { transform: 'rotate(-5deg)' }, { transform: 'none' }], { duration: 900, easing: 'ease-in-out' });
+    if (Math.random() < 0.4) return;
+    const src = [...leaves.querySelectorAll('ellipse')][Math.floor(Math.random() * 4)];
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('stroke', '#57765c'); g.setAttribute('stroke-width', '2.2'); g.setAttribute('fill', '#7f9271');
+    g.append(src.cloneNode());
+    b.append(g);
+    const dx = -8 - Math.random() * 10;
+    g.animate([
+      { transform: 'translate(0, 0) rotate(0)' },
+      { transform: `translate(${dx * .5}px, 18px) rotate(40deg)`, offset: .45 },
+      { transform: `translate(${dx}px, 40px) rotate(-10deg)`, offset: .75 },
+      { transform: `translate(${dx}px, 40px) rotate(-10deg)`, opacity: 1, offset: .9 },
+      { transform: `translate(${dx}px, 40px) rotate(-10deg)`, opacity: 0 },
+    ], { duration: 2600, easing: 'ease-in-out' }).finished.then(() => g.remove());
+    setTimeout(() => {
+      wake(); look(center(b), 1300);
+      head?.animate([{ transform: 'none' }, { transform: 'translate(-4px, 4px) rotate(-10deg)', offset: .25 }, { transform: 'translate(-4px, 4px) rotate(-10deg)', offset: .8 }, { transform: 'none' }], { duration: 1400, easing: 'ease-in-out' });
+      setTimeout(() => sound.sniff(), 350);
+    }, 900);
+  };
+
+  eyesFollow(cat);
+
+  let ate = false;
+  sill.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    const pts = document.elementsFromPoint(e.clientX, e.clientY);
+    const top = pts[0];
+    // The cat's own: its ink, its "z z z", and around its dot.
+    if (top && cat.contains(top) && top !== cat && top !== csvg) return;
+    const [cx, cy] = toCat(e.clientX, e.clientY);
+    if (Math.hypot(cx - 170, cy - 70) < 30 && cat.contains(top)) return;
+    const hit = sel => pts.find(el => el.closest?.(sel))?.closest(sel);
+    let done = false;
+    const b = hit('.sill-basil'), sh = hit('.sill-shutter');
+    if (b) { basil(b); done = true; }
+    else if (sh && !(sh._s === 1 && cat.contains(top))) { toggleShutter(sh); done = true; }
+    else {
+      // Small things: the nearest within reach of the finger.
+      let best = null, bd = Infinity;
+      for (const el of win.querySelectorAll('.sill-flake, .sill-star, .sill-moon')) {
+        const [x, y] = center(el), d = Math.hypot(x - e.clientX, y - e.clientY) - (el.classList.contains('sill-moon') ? 10 : 0);
+        if (d < bd) { bd = d; best = el; }
+      }
+      if (best && bd < 20) {
+        if (best.classList.contains('sill-flake')) flake(best, [e.clientX, e.clientY]);
+        else if (best.classList.contains('sill-star')) star(best);
+        else moon(best);
+        done = true;
+      }
+    }
+    if (!done) return;
+    ate = true;
+    setTimeout(() => { ate = false; }, 700);
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
+  // The click that follows a toy's tap isn't the cat's.
+  sill.addEventListener('click', e => { if (ate) { ate = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+}
+
+// The windowsill cat's eye follows the pointer (the mouse, or a finger
+// while it's down), and a couple of seconds after it stops, goes back to
+// the dot.  Not while it's asleep, purring, or busy with its dot or a toy.
+export function eyesFollow(cat) {
+  const svg = $('svg', cat), pupil = $('#mc-pupil', svg);
+  if (!pupil || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let back;
+  const follow = e => {
+    if (!cat.isConnected) { removeEventListener('pointermove', follow); removeEventListener('pointerdown', follow); return; }
+    if (['sleep', 'purr', 'dragging', 'swat'].some(c => svg.classList.contains(c)) || pupil.getAnimations().some(a => a.playState === 'running' && !a.animationName)) return;
+    const r = svg.getBoundingClientRect(), k = 200 / r.width;
+    const v = [(e.clientX - r.left) * k - 118, (e.clientY - r.top) * k - 69.5], n = Math.hypot(...v) || 1;
+    const m = Math.min(3, n / 12); // near the eye, it moves less
+    pupil.style.transition = 'transform .15s ease-out';
+    pupil.style.transform = `translate(${(v[0] / n * m).toFixed(2)}px, ${(v[1] / n * m).toFixed(2)}px)`;
+    clearTimeout(back);
+    back = setTimeout(() => {
+      if (svg.classList.contains('dragging')) return;
+      pupil.style.transition = 'transform .7s ease-in-out';
+      pupil.style.transform = '';
+    }, 2200);
+  };
+  addEventListener('pointermove', follow, { passive: true });
+  addEventListener('pointerdown', follow, { passive: true });
+}

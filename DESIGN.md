@@ -103,7 +103,8 @@ js/store.js           profiles, streaks, word strength, export and import
 js/drive.js           Google Drive sync
 js/badges.js          the badges, and what's left for each
 js/flair.js, sound.js celebrations (cheer, finale) and synthesized sounds
-js/cat-svg.js         the live cat (CAT_SVG) and its window (WINDOW_SVG)
+js/cat-svg.js         the live cat (CAT_SVG) and its window (windowSVG: sky by time and season)
+js/sill.js            the windowsill cat's behaviour: dozing, its dot, stroking, sliding, its eye, the window's toys (windowCat)
 js/photobooth.js      take a photo for an avatar (camera, upload or paste)
 js/share.js           draw and share a picture of a lesson or a badge
 js/util.js            PRNG, shuffle, toast, avatarHTML / isPhoto
@@ -499,7 +500,7 @@ listed in `CONTENT-REVIEW.md`.
   just done to the next one and sits by its bubble (#/fun/walk).
 - Word: the winning row hops right to left after its flip, dings, then the
   celebration (#/fun/word-win).
-- The window's toys (`sillToys` in app.js): tap a snowflake and the cat
+- The window's toys (`sillToys` in sill.js): tap a snowflake and the cat
   swats at it (it catches about 3 in 5, which melt, with a surprised meow);
   a star chimes its note (left to right up a pentatonic scale, so a row of
   taps is a tune); the moon: the cat looks up at it; a shutter swings shut
@@ -516,3 +517,6 @@ listed in `CONTENT-REVIEW.md`.
 - The windowsill cat's eye follows the pointer (the mouse, or a finger
   while it's down) and goes back to its dot ~2s after it stops; not while
   asleep, purring or busy (`eyesFollow`).
+- `npm run playtest` ends with the windowsill: it taps every toy, slides the
+  cat, moves the pointer, draws every sky, and tries the Word tile and the
+  path cat.

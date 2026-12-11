@@ -163,5 +163,56 @@ for (const hash of ['#/', '#/letters', '#/words', '#/cards', '#/read', '#/progre
   checkErrors(hash);
 }
 
+// The windowsill (sill.js): every toy answers a tap, the cat slides along
+// the sill and its eye follows the pointer; the window draws every sky.
+// #/fun/sill-toys is always night with snow, so the stars, the moon and
+// the snowflakes are all there.
+console.log('Windowsill');
+const TAP = `const tap = (x, y) => { const t = document.elementFromPoint(x, y); const o = { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, isPrimary: true, button: 0 }; t.dispatchEvent(new PointerEvent('pointerdown', o)); t.dispatchEvent(new PointerEvent('pointerup', o)); t.dispatchEvent(new MouseEvent('click', o)); };
+  const mid = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));`;
+const sill = async (what, expr) => {
+  try { const r = await js(`${TAP} ${expr}`); r === true ? ok(what) : fail(`${what}: ${JSON.stringify(r)}`); }
+  catch (e) { fail(`${what}: ${e.message.split('\n')[0]}`); }
+  checkErrors(what);
+};
+// (The last lesson's finale is still up; it goes by itself.)
+for (let i = 0; i < 40 && await js(`return !!document.querySelector('.finale');`); i++) await sleep(250);
+await js(`location.hash = '#/fun/sill-toys';`); await sleep(900);
+await js(`document.querySelector('.sill').scrollIntoView({ block: 'center' });`); await sleep(300);
+await sill('window: both layers drawn', `return !!document.querySelector('.sill .sill-window:not(.sill-front)') && document.querySelectorAll('.sill .sill-front .sill-shutter').length === 2;`);
+await sill('a star chimes', `const sill = document.querySelector('.sill'), cat = sill.querySelector('.mascot-btn');
+  for (const s of sill.querySelectorAll('.sill-star')) { const [x, y] = mid(s), t = document.elementFromPoint(x, y); if (cat.contains(t) && t !== cat && t !== cat.firstElementChild) continue; tap(x, y); return s.getAnimations().length > 1 || 'no flare: tapped ' + t.outerHTML.slice(0, 50); }
+  return 'no free star';`);
+await sill('the moon: the cat looks up', `const m = document.querySelector('.sill-moon'); tap(...mid(m)); return document.querySelector('.sill #mc-head').getAnimations().length > 0 || 'head still';`);
+await sill('the basil sways', `tap(...mid(document.querySelector('.sill-basil rect'))); return document.querySelector('.sill-leaves').getAnimations().length > 0 || 'still';`);
+await sill('a snowflake: the cat swats', `await sleep(1600); const sill = document.querySelector('.sill'), r = sill.getBoundingClientRect();
+  for (const f of sill.querySelectorAll('.sill-flake')) { const [x, y] = mid(f); if (y > r.top + 12 && y < r.bottom - 30 && x < r.left + r.width * .28) { tap(x, y); return sill.querySelector('.mascot-svg').classList.contains('paw') || 'no swat'; } }
+  return 'no flake in reach';`);
+await sill('both shutters shut, then the cat opens them', `await sleep(800); const [L, R] = document.querySelectorAll('.sill-shutter');
+  tap(...mid(L)); await sleep(700); tap(...mid(R)); await sleep(750);
+  const shut = [L, R].every(g => /scale\\(-3/.test(g.getAttribute('transform')));
+  await sleep(2400);
+  const open = [L, R].every(g => /scale\\(1\\.000/.test(g.getAttribute('transform')));
+  return (shut && open) || { shut, open };`);
+await sill('every sky draws', `const { windowSVG } = await import(location.origin + '/js/cat-svg.js?t=' + Date.now());
+  return ['day', 'dawn', 'dusk', 'night'].every(phase => [true, false].every(snow => { const s = windowSVG({ phase, snow }); return s.includes('sill-sky') && s.includes('sill-front') && s.includes('class="sill-flake"') === snow; }));`);
+await js(`location.hash = '#/profiles';`); await sleep(900);
+await sill('the cat slides along the sill', `const cat = document.querySelector('.sill .mascot-btn'); cat.scrollIntoView({ block: 'center' }); await sleep(300);
+  const r = cat.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * .75, o = { bubbles: true, pointerId: 7, isPrimary: true, button: 0 };
+  cat.dispatchEvent(new PointerEvent('pointerdown', { ...o, clientX: x, clientY: y }));
+  for (let i = 1; i <= 15; i++) { document.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: x - 400 * i / 15, clientY: y })); await sleep(16); }
+  document.dispatchEvent(new PointerEvent('pointerup', { ...o, clientX: x - 400, clientY: y })); await sleep(500);
+  return cat.style.left === '11%' || cat.style.left;`);
+await sill('the eye follows the pointer', `await sleep(2600); const p = document.querySelector('.sill #mc-pupil');
+  dispatchEvent(new PointerEvent('pointermove', { clientX: 0, clientY: 0 })); await sleep(250);
+  return /translate\\(-/.test(p.style.transform) || p.style.transform || 'no move';`);
+await js(`location.hash = '#/fun/word-tile';`); await sleep(500);
+await sill('Word: a tile shows its letter', `document.querySelectorAll('.fun-write .cell')[0].click(); await sleep(100); return !!document.querySelector('.strip-tip') || 'no tip';`);
+// The path cat sits by the next lesson: give the player some left.
+await js(`const url = performance.getEntriesByType('resource').map(e => e.name).find(n => /\\/js\\/store\\.js\\?v=/.test(n)); const s = await import(url); s.update(p => { p.unitsDone = 9; });`);
+await js(`location.hash = '#/fun/path-cat';`); await sleep(1500);
+await sill('the path cat stretches', `const c = document.querySelector('.path .path-cat'); return (c && c.getAnimations().length > 0) || 'still';`);
+
 console.log(failures.length ? `\n${failures.length} problem(s)` : '\nAll good');
 quit(failures.length ? 1 : 0);

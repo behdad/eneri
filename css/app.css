@@ -1155,7 +1155,7 @@ img.pic { height: 1em; width: auto; vertical-align: -.12em; display: inline-bloc
 /* The last lesson (finale() in flair.js): the alphabet circles the emoji. */
 @keyframes fade-in { from { opacity: 0; } }
 .finale { position: fixed; inset: 0; z-index: 45; background: color-mix(in srgb, var(--page) 85%, transparent); animation: fade-in .4s both; overflow: hidden; }
-.finale.out { opacity: 0; transition: opacity .5s; }
+.finale.out { opacity: 0; transition: opacity .5s; pointer-events: none; }
 .finale-avatar, .finale-l, .finale-word { position: absolute; left: 50%; top: 42%; line-height: 1; }
 .finale-avatar { font-size: 6.5rem; transform: translate(-50%, -50%); animation: finale-dance 1.1s ease-in-out infinite alternate; }
 @keyframes finale-dance { from { transform: translate(-50%, -50%) rotate(-10deg) scale(1); } to { transform: translate(-50%, -50%) rotate(10deg) scale(1.12); } }
