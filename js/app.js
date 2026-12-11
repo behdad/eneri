@@ -22,7 +22,7 @@ import { celebrate as flair, cheer, finale } from './flair.js?v=c9edfed500';
 import * as sound from './sound.js?v=37b0d5b36e';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=de7d8b8a15';
 import { windowCat, sillToys, riddleHint } from './sill.js?v=2d2411ca0e';
-import { riddle } from './riddles.js?v=09efe55f1e';
+import { riddle } from './riddles.js?v=161d0ab5b1';
 import * as remind from './remind.js?v=86267336c9';
 
 const app = document.getElementById('app');
@@ -315,7 +315,7 @@ function renderFun(p, what, extra) {
     ${p ? header(p, { back: '#/' }) : ''}
     <main class="card fun">
       <h1 class="title">Fun <span class="fa" lang="fa" dir="rtl">بازی</span></h1>
-      <p class="lead">Try the animations without playing for them. Each one also has its own address, like <code>#/fun/cheer</code> or <code>#/fun/write/خ</code>. Pick a letter below for the letter ones.</p>
+      <p class="lead">Try the animations without playing for them.</p>
       <div class="fun-list">
         ${FUN.map(([id, icon, name, desc]) => `<button class="tool fun-btn" data-fun="${id}"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${name}</b><small>${esc(desc)}</small></span></button>`).join('')}
       </div>

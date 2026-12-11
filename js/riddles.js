@@ -60,11 +60,11 @@ export function riddle(from = null) {
   document.addEventListener('keydown', key);
   addEventListener('hashchange', close);
   o.addEventListener('click', e => { if (e.target === o) close(); });
-  const ask = () => {
-    const [q, a] = RIDDLES[nextIndex()];
-    o.innerHTML = `<div class="riddle-card">
-      <p class="riddle-q">${esc(q)}</p>
-      <p class="riddle-a" aria-live="polite">${esc(a)}</p>
+  // Built once; "Another one!" only swaps the words (a quick fade), so the
+  // card and the cat don't pop in again.
+  o.innerHTML = `<div class="riddle-card">
+      <p class="riddle-q"></p>
+      <p class="riddle-a" aria-live="polite"></p>
       <div class="riddle-actions">
         <button type="button" class="btn primary riddle-show">Tap for the answer</button>
         <div class="row center riddle-more">
@@ -74,20 +74,26 @@ export function riddle(from = null) {
       </div>
     </div>
     <div class="riddle-cat">${CAT_SVG}</div>`;
-    o.querySelector('.riddle-cat svg').classList.add('idle');
-    const $ = s => o.querySelector(s);
-    $('.riddle-show').onclick = () => {
-      o.querySelector('.riddle-card').classList.add('answered'); // (space for it all is kept: nothing moves)
-        $('.riddle-a').animate?.([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
-      const svg = $('.riddle-cat svg');
-      svg.classList.remove('swat'); void svg.getBBox?.(); svg.classList.add('swat'); setTimeout(() => svg.classList.remove('swat'), 900);
-      $('.riddle-cat').animate?.([{ transform: 'none' }, { transform: 'translateY(-10px)' }, { transform: 'none' }], { duration: 450, easing: 'ease-out' });
-      sound.meow({ pitch: 1.3 });
-      $('.riddle-next').focus();
-    };
-    $('.riddle-next').onclick = ask;
-    $('.riddle-done').onclick = close;
+  const $ = s => o.querySelector(s), card = $('.riddle-card');
+  $('.riddle-cat svg').classList.add('idle');
+  const ask = (again = false) => {
+    const [q, a] = RIDDLES[nextIndex()];
+    $('.riddle-q').textContent = q;
+    $('.riddle-a').textContent = a;
+    card.classList.remove('answered');
+    if (again) $('.riddle-q').animate?.([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
     $('.riddle-show').focus();
   };
+  $('.riddle-show').onclick = () => {
+    card.classList.add('answered'); // (space for it all is kept: nothing moves)
+    $('.riddle-a').animate?.([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
+    const svg = $('.riddle-cat svg');
+    svg.classList.remove('swat'); void svg.getBBox?.(); svg.classList.add('swat'); setTimeout(() => svg.classList.remove('swat'), 900);
+    $('.riddle-cat').animate?.([{ transform: 'none' }, { transform: 'translateY(-10px)' }, { transform: 'none' }], { duration: 450, easing: 'ease-out' });
+    sound.meow({ pitch: 1.3 });
+    $('.riddle-next').focus();
+  };
+  $('.riddle-next').onclick = () => ask(true);
+  $('.riddle-done').onclick = close;
   ask();
 }
