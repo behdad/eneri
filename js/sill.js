@@ -469,12 +469,14 @@ export function eyesFollow(cat) {
   addEventListener('pointerdown', follow, { passive: true });
 }
 
-// A few seconds in, a little "?" bubble pops up to the right of the window
+// Ten seconds in (after the logo's Eneri ↔ Irene dance), a little "?"
+// bubble pops up to the right of the window
 // (just inside it, when there's no room beside it);
 // tap it and the cat asks a riddle (onAsk; riddles.js).  Taps on the cat
-// itself stay the cat's.  It goes while the cat is carried or asleep, and
-// after a riddle it comes back later.
-export function riddleHint(cat, onAsk, { first = 4000, again = 25000 } = {}) {
+// itself stay the cat's.  It hides while the cat is carried; if the cat
+// has dozed off, a tap on it wakes the cat to ask.  After a riddle it comes
+// back later.
+export function riddleHint(cat, onAsk, { first = 10000, again = 25000 } = {}) {
   const sill = cat.closest('.sill'), svg = $('svg', cat);
   if (!sill) return;
   const b = document.createElement('button');
@@ -494,7 +496,7 @@ export function riddleHint(cat, onAsk, { first = 4000, again = 25000 } = {}) {
   };
   const show = () => {
     if (!sill.isConnected) return;
-    if (cat._dragging || svg.classList.contains('sleep') || document.querySelector('.riddle')) { t = setTimeout(show, 4000); return; }
+    if (cat._dragging || document.querySelector('.riddle')) { t = setTimeout(show, 4000); return; }
     place();
     b.hidden = false;
     b.animate?.([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 400, easing: 'ease-out' });
@@ -503,12 +505,14 @@ export function riddleHint(cat, onAsk, { first = 4000, again = 25000 } = {}) {
   b.onclick = e => {
     e.stopPropagation();
     hide();
+    cat._wake?.();
     onAsk();
     clearTimeout(t);
     t = setTimeout(show, again);
   };
   addEventListener('resize', () => { if (!b.hidden) place(); });
-  new MutationObserver(() => { if (cat._dragging || svg.classList.contains('sleep')) hide(); })
+  new MutationObserver(() => { if (cat._dragging) hide(); })
     .observe(svg, { attributes: true, attributeFilter: ['class'] });
+  sill._riddleHint = () => { clearTimeout(t); show(); }; // (for the playtest)
   t = setTimeout(show, first);
 }

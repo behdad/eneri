@@ -567,8 +567,8 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   Yalda (Dec 20/21), Nowruz (Mar 20/21) and New Year's Day that day's
   greeting wins.
 - On "Who's playing?", a little ? bubble pops up to the right of the
-  window (4s in, and again 25s after a riddle; not while it's carried or
-  asleep; sill.js riddleHint).  Tap it: a cat riddle in a popup ("What do
+  window (10s in, after the logo's dance, and again 25s after a riddle; hidden while the cat's
+  carried; tapping it wakes a sleeping cat; sill.js riddleHint).  Tap it: a cat riddle in a popup ("What do
   you call a cat with a thousand feet?" → "A caterpillar!"); "Another
   one!" for the next.  `js/riddles.js`: 22 of
   them, in a shuffled order that carries on across visits (#/fun/riddle).

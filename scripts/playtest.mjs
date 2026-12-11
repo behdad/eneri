@@ -238,7 +238,7 @@ await sill('the yarn taken away: the cat meows and reaches, until it\'s let go',
   cat.dispatchEvent(new PointerEvent('pointerup', { ...o, clientX: x + 90, clientY: y - 60 })); await sleep(100);
   const after = svg.classList.contains('wanting'); await sleep(1200);
   return (during && !after) || { during, after };`);
-await sill('the ? by the cat asks a riddle', `const h = document.querySelector('.sill .sill-hint'); if (!h || h.hidden) return 'no ?';
+await sill('the ? by the cat asks a riddle', `document.querySelector('.sill')._riddleHint?.(); await sleep(450); const h = document.querySelector('.sill .sill-hint'); if (!h || h.hidden) return 'no ?';
   h.click(); await sleep(200); if (!document.querySelector('.riddle-q')) return 'no riddle';
   document.querySelector('.riddle-show').click(); await sleep(200); const ok = !document.querySelector('.riddle-a').hidden;
   document.querySelector('.riddle-done').click(); await sleep(300);
