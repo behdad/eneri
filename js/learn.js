@@ -727,7 +727,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       </div>
       <p class="note">${faRuns(u.note)}</p>
       <div class="examples">
-        ${examples.map(w => `<div class="example">
+        ${examples.map(w => `<div class="example" data-en="${esc(w.en)}" data-pg="${esc(w.pg)}">
           <span class="fa" lang="fa" dir="rtl">${wordHTML(L(w), { cls: i => u.letters.includes([...w.letters[i]][0]) ? 'hl' : '' })}</span>
           ${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
           ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''}

@@ -21,7 +21,7 @@ export function renderStats(root, p) {
     const daily = p.daily[iso] ?? {};
     days.push({
       iso,
-      label: d.toLocaleDateString(undefined, { weekday: 'narrow' }),
+      label: d.toLocaleDateString(undefined, { weekday: 'short' }),
       active: !!(p.days?.[iso]) || iso === p.streak.last,
       games: ['dots', 'vazhe', 'groups'].filter(g => daily[g]?.done),
     });
@@ -41,13 +41,14 @@ export function renderStats(root, p) {
     </div>
     <h2>Last two weeks</h2>
     <div class="cal">
-      ${days.map(d => `<div class="cal-day ${d.active ? 'on' : ''}" title="${esc(d.iso)}">
+      ${days.map(d => `<div class="cal-day ${d.active ? 'on' : ''}" title="${esc(d.iso)}" role="button" tabindex="0" data-iso="${esc(d.iso)}">
         <small>${esc(d.label)}</small>
         <span class="cal-dot">${d.active ? '✓' : ''}</span>
         <span class="cal-games">${d.games.map(g => ({ dots: '•', vazhe: '▪', groups: '◆' }[g])).join('')}</span>
       </div>`).join('')}
     </div>
-    <p class="hint">✓ = practiced that day. • Dots, ▪ Word, ◆ Groups solved. Every 7-day streak earns a freeze (up to 2), which saves your streak if you miss one day.</p>
+    <p class="cal-detail" aria-live="polite"></p>
+    <p class="hint">Tap a day to see what you did. ✓ = practiced that day. • Dots, ▪ Word, ◆ Groups solved. Every 7-day streak earns a freeze (up to 2), which saves your streak if you miss one day.</p>
     <h2>Badges</h2>
     <div class="badges">
       ${BADGES.map(b => {
@@ -59,4 +60,22 @@ export function renderStats(root, p) {
         </div>`;
       }).join('')}
     </div>`;
+  // Tap a day: what happened then.
+  const detail = root.querySelector('.cal-detail');
+  root.querySelectorAll('.cal-day').forEach(el => {
+    const show = () => {
+      root.querySelectorAll('.cal-day.sel').forEach(x => x.classList.remove('sel'));
+      el.classList.add('sel');
+      const d = days.find(x => x.iso === el.dataset.iso);
+      const xp = p.xpDays?.[d.iso] ?? 0;
+      const date = new Date(`${d.iso}T12:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+      const games = d.games.map(g => ({ dots: 'Dots', vazhe: 'Word', groups: 'Groups' }[g]));
+      detail.innerHTML = `<b>${esc(date)}</b>: ${d.active || xp
+        ? [`${xp} XP`, games.length ? `solved ${games.join(', ')}` : ''].filter(Boolean).join(' · ')
+        : 'no practice'}`;
+      detail.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 200 });
+    };
+    el.onclick = show;
+    el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } };
+  });
 }

@@ -21,6 +21,9 @@ function deckFor(p, kind) {
     .sort((a, b) => a.s - b.s);
 }
 
+const HINT_FRONT = 'Think of the answer, then tap the card to flip it. ';
+const HINT_BACK = 'Did you know it? Swipe right if you did, left to see it again. ';
+
 export function renderCards(root, p) {
   const st = p.settings;
   let kind = 'words', reverse = false;
@@ -85,7 +88,7 @@ export function renderCards(root, p) {
             <div class="flash-face flash-back">${back(c)}</div>
           </div>
         </div>
-        <p class="hint">${flipped ? 'Did you know it? ' : 'Think of the answer, then tap the card to flip it. '}<span class="count">${got} learned · ${queue.length} to go</span></p>
+        <p class="hint">${flipped ? HINT_BACK : HINT_FRONT}<span class="count">${got} learned · ${queue.length} to go</span></p>
         <div class="row center grade" ${flipped ? '' : 'hidden'}>
           <button class="btn again">↺ Again</button>
           <button class="btn primary good">✓ Got it</button>
@@ -100,7 +103,7 @@ export function renderCards(root, p) {
     $('.again-deck', root)?.addEventListener('click', start);
     const card = $('.flash', root);
     if (!card) return;
-    card.onclick = flip;
+    swipeable(card);
     $('.again', root).onclick = () => grade(false);
     $('.good', root).onclick = () => grade(true);
   }
@@ -112,7 +115,42 @@ export function renderCards(root, p) {
     const g = $('.grade', root);
     if (g) g.hidden = !flipped;
     const h = $('.hint', root);
-    if (h) h.firstChild.textContent = flipped ? 'Did you know it? ' : 'Think of the answer, then tap the card to flip it. ';
+    if (h) h.firstChild.textContent = flipped ? HINT_BACK : HINT_FRONT;
+  }
+
+  // Drag the card sideways: once it's flipped, past a little way it flies
+  // off, right for Got it, left for Again (tinted green / orange as it
+  // goes); before it's flipped, a swipe just flips it.  A tap flips too.
+  function swipeable(card) {
+    let x0 = null, dx = 0, moved = false;
+    card.style.touchAction = 'pan-y';
+    const set = d => {
+      card.style.transform = d ? `translateX(${d}px) rotate(${d / 18}deg)` : '';
+      card.dataset.swipe = flipped && Math.abs(d) > 40 ? (d > 0 ? 'good' : 'again') : '';
+    };
+    card.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; moved = false; card.style.transition = 'none'; });
+    card.addEventListener('pointermove', e => {
+      if (x0 == null || (e.pointerType === 'mouse' && !e.buttons)) return;
+      dx = e.clientX - x0;
+      if (Math.abs(dx) > 6) { moved = true; try { card.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ } }
+      if (moved) set(dx);
+    });
+    const end = () => {
+      if (x0 == null) return;
+      x0 = null;
+      card.style.transition = '';
+      if (!moved) return;
+      if (Math.abs(dx) < 90) return set(0);
+      if (!flipped) { set(0); return flip(); }
+      const ok = dx > 0;
+      card.style.transition = 'transform .25s ease-in, opacity .25s';
+      card.style.transform = `translateX(${ok ? innerWidth : -innerWidth}px) rotate(${ok ? 25 : -25}deg)`;
+      card.style.opacity = '0';
+      setTimeout(() => grade(ok), 220);
+    };
+    card.addEventListener('pointerup', end);
+    card.addEventListener('pointercancel', end);
+    card.onclick = () => { if (moved) { moved = false; return; } flip(); };
   }
 
   function grade(ok) {

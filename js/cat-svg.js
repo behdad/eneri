@@ -96,6 +96,10 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
     .mascot-svg.sleep #mc-dot { animation: none; }
     .mascot-svg.sleep #mc-head { animation: mc-doze 3.6s ease-in-out infinite; }
     .mascot-svg.sleep #mc-tail { animation: mc-sway 8s ease-in-out infinite; }
+    /* Its dot held (dotToy in app.js): no animations, the dot and the eye
+       follow the finger, and the dot may leave the frame. */
+    .mascot-svg.dragging { overflow: visible; }
+    .mascot-svg.dragging #mc-dot, .mascot-svg.dragging #mc-pupil { animation: none; }
     /* Stroked (strokeable in app.js): the eye shut in contentment. */
     .mascot-svg.purr #mc-eye { animation: none; transform: scaleY(.15); transition: transform .2s; }
     @keyframes mc-doze { 0%, 100% { transform: rotate(5deg) translateY(5px); } 50% { transform: rotate(8deg) translateY(8px); } }

@@ -5,21 +5,21 @@ import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=029b3437cf';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=f99233250d';
 import { wordHTML, forms, alone } from './persian.js?v=d25a07e14c';
 import { mountTrace } from './trace.js?v=bacae8ac97';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip } from './learn.js?v=856aba803e';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip } from './learn.js?v=bef0a6ad20';
 import { esc, $, $$, toast } from './util.js?v=e7fc70cffc';
-import { renderDots, dotsStatus } from './games/dots.js?v=34ef8fd6f6';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=2a844ce798';
+import { renderDots, dotsStatus } from './games/dots.js?v=4b02981fc8';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=f44e47736a';
 import { renderGroups, groupsStatus } from './games/groups.js?v=a2c2f8a7a4';
-import { renderCards } from './cards.js?v=58bc346021';
+import { renderCards } from './cards.js?v=aecdc49e29';
 import { renderRead } from './read.js?v=ba81faddae';
-import { renderStats } from './stats.js?v=a9b2c6ce72';
+import { renderStats } from './stats.js?v=538ebce360';
 import { renderWords } from './words.js?v=2d0fa86803';
 import { digitsExercises } from './digits.js?v=62ce8270cd';
 import * as drive from './drive.js?v=5076354cab';
 import { award, BADGES } from './badges.js?v=aebb786749';
 import { celebrate as flair, cheer, finale } from './flair.js?v=80ebb9e060';
 import * as sound from './sound.js?v=a983e00abc';
-import { CAT_SVG } from './cat-svg.js?v=b10a9ad5ac';
+import { CAT_SVG } from './cat-svg.js?v=914711181e';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -87,7 +87,7 @@ const FUN = [
   ['unlock', '🔓', 'Lesson unlocked', 'Home, with the next lesson popping open on the path.'],
   ['streak', '🔥', 'Streak goes up', 'First lesson of the day: the day count flips up, the cat and your emoji hop.'],
   ['stars', '⭐', 'Stars fly home', 'New stars from a lesson fly into its bubble on the path.'],
-  ['sleep', '😴', 'Sleepy cat', 'Left alone 30s on “Who’s playing?”, the cat dozes off. Tap to wake it, or stroke it (drag across it) to make it purr.'],
+  ['sleep', '😴', 'Sleepy cat', 'Left alone 30s on “Who’s playing?”, the cat dozes off. Tap to wake it, stroke it (drag across it) to make it purr, or drag its red dot around.'],
   ['goal', '🎯', 'Daily goal reached', 'Home, with today’s goal bar filling up the moment you pass it.'],
   ['switch', '🔄', 'Switch player', 'Your emoji flies up and flips into the next player’s. (It really switches.)'],
   ['lesson-done', '🎊', 'Lesson complete', 'The letters you know (the new ones bigger) circle your emoji and become \u2067آفرین!\u2069'],
@@ -140,6 +140,7 @@ function renderFun(p, what, extra) {
       $('svg', cat).classList.add('idle');
       box.scrollIntoView({ block: 'center' });
       sleepyCat(cat, 1500);
+      dotToy(cat);
       strokeable(cat);
       cat.onclick = () => cat._wake();
       return;
@@ -227,6 +228,27 @@ window.addEventListener('hashchange', () => {
   }
   currentHash = location.hash;
   route();
+});
+
+// Tap an example word (lesson intros, the Letters page, the lesson recap):
+// its emoji bounces and a bubble says what it means and how it sounds,
+// even with English or pinglish turned off.
+document.addEventListener('click', e => {
+  const ex = e.target.closest('.example[data-en]');
+  document.querySelector('.word-tip')?.remove();
+  if (!ex) return;
+  $('.emoji', ex)?.animate([{ transform: 'none' }, { transform: 'translateY(-10px) scale(1.25)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3, 1.6, .5, 1)' });
+  const tip = document.createElement('div');
+  tip.className = 'word-tip';
+  tip.setAttribute('role', 'status');
+  tip.innerHTML = `<b>${esc(ex.dataset.en)}</b> <i>${esc(ex.dataset.pg)}</i>`;
+  document.body.append(tip);
+  const r = ex.getBoundingClientRect();
+  const left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left + r.width / 2 - tip.offsetWidth / 2));
+  tip.style.left = `${left + scrollX}px`;
+  tip.style.top = `${r.top + scrollY - tip.offsetHeight - 8}px`;
+  tip.style.setProperty('--arrow', `${r.left + r.width / 2 - left}px`);
+  setTimeout(() => tip.remove(), 2600);
 });
 
 // The names in the top row go to the app's plain address ("Who's
@@ -623,6 +645,56 @@ function sleepyCat(cat, after = 30000) {
   poke();
 }
 
+// The cat's red dot can be dragged around (grab it, or near it); the cat's
+// eye follows it, and let go, it springs back and the cat bats it.  While
+// the dot is held, dragging isn't stroking (cat._dragging).
+function dotToy(cat) {
+  const svg = $('svg', cat), dot = $('#mc-dot', svg), pupil = $('#mc-pupil', svg);
+  if (!dot || !dot.animate) return;
+  const REST = [170, 70], EYE = [118, 69.5];
+  let held = null, at = [0, 0], moved = false;
+  const toSvg = e => { const r = svg.getBoundingClientRect(), k = 200 / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; };
+  const place = ([x, y]) => {
+    at = [x - REST[0], y - REST[1]];
+    dot.style.transform = `translate(${at[0]}px, ${at[1]}px)`;
+    const v = [x - EYE[0], y - EYE[1]], n = Math.hypot(...v) || 1;
+    pupil.style.transform = `translate(${(v[0] / n * 3).toFixed(2)}px, ${(v[1] / n * 3).toFixed(2)}px)`;
+  };
+  cat.addEventListener('pointerdown', e => {
+    const [x, y] = toSvg(e);
+    if (Math.hypot(x - REST[0], y - REST[1]) > 30) return;
+    held = e.pointerId; moved = false; cat._dragging = true;
+    try { cat.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
+    svg.classList.remove('sleep', 'swat', 'spin');
+    $('.zzz', cat)?.remove();
+    svg.classList.add('idle', 'dragging');
+    e.preventDefault();
+  });
+  cat.addEventListener('pointermove', e => {
+    if (held !== e.pointerId) return;
+    moved = true;
+    place(toSvg(e));
+  });
+  const drop = e => {
+    if (held !== e.pointerId) return;
+    held = null;
+    setTimeout(() => { cat._dragging = false; }, 0);
+    if (!moved) { svg.classList.remove('dragging'); dot.style.transform = pupil.style.transform = ''; return; }
+    cat._dropped = true; // the click that follows isn't a tap
+    const from = `translate(${at[0]}px, ${at[1]}px)`;
+    dot.animate([{ transform: from }, { transform: 'translate(0, 0)' }], { duration: 520, easing: 'cubic-bezier(.3, 1.5, .5, 1)' }).finished.then(() => {
+      svg.classList.remove('dragging');
+      dot.style.transform = pupil.style.transform = '';
+      svg.classList.add('swat');
+      setTimeout(() => svg.classList.remove('swat'), 900);
+      sound.meow({ pitch: 1.1 });
+    });
+  };
+  cat.addEventListener('pointerup', drop);
+  cat.addEventListener('pointercancel', drop);
+  cat.addEventListener('click', e => { if (cat._dropped) { cat._dropped = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+}
+
 // Stroke the cat (drag a finger, or the mouse with the button down, across
 // it): it shuts its eye, purrs, and hearts float up.  A stroke isn't a tap,
 // so it doesn't also swat.
@@ -632,7 +704,7 @@ function strokeable(cat) {
   cat.style.touchAction = 'pan-y'; // sideways strokes are ours, the page still scrolls
   cat.addEventListener('pointerdown', e => { last = [e.clientX, e.clientY]; dist = 0; stroked = false; });
   cat.addEventListener('pointermove', e => {
-    if (!last || (e.pointerType === 'mouse' && !e.buttons)) return;
+    if (!last || cat._dragging || (e.pointerType === 'mouse' && !e.buttons)) return;
     dist += Math.hypot(e.clientX - last[0], e.clientY - last[1]);
     last = [e.clientX, e.clientY];
     if (dist < 60) return;
@@ -729,6 +801,7 @@ function renderProfiles() {
   const cat = $('.mascot-btn', app);
   let taps = [];
   sleepyCat(cat);
+  dotToy(cat);
   strokeable(cat);
   cat.onclick = () => {
     if (cat._wake()) return;
@@ -1108,7 +1181,7 @@ function renderLesson(p, unit) {
           ${words.length ? `<h2>Words in this lesson</h2>
           ${missed.length && buildFocused(p, missed).length ? `<p class="hint">Words you missed are marked in red.</p>
           <div class="row center"><button class="btn primary practice-missed">🔁 Practice these ${missed.length}</button></div>` : ''}
-          <div class="examples recap">${words.map(w => `<div class="example ${missed.includes(w.fa) ? 'missed' : ''}">
+          <div class="examples recap">${words.map(w => `<div class="example ${missed.includes(w.fa) ? 'missed' : ''}" data-en="${esc(w.en)}" data-pg="${esc(w.pg)}">
             <span class="fa" lang="fa">${esc(shown(w, vowels))}</span>
             ${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
             ${p.settings.english ? `<span class="en">${esc(w.en)}</span>` : ''}
@@ -1123,6 +1196,22 @@ function renderLesson(p, unit) {
         setTimeout(() => finale(p.avatar, last(unlocked) ? ALPHABET : known, { fresh: UNITS[unit].letters, long: last(unlocked) }), 300);
       } else flair({ text: 'آفرین!', sub: typeof unit === 'number' ? 'Meow! Lesson done!' : 'Meow! Well practiced!', anchor: $('.done-screen .mascot', root) });
       // The first lesson of the day: the streak flips up.
+      // Tap your emoji: it spins, hops or wiggles (a different one each tap).
+      const me = $('.done-avatar', root);
+      if (me) {
+        let k = 0;
+        const moves = [
+          [{ transform: 'none' }, { transform: 'rotate(360deg) scale(1.15)' }],
+          [{ transform: 'none' }, { transform: 'translateY(-34px) scale(1.1)', offset: 0.4 }, { transform: 'translateY(0) scale(1.15, .85)', offset: 0.75 }, { transform: 'none' }],
+          [{ transform: 'none' }, { transform: 'rotate(-18deg)', offset: 0.25 }, { transform: 'rotate(18deg)', offset: 0.6 }, { transform: 'none' }],
+        ];
+        me.style.cursor = 'pointer';
+        me.onclick = () => {
+          me.getAnimations().forEach(a => a.cancel());
+          me.animate(moves[k++ % moves.length], { duration: 650, easing: 'cubic-bezier(.3, 1.3, .5, 1)' });
+          sound.ding();
+        };
+      }
       if (streakNow > streakBefore) streakTick($('.stats-line .streak', root), streakBefore, streakNow, $('.done-pair', root));
       setTimeout(flushBadges, 2400);
       const pm = $('.practice-missed', root);
@@ -1185,7 +1274,7 @@ function letterDetail(p, l, known) {
       <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>
         ${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(alone(f[x]))}</span><small>${x}</small></div>`).join('')}
       </div>
-      ${known.has(l) ? `<div class="examples">${ex.map(w => `<div class="example">
+      ${known.has(l) ? `<div class="examples">${ex.map(w => `<div class="example" data-en="${esc(w.en)}" data-pg="${esc(w.pg)}">
           <span class="fa" lang="fa" dir="rtl">${wordHTML(shownLetters(w, vowelsOn(p)), { cls: i => [...w.letters[i]][0] === l ? 'hl' : '' })}</span>
           ${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
           ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''}
