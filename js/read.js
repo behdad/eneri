@@ -1,10 +1,10 @@
 // Read: every sentence the player can read so far, easiest first.  Tap a
 // sentence to reveal its picture and meaning; mark it as read.
 
-import { SENTENCE_LIST, STORY_LIST, WORD_BY_FA, vowelsOn, shownSentence } from './content.js?v=e17b95cf6c';
-import { esc, $$ } from './util.js?v=629645faed';
+import { SENTENCE_LIST, STORY_LIST, WORD_BY_FA, vowelsOn, shownSentence } from './content.js?v=9cba6b3c77';
+import { esc, $$ } from './util.js?v=b1ac47734a';
 import * as store from './store.js?v=54ce783302';
-import { tr } from './i18n.js?v=f14538aac2';
+import { tr } from './i18n.js?v=00c95aa35c';
 
 export function renderRead(root, p, tab = 'stories', openStory = null) {
   if (tab === 'stories') return renderStories(root, p, openStory);
@@ -23,7 +23,7 @@ export function renderRead(root, p, tab = 'stories', openStory = null) {
         ${list.map((s, i) => {
           const w = WORD_BY_FA[s.blank];
           return `<div class="read-item ${read.has(s.fa) ? 'done' : ''}" data-i="${i}">
-            <button class="read-sent" aria-expanded="false"><span class="fa" lang="fa" dir="rtl">${esc(shownSentence(s.fa, V))}</span></button>
+            <button class="read-sent"><span class="fa" lang="fa" dir="rtl">${esc(shownSentence(s.fa, V))}</span></button>
             <div class="read-reveal" hidden>
               ${w?.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
               <span class="en">${esc(s.en)}</span>
@@ -38,7 +38,6 @@ export function renderRead(root, p, tab = 'stories', openStory = null) {
       const rev = item.querySelector('.read-reveal');
       btn.onclick = () => {
         rev.hidden = !rev.hidden;
-        btn.setAttribute('aria-expanded', String(!rev.hidden));
       };
       item.querySelector('.mark').onclick = () => {
         if (read.has(s.fa)) read.delete(s.fa); else read.add(s.fa);
@@ -84,7 +83,7 @@ function renderStories(root, p, openStory = null) {
               <small>${esc(st.en)}${locked ? ` · ${tr('after lesson {n}', { n: st.unit + 1 })}` : read.has(st.title) ? ` · ${tr('✓ read')}` : ''}</small>
             </button>
             ${open.has(i) ? `<div class="story-body">
-              ${st.lines.map(l => `<button class="story-line" aria-expanded="false"><span class="fa" lang="fa" dir="rtl">${esc(shownSentence(l.fa, V))}</span><span class="story-en" hidden>${esc(l.en)}</span></button>`).join('')}
+              ${st.lines.map(l => `<button class="story-line"><span class="fa" lang="fa" dir="rtl">${esc(shownSentence(l.fa, V))}</span><span class="story-en" hidden>${esc(l.en)}</span></button>`).join('')}
               <button class="btn small primary story-done" data-i="${i}">${read.has(st.title) ? tr('✓ Read') : tr('I read it ✓')}</button>
             </div>` : ''}
           </section>`;
@@ -98,7 +97,6 @@ function renderStories(root, p, openStory = null) {
     $$('.story-line', root).forEach(b => b.onclick = () => {
       const en = b.querySelector('.story-en');
       en.hidden = !en.hidden;
-      b.setAttribute('aria-expanded', String(!en.hidden));
     });
     $$('.story-done', root).forEach(b => b.onclick = () => {
       const st = STORY_LIST[+b.dataset.i];

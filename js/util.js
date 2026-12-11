@@ -55,7 +55,6 @@ export function toast(msg) {
   if (!t) {
     t = document.createElement('div');
     t.id = 'toast';
-    t.setAttribute('role', 'status');
     document.body.append(t);
   }
   t.textContent = msg;

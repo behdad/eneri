@@ -20,6 +20,13 @@ English and Pinglish by default.
 
 ## Decisions so far
 
+- **No ARIA, no screen-reader text.** Eneri is learning to *see* Persian
+  letters: their shapes, dots and joins.  It can't work without seeing
+  the screen, so `aria-*` attributes, `role`s and labels for screen
+  readers would be text to write and translate that nobody reads.  There
+  are none (removed 2026-12-11), so don't add them.  Keyboard play stays
+  (tabbable letters and buttons, Enter), and so do `title` tooltips and
+  `alt` on pictures, which sighted people see.
 - **No audio**, not even for a later version, because there's no good
   Persian voice synthesis. Every exercise works with only pictures, Persian
   text, English and Pinglish.
@@ -414,11 +421,10 @@ The lesson done screen (numbered lessons) and earned badges on Progress
 have a **Share** button. It draws a 1080×1080 picture on a canvas (the
 cat and the player's avatar, "Lesson 9 complete!" with its letters, or a
 badge's name and icon, a line about what they can read, and "Eneri ·
-behdad.org/eneri · #eneri"). On phones and tablets (`pointer: coarse`)
-it opens the share sheet, with the picture and a line of text; on
-computers it's **Copy picture** (to the clipboard); otherwise it's saved
-as a file. The picture is drawn as the screen opens, so the share sheet
-gets it straight from the tap.
+behdad.org/eneri · #eneri"). It opens the system share sheet, with the
+picture and a line of text; where there is none, there's no button
+(copying or saving the picture wasn't much use). The picture is drawn as
+the screen opens, so the share sheet gets it straight from the tap.
 
 ## Storage
 

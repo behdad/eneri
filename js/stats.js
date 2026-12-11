@@ -1,15 +1,15 @@
 // Progress: letters, words, sentences, streaks and the last two weeks, and
 // at the end every word you can read (words.js).
 
-import { UNITS } from './data/letters.js?v=046cc7781b';
-import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=e17b95cf6c';
-import { esc, toast } from './util.js?v=629645faed';
+import { UNITS } from './data/letters.js?v=84d9c8940a';
+import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=9cba6b3c77';
+import { esc, toast } from './util.js?v=b1ac47734a';
 import * as store from './store.js?v=54ce783302';
 import * as sound from './sound.js?v=c60dea14c7';
-import { canShare, card, share, shareLabel } from './share.js?v=61a65e9bca';
-import { renderWords } from './words.js?v=ea98ad7eb2';
-import { BADGES } from './badges.js?v=3edae0d033';
-import { tr, fmtDate } from './i18n.js?v=f14538aac2';
+import { canShare, card, share, shareLabel } from './share.js?v=71893da3f2';
+import { renderWords } from './words.js?v=15fabff9ac';
+import { BADGES } from './badges.js?v=401185c950';
+import { tr, fmtDate } from './i18n.js?v=00c95aa35c';
 
 export function renderStats(root, p) {
   const letters = UNITS.slice(0, p.unitsDone).flatMap(u => u.letters).length;
@@ -46,19 +46,19 @@ export function renderStats(root, p) {
     </div>
     <h2>${tr('Last two weeks')}</h2>
     <div class="cal">
-      ${days.map(d => `<div class="cal-day ${d.active ? 'on' : ''}" title="${esc(d.iso)}" role="button" tabindex="0" data-iso="${esc(d.iso)}">
+      ${days.map(d => `<div class="cal-day ${d.active ? 'on' : ''}" title="${esc(d.iso)}" tabindex="0" data-iso="${esc(d.iso)}">
         <small>${esc(d.label)}</small>
         <span class="cal-dot">${d.active ? '✓' : ''}</span>
         <span class="cal-games">${d.games.map(g => ({ dots: '•', vazhe: '▪', groups: '◆' }[g])).join('')}</span>
       </div>`).join('')}
     </div>
-    <p class="cal-detail" aria-live="polite"></p>
+    <p class="cal-detail"></p>
     <p class="hint">${tr('Tap a day to see what you did. ✓ = practiced that day. • Dots, ▪ Word, ◆ Groups solved. Every 7-day streak earns a freeze (up to 2), which saves your streak if you miss one day.')}</p>
     <h2>${tr('Badges')}</h2>
     <div class="badges">
       ${BADGES.map(b => {
         const got = p.badges?.[b.id];
-        return `<div class="badge-tile ${got ? 'got' : ''}" title="${esc(b.desc)}" role="button" tabindex="0" data-id="${b.id}">
+        return `<div class="badge-tile ${got ? 'got' : ''}" title="${esc(b.desc)}" tabindex="0" data-id="${b.id}">
           <span class="bicon">${got ? b.icon : '🔒'}</span>
           <b>${esc(b.name)}</b>
           <small>${esc(b.desc)}</small>

@@ -1,12 +1,12 @@
 // Dots (نقطه): put the dots back on dotless words.  Daily, 5 words.
 
-import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=e17b95cf6c';
-import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=8f616703d6';
-import { promptHTML } from '../learn.js?v=79a302be77';
-import { esc, rng, shuffle, $, $$, toast } from '../util.js?v=629645faed';
+import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=9cba6b3c77';
+import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=368eb4f459';
+import { promptHTML } from '../learn.js?v=7a20025ced';
+import { esc, rng, shuffle, $, $$, toast } from '../util.js?v=b1ac47734a';
 import * as store from '../store.js?v=54ce783302';
-import { celebrate as flair } from '../flair.js?v=a6cdd05f83';
-import { tr } from '../i18n.js?v=f14538aac2';
+import { celebrate as flair } from '../flair.js?v=9ce0433d5f';
+import { tr } from '../i18n.js?v=00c95aa35c';
 
 // Show the how-to box until the player has finished this game once.
 function firstTime(p, key) {
@@ -120,7 +120,7 @@ export function renderDots(root, p) {
     const letters = current(w, slots);
     $('.dots-word .fa', root).innerHTML = wordHTML(letters, {
       cls: i => [slots[i] ? 'dslot' : '', i === selected ? 'sel' : '', marks[i] ?? ''].join(' '),
-      attrs: i => (slots[i] ? `data-i="${i}" role="button" tabindex="0" aria-label="${tr('Letter {n}', { n: i + 1 })}"` : ''),
+      attrs: i => (slots[i] ? `data-i="${i}" tabindex="0"` : ''),
     });
     $$('.dots-word .dslot', root).forEach(s => {
       const tap = () => { selected = +s.dataset.i; paint(w, slots); };

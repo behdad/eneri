@@ -289,8 +289,8 @@ const sweep = async (where, before = '') => {
       if (!el || el.closest('script, style, svg, [hidden], [translate=no], .riddle, noscript') || !el.getClientRects().length) continue;
       look(out, '');
     }
-    for (const el of document.querySelectorAll('[aria-label], [title], [placeholder], img[alt]'))
-      for (const a of ['aria-label', 'title', 'placeholder', 'alt']) if (el.getAttribute(a)) look(el.getAttribute(a), a + ': ');
+    for (const el of document.querySelectorAll('[title], [placeholder], img[alt]'))
+      for (const a of ['title', 'placeholder', 'alt']) if (el.getAttribute(a)) look(el.getAttribute(a), a + ': ');
     return [...found];`);
   if (left.length) fail(`${where}: English not through tr(): ${left.slice(0, 12).join(' · ')}${left.length > 12 ? ` (+${left.length - 12})` : ''}`);
   else ok(`${where}: all through tr()`);

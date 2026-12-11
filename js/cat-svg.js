@@ -2,7 +2,7 @@
 // It's icons/cat.svg plus a 2.4s intro (the dot drops in and bounces, the
 // cat swats it, then the idle loop), with ids and keyframes prefixed mc-
 // and every rule scoped to .mascot-svg so nothing leaks into the page.
-export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="160" height="160" aria-hidden="true">
+export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="160" height="160">
   <style>
     /* Intro (2.4s, once): the dot drops in and bounces, the eye follows it,
        the cat winds up and swats it high, it lands; then the idle loop of
@@ -227,7 +227,7 @@ function flakes() {
 
 export function windowSVG({ phase, snow } = skyNow()) {
   const sky = SKIES[phase] ?? SKIES.day;
-  return `<svg class="sill-window ${phase}" xmlns="http://www.w3.org/2000/svg" viewBox="100 4 334 180" aria-hidden="true">
+  return `<svg class="sill-window ${phase}" xmlns="http://www.w3.org/2000/svg" viewBox="100 4 334 180">
   <defs>
     <linearGradient id="sill-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky.top}"/><stop offset="1" stop-color="${sky.bottom}"/></linearGradient>
     <clipPath id="sill-view"><rect x="77" y="18" width="244" height="149"/></clipPath>
@@ -271,7 +271,7 @@ export function windowSVG({ phase, snow } = skyNow()) {
     <path d="M-14-7h28l-4 21H-10Z" fill="#b57758"/><rect x="-16" y="-10" width="32" height="6" rx="1.5" fill="#cc9374"/>
     </g></g>
   </g>
-</svg><svg class="sill-window sill-front" xmlns="http://www.w3.org/2000/svg" viewBox="100 4 334 180" aria-hidden="true">
+</svg><svg class="sill-window sill-front" xmlns="http://www.w3.org/2000/svg" viewBox="100 4 334 180">
   <g transform="translate(68)">
     <!-- The shutters swing on a hinge at x=71 (app.js sillToys) -->
     <g class="sill-shutter" data-side="l">

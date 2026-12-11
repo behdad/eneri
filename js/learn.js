@@ -1,17 +1,17 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
-import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=046cc7781b';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=e17b95cf6c';
-import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=8f616703d6';
-import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=629645faed';
+import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=84d9c8940a';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=9cba6b3c77';
+import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=368eb4f459';
+import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=b1ac47734a';
 import * as store from './store.js?v=54ce783302';
-import { PERSIAN_KEYS } from './keyboard.js?v=a4fe8982d6';
-import { CATEGORIES } from './data/categories.js?v=2018ca292c';
-import { mountTrace } from './trace.js?v=c52e3f9ca5';
+import { PERSIAN_KEYS } from './keyboard.js?v=71739c3a26';
+import { CATEGORIES } from './data/categories.js?v=204e59690e';
+import { mountTrace } from './trace.js?v=f01bddf878';
 import * as sound from './sound.js?v=c60dea14c7';
-import { cheer } from './flair.js?v=a6cdd05f83';
-import { DIGITS, toFa } from './digits.js?v=50df2b82fa';
-import { tr, trn, fmtList, lang } from './i18n.js?v=f14538aac2';
+import { cheer } from './flair.js?v=9ce0433d5f';
+import { DIGITS, toFa } from './digits.js?v=b144aa1fa8';
+import { tr, trn, fmtList, lang } from './i18n.js?v=00c95aa35c';
 
 // ---- What a profile can be shown -------------------------------------------
 
@@ -21,7 +21,7 @@ function canPrompt(w, st, { allowPg = true } = {}) {
 
 export function promptHTML(w, st, { hidePg = false, hideEmoji = false } = {}) {
   let h = '<div class="prompt">';
-  if (w.emoji && !hideEmoji) h += `<div class="emoji" aria-hidden="true">${w.emoji}</div>`;
+  if (w.emoji && !hideEmoji) h += `<div class="emoji">${w.emoji}</div>`;
   const lines = [];
   if (st.english && w.en && (!w.emoji || st.english)) lines.push(`<div class="en">${esc(w.en)}</div>`);
   if (st.pinglish && w.pg && !hidePg) lines.push(`<div class="pg">${esc(w.pg)}</div>`);
@@ -448,7 +448,6 @@ export function letterTip(el) {
   if (!info) return;
   const tip = document.createElement('div');
   tip.className = 'strip-tip';
-  tip.setAttribute('role', 'status');
   const f = forms(l), shapes = ['final', 'medial', 'initial', 'isolated'].filter(k => f[k]);
   tip.innerHTML = `<span class="tip-letter">${fa(l)}</span>
     ${shapes.length > 1 ? `<span class="tip-forms">${shapes.map(k => `<span><span class="fa form">${esc(alone(f[k]))}</span><small>${FORM_NAME[k]}</small></span>`).join('')}</span>` : ''}
@@ -513,11 +512,11 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
   root.innerHTML = `
     <div class="lesson">
       <div class="lesson-top">
-        <button class="icon-btn quit" aria-label="${tr('Quit lesson')}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+        <button class="icon-btn quit"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
         <div class="bar"><div class="fill"></div></div>
       </div>
       <div class="stage"></div>
-      <div class="feedback" hidden role="status" aria-live="polite"></div>
+      <div class="feedback" hidden></div>
     </div>`;
   const stage = $('.stage', root);
   const fb = $('.feedback', root);
@@ -761,9 +760,9 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     const pool = wordsUpTo(e.unit);
     const examples = pool.filter(w => w.unit === e.unit).concat(pool.filter(w => w.unit < e.unit && hasLetter(w, u.letters))).slice(0, 4);
     stage.innerHTML = `
-      <div class="strip" dir="rtl" aria-label="${tr('Letters so far')}">
+      <div class="strip" dir="rtl">
         ${UNITS.slice(0, Math.min(UNITS.length, e.unit + 2)).map((uu, k) => uu.letters.map(l =>
-          `<span class="fa ${k < e.unit ? 'learned' : k === e.unit ? 'current' : 'upnext'}" lang="fa" role="button" tabindex="0" data-l="${esc(l)}" aria-label="${esc(LETTERS[l]?.pg ?? l)}">${esc(alone(l))}</span>`).join(' ')).join(' ')}
+          `<span class="fa ${k < e.unit ? 'learned' : k === e.unit ? 'current' : 'upnext'}" lang="fa" tabindex="0" data-l="${esc(l)}">${esc(alone(l))}</span>`).join(' ')).join(' ')}
       </div>
       <h2 class="q">${trn('New letter', 'New letters', u.letters.length)}</h2>
       <div class="intro-letters">
@@ -819,9 +818,9 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     stage.innerHTML = `
       <h2 class="q find-q">${tr('Tap every {letter} in this word', { letter: name })}</h2>
       <div class="big-word find">
-        <span class="fa" lang="fa" dir="rtl">${wordHTML(L(w), { attrs: i => `data-i="${i}" role="button" tabindex="0"` })}</span>
+        <span class="fa" lang="fa" dir="rtl">${wordHTML(L(w), { attrs: i => `data-i="${i}" tabindex="0"` })}</span>
       </div>
-      <p class="find-count"><span class="find-pips" aria-hidden="true">${targets.map(() => '<i></i>').join('')}</span><span aria-live="polite"></span></p>
+      <p class="find-count"><span class="find-pips">${targets.map(() => '<i></i>').join('')}</span><span></span></p>
       ${w.emoji || st.english ? promptHTML(w, st, { hidePg: false }) : ''}`;
     const pips = $$('.find-pips i', stage);
     const paintCount = () => {

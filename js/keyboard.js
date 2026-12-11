@@ -3,9 +3,9 @@
 // dimmed).  Physical keys always type Persian using the ISIRI mapping, the
 // same table as behdad.org/editor.
 
-import { ALPHABET_ORDER } from './data/letters.js?v=046cc7781b';
-import { alone } from './persian.js?v=8f616703d6';
-import { tr } from './i18n.js?v=f14538aac2';
+import { ALPHABET_ORDER } from './data/letters.js?v=84d9c8940a';
+import { alone } from './persian.js?v=368eb4f459';
+import { tr } from './i18n.js?v=00c95aa35c';
 
 // event.code -> [normal, shift]
 export const PERSIAN_KEYS = {
@@ -84,7 +84,7 @@ export function mountKeyboard(root, { known, layout = 'alpha', onKey, onBackspac
       b.disabled = locked;
       div.append(b);
     }
-    if (ri === rows.length - 1 && onBackspace) div.append(button('back', '⌦', onBackspace, 'wide', tr('Delete')));
+    if (ri === rows.length - 1 && onBackspace) div.append(button('back', '⌦', onBackspace, 'wide'));
     root.append(div);
   });
   active = { root, known, onKey, onBackspace, onEnter };
@@ -102,12 +102,11 @@ export function mountKeyboard(root, { known, layout = 'alpha', onKey, onBackspac
   };
 }
 
-function button(kind, label, fn, extra = '', aria) {
+function button(kind, label, fn, extra = '') {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = `k ${kind} ${extra}`;
   b.textContent = label;
-  if (aria) b.setAttribute('aria-label', aria);
   b.addEventListener('click', fn);
   return b;
 }

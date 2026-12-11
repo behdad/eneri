@@ -2,12 +2,12 @@
 // Self-graded: "Again" puts the card back a few places, "Got it" retires it
 // for this session.  Both update the word's strength.
 
-import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=046cc7781b';
-import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=e17b95cf6c';
-import { forms, wordHTML, alone } from './persian.js?v=8f616703d6';
-import { esc, shuffle, $, $$ } from './util.js?v=629645faed';
+import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=84d9c8940a';
+import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=9cba6b3c77';
+import { forms, wordHTML, alone } from './persian.js?v=368eb4f459';
+import { esc, shuffle, $, $$ } from './util.js?v=b1ac47734a';
 import * as store from './store.js?v=54ce783302';
-import { tr } from './i18n.js?v=f14538aac2';
+import { tr } from './i18n.js?v=00c95aa35c';
 
 const SESSION = 20;
 
@@ -75,17 +75,17 @@ export function renderCards(root, p) {
     root.innerHTML = `
       <h1 class="title">${tr('Flashcards')} <span class="fa" lang="fa">کارت‌ها</span></h1>
       <div class="row center card-opts">
-        <div class="seg" role="group" aria-label="${tr('Deck')}">
+        <div class="seg">
           <button class="segb ${kind === 'words' ? 'on' : ''}" data-kind="words">${tr('Words')}</button>
           <button class="segb ${kind === 'letters' ? 'on' : ''}" data-kind="letters">${tr('Letters')}</button>
         </div>
-        <div class="seg" role="group" aria-label="${tr('Direction')}">
+        <div class="seg">
           <button class="segb ${!reverse ? 'on' : ''}" data-rev="0">${kind === 'words' ? tr('Persian first') : tr('Letter first')}</button>
           <button class="segb ${reverse ? 'on' : ''}" data-rev="1">${kind === 'words' ? tr('Picture first') : tr('Sound first')}</button>
         </div>
       </div>
       ${c ? `
-        <div class="flash ${flipped ? 'flipped' : ''}" tabindex="0" role="button" aria-label="${tr('Flip card')}">
+        <div class="flash ${flipped ? 'flipped' : ''}" tabindex="0">
           <div class="flash-inner">
             <div class="flash-face flash-front">${front(c)}</div>
             <div class="flash-face flash-back">${back(c)}</div>

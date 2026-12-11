@@ -2,9 +2,9 @@
 // after its stretch, it asks one.  Tap for the answer; "Another one!"
 // for the next.  They come round in a shuffled order that carries on
 // across visits (localStorage 'eneri-riddle'), so they don't repeat soon.
-import { esc } from './util.js?v=629645faed';
+import { esc } from './util.js?v=b1ac47734a';
 import * as sound from './sound.js?v=c60dea14c7';
-import { CAT_SVG } from './cat-svg.js?v=511ac64897';
+import { CAT_SVG } from './cat-svg.js?v=2e8d8b7bd3';
 
 export const RIDDLES = [
   ['What do you call a cat with a thousand feet?', 'A caterpillar!'],
@@ -47,9 +47,6 @@ export function riddle(from = null) {
   if (document.querySelector('.riddle')) return;
   const o = document.createElement('div');
   o.className = 'riddle';
-  o.setAttribute('role', 'dialog');
-  o.setAttribute('aria-modal', 'true');
-  o.setAttribute('aria-label', 'A riddle from Pishi, the cat');
   document.body.append(o);
   from?.classList.add('riddling');
   const close = () => {
@@ -64,7 +61,7 @@ export function riddle(from = null) {
   // card and the cat don't pop in again.
   o.innerHTML = `<div class="riddle-card">
       <p class="riddle-q"></p>
-      <p class="riddle-a" aria-live="polite"></p>
+      <p class="riddle-a"></p>
       <div class="riddle-actions">
         <button type="button" class="btn primary riddle-show">Tap for the answer</button>
         <div class="row center riddle-more">

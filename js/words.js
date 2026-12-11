@@ -1,13 +1,13 @@
 // Words: a searchable list of every word the player can read, by category.
 // It's the end of the Progress page (stats.js).
 
-import { CATEGORIES } from './data/categories.js?v=2018ca292c';
-import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=e17b95cf6c';
-import { normalize, wordHTML } from './persian.js?v=8f616703d6';
-import { LETTERS } from './data/letters.js?v=046cc7781b';
-import { mountTrace } from './trace.js?v=c52e3f9ca5';
-import { esc, $, $$, toast } from './util.js?v=629645faed';
-import { tr, trn } from './i18n.js?v=f14538aac2';
+import { CATEGORIES } from './data/categories.js?v=204e59690e';
+import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=9cba6b3c77';
+import { normalize, wordHTML } from './persian.js?v=368eb4f459';
+import { LETTERS } from './data/letters.js?v=84d9c8940a';
+import { mountTrace } from './trace.js?v=f01bddf878';
+import { esc, $, $$, toast } from './util.js?v=b1ac47734a';
+import { tr, trn } from './i18n.js?v=00c95aa35c';
 
 export function renderWords(root, p, { embedded = false } = {}) {
   const V = vowelsOn(p);
@@ -17,7 +17,7 @@ export function renderWords(root, p, { embedded = false } = {}) {
   root.innerHTML = `
     ${embedded ? `<h2 class="words-head">${tr('📖 Words you can read')} <span class="fa" lang="fa">واژه‌ها</span></h2>` : `<h1 class="title">${tr('Words')} <span class="fa" lang="fa">واژه‌ها</span></h1>`}
     <p class="lead">${trn('{n} word you can read. Search in Persian, English or Pinglish.', '{n} words you can read. Search in Persian, English or Pinglish.', pool.length)}</p>
-    <input class="search" type="search" placeholder="${tr('Search… (e.g. cat, gorbe, گربه)')}" aria-label="${tr('Search words')}">
+    <input class="search" type="search" placeholder="${tr('Search… (e.g. cat, gorbe, گربه)')}">
     <div class="word-groups"></div>`;
   const box = $('.word-groups', root);
 
@@ -36,7 +36,7 @@ export function renderWords(root, p, { embedded = false } = {}) {
       const { c, words } = groups.get(k);
       return `<section class="wgroup">
         <h3>${c ? `${c.emoji} ${esc(c.en)} <span class="fa" lang="fa">${esc(c.fa)}</span>` : `${tr('📚 Other words')} <span class="fa" lang="fa">باقی کلمات</span>`}</h3>
-        <div class="examples">${words.map(w => `<div class="example" role="button" tabindex="0" data-fa="${esc(w.fa)}">
+        <div class="examples">${words.map(w => `<div class="example" tabindex="0" data-fa="${esc(w.fa)}">
           <span class="fa" lang="fa">${esc(shown(w, V))}</span>
           ${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
           <span class="en">${esc(w.en)}</span>

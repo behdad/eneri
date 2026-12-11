@@ -2,9 +2,9 @@
 // things, digit ↔ Western digit, and number word ↔ digit once its letters
 // are known.  Reuses the lesson runner.
 
-import { WORD_BY_FA, knownLetters } from './content.js?v=e17b95cf6c';
-import { lettersOf } from './persian.js?v=8f616703d6';
-import { shuffle, pick, sample } from './util.js?v=629645faed';
+import { WORD_BY_FA, knownLetters } from './content.js?v=9cba6b3c77';
+import { lettersOf } from './persian.js?v=368eb4f459';
+import { shuffle, pick, sample } from './util.js?v=b1ac47734a';
 
 export const DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 const WORDS = ['', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه', 'ده'];

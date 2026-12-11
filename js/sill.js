@@ -3,9 +3,9 @@
 // and slid along the sill, its eye follows the pointer, and the window's
 // things (snowflakes, stars, the moon, the shutters, the basil) can be
 // tapped.  windowCat() wires all of it; the window itself is cat-svg.js.
-import { $ } from './util.js?v=629645faed';
+import { $ } from './util.js?v=b1ac47734a';
 import * as sound from './sound.js?v=c60dea14c7';
-import { tr } from './i18n.js?v=f14538aac2';
+import { tr } from './i18n.js?v=00c95aa35c';
 
 // When someone last touched the page (for the mouse: sill below).
 let userAt = 0;
@@ -65,7 +65,7 @@ export function sleepyCat(cat, after = 30000) {
     if (!cat.isConnected) return stop();
     svg.classList.remove('swat', 'spin');
     svg.classList.add('idle', 'sleep');
-    cat.insertAdjacentHTML('beforeend', '<span class="zzz" aria-hidden="true"><span>z</span><span>z</span><span>z</span></span>');
+    cat.insertAdjacentHTML('beforeend', '<span class="zzz"><span>z</span><span>z</span><span>z</span></span>');
   };
   function poke() {
     if (!cat.isConnected) return stop();
@@ -241,7 +241,6 @@ export function strokeable(cat) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const h = document.createElement('span');
     h.className = 'spark';
-    h.setAttribute('aria-hidden', 'true');
     h.textContent = Math.random() < 0.7 ? '💗' : '💕';
     h.style.cssText = `left:${e.clientX}px;top:${e.clientY - 10}px;font-size:1.4rem`;
     document.body.append(h);
@@ -430,7 +429,7 @@ export function sillToys(sill) {
   // dashes back where it came from, and after a stare the cat scoops its
   // yarn back up.  In front of the cat, behind the shutters (DOM order and
   // .sill-front's z-index).  sill._mouse() runs one now (#/fun/mouse).
-  const MOUSE = `<svg viewBox="0 0 40 24" aria-hidden="true">
+  const MOUSE = `<svg viewBox="0 0 40 24">
     <path d="M7 17 C1 17 -1 10 4 9" fill="none" stroke="#c29aa3" stroke-width="1.6" stroke-linecap="round"/>
     <ellipse cx="12" cy="22.2" rx="2.6" ry="1.4" fill="#7d7d8a"/><ellipse cx="25" cy="22.2" rx="2.6" ry="1.4" fill="#7d7d8a"/>
     <ellipse cx="18" cy="15.5" rx="12" ry="7" fill="#a3a3b0"/>
@@ -606,7 +605,6 @@ export function riddleHint(cat, onAsk, { first = 10000, again = 25000 } = {}) {
   b.type = 'button';
   b.className = 'sill-hint';
   b.hidden = true;
-  b.setAttribute('aria-label', tr('Pishi the cat has a riddle for you'));
   b.textContent = '?';
   sill.append(b);
   let t;

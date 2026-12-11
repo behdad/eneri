@@ -6,7 +6,7 @@
 // stops when the booth closes.
 
 import * as sound from './sound.js?v=c60dea14c7';
-import { tr } from './i18n.js?v=f14538aac2';
+import { tr } from './i18n.js?v=00c95aa35c';
 
 export const hasCamera = () => !!navigator.mediaDevices?.getUserMedia;
 
@@ -100,27 +100,24 @@ export function photobooth({ size = 320 } = {}) { // sharp even zoomed big (pick
   return new Promise(resolve => {
     const o = document.createElement('div');
     o.className = 'booth';
-    o.setAttribute('role', 'dialog');
-    o.setAttribute('aria-modal', 'true');
-    o.setAttribute('aria-label', tr('Take a photo'));
     o.innerHTML = `
       <div class="booth-card">
         <div class="booth-view">
           <video playsinline muted autoplay></video>
           <img class="booth-still" alt="" hidden>
-          <span class="booth-ears-on" aria-hidden="true">${EARS}</span>
-          <span class="booth-count" aria-live="assertive"></span>
+          <span class="booth-ears-on">${EARS}</span>
+          <span class="booth-count"></span>
           <span class="booth-flash"></span>
         </div>
-        <button type="button" class="booth-ears" aria-pressed="false" title="${tr('Cat ears')}">${tr('🐱 Ears')}</button>
+        <button type="button" class="booth-ears" title="${tr('Cat ears')}">${tr('🐱 Ears')}</button>
         <p class="booth-msg">${tr('Look at the camera and smile!')}</p>
         <div class="row center booth-take">
           <button type="button" class="btn booth-cancel">${tr('Cancel')}</button>
-          <button type="button" class="booth-shutter" aria-label="${tr('Take the photo')}" disabled><span></span></button>
+          <button type="button" class="booth-shutter" disabled><span></span></button>
           <label class="btn booth-upload" title="${tr('Upload a picture (or paste one)')}">${tr('🖼️ Upload')}<input type="file" accept="image/*" hidden></label>
         </div>
         <p class="booth-paste">${tr('You can also paste a picture here.')}</p>
-        <div class="booth-fx" role="radiogroup" aria-label="${tr('Effect')}" hidden>${EFFECTS.map(e => `<button type="button" role="radio" aria-checked="false" data-fx="${e.key}"><img alt=""><span>${e.label}</span></button>`).join('')}</div>
+        <div class="booth-fx" hidden>${EFFECTS.map(e => `<button type="button" data-fx="${e.key}"><img alt=""><span>${e.label}</span></button>`).join('')}</div>
         <div class="row center booth-keep" hidden>
           <button type="button" class="btn booth-again">${tr('↺ Again')}</button>
           <button type="button" class="btn primary booth-use">${tr('✓ Use it')}</button>
@@ -166,7 +163,7 @@ export function photobooth({ size = 320 } = {}) { // sharp even zoomed big (pick
     // A picture from the camera, a file or the clipboard: show it, keep it?
     const pickFx = key => {
       effect = key;
-      $$fx().forEach(b => b.setAttribute('aria-checked', String(b.dataset.fx === key)));
+      $$fx().forEach(b => b.classList.toggle('on', b.dataset.fx === key));
       if (looks[key]) still.src = looks[key];
     };
     const $$fx = () => [...o.querySelectorAll('.booth-fx button')];
@@ -235,7 +232,7 @@ export function photobooth({ size = 320 } = {}) { // sharp even zoomed big (pick
     };
     $$fx().forEach(b => b.onclick = () => pickFx(b.dataset.fx));
     const earsBtn = $('.booth-ears');
-    const setEars = on => { ears = on; o.classList.toggle('ears', on); earsBtn.setAttribute('aria-pressed', String(on)); };
+    const setEars = on => { ears = on; o.classList.toggle('ears', on); };
     setEars(ears);
     earsBtn.onclick = () => { setEars(!ears); if (ears) $('.booth-ears-on').animate?.([{ transform: 'translateY(-18%) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.3, 1.5, .5, 1)' }); };
     $('.booth-use').onclick = async () => {

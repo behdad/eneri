@@ -252,7 +252,7 @@ body.style-vazir .fa { line-height: 1.7; }
 .btn.danger { color: var(--bad); }
 .btn.small { min-height: 2.2rem; padding: .3rem .9rem; font-size: .9rem; }
 .btn:disabled { opacity: .5; cursor: default; }
-.btn:focus-visible, .choice:focus-visible, .tile:focus-visible, .k:focus-visible, .l[role=button]:focus-visible {
+.btn:focus-visible, .choice:focus-visible, .tile:focus-visible, .k:focus-visible, .l[tabindex]:focus-visible {
   outline: 3px solid rgb(200 78 78 / 35%);
   outline-offset: 2px;
 }
@@ -513,9 +513,9 @@ body.style-vazir .fa { line-height: 1.7; }
 }
 .q .find-target .fa { font-size: 1.9rem; line-height: 1; }
 .big-word.find .fa { position: relative; z-index: 0; font-size: clamp(4.4rem, 24vw, 8.5rem); line-height: 1.8; }
-.find .l[role=button] { position: relative; cursor: pointer; transition: color .15s; }
-.find .l[role=button]::before { content: ''; position: absolute; inset: 0 -.1em; min-width: .5em; }
-.find .l[role=button]::after {
+.find .l[tabindex] { position: relative; cursor: pointer; transition: color .15s; }
+.find .l[tabindex]::before { content: ''; position: absolute; inset: 0 -.1em; min-width: .5em; }
+.find .l[tabindex]::after {
   content: ''; position: absolute; left: 50%; bottom: .16em;
   width: .14em; height: .14em; margin-left: -.07em; border-radius: 50%;
   background: var(--accent-border); pointer-events: none;
@@ -1600,8 +1600,8 @@ html.dark .fb-confuse .hl-right { color: #7fd08f; }
 .booth-fx button { display: flex; flex-direction: column; align-items: center; gap: .25rem; width: 4.4rem; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: .78rem; line-height: 1.15; cursor: pointer; }
 .booth-fx img { width: 3.2rem; height: 3.2rem; border-radius: 50%; object-fit: cover; background: var(--accent-surface); box-shadow: 0 0 0 2px var(--accent-border); transition: box-shadow .15s, transform .15s; }
 .booth-fx img:not([src]) { visibility: visible; }
-.booth-fx [aria-checked="true"] { color: var(--ink); font-weight: 700; }
-.booth-fx [aria-checked="true"] img { box-shadow: 0 0 0 3px var(--accent); transform: scale(1.08); }
+.booth-fx .on { color: var(--ink); font-weight: 700; }
+.booth-fx .on img { box-shadow: 0 0 0 3px var(--accent); transform: scale(1.08); }
 .booth-fx button:focus-visible img { outline: 2px solid var(--accent); outline-offset: 3px; }
 /* Letters → Numbers; Progress → the word list (app.js renderLetters, stats.js). */
 .digits-head { margin-top: 2rem; }

@@ -4,7 +4,7 @@
 //   precision = how much of the drawing stayed near the glyph
 // Both are forgiving; this is practice, not a test.
 
-import { tr } from './i18n.js?v=f14538aac2';
+import { tr } from './i18n.js?v=00c95aa35c';
 
 const FONT = '"Noto Naskh Arabic"';
 
@@ -12,7 +12,7 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
   if (text === 'ه') text = '\uFEE9'; // the round ه (see alone() in persian.js)
   root.innerHTML = `
     <div class="trace">
-      <canvas class="trace-canvas" aria-label="${tr('Writing area: trace {text}', { text })}"></canvas>
+      <canvas class="trace-canvas"></canvas>
       <div class="row center trace-actions">
         <button class="btn clear" type="button">${tr('Clear')}</button>
         <button class="btn primary done" type="button">${tr('Done')}</button>

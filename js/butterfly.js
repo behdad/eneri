@@ -12,10 +12,10 @@
 // behdad.org: drifting slowly through the air, facing its way; tap it and
 // it squeezes and says "Fishu".
 
-import { tr } from './i18n.js?v=f14538aac2';
+import { tr } from './i18n.js?v=00c95aa35c';
 import * as sound from './sound.js?v=c60dea14c7';
 
-const SVG = `<svg viewBox="-20 -20 40 40" aria-hidden="true">
+const SVG = `<svg viewBox="-20 -20 40 40">
   <g class="bw bw-l">
     <path d="M-1 -1 C-7 -15 -18 -16 -17.5 -7 C-17 0 -9 2 -1 1 Z" fill="#2f7fd1" stroke="#2b2430" stroke-width="1.3" stroke-linejoin="round"/>
     <path d="M-2.5 -1.5 C-7 -11 -14 -12.5 -14.5 -7 C-14.5 -2.5 -9 -.5 -3 -.5 Z" fill="#8fd0ff"/>
@@ -33,7 +33,7 @@ const SVG = `<svg viewBox="-20 -20 40 40" aria-hidden="true">
 </svg>`;
 
 // Fishu (art from behdad.org), facing right.
-const FISHU = `<svg viewBox="-35 -25 70 50" aria-hidden="true"><g class="fishu-squeeze">
+const FISHU = `<svg viewBox="-35 -25 70 50"><g class="fishu-squeeze">
   <g fill="#6f9caa">
     <path d="M-3 -13.5 L3 -13.5 L0 -20 Z"/><path d="M8.5 -11.8 L13.5 -9.2 L15 -18 Z"/>
     <path d="M16.5 -3 L16.5 3 L24 0 Z"/><path d="M13.5 9.2 L8.5 11.8 L15 18 Z"/>
@@ -56,7 +56,6 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
   const dress = () => {
     fish = Math.random() < fishu;
     el.className = fish ? 'page-butterfly page-fishu' : 'page-butterfly';
-    el.setAttribute('aria-label', fish ? 'Fishu' : tr('A butterfly'));
     el.innerHTML = fish ? FISHU : SVG;
   };
   const W = () => innerWidth, H = () => innerHeight, M = 28;

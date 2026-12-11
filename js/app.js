@@ -1,31 +1,31 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=54ce783302';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=046cc7781b';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=e17b95cf6c';
-import { wordHTML, forms, alone } from './persian.js?v=8f616703d6';
-import { mountTrace } from './trace.js?v=c52e3f9ca5';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=79a302be77';
-import { card as shareCard, canShare, share, shareLabel } from './share.js?v=61a65e9bca';
-import { photobooth } from './photobooth.js?v=aceb8f68dd';
-import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=629645faed';
-import { renderDots, dotsStatus } from './games/dots.js?v=e9af48a9bb';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=489dbe9ff0';
-import { renderGroups, groupsStatus } from './games/groups.js?v=be0a6dbf91';
-import { renderCards } from './cards.js?v=1ff146c04a';
-import { renderRead } from './read.js?v=7270d975a0';
-import { renderStats } from './stats.js?v=cd8d84d905';
-import { digitsExercises, DIGITS } from './digits.js?v=50df2b82fa';
-import * as drive from './drive.js?v=dc2a17cc9c';
-import { award, BADGES } from './badges.js?v=3edae0d033';
-import { celebrate as flair, cheer, finale } from './flair.js?v=a6cdd05f83';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=84d9c8940a';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=9cba6b3c77';
+import { wordHTML, forms, alone } from './persian.js?v=368eb4f459';
+import { mountTrace } from './trace.js?v=f01bddf878';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=7a20025ced';
+import { card as shareCard, canShare, share, shareLabel } from './share.js?v=71893da3f2';
+import { photobooth } from './photobooth.js?v=58a99cddc4';
+import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=b1ac47734a';
+import { renderDots, dotsStatus } from './games/dots.js?v=9dd71b1b17';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=e1aafbfe78';
+import { renderGroups, groupsStatus } from './games/groups.js?v=434d79b630';
+import { renderCards } from './cards.js?v=2a32f66056';
+import { renderRead } from './read.js?v=c5ad60bd7f';
+import { renderStats } from './stats.js?v=f25db249de';
+import { digitsExercises, DIGITS } from './digits.js?v=b144aa1fa8';
+import * as drive from './drive.js?v=ce15e3093c';
+import { award, BADGES } from './badges.js?v=401185c950';
+import { celebrate as flair, cheer, finale } from './flair.js?v=9ce0433d5f';
 import * as sound from './sound.js?v=c60dea14c7';
-import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=511ac64897';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=ba588a99d9';
-import { flutter } from './butterfly.js?v=f113799850';
-import { riddle } from './riddles.js?v=14e15d3625';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=f14538aac2';
-import * as remind from './remind.js?v=7b34672e65';
+import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=2e8d8b7bd3';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=0ed5698360';
+import { flutter } from './butterfly.js?v=ebd5b86a2b';
+import { riddle } from './riddles.js?v=407ad6537f';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=00c95aa35c';
+import * as remind from './remind.js?v=f361881c7e';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -156,7 +156,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'butterfly') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="${tr('The cat')}">${CAT_SVG}</button></div><p class="hint">${tr('Tap the butterfly.')}</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${tr('Tap the butterfly.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -166,7 +166,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'fishu') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="${tr('The cat')}">${CAT_SVG}</button></div></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -176,7 +176,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'mouse') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="${tr('The cat')}">${CAT_SVG}</button></div><p class="hint"><button class="btn mouse-again">🐭 ${tr('Again')}</button></p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint"><button class="btn mouse-again">🐭 ${tr('Again')}</button></p></div>`;
       const cat = $('.mascot-btn', box), sill = $('.sill', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -187,7 +187,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'riddle') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="${tr('The cat')}">${CAT_SVG}</button></div><p class="hint">${tr('Tap the ? beside the window.')}</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${tr('Tap the ? beside the window.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -197,7 +197,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'yarn') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="${tr('The cat')}">${CAT_SVG}</button></div><p class="hint">${tr('Drag the ball of yarn away from the cat, and hold it there.')}</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${tr('Drag the ball of yarn away from the cat, and hold it there.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -206,7 +206,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'knock') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="${tr('The cat')}">${CAT_SVG}</button></div><p class="hint">${tr('Tap the basil to see it again.')}</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${tr('Tap the basil to see it again.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -216,7 +216,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'sill-toys') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase: 'night', snow: true })}<button class="mascot-btn" aria-label="${tr('The cat')}">${CAT_SVG}</button></div><p class="hint">${tr('Tap a snowflake, a star, the moon, a shutter or the basil.')}</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase: 'night', snow: true })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${tr('Tap a snowflake, a star, the moon, a shutter or the basil.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle', 'glow');
       sillToys($('.sill', box));
@@ -250,7 +250,7 @@ function renderFun(p, what, extra) {
       let k = all.indexOf(skyNow().phase), snow = skyNow().snow;
       const show = () => {
         const phase = all[k];
-        box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase, snow })}<button class="mascot-btn" aria-label="${tr('Next')}">${CAT_SVG}</button></div>
+        box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase, snow })}<button class="mascot-btn">${CAT_SVG}</button></div>
           <div class="row center"><button class="btn small sky-next">${tr('{phase} → next', { phase: { day: tr('☀️ Day'), dusk: tr('🌇 Dusk'), night: tr('🌙 Night'), dawn: tr('🌅 Dawn') }[phase] })}</button><button class="btn small sky-snow">${snow ? tr('❄️ Snow: on') : tr('❄️ Snow: off')}</button></div></div>`;
         const svg = $('.mascot-btn svg', box);
         svg.classList.add('idle');
@@ -291,7 +291,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'sleep') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="${tr('Wake the cat')}">${CAT_SVG}</button></div><p class="hint">${tr('It dozes off after a moment of quiet here (30s on the real page). Tap it.')}</p>`;
+      box.innerHTML = `<div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${tr('It dozes off after a moment of quiet here (30s on the real page). Tap it.')}</p>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       box.scrollIntoView({ block: 'center' });
@@ -356,7 +356,7 @@ function renderFun(p, what, extra) {
       <h1 class="title">${tr('Fun')} <span class="fa" lang="fa" dir="rtl">بازی</span></h1>
       <p class="lead">${tr('Try the animations without playing for them.')}</p>
       <div class="fun-list">
-        ${FUN.filter(([id]) => id !== 'riddle' || lang === 'en').map(([id, icon, name, desc]) => `<button class="tool fun-btn" data-fun="${id}"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${name}</b>${desc ? `<small>${esc(desc)}</small>` : ''}</span></button>`).join('')}
+        ${FUN.filter(([id]) => id !== 'riddle' || lang === 'en').map(([id, icon, name, desc]) => `<button class="tool fun-btn" data-fun="${id}"><span class="tool-icon">${icon}</span><span class="tool-text"><b>${name}</b>${desc ? `<small>${esc(desc)}</small>` : ''}</span></button>`).join('')}
       </div>
       <div class="fun-letters" dir="rtl">${UNITS.flatMap(u => u.letters).map(l => `<a class="fun-letter${l === letter ? ' on' : ''}" href="#/fun/${what === 'card' ? 'card' : 'write'}/${encodeURIComponent(l)}">${fa(l)}</a>`).join(' ')}</div>
       <div class="fun-write"></div>
@@ -401,7 +401,6 @@ document.addEventListener('click', e => {
   $('.emoji', ex)?.animate([{ transform: 'none' }, { transform: 'translateY(-10px) scale(1.25)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3, 1.6, .5, 1)' });
   const tip = document.createElement('div');
   tip.className = 'word-tip';
-  tip.setAttribute('role', 'status');
   // With the vowel marks, when the word is shown without them.
   const shownFa = ($('.fa', ex)?.textContent ?? '').replace(/[\u200c\u200d]/g, (c) => (c === '\u200c' ? c : ''));
   const bare = shownFa.replace(/[\u064b-\u0652\u0670]/g, '');
@@ -490,7 +489,6 @@ document.addEventListener('click', e => {
   const open = $('.player-menu');
   if (open && !e.target.closest('.player-menu')) {
     open.remove();
-    $('.player-menu-btn')?.setAttribute('aria-expanded', 'false');
     if (!btn) return;
     return;
   }
@@ -498,22 +496,19 @@ document.addEventListener('click', e => {
   const cur = store.current();
   const menu = document.createElement('div');
   menu.className = 'player-menu';
-  menu.setAttribute('role', 'menu');
   menu.innerHTML = `
-    ${store.profiles().map(q => `<button role="menuitem" class="pm-item ${q.id === cur?.id ? 'on' : ''}" data-id="${q.id}"><span class="pm-avatar">${avatarHTML(q.avatar)}</span><span>${esc(q.name)}</span>${q.id === cur?.id ? '<span class="pm-check">✓</span>' : ''}</button>`).join('')}
-    <a role="menuitem" class="pm-item" href="#/new"><span class="pm-avatar">＋</span><span>${tr('New player')}</span></a>
+    ${store.profiles().map(q => `<button class="pm-item ${q.id === cur?.id ? 'on' : ''}" data-id="${q.id}"><span class="pm-avatar">${avatarHTML(q.avatar)}</span><span>${esc(q.name)}</span>${q.id === cur?.id ? '<span class="pm-check">✓</span>' : ''}</button>`).join('')}
+    <a class="pm-item" href="#/new"><span class="pm-avatar">＋</span><span>${tr('New player')}</span></a>
     <hr>
-    <a role="menuitem" class="pm-item" href="#/settings"><span class="pm-avatar">☁️</span><span>${drive.connected()
+    <a class="pm-item" href="#/settings"><span class="pm-avatar">☁️</span><span>${drive.connected()
       ? `Google Drive<small class="pm-sub">${tr('All players · {status}', { status: esc(driveStatusText(drive.getStatus(), true)) })}</small>`
       : `${tr('Back up to Google Drive')}<small class="pm-sub">${tr('All players on this device')}</small>`}</span></a>
-    <a role="menuitem" class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>${tr('Settings')}</span></a>`;
+    <a class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>${tr('Settings')}</span></a>`;
   btn.after(menu);
-  btn.setAttribute('aria-expanded', 'true');
   // Switching player: your emoji flies to the middle, flips over into
   // theirs, and lands in their top bar.
   menu.querySelectorAll('.pm-item[data-id]').forEach(it => it.onclick = () => {
     menu.remove();
-    btn.setAttribute('aria-expanded', 'false');
     if (it.dataset.id === cur?.id) return;
     if (app._picking) return;
     store.select(it.dataset.id);
@@ -572,16 +567,16 @@ function applyTheme(p) {
   const dark = mode === 'dark' || (mode === 'auto' && darkQuery.matches);
   document.documentElement.classList.toggle('dark', dark);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#111112' : '#c84e4e');
-  $$('.theme-btn').forEach(b => { b.innerHTML = themeIcon(); b.setAttribute('aria-label', themeLabel()); b.title = themeLabel(); });
+  $$('.theme-btn').forEach(b => { b.innerHTML = themeIcon(); b.title = themeLabel(); });
   $$('input[name=theme]').forEach(r => { r.checked = r.value === mode; });
 }
 darkQuery.addEventListener?.('change', () => applyTheme(store.current()));
-const SUN = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-const MOON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z" fill="currentColor"/></svg>';
+const SUN = '<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z" fill="currentColor"/></svg>';
 // The button shows what a tap switches to.
 const themeIcon = () => isDark() ? SUN : MOON;
 const themeLabel = () => isDark() ? tr('Switch to light theme') : tr('Switch to dark theme');
-const themeButtonHTML = () => `<button class="icon-btn theme-btn" aria-label="${themeLabel()}" title="${themeLabel()}">${themeIcon()}</button>`;
+const themeButtonHTML = () => `<button class="icon-btn theme-btn" title="${themeLabel()}">${themeIcon()}</button>`;
 document.addEventListener('click', e => {
   if (e.target.closest('.theme-btn')) setThemeMode(isDark() ? 'light' : 'dark');
 });
@@ -590,23 +585,20 @@ document.addEventListener('click', e => {
 // button, the current one's code (EN, DE); a tap opens a menu of them, each
 // named in itself.  Choosing one reloads the page in it.
 // Highlighted when it isn't English (the default), so it's easy to see and undo.
-const langButtonHTML = () => `<button class="icon-btn lang-btn${lang === 'en' ? '' : ' on'}" aria-haspopup="menu" aria-expanded="false" aria-label="${tr('Language')}: ${langName(lang)}" title="${tr('Language')}">${lang === 'xx' ? 'XX' : lang.toUpperCase()}</button>`;
+const langButtonHTML = () => `<button class="icon-btn lang-btn${lang === 'en' ? '' : ' on'}" title="${tr('Language')}">${lang === 'xx' ? 'XX' : lang.toUpperCase()}</button>`;
 document.addEventListener('click', e => {
   const btn = e.target.closest('.lang-btn'), open = $('.lang-menu');
   if (open && !e.target.closest('.lang-menu')) {
     open.remove();
-    $('.lang-btn')?.setAttribute('aria-expanded', 'false');
     return;
   }
   if (!btn) return;
   const menu = document.createElement('div');
   menu.className = 'player-menu lang-menu';
-  menu.setAttribute('role', 'menu');
-  menu.innerHTML = LANGS.map(l => `<button role="menuitem" class="pm-item ${l === lang ? 'on' : ''}" data-lang="${l}" lang="${l}"><span class="pm-avatar">${l.toUpperCase()}</span><span>${langName(l)}</span>${l === lang ? '<span class="pm-check" aria-hidden="true">✓</span>' : ''}</button>`).join('')
+  menu.innerHTML = LANGS.map(l => `<button class="pm-item ${l === lang ? 'on' : ''}" data-lang="${l}" lang="${l}"><span class="pm-avatar">${l.toUpperCase()}</span><span>${langName(l)}</span>${l === lang ? '<span class="pm-check">✓</span>' : ''}</button>`).join('')
     // Asking is how the next language gets chosen.
-    + `<hr><a role="menuitem" class="pm-item" href="about.html#feedback"><span class="pm-avatar">＋</span><span>${tr('More?')}<small class="pm-sub">${tr('Ask for your language')}</small></span></a>`;
+    + `<hr><a class="pm-item" href="about.html#feedback"><span class="pm-avatar">＋</span><span>${tr('More?')}<small class="pm-sub">${tr('Ask for your language')}</small></span></a>`;
   btn.after(menu);
-  btn.setAttribute('aria-expanded', 'true');
   menu.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { menu.remove(); setLang(b.dataset.lang); });
 });
 document.addEventListener('keydown', e => {
@@ -633,11 +625,11 @@ function installHTML() {
   if (standalone() || installDismissed()) return '';
   if (installEvent) {
     return `<div class="install"><span>📲 ${tr('Install Eneri on this device: it opens like an app and keeps your progress safe.')}</span>
-      <span class="row"><button class="btn primary small install-go">${tr('Install app')}</button><button class="btn small install-no" aria-label="${tr('Dismiss')}">${tr('Not now')}</button></span></div>`;
+      <span class="row"><button class="btn primary small install-go">${tr('Install app')}</button><button class="btn small install-no">${tr('Not now')}</button></span></div>`;
   }
   if (isIOS) {
     return `<div class="install"><span>📲 ${tr('Add Eneri to your Home Screen: tap <b>Share</b> then <b>Add to Home Screen</b>. It opens like an app and keeps your progress safe.')}</span>
-      <span class="row"><button class="btn small install-no" aria-label="${tr('Dismiss')}">${tr('Got it')}</button></span></div>`;
+      <span class="row"><button class="btn small install-no">${tr('Got it')}</button></span></div>`;
   }
   return '';
 }
@@ -717,7 +709,7 @@ function refreshDriveStatus() {
 drive.onStatus(st => {
   refreshDriveStatus();
   const c = $('.top .cloud', app);
-  if (c) { c.className = `cloud ${cloudClass()}`; c.title = driveStatusText(st); c.setAttribute('aria-label', driveStatusText(st)); }
+  if (c) { c.className = `cloud ${cloudClass()}`; c.title = driveStatusText(st); }
   if (st.state === 'expired' && (!location.hash || location.hash === '#/')) route();
 });
 
@@ -763,7 +755,7 @@ const ALT_CASE = { E: 'e', i: 'I' };
 function brandWord() {
   const t = performance.now();
   const flip = t < LOGO_END;
-  return `<span class="brand-word${flip ? ' flip' : ''}" aria-hidden="true"${flip ? ` style="--flip-delay: ${Math.round(LOGO_START - t)}ms"` : ''}>${[...'Eneri'].map(c => ALT_CASE[c] ? `<span><span class="base">${c}</span><span class="alt">${ALT_CASE[c]}</span></span>` : `<span>${c}</span>`).join('')}</span>`;
+  return `<span class="brand-word${flip ? ' flip' : ''}"${flip ? ` style="--flip-delay: ${Math.round(LOGO_START - t)}ms"` : ''}>${[...'Eneri'].map(c => ALT_CASE[c] ? `<span><span class="base">${c}</span><span class="alt">${ALT_CASE[c]}</span></span>` : `<span>${c}</span>`).join('')}</span>`;
 }
 
 // About 10s after each load (after the logo's round trip), the dot of the
@@ -808,7 +800,6 @@ function dropTitleDot() {
   const h = word.offsetHeight / px, w = word.offsetWidth / px;
   const dot = document.createElement('span');
   dot.className = 'fa-dot';
-  dot.setAttribute('aria-hidden', 'true');
   dot.textContent = text;
   dot.style.clipPath = `inset(${(baseline - top).toFixed(3)}em ${right.toFixed(3)}em ${(h - baseline + bottom).toFixed(3)}em ${(w - left).toFixed(3)}em)`;
   // Land below the line, clear of the kasra under the ن.
@@ -834,7 +825,6 @@ document.addEventListener('click', e => {
   for (let i = 0; i < 6; i++) {
     const s = document.createElement('span');
     s.className = 'spark';
-    s.setAttribute('aria-hidden', 'true');
     s.textContent = i % 3 ? '✨' : '🔥';
     s.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;font-size:${i % 3 ? .8 : 1}rem`;
     document.body.append(s);
@@ -856,12 +846,12 @@ function header(p, { back } = {}) {
   const streak = p ? store.liveStreak(p) : 0;
   return `
     <header class="top">
-      ${back ? `<a class="icon-btn" href="${back}" aria-label="${tr('Back')}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : `<a class="brand home-link" href="./" aria-label="Eneri"><img class="brand-cat" src="icons/cat.svg?v=799ddd03e9" alt="">${brandWord()}</a>`}
+      ${back ? `<a class="icon-btn" href="${back}"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : `<a class="brand home-link" href="./"><img class="brand-cat" src="icons/cat.svg?v=799ddd03e9" alt="">${brandWord()}</a>`}
       ${p ? `<div class="stats">
-        <a class="stat streak-stat" href="#/progress" title="${freezeTitle(p, streak)}"><span class="flame">🔥</span> ${streak}${p.streak.freezes ? `<span class="freezes" aria-hidden="true">${'🧊'.repeat(p.streak.freezes)}</span>` : ''}</a>
+        <a class="stat streak-stat" href="#/progress" title="${freezeTitle(p, streak)}"><span class="flame">🔥</span> ${streak}${p.streak.freezes ? `<span class="freezes">${'🧊'.repeat(p.streak.freezes)}</span>` : ''}</a>
         <a class="stat" href="#/progress" title="${tr('Experience')}">✨ ${p.xp}</a>
-        ${drive.connected() ? `<a class="cloud ${cloudClass()}" href="#/settings" title="${esc(driveStatusText(drive.getStatus()))}" aria-label="${esc(driveStatusText(drive.getStatus()))}">☁️</a>` : ''}
-        <button class="avatar player-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${tr('{name}: switch player or settings', { name: esc(p.name) })}">${avatarHTML(p.avatar)}</button>
+        ${drive.connected() ? `<a class="cloud ${cloudClass()}" href="#/settings" title="${esc(driveStatusText(drive.getStatus()))}">☁️</a>` : ''}
+        <button class="avatar player-menu-btn">${avatarHTML(p.avatar)}</button>
       </div>` : `<div class="stats">${langButtonHTML()}${themeButtonHTML()}</div>`}
       <a class="brand-fa home-link" href="./" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg?v=799ddd03e9" alt=""><span class="fa-word">اِنِری</span></a>
     </header>`;
@@ -878,7 +868,6 @@ function flyAvatar(from, { swapTo, then }) {
   const x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
   const fly = document.createElement('span');
   fly.className = 'avatar-fly';
-  fly.setAttribute('aria-hidden', 'true');
   fly.innerHTML = from.innerHTML;
   // Drawn at its biggest and scaled down (not up), so it's sharp in the middle.
   const xc = innerWidth / 2, yc = innerHeight * 0.42, big = Math.min(innerWidth * 0.62, innerHeight * 0.4, 280) / px;
@@ -935,7 +924,7 @@ function flyAvatar(from, { swapTo, then }) {
 // count to the new one, flames burst from it, and the cat and the
 // player's emoji hop together.
 function statHTML(icon, n, label, cls = '') {
-  return `<span class="${cls}"><b><span class="i" aria-hidden="true">${icon}</span> <span class="n">${n}</span></b><small>${label}</small></span>`;
+  return `<span class="${cls}"><b><span class="i">${icon}</span> <span class="n">${n}</span></b><small>${label}</small></span>`;
 }
 
 function streakTick(stat, from, to, pair, wait = 1500) {
@@ -952,7 +941,6 @@ function streakTick(stat, from, to, pair, wait = 1500) {
       for (let k = 0; k < 9; k++) {
         const f = document.createElement('span');
         f.className = 'spark';
-        f.setAttribute('aria-hidden', 'true');
         f.textContent = k % 3 ? '🔥' : '✨';
         f.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px`;
         document.body.append(f);
@@ -979,7 +967,7 @@ function renderProfiles() {
   app.innerHTML = `
     ${header(null)}
     <main class="card center">
-      <div class="sill">${windowSVG()}<button class="mascot-btn" aria-label="${tr('Pet the cat')}">${CAT_SVG}</button></div>
+      <div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div>
       <h1 class="title">${tr('Who’s playing?')}</h1>
       ${installHTML()}
       <p class="lead">${tr('Learn to read and write Persian, one letter at a time.')}<br><span class="fa" lang="fa" dir="rtl">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
@@ -991,7 +979,7 @@ function renderProfiles() {
       ${drive.connected()
         ? `<p class="hint drive-status">${driveStatusText(drive.getStatus())}</p>`
         : `<p class="hint">${tr('Played on another device?')} <button class="btn small drive-connect">🔗 ${tr('Restore from Google Drive')}</button><br><small>${tr('Brings back every player saved in that Google account.')}</small></p>`}
-      <p class="hint foot">${tr('Progress stays on this device unless you connect Google Drive.')}<br><a href="about.html">${tr('About')}</a> · <a href="privacy.html">${tr('Privacy')}</a> · <a href="terms.html">${tr('Terms')}</a> · <a href="about.html#feedback">${tr('Feedback')}</a> · <a class="gh-link" href="https://github.com/behdad/eneri" target="_blank" rel="noopener" aria-label="${tr('Eneri on GitHub')}" title="${tr('Eneri on GitHub')}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></p>
+      <p class="hint foot">${tr('Progress stays on this device unless you connect Google Drive.')}<br><a href="about.html">${tr('About')}</a> · <a href="privacy.html">${tr('Privacy')}</a> · <a href="terms.html">${tr('Terms')}</a> · <a href="about.html#feedback">${tr('Feedback')}</a> · <a class="gh-link" href="https://github.com/behdad/eneri" target="_blank" rel="noopener" title="${tr('Eneri on GitHub')}"><svg viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></p>
     </main>`;
   $$('.profile[data-id]', app).forEach(b => b.onclick = () => {
     if (app._picking) return;
@@ -1180,7 +1168,7 @@ function canReadHTML(unit, vowels) {
   const s = sents.length ? sents[Math.floor(Math.random() * sents.length)] : null;
   return `<section class="can-read">
     <h2>📖 ${tr('Now you can read')}</h2>
-    ${s ? `<button class="can-read-sent" aria-expanded="false"><span class="fa" lang="fa" dir="rtl">${esc(shownSentence(s.fa, vowels))}</span><span class="en" hidden>${esc(s.en)}</span></button>
+    ${s ? `<button class="can-read-sent"><span class="fa" lang="fa" dir="rtl">${esc(shownSentence(s.fa, vowels))}</span><span class="en" hidden>${esc(s.en)}</span></button>
     <p class="hint">${tr('Read it out loud, then tap it to check.')}${sents.length > 1 ? ` <a href="#/read/sentences">${trn('{n} more new sentence', '{n} more new sentences', sents.length - 1)}</a>` : ''}</p>` : ''}
     ${stories.length ? `<div class="row center">${stories.map(([st, i]) => `<a class="btn primary" href="#/read/stories/${i}">${st.emoji} ${tr('A new story: {title}', { title: `<span class="fa" lang="fa" dir="rtl">${esc(st.title)}</span>` })}</a>`).join('')}</div>` : ''}
   </section>`;
@@ -1248,7 +1236,7 @@ function starsHTML(p, i) {
   const ps = pendingStars?.unit === i ? pendingStars : null;
   const n = Math.max(p.stars?.[i] ?? 0, ps?.to ?? 0);
   if (!n) return '';
-  return `<span class="node-stars" aria-label="${trn('{n} star', '{n} stars', n)}">${[1, 2, 3].map(k => `<span class="${k > n ? 'dim' : ps && k > ps.from && k <= ps.to ? 'incoming' : ''}">★</span>`).join('')}</span>`;
+  return `<span class="node-stars">${[1, 2, 3].map(k => `<span class="${k > n ? 'dim' : ps && k > ps.from && k <= ps.to ? 'incoming' : ''}">★</span>`).join('')}</span>`;
 }
 
 function animateStars() {
@@ -1264,7 +1252,6 @@ function animateStars() {
       const d = s.getBoundingClientRect(), px = 40;
       const fly = document.createElement('span');
       fly.className = 'star-fly';
-      fly.setAttribute('aria-hidden', 'true');
       fly.textContent = '★';
       const x0 = innerWidth / 2 + (j - (stars.length - 1) / 2) * 48, y0 = innerHeight * 0.18;
       fly.style.cssText = `left:${x0}px;top:${y0}px;font-size:${px}px`;
@@ -1340,7 +1327,7 @@ function renderHome(p) {
       <a class="continue-card" href="#/lesson/${next}">
         <span class="cc-letter">${fa(UNITS[next].letters.slice(0, 2).join(' '))}</span>
         <span class="cc-text"><small>${next === 0 ? tr('Start here') : tr('Continue')}</small><b>${trn('Lesson {num}: new letter {letters}', 'Lesson {num}: new letters {letters}', UNITS[next].letters.length, { num: next + 1, letters: UNITS[next].letters.map(l => fa(l)).join(' ') })}</b></span>
-        <span class="cc-go" aria-hidden="true">→</span>
+        <span class="cc-go">→</span>
       </a>` : `<p class="lead center">🎉 ${tr('You’ve learned every letter! Keep practicing with Review, the daily puzzles and flashcards.')}</p>`}
       </div>
       <section class="today">
@@ -1365,8 +1352,8 @@ function renderHome(p) {
             const unlock = pendingUnlock == null ? '' : i === pendingUnlock && state === 'next' ? 'unlocking' : i === pendingUnlock - 1 && state === 'done' ? 'just-done' : '';
             return `<li class="node ${state}" style="--i:${i}"${unlock ? ` data-unlock="${unlock}"` : ''}>
               ${state === 'locked'
-                ? `<button class="bubble jump" data-unit="${i}" aria-label="${tr('Locked lesson {num}: jump ahead?', { num: i + 1 })}">${fa(label)}</button>`
-                : `<a class="bubble" href="#/lesson/${i}" aria-label="${tr('Lesson {num}: {letters}', { num: i + 1, letters: u.letters.join(' ') })}">${fa(label)}</a>`}
+                ? `<button class="bubble jump" data-unit="${i}">${fa(label)}</button>`
+                : `<a class="bubble" href="#/lesson/${i}">${fa(label)}</a>`}
               ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i}">${i === 0 ? tr('Start here') : tr('Next')}</a><img class="path-cat${unlock ? ' away' : ''}" src="icons/cat.svg?v=799ddd03e9" alt="" width="40" height="40">` : ''}
               ${starsHTML(p, i)}
               <span class="book fa" lang="fa">${esc(u.book)}</span>
@@ -1403,9 +1390,9 @@ function practiceCardHTML(p) {
   if (!p.unitsDone) return '';
   const n = reviewCount(p);
   return `<a class="practice-card" href="#/practice">
-    <span class="pc-icon" aria-hidden="true">🔁</span>
+    <span class="pc-icon">🔁</span>
     <span class="cc-text"><small>${tr('Review')}</small><b>${n ? trn('{n} word', '{n} words', n) : tr('Your words')}</b></span>
-    <span class="cc-go" aria-hidden="true">→</span>
+    <span class="cc-go">→</span>
   </a>`;
 }
 
@@ -1418,10 +1405,10 @@ function toolboxHTML(p) {
     ['#/progress', '📊', tr('Progress'), tr('Streaks, stats and your words'), false],
   ];
   return `<h2>${tr('Practice &amp; explore')}</h2>
-  <nav class="toolbox" aria-label="${tr('Practice and explore')}">
+  <nav class="toolbox">
     ${tools.map(([href, icon, label, desc, locked]) => locked
-      ? `<button class="tool locked" data-locked="1"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${label}</b><small>${tr('after lesson 1')}</small></span></button>`
-      : `<a class="tool" href="${href}"><span class="tool-icon" aria-hidden="true">${icon}</span><span class="tool-text"><b>${label}</b><small>${desc}</small></span></a>`).join('')}
+      ? `<button class="tool locked" data-locked="1"><span class="tool-icon">${icon}</span><span class="tool-text"><b>${label}</b><small>${tr('after lesson 1')}</small></span></button>`
+      : `<a class="tool" href="${href}"><span class="tool-icon">${icon}</span><span class="tool-text"><b>${label}</b><small>${desc}</small></span></a>`).join('')}
   </nav>`;
 }
 
@@ -1454,7 +1441,6 @@ function playGoal(fromPct) {
     for (let k = 0; k < 10; k++) {
       const f = document.createElement('span');
       f.className = 'spark';
-      f.setAttribute('aria-hidden', 'true');
       f.textContent = k % 2 ? '✨' : '⭐';
       f.style.cssText = `left:${r.right - 6}px;top:${r.top + r.height / 2}px`;
       document.body.append(f);
@@ -1524,10 +1510,10 @@ function renderLesson(p, unit) {
         <div class="done-screen">
           <div class="done-pair">
             <img class="mascot bounce" src="icons/cat.svg?v=799ddd03e9" alt="" width="140" height="140">
-            ${p.avatar ? `<span class="done-avatar" aria-hidden="true">${avatarHTML(p.avatar)}</span>` : ''}
+            ${p.avatar ? `<span class="done-avatar">${avatarHTML(p.avatar)}</span>` : ''}
           </div>
           <h1 class="title">${unit === 'practice' ? tr('Review done!') : unit === 'numbers' ? tr('Numbers done!') : tr('Lesson complete!')}</h1>
-          ${stars ? `<div class="lesson-stars" aria-label="${tr('{n} of 3 stars', { n: stars })}">${'⭐'.repeat(stars)}<span class="dim">${'⭐'.repeat(3 - stars)}</span></div>
+          ${stars ? `<div class="lesson-stars">${'⭐'.repeat(stars)}<span class="dim">${'⭐'.repeat(3 - stars)}</span></div>
           ${stars < 3 ? `<p class="hint">${tr('Get every answer right first time for 3 stars.')}</p>` : ''}` : ''}
           ${unlocked ? `<p class="lead">${tr('You learned {letters}', { letters: unlocked.map(l => fa(l, 'big-inline')).join(' ') })}</p>` : ''}
           ${typeof unit === 'number' ? canReadHTML(unit, vowels) : ''}
@@ -1550,7 +1536,7 @@ function renderLesson(p, unit) {
         </div>`;
       app._keyHandler = null;
       const crs = $('.can-read-sent', root);
-      if (crs) crs.onclick = () => { const en = $('.en', crs); en.hidden = !en.hidden; crs.setAttribute('aria-expanded', String(!en.hidden)); };
+      if (crs) crs.onclick = () => { const en = $('.en', crs); en.hidden = !en.hidden; };
       // A lesson: the letters learned so far circle the player's emoji.
       if (typeof unit === 'number') {
         const known = UNITS.slice(0, Math.max(unit + 1, store.current().unitsDone)).flatMap(u => u.letters);
@@ -1915,7 +1901,6 @@ function celebrate(list) {
     : { icon: list.map(x => x.icon).join(''), name: tr('{n} new badges', { n: list.length }), desc: list.map(x => x.name).join(' · ') };
   const el = document.createElement('div');
   el.className = 'badge-pop';
-  el.setAttribute('role', 'status');
   el.innerHTML = `<img src="icons/cat.svg?v=799ddd03e9" alt="" width="64" height="64"><div><small>${list.length === 1 ? tr('New badge!') : tr('New badges!')}</small><b>${b.icon} ${esc(b.name)}</b><span>${esc(b.desc)}</span></div>`;
   document.body.append(el);
   setTimeout(() => el.classList.add('show'), 20);

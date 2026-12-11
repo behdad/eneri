@@ -1,13 +1,13 @@
 // Groups (دسته): a daily Connections-style game.  Sixteen words, four
 // hidden groups: by meaning (animals, food…) or by letters (starts with ب…).
 
-import { CATEGORIES } from '../data/categories.js?v=2018ca292c';
-import { LETTERS } from '../data/letters.js?v=046cc7781b';
-import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=e17b95cf6c';
-import { esc, rng, shuffle, $, $$, toast } from '../util.js?v=629645faed';
+import { CATEGORIES } from '../data/categories.js?v=204e59690e';
+import { LETTERS } from '../data/letters.js?v=84d9c8940a';
+import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=9cba6b3c77';
+import { esc, rng, shuffle, $, $$, toast } from '../util.js?v=b1ac47734a';
 import * as store from '../store.js?v=54ce783302';
-import { celebrate as flair } from '../flair.js?v=a6cdd05f83';
-import { tr, trn } from '../i18n.js?v=f14538aac2';
+import { celebrate as flair } from '../flair.js?v=9ce0433d5f';
+import { tr, trn } from '../i18n.js?v=00c95aa35c';
 
 // Show the how-to box until the player has finished this game once.
 function firstTime(p, key) {
@@ -138,7 +138,7 @@ export function renderGroups(root, p) {
       ${state.done ? '' : `
       <div class="mistakes">${tr('{n} of 4 selected · Mistakes left: {dots}', { n: sel.size, dots: '●'.repeat(MISTAKES - state.mistakes) + '○'.repeat(state.mistakes) })}</div>
       <div class="row center">
-        <button class="btn pics" aria-pressed="${pics}">${pics ? tr('🙈 Hide pictures') : tr('🖼️ Show pictures')}</button>
+        <button class="btn pics">${pics ? tr('🙈 Hide pictures') : tr('🖼️ Show pictures')}</button>
         <button class="btn shuffle">${tr('Shuffle')}</button>
         <button class="btn clear" ${sel.size ? '' : 'disabled'}>${tr('Deselect')}</button>
         <button class="btn primary submit" ${sel.size === 4 ? '' : 'disabled'}>${tr('Submit')}</button>

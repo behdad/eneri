@@ -1,9 +1,9 @@
 // Celebration: the cat jumps up, says "میو! Meow!", and red dots burst out
 // (they're the Dots game's dots).  Paired with the meow sound.
 
-import { avatarHTML } from './util.js?v=629645faed';
+import { avatarHTML } from './util.js?v=b1ac47734a';
 import * as sound from './sound.js?v=c60dea14c7';
-import { tr } from './i18n.js?v=f14538aac2';
+import { tr } from './i18n.js?v=00c95aa35c';
 
 export function celebrate({ text = 'میو!', sub = tr('Meow!'), meow = true, anchor = null } = {}) {
   // With an anchor (a cat already on screen), that cat does the jump and
@@ -13,7 +13,6 @@ export function celebrate({ text = 'میو!', sub = tr('Meow!'), meow = true, an
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el = document.createElement('div');
   el.className = 'flair';
-  el.setAttribute('aria-hidden', 'true');
   const dots = reduce ? '' : Array.from({ length: 18 }, (_, i) => {
     const angle = (i / 18) * Math.PI * 2 + Math.random() * 0.3;
     const dist = 90 + Math.random() * 90;
@@ -38,7 +37,6 @@ function celebrateAt(anchor, { text, sub, meow }) {
   const r = anchor.getBoundingClientRect();
   const el = document.createElement('div');
   el.className = 'flair-anchored';
-  el.setAttribute('aria-hidden', 'true');
   el.style.left = `${r.left + r.width / 2 + scrollX}px`;
   el.style.top = `${r.top + scrollY}px`;
   const dots = reduce ? '' : Array.from({ length: 16 }, (_, i) => {
@@ -63,7 +61,6 @@ export function cheer(avatar) {
   document.querySelector('.cheer')?.remove();
   const el = document.createElement('div');
   el.className = 'cheer';
-  el.setAttribute('aria-hidden', 'true');
   const KISSES = ['😘', '💋', '❤️', '💕', '😘', '💋', '💖', '❤️'];
   const kisses = KISSES.map((k, i) => {
     const angle = (i / KISSES.length) * Math.PI * 2 + Math.random() * 0.5;
@@ -89,7 +86,6 @@ export function finale(avatar, letters, { fresh = [], long = false } = {}) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const o = document.createElement('div');
   o.className = 'finale';
-  o.setAttribute('aria-hidden', 'true');
   o.innerHTML = `${long ? '<span class="finale-trophy">🏆</span>' : ''}<span class="finale-avatar"></span><span class="finale-word" lang="fa" dir="rtl">آفرین!</span>`;
   o.querySelector('.finale-avatar').innerHTML = avatarHTML(avatar, '🐱');
   document.body.append(o);
