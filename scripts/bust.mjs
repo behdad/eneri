@@ -68,4 +68,12 @@ const html3 = html2.replace(/(content="https:\/\/[^"]*\/)(og-card\.png)(?:\?v=[0
   (m, pre, path, post) => `${pre}${path}?v=${hash(readFileSync(join(ROOT, path)))}${post}`);
 if (html3 !== html) writeFileSync(indexFile, html3);
 
+// The static pages (about, privacy, terms): their stylesheet and icons.
+for (const name of ['about.html', 'privacy.html', 'terms.html']) {
+  const f = join(ROOT, name), t = readFileSync(f, 'utf8');
+  const t2 = t.replace(/((?:src|href)=")((?!https?:|#|\/\/)[^"?#]+\.(?:css|webmanifest|svg|png))(?:\?v=[0-9a-f]+)?(")/g,
+    (m, pre, path, post) => `${pre}${path}?v=${hash(readFileSync(join(ROOT, path)))}${post}`);
+  if (t2 !== t) writeFileSync(f, t2);
+}
+
 console.log(`busted: ${[...memo.keys()].map(f => relative(ROOT, f)).join(' ')}`);

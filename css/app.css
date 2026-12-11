@@ -1596,3 +1596,8 @@ html.dark .riddle-cat svg { filter: drop-shadow(0 0 3px rgb(255 255 255 / 55%)) 
 .nap-say.out { opacity: 0; }
 .sill.shut .mascot-btn { visibility: hidden; } /* both shutters shut: the cat's behind them (sill.js) */
 .gh-link svg { vertical-align: -.15em; } /* the Octocat after Feedback ("Who's playing?" footer) */
+/* A section reached by a link (about.html#feedback): it's the last one, so
+   the page can't scroll it to the top; a brief glow shows where you are. */
+.jump-target { margin: 0 -.8rem; padding: .1rem .8rem .3rem; border-radius: 14px; }
+.jump-target:target { animation: jump-glow 2.4s ease-out .3s both; }
+@keyframes jump-glow { from { background: var(--accent-surface); box-shadow: 0 0 0 3px var(--accent); } to { background: transparent; box-shadow: 0 0 0 3px transparent; } }
