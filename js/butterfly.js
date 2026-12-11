@@ -10,10 +10,11 @@
 //
 // Every other visit or so it's Fishu instead, the puffer fish from
 // behdad.org: drifting slowly through the air, facing its way; tap it and
-// it squeezes and says "Fishu".
+// it squeezes and says "Fishu"; tap twice quickly: "fish fishu" (as on
+// behdad.org).
 
 import { tr } from './i18n.js?v=00c95aa35c';
-import * as sound from './sound.js?v=43e5bf0e7b';
+import * as sound from './sound.js?v=1d0d7b2025';
 
 const SVG = `<svg viewBox="-20 -20 40 40">
   <g class="bw bw-l">
@@ -147,10 +148,16 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
     if (!leaving) target = pick(true);
   };
   // Tap Fishu: it squeezes and says its name, and drifts off a little.
+  // Two taps in quick succession: "fish fishu" instead.  (Counted here, not
+  // with dblclick, which touch screens don't reliably send.)
+  let sayTimer = 0;
   const squeeze = () => {
     const g = el.querySelector('.fishu-squeeze');
     g.classList.remove('squeezing'); void el.offsetWidth; g.classList.add('squeezing');
-    sound.say('Fishu', { rate: 0.85, pitch: 1.15 });
+    const voice = { rate: 0.85, pitch: 1.15 };
+    if (sayTimer) { clearTimeout(sayTimer); sayTimer = 0; sound.say('fish fishu', voice); return; }
+    sound.unlockSpeech();
+    sayTimer = setTimeout(() => { sayTimer = 0; sound.say('Fishu', voice); }, 300);
   };
   const release = () => {
     if (watchUntil && pupil) { pupil.style.transition = 'transform .6s ease-in-out'; pupil.style.transform = ''; }

@@ -41,12 +41,19 @@ export function say(text, { rate = 1, pitch = 1, lang = 'en-US' } = {}) {
   try {
     const u = new SpeechSynthesisUtterance(text);
     Object.assign(u, { rate, pitch, lang });
-    // (Only cancel what's still talking: Chrome may drop a speak() that
-    // comes right after a cancel().  And speak straight from the tap, not
-    // later: iPhones only let a tap start speech.)
-    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    // (No cancel(): Chrome may drop a speak() that comes right after one.
+    // Just don't pile up more than one waiting.)
+    if (speechSynthesis.pending) return;
     speechSynthesis.speak(u);
   } catch { /* no speech here */ }
+}
+
+// iPhones let only a tap start speech; once it has, later speech (from a
+// timer) works too.  Call from the tap.
+let spoke = false;
+export function unlockSpeech() {
+  if (spoke) return;
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); spoke = true; } catch { /* no speech */ }
 }
 
 export function ding() {

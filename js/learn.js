@@ -8,8 +8,8 @@ import * as store from './store.js?v=54ce783302';
 import { PERSIAN_KEYS } from './keyboard.js?v=71739c3a26';
 import { CATEGORIES } from './data/categories.js?v=204e59690e';
 import { mountTrace } from './trace.js?v=f01bddf878';
-import * as sound from './sound.js?v=43e5bf0e7b';
-import { cheer } from './flair.js?v=28e385fbd5';
+import * as sound from './sound.js?v=1d0d7b2025';
+import { cheer } from './flair.js?v=3769b0ae53';
 import { DIGITS, toFa } from './digits.js?v=b144aa1fa8';
 import { tr, trn, fmtList, lang } from './i18n.js?v=00c95aa35c';
 
