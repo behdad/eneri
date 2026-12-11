@@ -9,7 +9,6 @@ import { CAT_SVG } from './cat-svg.js?v=c0077a0a8d';
 export const RIDDLES = [
   ['What do you call a cat with a thousand feet?', 'A caterpillar!'],
   ['What is a cat’s favorite color?', 'Purr-ple!'],
-  ['What do cats eat for breakfast?', 'Mice Krispies!'],
   ['What is a cat’s favorite dessert?', 'Mice cream!'],
   ['Why did the cat sit on the computer?', 'To keep an eye on the mouse!'],
   ['What do you call a pile of kittens?', 'A meow-ntain!'],
@@ -17,18 +16,13 @@ export const RIDDLES = [
   ['What is a cat’s favorite subject at school?', 'Hiss-tory!'],
   ['Why don’t cats play cards in the jungle?', 'Too many cheetahs!'],
   ['What do you call a cat at the beach in December?', 'Sandy Claws!'],
-  ['What kind of car does a cat drive?', 'A Catillac!'],
   ['What does a cat read every morning?', 'The mews-paper!'],
   ['Where does a cat go when it loses its tail?', 'The re-tail store!'],
   ['Why was the cat scared of the tree?', 'Because of its bark!'],
   ['What is a cat’s favorite button on the remote?', 'Paws!'],
   ['How does a cat bake a cake?', 'From scratch!'],
   ['Why is Eneri’s cat so good at Persian?', 'It’s a Purr-sian cat!'],
-  ['What do you call a cat that loves to bowl?', 'An alley cat!'],
-  ['What is a cat’s favorite song?', 'Three Blind Mice!'],
   ['What did the cat say when it got a new ball of yarn?', '“That’s sew purr-fect!”'],
-  ['Which cats love the water?', 'Octo-pusses!'],
-  ['What do you call a cat that gets everything it wants?', 'Purr-suasive!'],
 ];
 
 const KEY = 'eneri-riddle';
