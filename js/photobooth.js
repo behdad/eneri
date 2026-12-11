@@ -139,7 +139,7 @@ export function photobooth({ size = 160 } = {}) {
     const placeEars = b => { earsSvg.style.transform = `translate(${(b.left * 100).toFixed(2)}%, ${(b.top * 100).toFixed(2)}%) scale(${b.k.toFixed(3)})`; };
     const track = now => {
       raf = requestAnimationFrame(track);
-      if (!ears || shot) return;
+      if (!ears || shot || busy) return; // (busy: counting down, the ears hold still)
       if (now - lastLook > 90 && video.videoWidth) {
         lastLook = now;
         const f = findFace(video, video.videoWidth, video.videoHeight, { mirror: true });
@@ -148,8 +148,8 @@ export function photobooth({ size = 160 } = {}) {
       for (const k of ['left', 'top', 'k']) cur[k] += (goal[k] - cur[k]) * 0.3;
       placeEars(cur);
     };
-    // On a picture: a camera shot keeps the ears just where they were (no
-    // jump as it's taken); an uploaded one, on its own face.
+    // On a picture: a camera shot keeps the ears where they stopped when the
+    // shutter was pressed; an uploaded one gets them on its own face.
     const fitStill = async fromCamera => {
       const url = shot;
       if (fromCamera) { stillBox = { ...cur }; placeEars(stillBox); return; }
