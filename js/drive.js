@@ -14,7 +14,9 @@ const FILE = 'eneri-state.json';
 const LS = 'eneri-drive';
 
 let token = null, expires = 0, fileId = null;
-let status = { state: 'off', at: null, error: null }; // off | ready | syncing | ok | error | expired
+// off | ready | syncing | ok | error | waiting (the hour's token ran out; a
+// new one comes quietly on the next calm tap) | expired (Google said no)
+let status = { state: 'off', at: null, error: null };
 const listeners = new Set();
 
 function setStatus(s) {
@@ -58,11 +60,12 @@ export async function connect() {
       client_id: CLIENT_ID,
       scope: SCOPE,
       prompt: saved?.connected ? '' : 'consent',
+      ...(saved?.email ? { login_hint: saved.email } : {}),
       callback: r => {
         if (r.error) return reject(new Error(r.error_description || r.error));
         token = r.access_token;
         expires = Date.now() + (Number(r.expires_in) || 3600) * 1000 - 60000;
-        saveSaved({ connected: true, token, expires });
+        saveSaved({ ...loadSaved(), connected: true, token, expires });
         resolve();
       },
       error_callback: e => reject(new Error(e?.message || e?.type || 'Sign-in was cancelled')),
@@ -72,10 +75,13 @@ export async function connect() {
   return sync();
 }
 
-// Google's access tokens last about an hour.  Getting a new one may open
-// a popup, which browsers only allow during a click, so: on the first tap
-// after the token has expired (or is about to), quietly ask for a new one.
-// Consent was already given, so Google returns it without asking anything.
+// Google's access tokens last about an hour, and with no server there's no
+// way to renew one in the background: getting a new one may open Google's
+// popup, which browsers only allow during a click.  So: on a tap at a calm
+// moment (the app decides: not mid-lesson or mid-puzzle) in the token's
+// last 15 minutes or after, quietly ask for a new one.  Consent was given
+// already, and the account's email is passed as a hint, so Google can
+// answer without asking anything (no account chooser).
 let tokenClient = null;
 let refreshing = false;
 export function preload() {
@@ -90,7 +96,7 @@ export function preload() {
         if (r.error) { setStatus({ state: 'expired' }); return; }
         token = r.access_token;
         expires = Date.now() + (Number(r.expires_in) || 3600) * 1000 - 60000;
-        saveSaved({ connected: true, token, expires });
+        saveSaved({ ...loadSaved(), connected: true, token, expires });
         sync();
       },
       error_callback: () => { refreshing = false; setStatus({ state: 'expired' }); },
@@ -98,13 +104,26 @@ export function preload() {
   }).catch(() => {});
 }
 
-export function refreshOnGesture() {
-  if (!connected() || refreshing || !tokenClient) return;
+// Returns true if it asked Google for a new token (sync follows by itself).
+export function refreshOnGesture({ force = false } = {}) {
+  if (!connected() || refreshing || !tokenClient) return false;
   const saved = loadSaved();
   const exp = token ? expires : saved?.expires ?? 0;
-  if (Date.now() < exp - 5 * 60000) return; // still good for a while
+  if (!force && Date.now() < exp - 15 * 60000) return false; // still good for a while
+  if (force && Date.now() < exp) return false;
   refreshing = true;
-  tokenClient.requestAccessToken({ prompt: '' });
+  tokenClient.requestAccessToken({ prompt: '', ...(saved?.email ? { login_hint: saved.email } : {}) });
+  return true;
+}
+
+// The account's email, for the hint above: once, after the first sync.
+async function rememberEmail() {
+  if (loadSaved()?.email) return;
+  try {
+    const r = await api('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)');
+    const email = (await r.json())?.user?.emailAddress;
+    if (email && loadSaved()?.connected) saveSaved({ ...loadSaved(), email });
+  } catch { /* no hint then */ }
 }
 
 // Forget the sign-in on this device only.  (Revoking would cut off every
@@ -165,7 +184,7 @@ let running = null;
 // Pull, merge, push.  Returns true if local data changed.
 export function sync() {
   if (!connected()) return Promise.resolve(false);
-  if (!haveToken()) { setStatus({ state: 'expired' }); return Promise.resolve(false); }
+  if (!haveToken()) { if (status.state !== 'expired') setStatus({ state: 'waiting' }); return Promise.resolve(false); }
   running ??= (async () => {
     setStatus({ state: 'syncing', error: null });
     try {
@@ -181,9 +200,10 @@ export function sync() {
         await upload({ ...merged, current: null });
       }
       setStatus({ state: 'ok', at: Date.now() });
+      rememberEmail();
       return changedLocal;
     } catch (e) {
-      setStatus(e.expired ? { state: 'expired' } : { state: 'error', error: e.message });
+      setStatus(e.expired ? { state: 'waiting' } : { state: 'error', error: e.message });
       return false;
     } finally {
       running = null;

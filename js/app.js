@@ -15,7 +15,7 @@ import { renderRead } from './read.js?v=ba81faddae';
 import { renderStats } from './stats.js?v=a9b2c6ce72';
 import { renderWords } from './words.js?v=2d0fa86803';
 import { digitsExercises } from './digits.js?v=62ce8270cd';
-import * as drive from './drive.js?v=f90a831daf';
+import * as drive from './drive.js?v=5076354cab';
 import { award, BADGES } from './badges.js?v=aebb786749';
 import { celebrate as flair, cheer, finale } from './flair.js?v=80ebb9e060';
 import * as sound from './sound.js?v=a983e00abc';
@@ -355,7 +355,7 @@ function installHTML() {
 
 function cloudClass() {
   const st = drive.getStatus().state;
-  return st === 'syncing' ? 'syncing' : st === 'expired' || st === 'error' ? 'warn' : 'ok';
+  return st === 'syncing' ? 'syncing' : st === 'expired' || st === 'error' ? 'warn' : st === 'waiting' ? 'waiting' : 'ok';
 }
 
 function driveStatusText(st) {
@@ -363,7 +363,8 @@ function driveStatusText(st) {
   switch (st.state) {
     case 'syncing': return 'Syncing…';
     case 'ok': return `✓ Synced with Google Drive${t ? ` at ${t}` : ''}.`;
-    case 'expired': return 'Sync paused: Google needs you to reconnect (it asks every hour or so).';
+    case 'waiting': return 'Sync resumes by itself next time you’re on the home page.';
+    case 'expired': return 'Sync paused: Google needs you to sign in again.';
     case 'error': return `Couldn’t sync: ${st.error ?? 'unknown error'}.`;
     default: return drive.connected() ? 'Connected to Google Drive.' : '';
   }
@@ -401,7 +402,11 @@ async function driveConnect() {
 function wireDrive() {
   $$('.drive-connect', app).forEach(b => b.onclick = driveConnect);
   const sy = $('.drive-sync', app);
-  if (sy) sy.onclick = async () => { const changed = await drive.sync(); if (changed) route(); else refreshDriveStatus(); };
+  if (sy) sy.onclick = async () => {
+    if (drive.refreshOnGesture({ force: true })) return; // it syncs once Google answers
+    const changed = await drive.sync();
+    if (changed) route(); else refreshDriveStatus();
+  };
   const off = $('.drive-off', app);
   if (off) off.onclick = () => {
     if (confirm('Stop syncing on this device? Your progress stays here and in Google Drive, and your other devices keep syncing.')) { drive.disconnect(); route(); }
@@ -1387,5 +1392,12 @@ function celebrate(list) {
 // Renew an expired Google token on the next tap (needs a user gesture).
 // (click and keydown count as user activation on phones too; pointerdown
 // only does for a mouse.)
-document.addEventListener('click', () => drive.refreshOnGesture(), true);
-document.addEventListener('keydown', () => drive.refreshOnGesture(), true);
+// Google Drive's hourly token is renewed on a tap, which may flash Google's
+// popup: only at calm moments, never mid-lesson or mid-puzzle.
+function calmMoment() {
+  if ($('.done-screen', app)) return true;
+  const view = (location.hash || '#/').split('/')[1] ?? '';
+  return ['', 'profiles', 'settings', 'progress', 'letters', 'words', 'fun'].includes(view);
+}
+document.addEventListener('click', () => { if (calmMoment()) drive.refreshOnGesture(); }, true);
+document.addEventListener('keydown', () => { if (calmMoment()) drive.refreshOnGesture(); }, true);
