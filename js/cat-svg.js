@@ -114,15 +114,16 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
       .mascot-svg #mc-tail, #mc-paw, .mascot-svg #mc-dot, .mascot-svg #mc-eye, .mascot-svg #mc-pupil, .mascot-svg #mc-head { animation: none; }
     }
   </style>
-  <!-- Shading: fur lit from the upper left; the ball, round and shiny. -->
+  <!-- Shading: fur lit from the upper left; the ball of yarn, round. -->
   <defs>
     <radialGradient id="mc-fur" gradientUnits="userSpaceOnUse" cx="74" cy="58" r="135">
       <stop offset="0" stop-color="#3d3639"/><stop offset=".45" stop-color="#221e20"/><stop offset="1" stop-color="#121011"/>
     </radialGradient>
     <clipPath id="mc-body"><path d="M58 176 C 46 140, 62 108, 100 104 C 138 108, 154 140, 142 176 Z"/></clipPath>
-    <radialGradient id="mc-ball" cx=".36" cy=".32" r=".75">
-      <stop offset="0" stop-color="#f19a8f"/><stop offset=".45" stop-color="#cf5350"/><stop offset="1" stop-color="#8e2c32"/>
+    <radialGradient id="mc-ball" cx=".38" cy=".34" r=".72">
+      <stop offset="0" stop-color="#e5736b"/><stop offset=".55" stop-color="#c84e4e"/><stop offset="1" stop-color="#9c373b"/>
     </radialGradient>
+    <clipPath id="mc-yarn"><circle cx="170" cy="70" r="11"/></clipPath>
   </defs>
   <!-- tail -->
   <path id="mc-tail" d="M60 170 C 22 170, 10 136, 24 112 C 32 98, 46 102, 42 114" fill="none" stroke="url(#mc-fur)" stroke-width="13" stroke-linecap="round"/>
@@ -139,9 +140,21 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
   </g>
   <!-- the dot -->
   <g id="mc-dot">
+    <!-- a ball of yarn, its loose end trailing down to the paw -->
+    <path d="M161.5 77.5 C 157 83, 152 81, 150 86 S 146 93, 142 92" fill="none" stroke="#c84e4e" stroke-width="1.8" stroke-linecap="round"/>
     <circle cx="170" cy="70" r="11" fill="url(#mc-ball)"/>
-    <ellipse cx="166" cy="65.5" rx="3.2" ry="2.2" fill="#fff" opacity=".55" transform="rotate(-30 166 65.5)"/>
-    <path d="M157 82 l -4 4 M 162 86 l -2 5 M 154 76 l -5 1" stroke="#c84e4e" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+    <g clip-path="url(#mc-yarn)" fill="none" stroke-linecap="round">
+      <g stroke="#8e2c32" stroke-width="1.3" opacity=".75">
+        <path d="M159 66 C 165 73, 175 75, 182 68"/>
+        <path d="M158.5 74 C 165 80, 175 81, 181.5 75"/>
+        <path d="M164 58.5 C 160 66, 161 76, 167 82"/>
+        <path d="M173 58.5 C 167 65, 167 75, 174 81.5"/>
+      </g>
+      <g stroke="#f4a49a" stroke-width="1.1" opacity=".7">
+        <path d="M162 61 C 168 62, 175 64, 180 70"/>
+        <path d="M160 69 C 166 75, 172 77, 178 76"/>
+      </g>
+    </g>
   </g>
   <!-- head, tilted (the outer group moves in the intro) -->
   <g id="mc-head"><g transform="rotate(-10 96 76)">
