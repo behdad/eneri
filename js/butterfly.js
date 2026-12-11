@@ -13,7 +13,7 @@
 // it squeezes and says "Fishu".
 
 import { tr } from './i18n.js?v=00c95aa35c';
-import * as sound from './sound.js?v=c60dea14c7';
+import * as sound from './sound.js?v=43e5bf0e7b';
 
 const SVG = `<svg viewBox="-20 -20 40 40">
   <g class="bw bw-l">
@@ -150,7 +150,7 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
   const squeeze = () => {
     const g = el.querySelector('.fishu-squeeze');
     g.classList.remove('squeezing'); void el.offsetWidth; g.classList.add('squeezing');
-    setTimeout(() => sound.say('Fishu', { rate: 0.85, pitch: 1.15 }), 200);
+    sound.say('Fishu', { rate: 0.85, pitch: 1.15 });
   };
   const release = () => {
     if (watchUntil && pupil) { pupil.style.transition = 'transform .6s ease-in-out'; pupil.style.transform = ''; }

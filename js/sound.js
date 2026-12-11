@@ -2,7 +2,7 @@
 // answers, a soft bonk for wrong ones, a meow and a little fanfare for
 // finishing.  Off when the player turns Sounds off in Settings, except on
 // "Who's playing?", which is nobody's yet (the app's front page: the cat
-// there always meows, whoever played last).
+// there always meows, whoever played last), and on /fun, the toy box.
 
 import * as store from './store.js?v=54ce783302';
 
@@ -41,7 +41,10 @@ export function say(text, { rate = 1, pitch = 1, lang = 'en-US' } = {}) {
   try {
     const u = new SpeechSynthesisUtterance(text);
     Object.assign(u, { rate, pitch, lang });
-    speechSynthesis.cancel();
+    // (Only cancel what's still talking: Chrome may drop a speak() that
+    // comes right after a cancel().  And speak straight from the tap, not
+    // later: iPhones only let a tap start speech.)
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     speechSynthesis.speak(u);
   } catch { /* no speech here */ }
 }

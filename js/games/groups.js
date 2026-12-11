@@ -6,7 +6,7 @@ import { LETTERS } from '../data/letters.js?v=84d9c8940a';
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=9cba6b3c77';
 import { esc, rng, shuffle, $, $$, toast } from '../util.js?v=b1ac47734a';
 import * as store from '../store.js?v=54ce783302';
-import { celebrate as flair } from '../flair.js?v=9ce0433d5f';
+import { celebrate as flair } from '../flair.js?v=28e385fbd5';
 import { tr, trn } from '../i18n.js?v=00c95aa35c';
 
 // Show the how-to box until the player has finished this game once.

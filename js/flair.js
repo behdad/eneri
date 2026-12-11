@@ -2,7 +2,7 @@
 // (they're the Dots game's dots).  Paired with the meow sound.
 
 import { avatarHTML } from './util.js?v=b1ac47734a';
-import * as sound from './sound.js?v=c60dea14c7';
+import * as sound from './sound.js?v=43e5bf0e7b';
 import { tr } from './i18n.js?v=00c95aa35c';
 
 export function celebrate({ text = 'میو!', sub = tr('Meow!'), meow = true, anchor = null } = {}) {
