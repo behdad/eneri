@@ -1398,6 +1398,8 @@ function sillToys(sill) {
     }, 900);
   };
 
+  eyesFollow(cat);
+
   let ate = false;
   sill.addEventListener('pointerdown', e => {
     if (e.button > 0) return;
@@ -1434,6 +1436,32 @@ function sillToys(sill) {
   }, true);
   // The click that follows a toy's tap isn't the cat's.
   sill.addEventListener('click', e => { if (ate) { ate = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+}
+
+// The windowsill cat's eye follows the pointer (the mouse, or a finger
+// while it's down), and a couple of seconds after it stops, goes back to
+// the dot.  Not while it's asleep, purring, or busy with its dot or a toy.
+function eyesFollow(cat) {
+  const svg = $('svg', cat), pupil = $('#mc-pupil', svg);
+  if (!pupil || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let back;
+  const follow = e => {
+    if (!cat.isConnected) { removeEventListener('pointermove', follow); removeEventListener('pointerdown', follow); return; }
+    if (['sleep', 'purr', 'dragging', 'swat'].some(c => svg.classList.contains(c)) || pupil.getAnimations().some(a => a.playState === 'running' && !a.animationName)) return;
+    const r = svg.getBoundingClientRect(), k = 200 / r.width;
+    const v = [(e.clientX - r.left) * k - 118, (e.clientY - r.top) * k - 69.5], n = Math.hypot(...v) || 1;
+    const m = Math.min(3, n / 12); // near the eye, it moves less
+    pupil.style.transition = 'transform .15s ease-out';
+    pupil.style.transform = `translate(${(v[0] / n * m).toFixed(2)}px, ${(v[1] / n * m).toFixed(2)}px)`;
+    clearTimeout(back);
+    back = setTimeout(() => {
+      if (svg.classList.contains('dragging')) return;
+      pupil.style.transition = 'transform .7s ease-in-out';
+      pupil.style.transform = '';
+    }, 2200);
+  };
+  addEventListener('pointermove', follow, { passive: true });
+  addEventListener('pointerdown', follow, { passive: true });
 }
 
 // The Word game's winning row hops, right to left, then dings.

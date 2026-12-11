@@ -513,3 +513,6 @@ listed in `CONTENT-REVIEW.md`.
   (sideways only, within the window's opening); set down, it stays there
   until the page reloads (`sillLeft`).
 
+- The windowsill cat's eye follows the pointer (the mouse, or a finger
+  while it's down) and goes back to its dot ~2s after it stops; not while
+  asleep, purring or busy (`eyesFollow`).
