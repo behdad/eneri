@@ -1617,3 +1617,12 @@ html.dark .riddle-cat svg { filter: drop-shadow(0 0 3px rgb(255 255 255 / 55%)) 
 @media (hover: hover) { .top .player-menu-btn:hover { transform: scale(1.12); box-shadow: 0 4px 12px rgb(90 40 50 / 18%); } }
 .top .player-menu-btn:active { transform: scale(.94); }
 @media (prefers-reduced-motion: reduce) { .top .player-menu-btn { transition: none; } .top .player-menu-btn:hover { transform: none; } }
+/* The windowsill mouse (sill.js): on the sill's front edge, in front of
+   the cat and behind the shutters. */
+.sill-mouse { position: absolute; top: 81.8%; width: 9%; pointer-events: none; }
+.sill-mouse svg { display: block; width: 100%; height: auto; transform-origin: 50% 100%; }
+.sill-mouse.run svg { animation: mouse-run .13s ease-in-out infinite alternate; }
+.sill-mouse.sniff svg { animation: mouse-sniff .22s ease-in-out infinite alternate; }
+@keyframes mouse-run { from { transform: translateY(0) rotate(0); } to { transform: translateY(-9%) rotate(-4deg); } }
+@keyframes mouse-sniff { from { transform: rotate(0); } to { transform: rotate(-3deg) translateY(-3%); } }
+html.dark .sill-mouse { filter: brightness(.8); }

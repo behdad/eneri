@@ -4,7 +4,7 @@
 // things (snowflakes, stars, the moon, the shutters, the basil) can be
 // tapped.  windowCat() wires all of it; the window itself is cat-svg.js.
 import { $ } from './util.js?v=629645faed';
-import * as sound from './sound.js?v=37b0d5b36e';
+import * as sound from './sound.js?v=b650d926ee';
 
 // Everything, for the cat in a .sill (sleepAfter: ms of quiet before it dozes).
 export function windowCat(cat, { sleepAfter = 30000 } = {}) {
@@ -421,6 +421,99 @@ export function sillToys(sill) {
     knocking = false;
   };
   sill._knock = knock;
+
+  // A mouse!  A few seconds into a nap, now and then, one scurries out from
+  // behind a shutter along the sill.  The cat wakes with a start and drops
+  // its yarn (it falls and bounces on the sill), and watches it; the mouse
+  // stops in front of it, sniffs and squeaks; the cat swats, the mouse
+  // dashes back where it came from, and after a stare the cat scoops its
+  // yarn back up.  In front of the cat, behind the shutters (DOM order and
+  // .sill-front's z-index).  sill._mouse() runs one now (#/fun/mouse).
+  const MOUSE = `<svg viewBox="0 0 40 24" aria-hidden="true">
+    <path d="M7 17 C1 17 -1 10 4 9" fill="none" stroke="#c29aa3" stroke-width="1.6" stroke-linecap="round"/>
+    <ellipse cx="12" cy="22.2" rx="2.6" ry="1.4" fill="#7d7d8a"/><ellipse cx="25" cy="22.2" rx="2.6" ry="1.4" fill="#7d7d8a"/>
+    <ellipse cx="18" cy="15.5" rx="12" ry="7" fill="#a3a3b0"/>
+    <ellipse cx="30" cy="14.5" rx="7" ry="5.4" fill="#a3a3b0"/>
+    <circle cx="27" cy="8.6" r="4" fill="#a3a3b0"/><circle cx="27.2" cy="8.8" r="2.4" fill="#f0b4c0"/>
+    <circle cx="32.2" cy="12.8" r="1.1" fill="#1d1a1b"/><circle cx="36.6" cy="15" r="1.6" fill="#e58fa0"/>
+    <path d="M35 16.5 L40 15.5 M35 17.3 L39.5 18.6" stroke="#7d7d8a" stroke-width=".5"/>
+  </svg>`;
+  const dot = $('#mc-dot', csvg);
+  let mousing = false;
+  const mouse = async () => {
+    if (mousing || knocking || cat._dragging || !dot?.animate || sill.classList.contains('shut') || shutters.some(s => s._s !== 1)
+      || document.querySelector('.riddle') || ['purr', 'spin', 'dragging'].some(c => csvg.classList.contains(c))) return false;
+    mousing = true;
+    const m = document.createElement('div');
+    m.className = 'sill-mouse run';
+    m.innerHTML = MOUSE;
+    const L = parseFloat(cat.style.left) || SILL_HOME, fromLeft = L >= 20; // the side with room
+    const edge = fromLeft ? 5 : 95, stop = fromLeft ? L + 9 : L + 47;
+    const face = dir => { m.style.transform = `translateX(-50%) scaleX(${dir})`; };
+    face(fromLeft ? 1 : -1);
+    m.style.left = `${edge}%`;
+    cat.after(m);
+    const run = (to, dur, ease) => m.animate([{ left: m.style.left }, { left: `${to}%` }], { duration: dur, easing: ease, fill: 'forwards' }).finished.then(() => { m.style.left = `${to}%`; });
+    // The eye on the mouse, every frame.
+    let watching = true;
+    const eye = () => {
+      if (!watching) return;
+      const r = m.getBoundingClientRect(), [cx, cy] = toCat(r.left + r.width / 2, r.top + r.height / 2);
+      const v = [cx - 118, cy - 69.5], n = Math.hypot(...v) || 1;
+      pupil.style.transition = 'none';
+      pupil.style.transform = `translate(${(v[0] / n * 3).toFixed(2)}px, ${(v[1] / n * 3).toFixed(2)}px)`;
+      requestAnimationFrame(eye);
+    };
+    const coming = run(stop, 1100, 'cubic-bezier(.2, .6, .4, 1)');
+    await wait(450);
+    // Awake with a start, and the yarn drops.
+    cat._wake?.(); wake();
+    csvg.classList.add('dragging');
+    requestAnimationFrame(eye);
+    const down = 'translate(6px, 93px)';
+    dot.animate([{ transform: 'none' }, { transform: 'translate(3px, 93px)', offset: .55, easing: 'ease-out' }, { transform: 'translate(5px, 80px)', offset: .75, easing: 'ease-in' }, { transform: down }],
+      { duration: 650, easing: 'ease-in', fill: 'forwards' });
+    setTimeout(() => sound.tick(), 360);
+    await coming;
+    m.classList.remove('run');
+    m.classList.add('sniff');
+    sound.squeak();
+    await wait(800);
+    // The swat; the mouse is off, back the way it came.
+    paw();
+    sound.meow({ pitch: 1.45 });
+    m.classList.remove('sniff');
+    face(fromLeft ? -1 : 1);
+    m.classList.add('run');
+    setTimeout(() => sound.squeak(), 120);
+    await run(edge, 650, 'cubic-bezier(.5, 0, .9, .6)');
+    m.remove();
+    await wait(900);
+    watching = false;
+    pupil.style.transition = 'transform .5s ease-in-out';
+    pupil.style.transform = '';
+    await wait(500);
+    // The yarn, scooped back up.
+    await dot.animate([{ transform: down }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.3, 1.5, .5, 1)' }).finished;
+    dot.getAnimations().forEach(a => a.cancel());
+    csvg.classList.remove('dragging');
+    pupil.style.transition = pupil.style.transform = '';
+    csvg.classList.add('swat');
+    setTimeout(() => csvg.classList.remove('swat'), 900);
+    sound.meow({ pitch: 1.1 });
+    mousing = false;
+    return true;
+  };
+  sill._mouse = mouse;
+  // When: a few seconds into a nap, most naps (not if it wakes first).
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let napTimer;
+    new MutationObserver(() => {
+      if (!sill.isConnected) return;
+      if (csvg.classList.contains('sleep')) { if (!napTimer && Math.random() < 0.7) napTimer = setTimeout(() => { napTimer = null; if (csvg.classList.contains('sleep')) mouse(); }, 5000 + Math.random() * 4000); }
+      else { clearTimeout(napTimer); napTimer = null; }
+    }).observe(csvg, { attributes: true, attributeFilter: ['class'] });
+  }
 
   eyesFollow(cat);
 

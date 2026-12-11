@@ -581,3 +581,8 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   (cat-svg.js .sh-back, drawn where the shut shutter lands and
   un-flipped).  Shut, a shutter is a flat rectangle (sill.js shape()
   eases the perspective out), and the cat is hidden behind them.
+- A mouse: a few seconds into most of the cat's naps, one runs out from
+  behind a shutter along the sill; the cat wakes with a start, drops its
+  yarn (it bounces on the sill) and watches it; the mouse sniffs and
+  squeaks, the cat swats, the mouse dashes back, and the cat scoops its
+  yarn back up (sill.js mouse(), #/fun/mouse).

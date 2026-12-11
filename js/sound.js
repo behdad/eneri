@@ -170,3 +170,10 @@ export function crash() {
   tone(a, { freq: 150, to: 70, dur: 0.18, vol: 0.2, type: 'triangle' });
   for (let i = 0; i < 4; i++) tone(a, { freq: 1900 + Math.random() * 1600, start: 0.06 + i * 0.07 + Math.random() * 0.04, dur: 0.07, vol: 0.04, type: 'triangle' });
 }
+
+// A mouse's squeak: two quick, high chirps.
+export function squeak() {
+  const a = audio(); if (!a) return;
+  tone(a, { freq: 2900, to: 3600, dur: 0.06, vol: 0.06 });
+  tone(a, { freq: 3100, to: 3900, start: 0.09, dur: 0.07, vol: 0.06 });
+}
