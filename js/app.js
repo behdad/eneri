@@ -1189,18 +1189,34 @@ const helloPick = {};
 function helloText(p, d = new Date()) {
   const h = d.getHours(), streak = store.liveStreak(p), today = store.xpToday(p);
   const fun = ["What's new, {n}?", "Let's practice, {n}!", "You're back, {n}!", 'Hi {n}! 👋', 'Hey there, {n}!',
-    'Welcome back, {n}!', 'Ready, {n}?', 'Nice to see you, {n}!', "Let's read, {n}!", 'The cat missed you, {n}! 🐈‍⬛'];
-  const time = h < 5 ? ['Up late, {n}? 🌙'] : h < 12 ? ['Good morning, {n}! ☀️'] : h < 18 ? ['Good afternoon, {n}!'] : ['Good evening, {n}! 🌙'];
+    'Welcome back, {n}!', 'Ready, {n}?', 'Nice to see you, {n}!', "Let's read, {n}!", 'The cat missed you, {n}! 🐈‍⬛',
+    'Salaam, {n}! 👋', 'Khosh amadi, {n}! (Welcome!)', 'Look who it is: {n}!', 'Hello again, {n}!', 'Yay, {n} is here!',
+    "{n}! Let's go!", 'Back to it, {n}!', 'Howdy, {n}! 🤠', 'Ahoy, {n}! ⛵', 'The cat saved you a seat, {n}.', '{n}, the letters are waiting!'];
+  const time = h < 5 ? ['Up late, {n}? 🌙'] : h < 12 ? ['Good morning, {n}! ☀️', 'Sobh bekheyr, {n}! (Good morning!)'] : h < 18 ? ['Good afternoon, {n}!'] : ['Good evening, {n}! 🌙', 'Shab bekheyr, {n}! (Good evening!)'];
+  const day = d.getDay(), md = (d.getMonth() + 1) * 100 + d.getDate();
+  if (day === 5) time.push('Happy Friday, {n}!');
+  if (day === 0 || day === 6) time.push('Happy weekend, {n}!');
+  if (day === 1) time.push('New week, {n}!');
   const how = [];
+  // The days of the year: these win outright.
+  const special = md === 1220 || md === 1221 ? 'Happy Yalda, {n}! 🍉' : md === 320 || md === 321 ? 'Nowruz mobarak, {n}! 🌱' : md === 101 ? 'Happy New Year, {n}! 🎉' : null;
   if (!p.unitsDone) how.push("Welcome, {n}! Let's start.", 'Hi {n}! Ready for your first letters?');
   else if (p.unitsDone >= UNITS.length) how.push('You can read every letter, {n}! 🎉');
+  else {
+    how.push('Ready for {l}, {n}?');
+    if (p.unitsDone >= UNITS.length - 4) how.push(`Almost there, {n}! ${UNITS.length - p.unitsDone} letters to go.`);
+  }
+  const away = p.streak?.last ? (Date.parse(store.today()) - Date.parse(p.streak.last)) / 86400000 : 0;
+  if (away >= 4) how.push('Long time no see, {n}!', 'The cat missed you, {n}! 🐈‍⬛');
   if (streak >= 2) how.push(`${streak} days in a row, {n}! 🔥`);
   if (today >= store.DAILY_GOAL) how.push('Goal done! Anything else, {n}?', 'Back for more, {n}?');
   else if (today > 0) how.push('Back for more, {n}?');
   // What fits now comes up more often than the rest.
   const all = [...how, ...how, ...time, ...time, ...fun];
-  helloPick[p.id] ??= all[Math.floor(Math.random() * all.length)];
-  return esc(helloPick[p.id]).replace('{n}', `<span class="hello-name">${esc(p.name)}</span>`);
+  helloPick[p.id] ??= special ?? all[Math.floor(Math.random() * all.length)];
+  const next = UNITS[Math.min(p.unitsDone, UNITS.length - 1)].letters[0];
+  return esc(helloPick[p.id]).replace('{n}', `<span class="hello-name">${esc(p.name)}</span>`)
+    .replace('{l}', `<span class="fa hello-letter" lang="fa" dir="rtl">${esc(next)}</span>`);
 }
 
 function renderHome(p) {
