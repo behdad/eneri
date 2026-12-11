@@ -1,7 +1,8 @@
 // The butterfly from the shutters' backs, out and about on "Who's
 // playing?", in the upper third of the screen: a few seconds in, it flutters in from an edge and wanders on
 // smooth, curving paths, upright and leaning a little into its way (a
-// butterfly, not a beetle); now and then it settles
+// butterfly, not a beetle).  A visitor: after 20–30 seconds it flies off
+// an edge, and comes back a minute or two later.  Now and then it settles
 // for a few seconds, flapping slowly.  Tap it and it startles off to the
 // other side.  When it flies near the window, Pishi's eye follows it, and
 // if it comes close, the cat swats.  Only the butterfly itself takes taps.
@@ -24,7 +25,7 @@ const SVG = `<svg viewBox="-20 -20 40 40" aria-hidden="true">
   <ellipse cx="0" cy="2" rx="1.7" ry="8.5" fill="#2b2430"/><circle cx="0" cy="-6" r="2.1" fill="#2b2430"/>
 </svg>`;
 
-export function flutter(host, { cat = null, delay = 3000 } = {}) {
+export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000], away = [60000, 120000] } = {}) {
   if (!host || matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
   const el = document.createElement('button');
   el.type = 'button';
@@ -38,9 +39,8 @@ export function flutter(host, { cat = null, delay = 3000 } = {}) {
     while (far && Math.abs(x - pos[0]) < W() * 0.4 && ++tries < 12);
     return [x, y];
   };
-  const fromLeft = Math.random() < 0.5;
-  const pos = [fromLeft ? -30 : W() + 30, H() * (0.1 + Math.random() * 0.2)];
-  let head = fromLeft ? 0 : Math.PI, target = pick(), speed = 70, boost = 0, restUntil = 0, last = 0;
+  const pos = [0, 0], span = ([a, b]) => a + Math.random() * (b - a);
+  let head = 0, target = [0, 0], speed = 70, boost = 0, restUntil = 0, last = 0, leaveAt = 0, leaving = false;
   let watchUntil = 0, nextWatch = 0, swatted = 0;
   const pupil = cat?.querySelector('#mc-pupil'), csvg = cat?.querySelector('svg');
   // The pointer comes first: for a couple of seconds after it moves, the eye is its (sill.js eyesFollow).
@@ -52,7 +52,7 @@ export function flutter(host, { cat = null, delay = 3000 } = {}) {
     || performance.now() - pointerAt < 2500;
 
   const frame = now => {
-    if (!el.isConnected) { removeEventListener('pointermove', pointed); removeEventListener('pointerdown', pointed); return; }
+    if (!el.isConnected) return;
     const dt = Math.min(0.05, (now - (last || now)) / 1000);
     last = now;
     if (restUntil) {
@@ -67,7 +67,10 @@ export function flutter(host, { cat = null, delay = 3000 } = {}) {
       boost *= Math.pow(0.25, dt);
       pos[0] += Math.cos(head) * v * dt;
       pos[1] += Math.sin(head) * v * dt;
-      if (d < 22) {
+      // Time's up: off the nearer side edge.
+      if (!leaving && now > leaveAt) { leaving = true; target = [pos[0] < W() / 2 ? -70 : W() + 70, Math.max(20, pos[1] - 60)]; }
+      if (leaving && (pos[0] < -50 || pos[0] > W() + 50)) { el.remove(); release(); setTimeout(enter, span(away)); return; }
+      if (d < 22 && !leaving) {
         if (Math.random() < 0.35) { restUntil = now + 2000 + Math.random() * 2500; el.classList.add('resting'); }
         else target = pick();
       }
@@ -106,15 +109,27 @@ export function flutter(host, { cat = null, delay = 3000 } = {}) {
     el.classList.add('startled');
     setTimeout(() => el.classList.remove('startled'), 900);
     boost = quiet ? 120 : 200;
-    target = pick(true);
+    if (!leaving) target = pick(true);
   };
-  el.addEventListener('click', e => { e.stopPropagation(); startle(); });
-  setTimeout(() => {
-    // Only if the page it was for is still showing (it may have re-rendered), and only one.
-    if (!host.isConnected || (cat && !cat.isConnected)) return;
+  const release = () => {
+    if (watchUntil && pupil) { pupil.style.transition = 'transform .6s ease-in-out'; pupil.style.transform = ''; }
+    watchUntil = 0;
+  };
+  // In from a side edge, high up; only while the page it was for is still
+  // showing (it may have re-rendered), and only one.
+  const enter = () => {
+    if (!host.isConnected || (cat && !cat.isConnected)) { removeEventListener('pointermove', pointed); removeEventListener('pointerdown', pointed); return; }
+    if (document.hidden) { setTimeout(enter, 5000); return; }
+    const fromLeft = Math.random() < 0.5;
+    pos[0] = fromLeft ? -30 : W() + 30; pos[1] = H() * (0.1 + Math.random() * 0.2);
+    head = fromLeft ? 0 : Math.PI; target = pick(); boost = 0; restUntil = 0; last = 0;
+    leaving = false; leaveAt = performance.now() + span(stay);
+    el.classList.remove('resting', 'startled');
     host.querySelectorAll('.page-butterfly').forEach(b => b.remove());
     host.append(el);
     requestAnimationFrame(frame);
-  }, delay);
+  };
+  el.addEventListener('click', e => { e.stopPropagation(); startle(); });
+  setTimeout(enter, delay);
   return el;
 }

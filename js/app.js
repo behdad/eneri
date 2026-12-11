@@ -22,7 +22,7 @@ import { celebrate as flair, cheer, finale } from './flair.js?v=6eaf1735ef';
 import * as sound from './sound.js?v=b650d926ee';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=511ac64897';
 import { windowCat, sillToys, riddleHint } from './sill.js?v=5a15a65495';
-import { flutter } from './butterfly.js?v=dc117ac6e5';
+import { flutter } from './butterfly.js?v=481480179e';
 import { riddle } from './riddles.js?v=16b6e035e1';
 import * as remind from './remind.js?v=86267336c9';
 

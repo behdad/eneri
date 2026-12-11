@@ -585,8 +585,9 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   yarn back up (sill.js mouse(), #/fun/mouse).
 - The cat is Pishi (پیشی, what Persian-speaking kids call a kitty): named
   only on the About page and in the riddle's labels, not all over.
-- On "Who's playing?" the shutters' butterfly flutters around the page:
-  curving paths, upright and leaning into its way, resting now and then,
-  startling off when tapped;
-  near the window Pishi's eye follows it, and up close the cat swats
-  (js/butterfly.js, #/fun/butterfly).
+- On "Who's playing?" the shutters' butterfly visits: it flutters in, keeps
+  to the upper third of the screen for 20–30 seconds, flies off an edge,
+  and comes back a minute or two later.  Curving paths, upright and
+  leaning into its way, resting now and then, startling off when tapped;
+  near the window Pishi's eye follows it (unless the pointer just moved),
+  and up close the cat swats (js/butterfly.js, #/fun/butterfly).
