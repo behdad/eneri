@@ -68,16 +68,12 @@ export const UI = {
   '✓ Use it': '✓ Gebruik deze',
   '❄️ Snow: off': '❄️ Sneeuw: uit',
   '❄️ Snow: on': '❄️ Sneeuw: aan',
-  '⬇️ Picture saved': '⬇️ Afbeelding opgeslagen',
-  '⬇️ Save picture': '⬇️ Afbeelding opslaan',
   '🌅 Dawn': '🌅 Ochtendgloren',
   '🌇 Dusk': '🌇 Schemering',
   '🌙 Night': '🌙 Nacht',
   '🐱 Ears': '🐱 Oren',
   '💡 Show picture': '💡 Afbeelding tonen',
   '💬 Sentences': '💬 Zinnen',
-  '📋 Copy picture': '📋 Afbeelding kopiëren',
-  '📋 Picture copied: paste it in a message': '📋 Afbeelding gekopieerd: plak die in een bericht',
   '📖 Words you can read': '📖 Woorden die je kunt lezen',
   '📚 Other words': '📚 Andere woorden',
   '📚 Stories': '📚 Verhalen',
@@ -199,7 +195,7 @@ export const UI = {
   'Experience': 'Ervaring',
   'Feedback': 'Feedback',
   'Fill in the blank': 'Vul de lege plek in',
-  'final': 'eindvorm',
+  'final': 'eind',
   'Find the same word in a different font': 'Zoek hetzelfde woord in een ander lettertype',
   'Finish a few lessons to unlock sentences to read.': 'Rond een paar lessen af om zinnen vrij te spelen die je kunt lezen.',
   'Finish all the lessons.': 'Maak alle lessen af.',
@@ -1057,7 +1053,7 @@ export const CATEGORIES = {
 // The letters' notes (js/data/letters.js), keyed by the English.
 export const NOTES = {
   'ا says “aa” in the middle or at the end of a word (بابا). At the start, the long “aa” is written آ, ا with a hat (aa baa kolaah). ب has one dot below.': 'ا klinkt als “aa” in het midden of aan het einde van een woord (بابا). Aan het begin schrijf je de lange “aa” als آ, ا met een hoedje (aa baa kolaah). ب heeft één punt eronder.',
-  'aa with a hat (aa baa kolaah): the long “aa” at the start of a word': 'aa met een hoedje (aa baa kolaah): de lange “aa” aan het begin van een woord',
+  'aa with a hat (aa baa kolaah): the long “aa” at the start of a word': 'aa met een hoedje (aa baa kolaah): de lange “aa” vooraan in een woord',
   'ن has one dot above. At the end of a word it is a deep bowl.': 'ن heeft één punt erboven. Aan het einde van een woord is het een diepe kom.',
   'د never joins the letter after it, just like ا. New mark: the small stroke above a letter, ـَ, is the short vowel “a” (دَندان dandaan). Beginners’ books show these marks; later they disappear.': 'د zit nooit vast aan de letter erna, net als ا. Nieuw teken: het kleine streepje boven een letter, ـَ, is de korte klinker “a” (دَندان dandaan). In boeken voor beginners zie je deze tekens; later verdwijnen ze.',
   'ر dips below the line and never joins the letter after it. At the start of a word, a plain ا is usually the short vowel “a” (as in اَنار).': 'ر steekt onder de lijn uit en zit nooit vast aan de letter erna. Aan het begin van een woord is een gewone ا meestal de korte klinker “a” (zoals in اَنار).',
@@ -1104,6 +1100,7 @@ export const NOTES = {
 // How to say [PERSON_NAME] (spelled the English way): [spelling, say it like, an example word (Persian, from WORDS)].
 export const PINGLISH = [
   ['oo', 'oe, zoals in “boek”', 'توپ'],
+  ['i', 'ie, zoals in “fiets”', 'سیب'],
   ['sh', 'sj, zoals in “sjaal”', 'شب'],
   ['ch', 'tsj, zoals in “tsjilpen”', 'چای'],
   ['j', 'dzj, zoals in “jungle”', 'جوجه'],

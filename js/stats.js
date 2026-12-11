@@ -1,15 +1,15 @@
 // Progress: letters, words, sentences, streaks and the last two weeks, and
 // at the end every word you can read (words.js).
 
-import { UNITS } from './data/letters.js?v=a54504f9fd';
-import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=0163a6879e';
+import { UNITS } from './data/letters.js?v=046cc7781b';
+import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=e17b95cf6c';
 import { esc, toast } from './util.js?v=629645faed';
 import * as store from './store.js?v=54ce783302';
 import * as sound from './sound.js?v=b650d926ee';
-import { canShare, card, share, shareLabel } from './share.js?v=ac7aeac4b8';
-import { renderWords } from './words.js?v=4fb1cbd356';
-import { BADGES } from './badges.js?v=255fc89322';
-import { tr, fmtDate } from './i18n.js?v=3452bdb6a8';
+import { canShare, card, share, shareLabel } from './share.js?v=61a65e9bca';
+import { renderWords } from './words.js?v=ea98ad7eb2';
+import { BADGES } from './badges.js?v=3edae0d033';
+import { tr, fmtDate } from './i18n.js?v=f14538aac2';
 
 export function renderStats(root, p) {
   const letters = UNITS.slice(0, p.unitsDone).flatMap(u => u.letters).length;
