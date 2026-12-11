@@ -21,7 +21,7 @@ import * as drive from './drive.js?v=5076354cab';
 import { award, BADGES } from './badges.js?v=4b765af291';
 import { celebrate as flair, cheer, finale } from './flair.js?v=4f7f8fb552';
 import * as sound from './sound.js?v=d7d01099b3';
-import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=042ca097b2';
+import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=f8c56b64e1';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -94,7 +94,7 @@ const FUN = [
   ['switch', '🔄', 'Switch player', 'Your emoji flies up and flips into the next player’s. (It really switches.)'],
   ['lesson-done', '🎊', 'Lesson complete', 'The letters you know (the new ones bigger) circle your emoji and become \u2067آفرین!\u2069'],
   ['finale', '🏆', 'Every letter learned', 'The last lesson: the same, longer, with the whole alphabet.'],
-  ['window', '🌙', 'The window', 'The view behind the cat follows the clock and the season: day, dusk, night (the cat’s eyes glow, and it dozes sooner), dawn; snow from November to March. Tap to step through them.'],
+  ['window', '🌙', 'The window', 'The view behind the cat follows the clock and the season: day, dusk, night (the cat’s eyes glow, and it dozes sooner), dawn; snow from November to April. Tap to step through them.'],
   ['word-win', '🟩', 'Word: a win', 'The winning row hops, right to left, with a ding.'],
   ['walk', '🐾', 'The cat walks the path', 'Home, after a lesson: the little cat trots from it to the next one, and sits there.'],
 ];

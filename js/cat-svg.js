@@ -163,7 +163,7 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
 // front of it, sitting on the sill as it does there (see .sill in app.css).
 // The view follows the clock and the season: day, a pink dusk with a low
 // sun, a starry night with a moon, a peach dawn; snow falls November to
-// March.  skyNow() says which; #/fun/window shows them all.
+// April.  skyNow() says which; #/fun/window shows them all.
 
 // Rough sunrise and sunset by month, in local clock time (mid-northern
 // latitudes, with summer time).
@@ -172,7 +172,7 @@ const SUN = [[8.4, 16.8], [7.7, 17.7], [7.4, 19.3], [6.6, 20.1], [5.8, 20.9], [5
 export function skyNow(d = new Date()) {
   const [rise, set] = SUN[d.getMonth()], h = d.getHours() + d.getMinutes() / 60, m = d.getMonth();
   const phase = h < rise - 0.6 || h > set + 0.8 ? 'night' : h < rise + 0.6 ? 'dawn' : h > set - 0.6 ? 'dusk' : 'day';
-  return { phase, snow: m >= 10 || m <= 2 };
+  return { phase, snow: m >= 10 || m <= 3 };
 }
 
 const STARS = [[92, 30], [118, 52], [150, 26], [176, 44], [205, 22], [232, 40], [262, 28], [290, 50], [306, 30], [135, 70], [250, 64], [100, 76]];

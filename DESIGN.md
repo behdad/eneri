@@ -492,7 +492,7 @@ listed in `CONTENT-REVIEW.md`.
 - The window behind the big cat (`windowSVG()` in cat-svg.js) follows the
   viewer's clock: day, dusk (sun setting behind the mountain), night (stars,
   a moon; the cat's eyes glow and it dozes after 12s instead of 30s), dawn.
-  Rough sunrise/sunset per month. Snow falls November to March. No weather
+  Rough sunrise/sunset per month. Snow falls November to April. No weather
   lookup: no outside requests. #/fun/window steps through them.
 - The cat's eyes glow (and the pupil widens) in the dark theme too.
 - After a lesson, the little cat on the lesson path hops from the lesson
