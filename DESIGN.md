@@ -7,7 +7,7 @@ lives in that browser's localStorage.
 
 ## Who it's for
 
-| | Irene (10, the niece; *Eneri* is her name backwards) | Marketa |
+| | Irene (10, the niece; *Eneri* is her name backwards; made for her 10th birthday) | Markéta |
 |---|---|---|
 | Speaks Persian | yes (and fluent English) | learning |
 | Reads the script | no | learning |
@@ -24,7 +24,7 @@ English and Pinglish by default.
   Persian voice synthesis. Every exercise works with only pictures, Persian
   text, English and Pinglish.
 - **Pinglish** is the casual Latin spelling Iranians type, made consistent
-  (Marketa's choice):
+  (Markéta's choice):
   - long vowels: `aa` (آ / ا), `oo` (و), `i` (ی);
   - short vowels: `a e o`;
   - paired consonants: `sh ch kh zh gh`;
@@ -59,7 +59,11 @@ English and Pinglish by default.
 
 - **Mascot:** a mischievous black cat batting a red dot (a نقطه), in
   `icons/cat.svg`. It's also the app icon, and it appears in the header, on
-  the welcome screen and on the lesson-complete screen.
+  the welcome screen and on the lesson-complete screen. On "Who's playing?"
+  it's the live, inline `CAT_SVG` (`js/cat-svg.js`), sitting on the
+  windowsill from behdad.org/games (`WINDOW_SVG`: the turquoise window,
+  shutters, snowy hills and basil, without that picture's wall); `.sill`
+  in `app.css` puts the cat where it sits in that picture.
 - **Alphabet model:** each letter has a joining type (`D` dual, `R`
   right-only, `U` none), which determines which contextual forms exist.
   آ is `isolatedOnly`: it only starts a word or follows a non-joiner, so
@@ -76,24 +80,40 @@ English and Pinglish by default.
 
 ```
 index.html            app shell, fonts, manifest
+about.html, privacy.html, terms.html   static pages (footer of "Who's playing?")
 css/app.css           all styles
 js/app.js             router (location.hash) and screens: profiles, home,
-                      letters, settings, lesson wrapper
-js/learn.js           lesson builder and exercise renderers
+                      letters, settings, lesson wrapper, #/fun; most of the
+                      small interactions (see "Interactions" below)
+js/learn.js           lesson builder and exercise renderers; letterTip,
+                      writeIn
 js/games/dots.js      daily Dots game
 js/games/wordle.js    daily word game ("Word"; the route #/vazhe still works)
+js/games/groups.js    daily Groups game
+js/cards.js, read.js, words.js, digits.js, stats.js
+                      flashcards, stories and sentences, the word list,
+                      numbers, Progress
 js/keyboard.js        on-screen and physical Persian keyboard
+js/trace.js           the tracing pad and its scoring
 js/persian.js         normalize, splitLetters, joining-aware wordHTML,
-                      contextual forms, dot families
+                      contextual forms, dot families, alone() (round ه)
 js/content.js         derived word and sentence data (unit per word)
+js/vowels.js          short-vowel marks derived from the Pinglish
 js/store.js           profiles, streaks, word strength, export and import
-js/util.js            PRNG, shuffle, share, toast
+js/drive.js           Google Drive sync
+js/badges.js          the badges, and what's left for each
+js/flair.js, sound.js celebrations (cheer, finale) and synthesized sounds
+js/cat-svg.js         the live cat (CAT_SVG) and its window (WINDOW_SVG)
+js/photobooth.js      take a photo for an avatar (camera, upload or paste)
+js/share.js           draw and share a picture of a lesson or a badge
+js/util.js            PRNG, shuffle, toast, avatarHTML / isPhoto
 js/data/letters.js    LETTERS (name, Pinglish, sound, joining type), UNITS,
                       SOUND_GROUPS
 js/data/words.js      [fa, pinglish, english, emoji]
 js/data/sentences.js  [fa, english, blank word]
 sw.js, manifest.webmanifest   offline and installable
-test/content.mjs      content checks (npm test)
+test/*.mjs            content, sync-merge and puzzle checks (npm test)
+scripts/playtest.mjs  plays the whole app in headless Chrome (npm run playtest)
 ```
 
 There's no build step. ES modules load directly, but they need HTTP, not
@@ -109,9 +129,14 @@ can't serve a stale mix. The service worker is registered as
 **Deploy:** run `npm run bust`, commit, push to `main`, then pull on the web
 host.
 
-**Testing:** `npm test` checks the content. For the UI, a Playwright
-click-through of the profile, lesson, Dots, Word, letters and settings
-screens at phone and desktop widths has been enough so far.
+**Testing:** `npm test` checks the content, the sync merge and the
+puzzles. `npm run playtest` (about 35 s) serves the app, drives headless
+Chrome over CDP and plays all 32 lessons, Practice, Numbers and every page,
+checking the celebrations, the stats labels, unlocking and the letter card;
+it ends with "All good". It sets `globalThis.__eneriTest`, which makes a
+lesson expose `root._answer(ok)` and `root._current`. Run it after changes
+to the lesson flow, the exercises, routing or the store, not on every
+deploy.
 
 ## Learn (the Duolingo side)
 
@@ -159,11 +184,14 @@ each type that applies (`capVariety`).
 - leaving a lesson half-way (✕, or the Android back gesture) asks first.
 
 **Settings**, from top to bottom:
-- **Player:** name and avatar, which can be any emoji;
+- **Player:** name and avatar: any emoji, or a photo (see "Photo avatars");
 - **Learning:** what's shown with each word, vowel marks, letter style,
   keyboard, progress;
-- **App:** sound, and the theme (Automatic follows the device; Light or
-  Dark override it via `html.dark`);
+- **App:** sound, and the theme: **Light** (the default: white, like
+  paper), Dark (`html.dark`, a neutral near-black) or Automatic (follows
+  the device). The theme belongs to the device (localStorage
+  `eneri-theme`); the sun/moon button is only in the top bar of the
+  player-less pages ("Who's playing?", a new player);
 - then Backup (Google Drive and files), Install and Players.
 
 **Phone polish:**
@@ -230,29 +258,39 @@ get different puzzles.
 
 - **Dots (نقطه):** 5 words shown as their dotless skeleton (ٮ ح ر س ص ط ع
   ڡ ٯ ں), each with a picture hint. Tap a letter to choose its dots,
-  choosing only among letters the player knows, then press Check. The
-  share grid is one circle per word: 🟢 first try, 🟡 second, 🟠 more.
+  choosing only among letters the player knows, then press Check. After a
+  wrong Check, **Show me** gives the word away; shown words don't count
+  (2 XP per word found, no celebration if none were).
 - **Word (واژه):** a Wordle-style game. Guess the word in 6 tries; the
   word length varies from 2 to 5 letters. Tiles show isolated letters, and
   each row also shows the joined word. The feedback adds a fourth colour,
   🟦 **"right sound, wrong letter"** (س/ص/ث, ز/ذ/ض/ظ, ت/ط, ه/ح, ق/غ), which
-  teaches spelling. "Show picture" reveals the hint, and the share text
-  marks hinted games with 💡.
+  teaches spelling. "Show picture" reveals the hint; the **Check** button
+  sits beside it (the on-screen keyboard has no Enter key, a physical
+  Enter still works). Only the newly checked row flips.
 
 - **Groups (دسته):** a Connections-style game. Sort 16 words into 4
   groups. Most groups are by meaning (`js/data/categories.js`; each word
   is in at most one category, which `npm test` checks), and usually one is
   by letters ("starts with ن", "ends with ه"). The words are picked so that
   each belongs to exactly one of the day's groups. You get 4 mistakes, and
-  "One away!" when 3 of 4 are right. It unlocks after lesson 8.
+  "One away!" when 3 of 4 are right. It unlocks after lesson 8. (The
+  games' "Share results" texts were removed as not useful; sharing is now
+  a picture, see "Share pictures".)
 
 **Sound and celebration** (`js/sound.js`, `js/flair.js`):
 - **Sounds:** synthesized with Web Audio, with no audio files:
   - a ding for right answers and a soft bonk for wrong ones;
   - a meow (a sawtooth through a sliding formant filter);
   - a fanfare.
-- **Celebration:** finishing a lesson, Practice or a daily puzzle shows the
-  cat jumping up with an "آفرین!" bubble and a burst of colored dots.
+- **Celebration:** finishing Practice, Numbers or a daily puzzle shows the
+  cat jumping up with an "آفرین!" bubble and a burst of colored dots. A
+  numbered lesson ends with the **finale** (`flair.js`): the letters known
+  so far (the new ones bigger) burst out, circle the player's avatar and
+  gather into آفرین!, with confetti; after the last lesson, longer, with
+  the whole alphabet and a 🏆. **5 right in a row** makes the avatar dance
+  and get kisses (`cheer`). There's also a purr, a tick and a camera
+  shutter.
 - **Settings → Sounds** turns all sounds off. (No *speech* audio still
   holds; these are only effects.)
 
@@ -260,7 +298,9 @@ get different puzzles.
 - 16 milestones: lessons, letters, streaks, perfect puzzles, sentences
   read, XP and the daily goal;
 - checked after every change, celebrated with a cat pop-up;
-- the collection is shown on Progress.
+- the collection is shown on Progress: tap an earned one and it flips and
+  shines, with a Share button for a few seconds; a locked one shakes and
+  says what's left (`left()` in `badges.js`: "3 more days to go").
 
 **Daily goal:** 30 XP, shown as a bar at the top of home.
 
@@ -269,7 +309,69 @@ and letters learned.
 
 Finishing a lesson or a daily game keeps the **streak** alive. Every 7
 days earns a **freeze** (up to 2), and one missed day is then forgiven
-automatically.
+automatically. Saved freezes show as 🧊 next to the 🔥 in the top bar, and
+the done screen says so when one is earned.
+
+## Interactions
+
+Small things to tap and drag; each one is on the **#/fun** page too (open
+it from the address, or with three quick taps on either title), and each
+has its own address, like `#/fun/cheer` or `#/fun/write/خ`.
+
+- **Letters write themselves** (`writeIn`): the body wipes in right to
+  left, then the dots; on the new-letter card, the Letters page and the
+  letter card.
+- **Letter card** (`letterTip`): tap a letter in a lesson's letter strip,
+  or **any letter inside an example word**, and its card grows from it to
+  the middle (name, sound, all its shapes), writes itself and shrinks back.
+- **Example words:** a tap bounces the emoji and shows a bubble with the
+  English and Pinglish, even when those are turned off.
+- **The big cat** on "Who's playing?": tap it to make it swat; left alone
+  30 s it dozes (z's; a tap wakes it with a stretch); stroke it (drag
+  across it) and it purrs, with hearts; drag its **red dot** around and
+  its eye follows, then it bats the dot back; pull it off the sill to
+  **carry** it, and it springs home. The cat owns all touches on it
+  (`touch-action: none`).
+- **The little title cat** can be dragged too, and springs home; a drag is
+  never a tap on the title.
+- **Flashcards:** swipe right for Got it, left for Again (tinted as you
+  drag); a swipe before flipping flips.
+- **Progress:** tap a day for its XP and puzzles; tap badges (above).
+- **The 🔥 in the top bar** flares, with sparks and the streak, on the way
+  to Progress.
+- **Home:** the daily-goal bar fills up the moment it's reached; a new
+  lesson pops open on the path; new stars fly into their lesson's bubble;
+  the streak count flips up on the first lesson of the day.
+- **Switching player:** your avatar flies up big, flips into the next
+  player's, and lands in the top bar.
+- **Lesson done screen:** tap your avatar to spin, hop or wiggle it.
+- **Feedback bar:** the cat tilts its head ("hmm?") on a wrong answer.
+- **Letters page → Practice writing:** the letter, then its start, middle
+  and end shapes, one after another.
+
+## Photo avatars (`js/photobooth.js`)
+
+An avatar is an emoji or a photo. **"Or a photo"** opens a photobooth: the
+front camera in a circle, a shutter (3-2-1, a flash and a click), then
+Again or Use it; or **Upload** a picture, or **paste** one. A "🐱 Ears"
+toggle adds cat ears, drawn into the photo when it's kept. The photo is
+the middle square, 160×160, as a JPEG data: URL of a few KB (camera shots
+mirrored, as seen), kept in the player's `avatar`, so it goes to backups
+and Drive like the rest. The camera stops when the booth closes.
+`avatarHTML()` draws either kind, an `<img>` sized in `em` so it scales
+like the emoji; `isPhoto()` accepts only image data: URLs.
+
+## Share pictures (`js/share.js`)
+
+The lesson done screen (numbered lessons) and earned badges on Progress
+have a **Share** button. It draws a 1080×1080 picture on a canvas (the
+cat and the player's avatar, "Lesson 9 complete!" with its letters, or a
+badge's name and icon, a line about what they can read, and "Eneri ·
+behdad.org/eneri · #eneri"). On phones and tablets (`pointer: coarse`)
+it opens the share sheet, with the picture and a line of text; on
+computers it's **Copy picture** (to the clipboard); otherwise it's saved
+as a file. The picture is drawn as the screen opens, so the share sheet
+gets it straight from the tap.
 
 ## Storage
 
@@ -303,8 +405,15 @@ Optional, and it runs entirely in the browser:
 - **XP on two devices:** XP and daily XP merge with `max`, so XP earned on
   two devices in the same period keeps only the larger total. Lessons,
   words, puzzles and badges all come through intact.
-- **Expiry:** tokens last about an hour, after which home shows a Reconnect
-  banner.
+- **Expiry:** tokens last about an hour (implicit flow, no server, so no
+  refresh token). From 15 minutes before expiry, the next tap at a **calm
+  moment** (home, "Who's playing?", Settings, Progress, Letters, Words,
+  #/fun or a lesson's done screen; never mid-lesson or mid-puzzle) renews
+  it quietly (`refreshOnGesture`), with the account's email as
+  `login_hint` (read once from Drive's `about` endpoint and kept on the
+  device) so Google can skip its account chooser. Until then the state is
+  `waiting` (no badge); only a refusal shows Reconnect. Settings → Sync now
+  renews first if needed.
 - **Client ID:** it lives in `drive.js` and is public by design. The OAuth
   client only allows the origins https://behdad.org and
   http://localhost:8642.
@@ -363,12 +472,13 @@ tracing, which work on the bare letters.
   too narrow on a phone to tap between without stretching the word.
 - A **mini crossword** with picture clues.
 - Stroke-order hints for tracing (an arrow showing where to start).
-- **Stories:** short illustrated texts in the style of the book's last
-  pages.
-- **Short-vowel marks** (َ ِ ُ) shown early and then faded out, as a
-  milestone.
+- ~~**Stories:** short texts in the style of the book's last pages.~~
+  Built (`js/read.js`), with emoji rather than illustrations.
+- ~~**Short-vowel marks** (َ ِ ُ) shown early and then faded out.~~ Built
+  (see "Vowel marks are derived automatically").
 - **Font variety:** recognise the same word in Naskh, Vazirmatn and
-  Nastaliq.
+  Nastaliq. (Partly built: the `font` exercise uses Naskh, Vazirmatn and
+  Lalezar; no Nastaliq yet.)
 - Real illustrations for words without an emoji (انار، توت، تاب، داس…).
 - A head-to-head share code: the same puzzle for both players.
 
