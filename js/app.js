@@ -267,6 +267,57 @@ document.addEventListener('click', e => {
   route();
 });
 
+// The little cat by the title can be dragged around: it follows the finger,
+// leaning the way it goes, and let go, it springs home with a meow; flung
+// hard, it spins on the way back.  A drag is never a tap on the title.
+let catDragged = false;
+document.addEventListener('pointerdown', e => {
+  const cat = e.target.closest?.('.brand-cat');
+  if (!cat || !cat.animate || e.button > 0) return;
+  e.preventDefault();
+  const x0 = e.clientX, y0 = e.clientY, base = cat.classList.contains('flip') ? ' scaleX(-1)' : '';
+  let at = [0, 0], tilt = 0, moved = false, v = [0, 0], last = [x0, y0, performance.now()];
+  try { cat.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
+  const move = ev => {
+    if (ev.pointerId !== e.pointerId) return;
+    const dx = ev.clientX - x0, dy = ev.clientY - y0;
+    if (!moved && Math.hypot(dx, dy) < 6) return;
+    if (!moved) { moved = true; cat.classList.add('held'); cat.getAnimations().forEach(a => a.cancel()); }
+    const t = performance.now(), dt = Math.max(1, t - last[2]);
+    v = [(ev.clientX - last[0]) / dt, (ev.clientY - last[1]) / dt];
+    last = [ev.clientX, ev.clientY, t];
+    tilt = Math.max(-30, Math.min(30, tilt * .7 + v[0] * 12));
+    at = [dx, dy];
+    cat.style.transform = `translate(${dx}px, ${dy}px) rotate(${tilt.toFixed(1)}deg)${base}`;
+  };
+  const up = ev => {
+    if (ev.pointerId !== e.pointerId) return;
+    document.removeEventListener('pointermove', move);
+    document.removeEventListener('pointerup', up);
+    document.removeEventListener('pointercancel', up);
+    if (!moved) return;
+    catDragged = true;
+    setTimeout(() => { catDragged = false; }, 50);
+    const flung = Math.hypot(...v) > 1.2;
+    const from = cat.style.transform;
+    cat.style.transform = '';
+    cat.animate([
+      { transform: from },
+      { transform: `translate(0, 0) rotate(${flung ? (v[0] > 0 ? 360 : -360) : 0}deg)${base}`, offset: .75 },
+      { transform: `translate(0, 0) scale(1.15, .85)${base}`, offset: .88 },
+      { transform: `translate(0, 0)${base}` },
+    ], { duration: flung ? 800 : 600, easing: 'cubic-bezier(.3, 1.2, .5, 1)' }).finished.then(() => cat.classList.remove('held'), () => {});
+    sound.meow({ pitch: 1.25 });
+  };
+  document.addEventListener('pointermove', move);
+  document.addEventListener('pointerup', up);
+  document.addEventListener('pointercancel', up);
+});
+document.addEventListener('dragstart', e => { if (e.target.closest?.('.brand-cat')) e.preventDefault(); });
+document.addEventListener('click', e => {
+  if (catDragged && e.target.closest('a.home-link')) { e.preventDefault(); e.stopImmediatePropagation(); catDragged = false; }
+}, true);
+
 // Player menu: tap your avatar to switch player, add one, or open Settings.
 document.addEventListener('click', e => {
   const btn = e.target.closest('.player-menu-btn');
