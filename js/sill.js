@@ -469,11 +469,12 @@ export function eyesFollow(cat) {
   addEventListener('pointerdown', follow, { passive: true });
 }
 
-// Now and then a little "?" bubble pops up by the windowsill cat's head;
+// A few seconds in, a little "?" bubble pops up to the right of the window
+// (just inside it, when there's no room beside it);
 // tap it and the cat asks a riddle (onAsk; riddles.js).  Taps on the cat
 // itself stay the cat's.  It goes while the cat is carried or asleep, and
 // after a riddle it comes back later.
-export function riddleHint(cat, onAsk, { first = 2500, again = 25000 } = {}) {
+export function riddleHint(cat, onAsk, { first = 4000, again = 25000 } = {}) {
   const sill = cat.closest('.sill'), svg = $('svg', cat);
   if (!sill) return;
   const b = document.createElement('button');
@@ -485,9 +486,11 @@ export function riddleHint(cat, onAsk, { first = 2500, again = 25000 } = {}) {
   sill.append(b);
   let t;
   const place = () => {
-    const sr = sill.getBoundingClientRect(), cr = cat.getBoundingClientRect();
-    b.style.left = `${((cr.left - sr.left + cr.width * 0.76) / sr.width * 100).toFixed(2)}%`;
-    b.style.top = `${((cr.top - sr.top + cr.height * 0.02) / sr.height * 100).toFixed(2)}%`;
+    const sr = sill.getBoundingClientRect(), room = (sill.parentElement?.getBoundingClientRect().right ?? innerWidth) - sr.right;
+    const outside = room > 56;
+    b.classList.toggle('outside', outside);
+    b.style.left = outside ? 'calc(100% + 10px)' : 'calc(100% - 3.6rem)';
+    b.style.top = '18%';
   };
   const show = () => {
     if (!sill.isConnected) return;
@@ -504,7 +507,7 @@ export function riddleHint(cat, onAsk, { first = 2500, again = 25000 } = {}) {
     clearTimeout(t);
     t = setTimeout(show, again);
   };
-  cat.addEventListener('pointerdown', () => { if (!b.hidden) place(); });
+  addEventListener('resize', () => { if (!b.hidden) place(); });
   new MutationObserver(() => { if (cat._dragging || svg.classList.contains('sleep')) hide(); })
     .observe(svg, { attributes: true, attributeFilter: ['class'] });
   t = setTimeout(show, first);
