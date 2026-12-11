@@ -4,8 +4,8 @@
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=f99233250d';
 import { SOUND_GROUPS } from '../data/letters.js?v=029b3437cf';
 import { wordHTML, alone } from '../persian.js?v=d25a07e14c';
-import { promptHTML } from '../learn.js?v=7699aa25b0';
-import { mountKeyboard } from '../keyboard.js?v=7a1e6c1ced';
+import { promptHTML } from '../learn.js?v=9fd8cb6580';
+import { mountKeyboard } from '../keyboard.js?v=5332e640f5';
 import { esc, rng, pick, $, toast } from '../util.js?v=e7fc70cffc';
 import * as store from '../store.js?v=54ce783302';
 import { celebrate as flair } from '../flair.js?v=b93e17cbe1';
@@ -85,7 +85,7 @@ export function renderWordle(root, p) {
       <summary>How to play</summary>
       <ol>
         <li>Guess today’s <b>${len}-letter</b> Persian word in ${TRIES} tries.</li>
-        <li>Type any ${len} letters with the keyboard below (or your computer keyboard), then press <b>Enter</b>.</li>
+        <li>Type any ${len} letters with the keyboard below (or your computer keyboard), then press <b>Check</b> (or Enter).</li>
         <li>The colors show how close you are. Stuck? <b>Show picture</b> gives a hint.</li>
       </ol>
     </details>
@@ -115,8 +115,9 @@ export function renderWordle(root, p) {
       html += `<span class="joined fa" lang="fa">${letters.length ? wordHTML(letters) : ''}</span></div>`;
     }
     board.innerHTML = html;
-    // The Check key lights up once the row is full.
-    $('.k.enter', root)?.classList.toggle('ready', typed.length === len && !state.done);
+    // Check is outlined while typing, filled once the row is full.
+    const check = $('.check-guess', root);
+    if (check) check.classList.toggle('primary', typed.length === len);
   }
 
   function keyStates() {
@@ -139,6 +140,13 @@ export function renderWordle(root, p) {
     } else {
       area.innerHTML = `<button class="btn small show-hint">💡 Show picture</button>`;
       $('.show-hint', area).onclick = () => { state.hint = true; save(); paintHint(); };
+    }
+    // Check sits right under the board, beside the hint (always in view
+    // with the board, unlike the keyboard's bottom row).
+    if (!state.done) {
+      area.insertAdjacentHTML('beforeend', `<button class="btn small check-guess">Check ✓</button>`);
+      $('.check-guess', area).onclick = submit;
+      paintBoard();
     }
   }
 
@@ -182,12 +190,17 @@ export function renderWordle(root, p) {
   kb = mountKeyboard($('.kb', root), {
     known,
     layout: p.settings.keyboard,
-    onKey: l => { if (!state.done && typed.length < len) { typed.push(l); paintBoard(); } },
+    onKey: l => {
+      if (state.done || typed.length >= len) return;
+      typed.push(l);
+      paintBoard();
+      // Keep the board's Check button in view while typing.
+      $('.check-guess', root)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    },
     onBackspace: () => { typed.pop(); paintBoard(); },
     onEnter: submit,
-    enterLabel: 'Check',
+    enterKey: false,
   });
   kb.setState(keyStates());
-  paintBoard();
   return () => kb.destroy();
 }

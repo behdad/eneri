@@ -708,7 +708,7 @@ body.style-vazir .fa { line-height: 1.7; }
 .sw.sound { background: var(--sound); }
 
 .board { display: grid; gap: .4rem; justify-content: center; margin-bottom: .8rem; }
-.brow { display: flex; align-items: center; gap: .35rem; }
+.brow { position: relative; display: flex; align-items: center; gap: .35rem; }
 .cell {
   display: grid;
   place-items: center;
@@ -726,8 +726,10 @@ body.style-vazir .fa { line-height: 1.7; }
 .cell.sound { background: var(--sound-fill); border-color: var(--sound-fill); }
 .cell.absent { background: var(--absent); border-color: var(--absent); }
 @keyframes flip { 0% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
-.joined { width: 5.5rem; text-align: right; font-size: 1.5rem; color: var(--muted); padding-inline-start: .4rem; }
+/* The guess written joined up, beside its row (outside it, so the cells stay centered). */
+.joined { position: absolute; left: 0; translate: -100% 0; width: 5.5rem; text-align: right; font-size: 1.5rem; color: var(--muted); padding-right: .6rem; }
 .hint-area { min-height: 3rem; margin-bottom: .5rem; }
+.hint-area .check-guess { margin-inline-start: .5rem; }
 .result { font-size: 1.2rem; font-weight: 700; }
 
 /* ---- Keyboard ---- */
@@ -753,8 +755,6 @@ body.style-vazir .fa { line-height: 1.7; }
   padding: 0;
 }
 .k.wide { flex: 0 1 4.6rem; font-family: 'PT Sans', sans-serif; font-size: 1.4rem; font-weight: 700; }
-.k.enter { flex-basis: 5.4rem; font-size: 1rem; }
-.k.enter.ready { background: var(--accent-fill); border-color: var(--accent-dark); color: var(--on-accent); }
 .k.locked { opacity: .25; cursor: default; }
 .k.pressed { background: var(--accent-surface); transform: translateY(2px); }
 .k.correct { background: var(--good-fill); border-color: var(--good-fill); color: #fff; }

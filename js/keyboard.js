@@ -62,7 +62,9 @@ function flash(ch, locked) {
 
 // Mount a keyboard into `root`.  Returns { setState(map), destroy() }.
 // `state` maps a letter to 'correct' | 'present' | 'sound' | 'absent'.
-export function mountKeyboard(root, { known, layout = 'alpha', onKey, onBackspace, onEnter, enterLabel = 'Check' }) {
+// enterKey: false leaves the Enter key off the screen (the page has its
+// own button); a computer's Enter still calls onEnter.
+export function mountKeyboard(root, { known, layout = 'alpha', onKey, onBackspace, onEnter, enterLabel = 'Check', enterKey = true }) {
   const rows = layout === 'isiri' ? ISIRI_ROWS.map(r => [...r]) : alphaRows(known);
   root.innerHTML = '';
   root.className = 'keyboard ' + layout;
@@ -73,7 +75,7 @@ export function mountKeyboard(root, { known, layout = 'alpha', onKey, onBackspac
     // row starts a quarter of a key right of the top row, the bottom row
     // three quarters (in quarter-key grid columns; see .keyboard.isiri).
     if (layout === 'isiri' && ri < 3) { div.classList.add('staggered'); div.style.setProperty('--start', [1, 2, 4][ri]); }
-    if (ri === rows.length - 1 && onEnter) div.append(button('enter', enterLabel, onEnter, 'wide'));
+    if (ri === rows.length - 1 && onEnter && enterKey) div.append(button('enter', enterLabel, onEnter, 'wide'));
     for (const l of row) {
       const locked = !known.has(l);
       const b = button('key', alone(l), () => onKey(l), locked ? 'locked' : '');
