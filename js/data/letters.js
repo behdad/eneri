@@ -5,7 +5,7 @@
 //       'R' = right-joining only (never connects to the following letter),
 //       'U' = non-joining.
 
-import { meaning } from '../i18n.js?v=9e1e90d2e2';
+import { meaning } from '../i18n.js?v=54d6a565f2';
 
 export const LETTERS = {
   // آ only starts a word (or follows a non-joining letter), so it is only

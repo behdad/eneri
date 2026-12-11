@@ -3,9 +3,9 @@
 // dimmed).  Physical keys always type Persian using the ISIRI mapping, the
 // same table as behdad.org/editor.
 
-import { ALPHABET_ORDER } from './data/letters.js?v=5045185f98';
-import { alone } from './persian.js?v=c69717bfab';
-import { tr } from './i18n.js?v=9e1e90d2e2';
+import { ALPHABET_ORDER } from './data/letters.js?v=c6100d16e2';
+import { alone } from './persian.js?v=1e7a997720';
+import { tr } from './i18n.js?v=54d6a565f2';
 
 // event.code -> [normal, shift]
 export const PERSIAN_KEYS = {
