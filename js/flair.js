@@ -88,15 +88,16 @@ export function finale(avatar, letters, { fresh = [], long = false } = {}) {
   const o = document.createElement('div');
   o.className = 'finale';
   o.setAttribute('aria-hidden', 'true');
-  o.innerHTML = `<span class="finale-avatar"></span><span class="finale-word" lang="fa" dir="rtl">آفرین!</span>`;
-  o.firstChild.textContent = avatar || '🐱';
+  o.innerHTML = `${long ? '<span class="finale-trophy">🏆</span>' : ''}<span class="finale-avatar"></span><span class="finale-word" lang="fa" dir="rtl">آفرین!</span>`;
+  o.querySelector('.finale-avatar').textContent = avatar || '🐱';
   document.body.append(o);
   sound.fanfare();
   const end = () => { o.classList.add('out'); setTimeout(() => o.remove(), 500); };
   o.addEventListener('pointerdown', end);
   const T = long ? 5600 : 2900;
-  o.lastChild.style.animationDelay = `${T * 0.82}ms`;
-  setTimeout(end, reduce ? 2500 : T + 900);
+  o.querySelector('.finale-word').style.animationDelay = `${T * 0.82}ms`;
+  o.querySelector('.finale-trophy')?.style.setProperty('animation-delay', `${T * 0.82 + 250}ms`);
+  setTimeout(end, reduce ? 2500 : T + 1300);
   if (reduce || !o.animate) return;
   sound.meow({ delay: T * 0.25 / 1000, pitch: 1.2 });
   if (long) sound.meow({ delay: T * 0.77 / 1000, pitch: 1.4 });
@@ -127,4 +128,21 @@ export function finale(avatar, letters, { fresh = [], long = false } = {}) {
     frames.push({ transform: pos(0, H * 0.12, 0.3), opacity: 0, offset: 1 });
     s.animate(frames, { duration: T, delay: i * 15, fill: 'forwards' });
   });
+  // As the word lands, confetti bursts out of it and falls.
+  setTimeout(() => {
+    for (let i = 0; i < (long ? 70 : 44); i++) {
+      const c = document.createElement('i');
+      c.className = 'confetti';
+      c.style.background = ['#c84e4e', '#f3c63c', '#4f9a5b', '#4a7fc1', '#e7a1a8'][i % 5];
+      if (i % 3 === 0) c.style.borderRadius = '50%';
+      o.append(c);
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, v = 120 + Math.random() * 200;
+      const x = Math.cos(a) * v, y = Math.sin(a) * v, r = (Math.random() - 0.5) * 1080;
+      c.animate([
+        { transform: 'translate(-50%, -50%) rotate(0deg)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) rotate(${r / 2}deg)`, opacity: 1, offset: 0.35, easing: 'ease-in' },
+        { transform: `translate(calc(-50% + ${x * 1.4}px), calc(-50% + ${y + 380}px)) rotate(${r}deg)`, opacity: 0 },
+      ], { duration: 1300 + Math.random() * 500, easing: 'cubic-bezier(.2, .8, .4, 1)', fill: 'forwards' });
+    }
+  }, T * 0.84);
 }
