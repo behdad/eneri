@@ -114,29 +114,42 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
       .mascot-svg #mc-tail, #mc-paw, .mascot-svg #mc-dot, .mascot-svg #mc-eye, .mascot-svg #mc-pupil, .mascot-svg #mc-head { animation: none; }
     }
   </style>
+  <!-- Shading: fur lit from the upper left; the ball, round and shiny. -->
+  <defs>
+    <radialGradient id="mc-fur" gradientUnits="userSpaceOnUse" cx="74" cy="58" r="135">
+      <stop offset="0" stop-color="#3d3639"/><stop offset=".45" stop-color="#221e20"/><stop offset="1" stop-color="#121011"/>
+    </radialGradient>
+    <clipPath id="mc-body"><path d="M58 176 C 46 140, 62 108, 100 104 C 138 108, 154 140, 142 176 Z"/></clipPath>
+    <radialGradient id="mc-ball" cx=".36" cy=".32" r=".75">
+      <stop offset="0" stop-color="#f19a8f"/><stop offset=".45" stop-color="#cf5350"/><stop offset="1" stop-color="#8e2c32"/>
+    </radialGradient>
+  </defs>
   <!-- tail -->
-  <path id="mc-tail" d="M60 170 C 22 170, 10 136, 24 112 C 32 98, 46 102, 42 114" fill="none" stroke="#1d1a1c" stroke-width="13" stroke-linecap="round"/>
+  <path id="mc-tail" d="M60 170 C 22 170, 10 136, 24 112 C 32 98, 46 102, 42 114" fill="none" stroke="url(#mc-fur)" stroke-width="13" stroke-linecap="round"/>
   <!-- body -->
-  <path d="M58 176 C 46 140, 62 108, 100 104 C 138 108, 154 140, 142 176 Z" fill="#1d1a1c"/>
+  <path d="M58 176 C 46 140, 62 108, 100 104 C 138 108, 154 140, 142 176 Z" fill="url(#mc-fur)"/>
+  <!-- the head's shadow on the chest -->
+  <ellipse cx="98" cy="111" rx="36" ry="9" fill="#000" opacity=".3" clip-path="url(#mc-body)"/>
   <!-- back paw -->
-  <ellipse cx="80" cy="176" rx="17" ry="8" fill="#1d1a1c"/>
+  <ellipse cx="80" cy="176" rx="17" ry="8" fill="url(#mc-fur)"/>
   <!-- raised front paw, batting -->
   <g id="mc-paw">
-    <path d="M118 128 C 128 116, 138 104, 148 96" fill="none" stroke="#1d1a1c" stroke-width="15" stroke-linecap="round"/>
-    <circle cx="150" cy="93" r="9.5" fill="#1d1a1c"/>
+    <path d="M118 128 C 128 116, 138 104, 148 96" fill="none" stroke="url(#mc-fur)" stroke-width="15" stroke-linecap="round"/>
+    <circle cx="150" cy="93" r="9.5" fill="url(#mc-fur)"/>
   </g>
   <!-- the dot -->
   <g id="mc-dot">
-    <circle cx="170" cy="70" r="11" fill="#c84e4e"/>
+    <circle cx="170" cy="70" r="11" fill="url(#mc-ball)"/>
+    <ellipse cx="166" cy="65.5" rx="3.2" ry="2.2" fill="#fff" opacity=".55" transform="rotate(-30 166 65.5)"/>
     <path d="M157 82 l -4 4 M 162 86 l -2 5 M 154 76 l -5 1" stroke="#c84e4e" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
   </g>
   <!-- head, tilted (the outer group moves in the intro) -->
   <g id="mc-head"><g transform="rotate(-10 96 76)">
-    <path d="M58 62 L 60 24 L 84 46 Z" fill="#1d1a1c"/>
-    <path d="M134 62 L 132 24 L 108 46 Z" fill="#1d1a1c"/>
+    <path d="M58 62 L 60 24 L 84 46 Z" fill="url(#mc-fur)"/>
+    <path d="M134 62 L 132 24 L 108 46 Z" fill="url(#mc-fur)"/>
     <path d="M64 52 L 65 34 L 78 46 Z" fill="#e7a1a8"/>
     <path d="M128 52 L 127 34 L 114 46 Z" fill="#e7a1a8"/>
-    <ellipse cx="96" cy="74" rx="44" ry="38" fill="#1d1a1c"/>
+    <ellipse cx="96" cy="74" rx="44" ry="38" fill="url(#mc-fur)"/>
     <!-- open eye, looking at the dot -->
     <g id="mc-eye">
       <path d="M100 70 C 106 60, 122 60, 126 70 C 122 79, 106 79, 100 70 Z" fill="#f3c63c"/>

@@ -21,7 +21,7 @@ import * as drive from './drive.js?v=5076354cab';
 import { award, BADGES } from './badges.js?v=4b765af291';
 import { celebrate as flair, cheer, finale } from './flair.js?v=6e184b3960';
 import * as sound from './sound.js?v=3dbbd3435c';
-import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=cb650e9d74';
+import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=b11dc39c13';
 import { windowCat, sillToys } from './sill.js?v=e6352c7e43';
 
 const app = document.getElementById('app');
