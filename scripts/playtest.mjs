@@ -273,7 +273,7 @@ const sweep = async (where, before = '') => {
     const cats = (await import(performance.getEntriesByType('resource').map(e => e.name).find(n => /\\/js\\/data\\/categories\\.js\\?v=/.test(n)))).CATEGORIES;
     const L = (await import(performance.getEntriesByType('resource').map(e => e.name).find(n => /\\/js\\/data\\/letters\\.js\\?v=/.test(n)))).LETTERS;
     const data = [...Object.values(L).flatMap(l => [l.pg, l.sound]), ...c.WORD_LIST.flatMap(w => [w.en, w.pg]), ...c.SENTENCE_LIST.map(s => s.en), ...c.STORY_LIST.flatMap(s => [s.en, ...s.lines.map(l => l.en)]), ...cats.map(k => k.en),
-      'Eneri', 'Pinglish', 'Pishi', 'Fishu', '👆 “Fishu” · 👆👆 “fish fishu”', 'Google Drive', 'Google', 'GitHub', 'Test', 'XX', 'EN', 'DE', 'NL', 'English', 'Deutsch', 'Nederlands', 'Xx', 'Vazirmatn', 'Noto Naskh']
+      'Eneri', 'Pinglish', 'Pishi', 'Fishu', 'Google Drive', 'Google', 'GitHub', 'Test', 'XX', 'EN', 'DE', 'NL', 'English', 'Deutsch', 'Nederlands', 'Xx', 'Vazirmatn', 'Noto Naskh']
       .filter(Boolean).sort((a, b) => b.length - a.length);
     const strip = s => { s = s.replace(new RegExp(A + '[^' + B + ']*' + B, 'g'), ' '); for (const d of data) s = s.split(d).join(' '); return s; };
     const found = new Set();
@@ -295,7 +295,7 @@ const sweep = async (where, before = '') => {
   if (left.length) fail(`${where}: English not through tr(): ${left.slice(0, 12).join(' · ')}${left.length > 12 ? ` (+${left.length - 12})` : ''}`);
   else ok(`${where}: all through tr()`);
 };
-for (const h of ['#/', '#/settings', '#/progress', '#/letters', '#/read', '#/cards', '#/dots', '#/word', '#/groups', '#/fun', '#/new'])
+for (const h of ['#/', '#/settings', '#/progress', '#/letters', '#/read', '#/cards', '#/dots', '#/word', '#/groups', '#/new']) // (not /fun: English only)
   await sweep(h, `location.hash = '${h}'; await sleep(900);`);
 await sweep('a lesson', `location.hash = '#/practice'; await sleep(700); document.querySelector('main.lesson-card .stage .start')?.click(); await sleep(700);`);
 await sweep('Who’s playing?', `location.hash = '#/profiles'; await sleep(900);`);

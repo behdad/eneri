@@ -1,13 +1,13 @@
 // Words: a searchable list of every word the player can read, by category.
 // It's the end of the Progress page (stats.js).
 
-import { CATEGORIES } from './data/categories.js?v=204e59690e';
-import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=9cba6b3c77';
-import { normalize, wordHTML } from './persian.js?v=368eb4f459';
-import { LETTERS } from './data/letters.js?v=84d9c8940a';
-import { mountTrace } from './trace.js?v=f01bddf878';
+import { CATEGORIES } from './data/categories.js?v=1db95a83a4';
+import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=b66fd6a81f';
+import { normalize, wordHTML } from './persian.js?v=2ca5b2ec58';
+import { LETTERS } from './data/letters.js?v=52dbdfbe4c';
+import { mountTrace } from './trace.js?v=e2d45d0bf8';
 import { esc, $, $$, toast } from './util.js?v=b1ac47734a';
-import { tr, trn } from './i18n.js?v=00c95aa35c';
+import { tr, trn } from './i18n.js?v=a3746c9763';
 
 export function renderWords(root, p, { embedded = false } = {}) {
   const V = vowelsOn(p);

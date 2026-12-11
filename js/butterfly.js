@@ -10,10 +10,10 @@
 //
 // Every other visit or so it's Fishu instead, the puffer fish from
 // behdad.org: drifting slowly through the air, facing its way; tap it and
-// it squeezes and says "Fishu"; tap twice quickly: "fish fishu" (as on
+// it squeezes and says "Fishu"; tap twice quickly: "Fish Fishu" (as on
 // behdad.org).
 
-import { tr } from './i18n.js?v=00c95aa35c';
+import { tr } from './i18n.js?v=a3746c9763';
 import * as sound from './sound.js?v=1d0d7b2025';
 
 const SVG = `<svg viewBox="-20 -20 40 40">
@@ -61,6 +61,12 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
   };
   const W = () => innerWidth, H = () => innerHeight, M = 28;
   const pick = (far = false) => {
+    // Fishu is curious: now and then it drifts up to the cat's face (and
+    // gets swatted at).
+    if (fish && !far && csvg?.isConnected && Math.random() < 0.5) {
+      const r = csvg.getBoundingClientRect(), side = Math.random() < 0.5 ? -1 : 1;
+      return [r.left + r.width * (0.59 + side * 0.3), r.top + r.height * (0.2 + Math.random() * 0.15)];
+    }
     let x, y, tries = 0;
     do { x = M + Math.random() * (W() - 2 * M); y = 40 + Math.random() * Math.max(40, H() / 3 - 40); } // the upper third
     while (far && Math.abs(x - pos[0]) < W() * 0.4 && ++tries < 12);
@@ -91,7 +97,7 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
       turn = Math.atan2(Math.sin(turn), Math.cos(turn));
       const tr8 = fish ? 1.1 : 2.4; // (Fishu turns lazily)
       head += Math.max(-tr8 * dt, Math.min(tr8 * dt, turn)) + Math.sin(now / 430) * (fish ? 0.2 : 0.6) * dt;
-      const v = (fish ? 38 : speed) + boost;
+      const v = (fish ? 50 : speed) + boost;
       boost *= Math.pow(0.25, dt);
       pos[0] += Math.cos(head) * v * dt;
       pos[1] += Math.sin(head) * v * dt;
@@ -118,7 +124,8 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
     if (cat?.isConnected && pupil) {
       const r = csvg.getBoundingClientRect(), k = 200 / r.width;
       const ex = r.left + 118 / k, ey = r.top + 69.5 / k, dist = Math.hypot(pos[0] - ex, pos[1] - ey);
-      if (!watchUntil && now > nextWatch && dist < r.width * 0.9 && !busy()) watchUntil = now + 1500 + Math.random() * 1500;
+      // (Right at its face, it looks whatever it was doing.)
+      if (!watchUntil && (now > nextWatch || dist < r.width * 0.45) && dist < r.width * 0.9 && !busy()) watchUntil = now + 1500 + Math.random() * 1500;
       if (watchUntil) {
         if (now > watchUntil || busy()) {
           const byPointer = performance.now() - pointerAt < 2500;
@@ -148,14 +155,14 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
     if (!leaving) target = pick(true);
   };
   // Tap Fishu: it squeezes and says its name, and drifts off a little.
-  // Two taps in quick succession: "fish fishu" instead.  (Counted here, not
+  // Two taps in quick succession: "Fish Fishu" instead.  (Counted here, not
   // with dblclick, which touch screens don't reliably send.)
   let sayTimer = 0;
   const squeeze = () => {
     const g = el.querySelector('.fishu-squeeze');
     g.classList.remove('squeezing'); void el.offsetWidth; g.classList.add('squeezing');
     const voice = { rate: 0.85, pitch: 1.15 };
-    if (sayTimer) { clearTimeout(sayTimer); sayTimer = 0; sound.say('fish fishu', voice); return; }
+    if (sayTimer) { clearTimeout(sayTimer); sayTimer = 0; sound.say('Fish Fishu', voice); return; }
     sound.unlockSpeech();
     sayTimer = setTimeout(() => { sayTimer = 0; sound.say('Fishu', voice); }, 300);
   };
@@ -172,7 +179,7 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
     pos[0] = fromLeft ? -30 : W() + 30; pos[1] = H() * (0.1 + Math.random() * 0.2);
     dress();
     head = fromLeft ? 0 : Math.PI; facing = fromLeft ? 1 : -1; target = pick(); boost = 0; restUntil = 0; last = 0;
-    leaving = false; leaveAt = performance.now() + span(stay);
+    leaving = false; leaveAt = performance.now() + span(stay) * (fish ? 1.5 : 1); // (Fishu is slow: a longer visit)
     el.classList.remove('resting', 'startled');
     host.querySelectorAll('.page-butterfly').forEach(b => b.remove());
     host.append(el);

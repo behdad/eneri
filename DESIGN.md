@@ -366,6 +366,13 @@ The interface and the meanings switch together: English, German
 (Germany has Europe's largest Iranian community) and Dutch (asked for);
 Swedish comes next.
 
+- **Light, and only what kids see while playing.**  A translator's file
+  should stay small.  Grown-up pages are English only: About, Privacy,
+  Terms, and /fun (the toy box, whose `en()` fills placeholders like
+  `tr()`; the playtest's untranslated-text sweep skips it).  No
+  screen-reader labels either (see "No ARIA" above).  Before wrapping new
+  text in `tr()`, ask whether a child playing will read it.
+
 - **Per device**, like the theme: the EN / DE / NL button beside the day/night
   button on the player-less pages, and Language in Settings.  It starts from
   the browser's language.  Switching reloads the page.

@@ -1,10 +1,10 @@
 // Read: every sentence the player can read so far, easiest first.  Tap a
 // sentence to reveal its picture and meaning; mark it as read.
 
-import { SENTENCE_LIST, STORY_LIST, WORD_BY_FA, vowelsOn, shownSentence } from './content.js?v=9cba6b3c77';
+import { SENTENCE_LIST, STORY_LIST, WORD_BY_FA, vowelsOn, shownSentence } from './content.js?v=b66fd6a81f';
 import { esc, $$ } from './util.js?v=b1ac47734a';
 import * as store from './store.js?v=54ce783302';
-import { tr } from './i18n.js?v=00c95aa35c';
+import { tr } from './i18n.js?v=a3746c9763';
 
 export function renderRead(root, p, tab = 'stories', openStory = null) {
   if (tab === 'stories') return renderStories(root, p, openStory);

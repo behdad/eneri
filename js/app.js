@@ -1,31 +1,31 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=54ce783302';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=84d9c8940a';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=9cba6b3c77';
-import { wordHTML, forms, alone } from './persian.js?v=368eb4f459';
-import { mountTrace } from './trace.js?v=f01bddf878';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=2a4fe253f1';
-import { card as shareCard, canShare, share, shareLabel } from './share.js?v=71893da3f2';
-import { photobooth } from './photobooth.js?v=90f2d406cc';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=52dbdfbe4c';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=b66fd6a81f';
+import { wordHTML, forms, alone } from './persian.js?v=2ca5b2ec58';
+import { mountTrace } from './trace.js?v=e2d45d0bf8';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=5730917061';
+import { card as shareCard, canShare, share, shareLabel } from './share.js?v=d1f1ec306e';
+import { photobooth } from './photobooth.js?v=d9178f10bd';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=b1ac47734a';
-import { renderDots, dotsStatus } from './games/dots.js?v=0ce8b963af';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=434659879e';
-import { renderGroups, groupsStatus } from './games/groups.js?v=607b7fa171';
-import { renderCards } from './cards.js?v=2a32f66056';
-import { renderRead } from './read.js?v=c5ad60bd7f';
-import { renderStats } from './stats.js?v=86c4c2292e';
-import { digitsExercises, DIGITS } from './digits.js?v=b144aa1fa8';
-import * as drive from './drive.js?v=ce15e3093c';
-import { award, BADGES } from './badges.js?v=401185c950';
-import { celebrate as flair, cheer, finale } from './flair.js?v=3769b0ae53';
+import { renderDots, dotsStatus } from './games/dots.js?v=8cf01b4a1b';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=07dbd4b653';
+import { renderGroups, groupsStatus } from './games/groups.js?v=70b43868c8';
+import { renderCards } from './cards.js?v=f3e8c32882';
+import { renderRead } from './read.js?v=21a682413a';
+import { renderStats } from './stats.js?v=e9ddf0410f';
+import { digitsExercises, DIGITS } from './digits.js?v=d30852f19b';
+import * as drive from './drive.js?v=f2b1779aca';
+import { award, BADGES } from './badges.js?v=0f4af56cf5';
+import { celebrate as flair, cheer, finale } from './flair.js?v=961269bb80';
 import * as sound from './sound.js?v=1d0d7b2025';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=2e8d8b7bd3';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=a5a771c73e';
-import { flutter } from './butterfly.js?v=37ac32d89b';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=1b01cc6452';
+import { flutter } from './butterfly.js?v=0df19a10a5';
 import { riddle } from './riddles.js?v=fe254fa0bc';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=00c95aa35c';
-import * as remind from './remind.js?v=f361881c7e';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=a3746c9763';
+import * as remind from './remind.js?v=d7f2f4f6b1';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -86,31 +86,36 @@ function route() {
 // (The logo's round trip and the title's falling dot play on their own a
 // few seconds after any page load.)
 
+// /fun is for grown-ups trying things out: English only, like About.
+// (Translations are for what kids see while playing.)  en() fills
+// {placeholders} the way tr() does.
+const en = (s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+
 const FUN = [
-  ['write', '✍️', tr('A letter writes itself'), tr('The new-letter card: the body wipes in right to left, then the dots.')],
-  ['card', '🔎', tr('Letter card'), tr('Tap a letter at the top of a lesson: its card grows to the middle and writes itself.')],
-  ['cheer', '😘', tr('5 in a row'), tr('Your emoji dances and gets kisses; the cat in the feedback bar flips.')],
-  ['celebrate', '🎉', tr('Celebration'), tr('The cat jumps, “\u2067آفرین!\u2069”, and dots burst out (end of a game or practice).')],
-  ['unlock', '🔓', tr('Lesson unlocked'), tr('Home, with the next lesson popping open on the path.')],
-  ['streak', '🔥', tr('Streak goes up'), tr('First lesson of the day: the day count flips up, the cat and your emoji hop.')],
-  ['stars', '⭐', tr('Stars fly home'), tr('New stars from a lesson fly into its bubble on the path.')],
-  ['sleep', '😴', tr('Sleepy cat'), tr('Left alone 30s on “Who’s playing?”, the cat dozes off. Tap to wake it, stroke it (drag across it) to make it purr, drag its red dot around, or pull it off its spot to carry it.')],
-  ['goal', '🎯', tr('Daily goal reached'), tr('Home, with today’s goal bar filling up the moment you pass it.')],
-  ['switch', '🔄', tr('Switch player'), tr('Your emoji spirals in, flips into the next player’s, and spirals out to the top bar. (It really switches.)')],
-  ['lesson-done', '🎊', tr('Lesson complete'), tr('The letters you know (the new ones bigger) circle your emoji and become \u2067آفرین!\u2069')],
-  ['finale', '🏆', tr('Every letter learned'), tr('The last lesson: the same, longer, with the whole alphabet.')],
-  ['window', '🌙', tr('The window'), tr('The view behind the cat follows the clock and the season: day, dusk, night (the cat’s eyes glow, and it dozes sooner), dawn; snow from November to April. Tap to step through them.')],
-  ['word-win', '🟩', tr('Word: a win'), tr('The winning row hops, right to left, with a ding.')],
-  ['walk', '🐾', tr('The cat walks the path'), tr('Home, after a lesson: the little cat trots from it to the next one, and sits there.')],
-  ['sill-toys', '❄️', tr('Windowsill toys'), tr('At night, with snow: tap a snowflake (the cat swats at it), the stars (each its own note), the moon, a shutter (close both!), the basil.')],
-  ['path-cat', '🐈‍⬛', tr('Tap the path cat'), tr('Home: the little cat by the next lesson stretches, yawns and points at it.')],
-  ['word-tile', '🔤', tr('Word: tap a tile'), tr('In the Word game, tap a checked letter to see which letter it is.')],
-  ['knock', '🪴', tr('Knock it off'), tr('Tap the basil: it wiggles, the cat gives it a look, and pushes the pot off the sill.')],
-  ['yarn', '🧶', tr('Give it back!'), tr('Drag the cat’s ball of yarn far away: it meows and meows, and reaches for it. Let go and it bats it.')],
-  ['riddle', '🤔', tr('A riddle'), tr('“Who’s playing?”: after a few seconds a ? pops up beside the window; tap it for a cat riddle.')],
-  ['mouse', '🐭', tr('A mouse!'), tr('A few seconds into the cat’s nap, now and then, a mouse runs along the sill: the cat wakes, drops its yarn, and swats.')],
-  ['butterfly', '🦋', tr('A butterfly'), tr('“Who’s playing?”: the shutters’ butterfly flutters around the page; tap it and it startles off. Near the window, Pishi watches it, and swats.')],
-  ['fishu', '🐡', 'Fishu', '👆 “Fishu” · 👆👆 “fish fishu”'], // (no words to translate: what it says, as it says it)
+  ['write', '✍️', en('A letter writes itself'), en('The new-letter card: the body wipes in right to left, then the dots.')],
+  ['card', '🔎', en('Letter card'), en('Tap a letter at the top of a lesson: its card grows to the middle and writes itself.')],
+  ['cheer', '😘', en('5 in a row'), en('Your emoji dances and gets kisses; the cat in the feedback bar flips.')],
+  ['celebrate', '🎉', en('Celebration'), en('The cat jumps, “\u2067آفرین!\u2069”, and dots burst out (end of a game or practice).')],
+  ['unlock', '🔓', en('Lesson unlocked'), en('Home, with the next lesson popping open on the path.')],
+  ['streak', '🔥', en('Streak goes up'), en('First lesson of the day: the day count flips up, the cat and your emoji hop.')],
+  ['stars', '⭐', en('Stars fly home'), en('New stars from a lesson fly into its bubble on the path.')],
+  ['sleep', '😴', en('Sleepy cat'), en('Left alone 30s on “Who’s playing?”, the cat dozes off. Tap to wake it, stroke it (drag across it) to make it purr, drag its red dot around, or pull it off its spot to carry it.')],
+  ['goal', '🎯', en('Daily goal reached'), en('Home, with today’s goal bar filling up the moment you pass it.')],
+  ['switch', '🔄', en('Switch player'), en('Your emoji spirals in, flips into the next player’s, and spirals out to the top bar. (It really switches.)')],
+  ['lesson-done', '🎊', en('Lesson complete'), en('The letters you know (the new ones bigger) circle your emoji and become \u2067آفرین!\u2069')],
+  ['finale', '🏆', en('Every letter learned'), en('The last lesson: the same, longer, with the whole alphabet.')],
+  ['window', '🌙', en('The window'), en('The view behind the cat follows the clock and the season: day, dusk, night (the cat’s eyes glow, and it dozes sooner), dawn; snow from November to April. Tap to step through them.')],
+  ['word-win', '🟩', en('Word: a win'), en('The winning row hops, right to left, with a ding.')],
+  ['walk', '🐾', en('The cat walks the path'), en('Home, after a lesson: the little cat trots from it to the next one, and sits there.')],
+  ['sill-toys', '❄️', en('Windowsill toys'), en('At night, with snow: tap a snowflake (the cat swats at it), the stars (each its own note), the moon, a shutter (close both!), the basil.')],
+  ['path-cat', '🐈‍⬛', en('Tap the path cat'), en('Home: the little cat by the next lesson stretches, yawns and points at it.')],
+  ['word-tile', '🔤', en('Word: tap a tile'), en('In the Word game, tap a checked letter to see which letter it is.')],
+  ['knock', '🪴', en('Knock it off'), en('Tap the basil: it wiggles, the cat gives it a look, and pushes the pot off the sill.')],
+  ['yarn', '🧶', en('Give it back!'), en('Drag the cat’s ball of yarn far away: it meows and meows, and reaches for it. Let go and it bats it.')],
+  ['riddle', '🤔', en('A riddle'), en('“Who’s playing?”: after a few seconds a ? pops up beside the window; tap it for a cat riddle.')],
+  ['mouse', '🐭', en('A mouse!'), en('A few seconds into the cat’s nap, now and then, a mouse runs along the sill: the cat wakes, drops its yarn, and swats.')],
+  ['butterfly', '🦋', en('A butterfly'), en('“Who’s playing?”: the shutters’ butterfly flutters around the page; tap it and it startles off. Near the window, Pishi watches it, and swats.')],
+  ['fishu', '🐡', 'Fishu', en('“Who’s playing?”: every other visit, Fishu the puffer fish drifts by instead of the butterfly, now and then right up to Pishi, who watches it and swats. Tap it: “Fishu”; tap twice: “Fish Fishu”.')],
 ];
 
 const FORM_NAME = { final: tr('final'), medial: tr('medial'), initial: tr('initial'), isolated: tr('isolated') };
@@ -119,7 +124,7 @@ function renderFun(p, what, extra) {
   const letter = decodeURIComponent(extra || '') || pickWriteLetter(p);
   const run = name => {
     if (name === 'unlock') {
-      if (!p || p.unitsDone < 1 || p.unitsDone >= UNITS.length) return toast(tr('Needs a player who has done a lesson'));
+      if (!p || p.unitsDone < 1 || p.unitsDone >= UNITS.length) return toast(en('Needs a player who has done a lesson'));
       pendingUnlock = p.unitsDone;
       go('#/');
       // Home renders on hashchange; wait for it, then jump to the bubble
@@ -136,12 +141,12 @@ function renderFun(p, what, extra) {
     if (name === 'streak') {
       const box = $('.fun-write', app), n = store.liveStreak(p) || 1;
       box.innerHTML = `<div class="done-screen"><div class="done-pair"><img class="mascot" src="icons/cat.svg?v=799ddd03e9" alt="" width="140" height="140">${p?.avatar ? `<span class="done-avatar">${avatarHTML(p.avatar)}</span>` : ''}</div>
-        <p class="stats-line">${statHTML('✨', '+12', tr('XP'))}${statHTML('✅', 9, tr('correct'))}${statHTML('🔥', n, tr('day streak'), 'streak')}</p></div>`;
+        <p class="stats-line">${statHTML('✨', '+12', en('XP'))}${statHTML('✅', 9, en('correct'))}${statHTML('🔥', n, en('day streak'), 'streak')}</p></div>`;
       box.scrollIntoView({ block: 'center' });
       return streakTick($('.streak', box), n, n + 1, $('.done-pair', box), 700);
     }
     if (name === 'stars') {
-      if (!p || p.unitsDone < 1) return toast(tr('Needs a player who has done a lesson'));
+      if (!p || p.unitsDone < 1) return toast(en('Needs a player who has done a lesson'));
       const unit = p.unitsDone - 1;
       pendingStars = { unit, from: 0, to: p.stars?.[unit] || 3 };
       go('#/');
@@ -156,7 +161,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'butterfly') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${tr('Tap the butterfly.')}</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap the butterfly.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -176,7 +181,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'mouse') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint"><button class="btn mouse-again">🐭 ${tr('Again')}</button></p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint"><button class="btn mouse-again">🐭 ${en('Again')}</button></p></div>`;
       const cat = $('.mascot-btn', box), sill = $('.sill', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -187,7 +192,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'riddle') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${tr('Tap the ? beside the window.')}</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap the ? beside the window.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -197,7 +202,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'yarn') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${tr('Drag the ball of yarn away from the cat, and hold it there.')}</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Drag the ball of yarn away from the cat, and hold it there.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -206,7 +211,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'knock') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${tr('Tap the basil to see it again.')}</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap the basil to see it again.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -216,7 +221,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'sill-toys') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase: 'night', snow: true })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${tr('Tap a snowflake, a star, the moon, a shutter or the basil.')}</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase: 'night', snow: true })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap a snowflake, a star, the moon, a shutter or the basil.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle', 'glow');
       sillToys($('.sill', box));
@@ -224,7 +229,7 @@ function renderFun(p, what, extra) {
       return;
     }
     if (name === 'path-cat') {
-      if (!p || p.unitsDone >= UNITS.length) return toast(tr('Needs a player with lessons left'));
+      if (!p || p.unitsDone >= UNITS.length) return toast(en('Needs a player with lessons left'));
       go('#/');
       let tries = 0;
       const find = () => {
@@ -239,7 +244,7 @@ function renderFun(p, what, extra) {
     if (name === 'word-tile') {
       const box = $('.fun-write', app);
       const word = ['ب', 'ا', 'ر', 'ا', 'ن'], sc = ['correct', 'absent', 'present', 'correct', 'absent'];
-      box.innerHTML = `<div class="fun-demo"><div class="game"><div class="board" style="--len:5"><div class="brow scored" dir="rtl">${word.map((l, i) => `<span class="cell ${sc[i]}" data-l="${esc(l)}" style="--d:${i}"><span class="fa" lang="fa">${esc(alone(l))}</span></span>`).join('')}<span class="joined fa" lang="fa">${wordHTML(word)}</span></div></div></div><p class="hint">${tr('Tap a letter.')}</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="game"><div class="board" style="--len:5"><div class="brow scored" dir="rtl">${word.map((l, i) => `<span class="cell ${sc[i]}" data-l="${esc(l)}" style="--d:${i}"><span class="fa" lang="fa">${esc(alone(l))}</span></span>`).join('')}<span class="joined fa" lang="fa">${wordHTML(word)}</span></div></div></div><p class="hint">${en('Tap a letter.')}</p></div>`;
       box.onclick = e => { const c = e.target.closest('.cell[data-l]'); if (c) letterTip(c); };
       box.scrollIntoView({ block: 'center' });
       return;
@@ -251,7 +256,7 @@ function renderFun(p, what, extra) {
       const show = () => {
         const phase = all[k];
         box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase, snow })}<button class="mascot-btn">${CAT_SVG}</button></div>
-          <div class="row center"><button class="btn small sky-next">${tr('{phase} → next', { phase: { day: tr('☀️ Day'), dusk: tr('🌇 Dusk'), night: tr('🌙 Night'), dawn: tr('🌅 Dawn') }[phase] })}</button><button class="btn small sky-snow">${snow ? tr('❄️ Snow: on') : tr('❄️ Snow: off')}</button></div></div>`;
+          <div class="row center"><button class="btn small sky-next">${en('{phase} → next', { phase: { day: en('☀️ Day'), dusk: en('🌇 Dusk'), night: en('🌙 Night'), dawn: en('🌅 Dawn') }[phase] })}</button><button class="btn small sky-snow">${snow ? en('❄️ Snow: on') : en('❄️ Snow: off')}</button></div></div>`;
         const svg = $('.mascot-btn svg', box);
         svg.classList.add('idle');
         svg.classList.toggle('glow', phase === 'night');
@@ -267,7 +272,7 @@ function renderFun(p, what, extra) {
       const box = $('.fun-write', app);
       const word = ['ز', 'ن', 'ب', 'و', 'ر'];
       const play = () => {
-        box.innerHTML = `<div class="fun-demo"><div class="game"><div class="board" style="--len:5"><div class="brow scored flip" dir="rtl">${word.map((l, i) => `<span class="cell correct" style="--d:${i}"><span class="fa" lang="fa">${esc(alone(l))}</span></span>`).join('')}<span class="joined fa" lang="fa">${wordHTML(word)}</span></div></div></div><p class="hint">${tr('Tap to play it again.')}</p></div>`;
+        box.innerHTML = `<div class="fun-demo"><div class="game"><div class="board" style="--len:5"><div class="brow scored flip" dir="rtl">${word.map((l, i) => `<span class="cell correct" style="--d:${i}"><span class="fa" lang="fa">${esc(alone(l))}</span></span>`).join('')}<span class="joined fa" lang="fa">${wordHTML(word)}</span></div></div></div><p class="hint">${en('Tap to play it again.')}</p></div>`;
         const row = $('.brow', box);
         winWave(row, 5);
         box.onclick = play;
@@ -277,7 +282,7 @@ function renderFun(p, what, extra) {
       return;
     }
     if (name === 'walk') {
-      if (!p || p.unitsDone < 1 || p.unitsDone >= UNITS.length) return toast(tr('Needs a player who has done a lesson'));
+      if (!p || p.unitsDone < 1 || p.unitsDone >= UNITS.length) return toast(en('Needs a player who has done a lesson'));
       pendingUnlock = p.unitsDone;
       go('#/');
       let tries = 0;
@@ -291,7 +296,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'sleep') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${tr('It dozes off after a moment of quiet here (30s on the real page). Tap it.')}</p>`;
+      box.innerHTML = `<div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('It dozes off after a moment of quiet here (30s on the real page). Tap it.')}</p>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       box.scrollIntoView({ block: 'center' });
@@ -301,7 +306,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'switch') {
       const ps = store.profiles();
-      if (!p || ps.length < 2) return toast(tr('Needs two players'));
+      if (!p || ps.length < 2) return toast(en('Needs two players'));
       const q = ps[(ps.findIndex(x => x.id === p.id) + 1) % ps.length];
       store.select(q.id);
       return flyAvatar($('.top .avatar', app), { swapTo: q.avatar, then: () => go('#/') });
@@ -311,7 +316,7 @@ function renderFun(p, what, extra) {
       return finale(p?.avatar, UNITS.slice(0, n).flatMap(u => u.letters), { fresh: UNITS[n - 1].letters });
     }
     if (name === 'goal') {
-      if (!p) return toast(tr('Needs a player'));
+      if (!p) return toast(en('Needs a player'));
       go('#/');
       let tries = 0;
       const find = () => {
@@ -328,7 +333,7 @@ function renderFun(p, what, extra) {
       a.scrollIntoView({ block: 'center' });
       return letterTip($('.fa', a));
     }
-    if (name === 'celebrate') return flair({ text: 'آفرین!', sub: tr('Meow! All dots found!') });
+    if (name === 'celebrate') return flair({ text: 'آفرین!', sub: en('Meow! All dots found!') });
     if (name === 'cheer') {
       const fb = $('.fun-fb', app);
       fb.hidden = false;
@@ -353,14 +358,14 @@ function renderFun(p, what, extra) {
   app.innerHTML = `
     ${p ? header(p, { back: '#/' }) : ''}
     <main class="card fun">
-      <h1 class="title">${tr('Fun')} <span class="fa" lang="fa" dir="rtl">بازی</span></h1>
-      <p class="lead">${tr('Try the animations without playing for them.')}</p>
+      <h1 class="title">${en('Fun')} <span class="fa" lang="fa" dir="rtl">بازی</span></h1>
+      <p class="lead">${en('Try the animations without playing for them.')}</p>
       <div class="fun-list">
         ${FUN.filter(([id]) => id !== 'riddle' || lang === 'en').map(([id, icon, name, desc]) => `<button class="tool fun-btn" data-fun="${id}"><span class="tool-icon">${icon}</span><span class="tool-text"><b>${name}</b>${desc ? `<small>${esc(desc)}</small>` : ''}</span></button>`).join('')}
       </div>
       <div class="fun-letters" dir="rtl">${UNITS.flatMap(u => u.letters).map(l => `<a class="fun-letter${l === letter ? ' on' : ''}" href="#/fun/${what === 'card' ? 'card' : 'write'}/${encodeURIComponent(l)}">${fa(l)}</a>`).join(' ')}</div>
       <div class="fun-write"></div>
-      <div class="feedback good fun-fb" hidden><img class="fb-cat" src="icons/cat.svg?v=799ddd03e9" alt="" width="56" height="56"><div class="fb-text"><strong>${tr('5 in a row!')} <span lang="fa" dir="rtl">آفرین!</span></strong></div></div>
+      <div class="feedback good fun-fb" hidden><img class="fb-cat" src="icons/cat.svg?v=799ddd03e9" alt="" width="56" height="56"><div class="fb-text"><strong>${en('5 in a row!')} <span lang="fa" dir="rtl">آفرین!</span></strong></div></div>
     </main>`;
   $$('.fun-btn', app).forEach(b => b.onclick = () => run(b.dataset.fun));
   if (what) setTimeout(() => run(what), 50);
