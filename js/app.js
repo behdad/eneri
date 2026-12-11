@@ -93,7 +93,7 @@ const FUN = [
   ['stars', '⭐', 'Stars fly home', 'New stars from a lesson fly into its bubble on the path.'],
   ['sleep', '😴', 'Sleepy cat', 'Left alone 30s on “Who’s playing?”, the cat dozes off. Tap to wake it, stroke it (drag across it) to make it purr, drag its red dot around, or pull it off its spot to carry it.'],
   ['goal', '🎯', 'Daily goal reached', 'Home, with today’s goal bar filling up the moment you pass it.'],
-  ['switch', '🔄', 'Switch player', 'Your emoji flies up and flips into the next player’s. (It really switches.)'],
+  ['switch', '🔄', 'Switch player', 'Your emoji spirals in, flips into the next player’s, and spirals out to the top bar. (It really switches.)'],
   ['lesson-done', '🎊', 'Lesson complete', 'The letters you know (the new ones bigger) circle your emoji and become \u2067آفرین!\u2069'],
   ['finale', '🏆', 'Every letter learned', 'The last lesson: the same, longer, with the whole alphabet.'],
   ['window', '🌙', 'The window', 'The view behind the cat follows the clock and the season: day, dusk, night (the cat’s eyes glow, and it dozes sooner), dawn; snow from November to April. Tap to step through them.'],
@@ -795,10 +795,10 @@ function header(p, { back } = {}) {
     </header>`;
 }
 
-// A player's emoji flies up big from `from` to the middle of the screen;
+// A player's emoji spirals in big from `from` to the middle of the screen;
 // there it can flip over into another emoji (`swapTo`: switching player);
-// then `then` opens their page underneath it, and it shrinks into its
-// place in the new page's top bar.
+// then `then` opens their page underneath it, and it spirals out, shrinking,
+// into its place in the new page's top bar.
 function flyAvatar(from, { swapTo, then }) {
   if (app._picking) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !from.animate) return then();
@@ -815,7 +815,20 @@ function flyAvatar(from, { swapTo, then }) {
   const at = (x, y, k, turn = 0) => `translate(calc(-50% + ${x - x0}px), calc(-50% + ${y - y0}px)) scale(${k}) rotateY(${turn}deg)`;
   const xc = innerWidth / 2, yc = innerHeight * 0.42, big = Math.min(innerWidth * 0.42, 170) / px;
   const move = (frames, o) => fly.animate(frames.map(transform => ({ transform })), { fill: 'forwards', ...o }).finished;
-  move([at(x0, y0, 1), at(xc, yc, big)], { duration: 380, easing: 'cubic-bezier(.3, 0, .2, 1)' })
+  // A spiral about the middle (xc, yc): in, winding down onto it, or out,
+  // unwinding from it to (x, y).  Offsets are measured in screen-sized
+  // units, so the circles are as wide as the screen allows and stay on it.
+  const sx = innerWidth / 2, sy = yc, ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+  const spiral = (x, y, k0, k1, inward, turns = 1) => {
+    const vx = (x - xc) / sx, vy = (y - yc) / sy, frames = [];
+    for (let i = 0; i <= 40; i++) {
+      const e = ease(i / 40), a = 2 * Math.PI * turns * (inward ? e : -(1 - e)), r = inward ? 1 - e : e;
+      const ux = vx * Math.cos(a) - vy * Math.sin(a), uy = vx * Math.sin(a) + vy * Math.cos(a);
+      frames.push(at(xc + ux * r * sx, yc + uy * r * sy, k0 + (k1 - k0) * e));
+    }
+    return frames;
+  };
+  move(spiral(x0, y0, 1, big, true), { duration: 700 })
     .then(() => swapTo && move([at(xc, yc, big), at(xc, yc, big * 1.1, 90)], { duration: 160, easing: 'ease-in' })
       .then(() => { fly.innerHTML = avatarHTML(swapTo); return move([at(xc, yc, big * 1.1, -90), at(xc, yc, big)], { duration: 220, easing: 'cubic-bezier(.2, .9, .3, 1.3)' }); }))
     .then(() => {
@@ -835,7 +848,7 @@ function flyAvatar(from, { swapTo, then }) {
         }
         const d = dest.getBoundingClientRect(), k = parseFloat(getComputedStyle(dest).fontSize) / px;
         dest.style.fontSize = '0px';
-        move([at(xc, yc, big), at(d.left + d.width / 2, d.top + d.height / 2, k)], { duration: 700, delay: 60, easing: 'cubic-bezier(.5, 0, .3, 1)' }).then(() => {
+        move(spiral(d.left + d.width / 2, d.top + d.height / 2, big, k, false), { duration: 850, delay: 60 }).then(() => {
           dest.style.fontSize = '';
           fly.remove();
           dest.animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
