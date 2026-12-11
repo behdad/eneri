@@ -211,17 +211,18 @@ await sill('the cat slides along the sill', `const cat = document.querySelector(
   for (let i = 1; i <= 15; i++) { document.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: x - 400 * i / 15, clientY: y })); await sleep(16); }
   document.dispatchEvent(new PointerEvent('pointerup', { ...o, clientX: x - 400, clientY: y })); await sleep(500);
   return cat.style.left === '11%' || cat.style.left;`);
-await sill('dragged by the head, the cat moves at once', `const cat = document.querySelector('.sill .mascot-btn'), svg = cat.querySelector('svg'), left = cat.style.left;
-  const r = svg.getBoundingClientRect(), x = r.left + r.width * 96 / 200, y = r.top + r.height * 70 / 200, o = { bubbles: true, pointerId: 9, isPrimary: true, button: 0 };
+await sill('dragged by the body, the cat moves at once', `const cat = document.querySelector('.sill .mascot-btn'), left = cat.style.left;
+  const r = cat.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * .75, o = { bubbles: true, pointerId: 9, isPrimary: true, button: 0 };
   cat.dispatchEvent(new PointerEvent('pointerdown', { ...o, clientX: x, clientY: y }));
   for (let i = 1; i <= 15; i++) { document.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: x + 300 * i / 15, clientY: y })); await sleep(16); }
   document.dispatchEvent(new PointerEvent('pointerup', { ...o, clientX: x + 300, clientY: y })); await sleep(500);
   return cat.style.left === '40%' || { left: cat.style.left, was: left };`);
-await sill('a quick drag pets, and doesn\'t move the cat', `const cat = document.querySelector('.sill .mascot-btn'), left = cat.style.left;
-  const r = cat.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * .75, o = { bubbles: true, pointerId: 8, isPrimary: true, button: 0, buttons: 1 };
+await sill('a quick drag across the head pets, and doesn\'t move the cat', `const cat = document.querySelector('.sill .mascot-btn'), svg = cat.querySelector('svg'), left = cat.style.left;
+  const r = svg.getBoundingClientRect(), x = r.left + r.width * 70 / 200, y = r.top + r.height * 70 / 200, o = { bubbles: true, pointerId: 8, isPrimary: true, button: 0, buttons: 1 };
   cat.dispatchEvent(new PointerEvent('pointerdown', { ...o, clientX: x, clientY: y }));
-  for (let i = 1; i <= 15; i++) { const ev = { ...o, clientX: x + 300 * i / 15, clientY: y }; cat.dispatchEvent(new PointerEvent('pointermove', ev)); document.dispatchEvent(new PointerEvent('pointermove', ev)); await sleep(16); }
-  document.dispatchEvent(new PointerEvent('pointerup', { ...o, clientX: x + 300, clientY: y })); cat.dispatchEvent(new PointerEvent('pointerup', { ...o, clientX: x + 300, clientY: y })); await sleep(500);
+  for (let i = 1; i <= 15; i++) { const ev = { ...o, clientX: x + r.width * .3 * (i % 2), clientY: y }; cat.dispatchEvent(new PointerEvent('pointermove', ev)); document.dispatchEvent(new PointerEvent('pointermove', ev)); await sleep(16); }
+  const end = { ...o, clientX: x + r.width * .3, clientY: y };
+  document.dispatchEvent(new PointerEvent('pointerup', end)); cat.dispatchEvent(new PointerEvent('pointerup', end)); await sleep(500);
   return (cat.style.left === left && !!document.querySelector('.spark')) || { left: cat.style.left, was: left, hearts: !!document.querySelector('.spark') };`);
 await sill('a tap on the head wiggles it', `await sleep(600); const cat = document.querySelector('.sill .mascot-btn'), svg = cat.querySelector('svg'), r = svg.getBoundingClientRect();
   const x = r.left + r.width * 96 / 200, y = r.top + r.height * 60 / 200;

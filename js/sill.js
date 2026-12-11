@@ -122,11 +122,11 @@ export function dotToy(cat) {
   cat.addEventListener('click', e => { if (cat._dropped) { cat._dropped = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 }
 
-// Pick the cat up: drag it by the head (by the scruff, as cats are), or
-// press and hold anywhere for a moment; it lifts with a chirp and slides
+// Pick the cat up: drag it by the body, or press and hold anywhere for a
+// moment; it lifts with a chirp and slides
 // along the sill with the finger (sideways only, within the window's
 // opening), and let go, it lands with a squash and stays there (sillLeft)
-// until the page reloads.  A drag along the body is a stroke (strokeable),
+// until the page reloads.  A drag across the head is a stroke (strokeable),
 // never a pick-up.
 let sillLeft = null;
 const SILL_MIN = 11, SILL_MAX = 40, SILL_HOME = 30.84; // the button's left, in % of the sill
@@ -161,7 +161,7 @@ export function carryable(cat) {
       if (!carrying) {
         if (Math.hypot(ev.clientX - x0, ev.clientY - y0) <= STILL) return;
         clearTimeout(timer);
-        if (!byHead) return; // a stroke
+        if (byHead) return; // a stroke
         lift();
       }
       const now = performance.now(), v = (ev.clientX - lastX) / Math.max(1, now - lastT);

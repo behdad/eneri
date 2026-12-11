@@ -510,10 +510,10 @@ listed in `CONTENT-REVIEW.md`.
 - The path cat: a tap and it stretches, yawns and points at the next
   lesson, which pulses (#/fun/path-cat).
 - Word: a tap on a checked tile opens that letter's card (#/fun/word-tile).
-- On the windowsill the cat is picked up by the head (drag it by the
-  scruff; or press and hold anywhere for a moment) and slides along the sill
+- On the windowsill the cat is picked up by the body (drag it; or press
+  and hold anywhere for a moment) and slides along the sill
   (sideways only, within the window's opening); set down, it stays there
-  until the page reloads (`sillLeft`).  A drag along the body pets it.  A
+  until the page reloads (`sillLeft`).  A drag across the head pets it.  A
   tap on the head wiggles it side to side; on the body, a swat.
 
 - The windowsill cat's eye follows the pointer (the mouse, or a finger
