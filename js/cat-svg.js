@@ -280,7 +280,7 @@ export function windowSVG({ phase, snow } = skyNow()) {
     M39 76 L66 77 M39 93 L66 92 M39 110 L66 107
     M39 127 L66 123 M39 143 L66 138 M39 160 L66 153"
     fill="none" stroke="#548580" stroke-width="3" vector-effect="non-scaling-stroke"/>
-    <g class="sh-back" transform="translate(71 0) scale(-0.28902 1) translate(-71 0)"><path d="M87 112 A48 48 0 0 1 183 112" fill="none" stroke="#e5484d" stroke-width="6.4"/><path d="M93 112 A42 42 0 0 1 177 112" fill="none" stroke="#f2994a" stroke-width="6.4"/><path d="M99 112 A36 36 0 0 1 171 112" fill="none" stroke="#f5c542" stroke-width="6.4"/><path d="M105 112 A30 30 0 0 1 165 112" fill="none" stroke="#5bb974" stroke-width="6.4"/><path d="M111 112 A24 24 0 0 1 159 112" fill="none" stroke="#4a90d9" stroke-width="6.4"/><path d="M117 112 A18 18 0 0 1 153 112" fill="none" stroke="#8e6bd1" stroke-width="6.4"/><g fill="#fff"><circle cx="82" cy="114" r="9"/><circle cx="93" cy="111" r="11"/><circle cx="103" cy="116" r="8"/><circle cx="167" cy="116" r="8"/><circle cx="177" cy="111" r="11"/><circle cx="188" cy="114" r="9"/></g></g>
+    <g class="sh-back" transform="translate(71 0) scale(-0.28902 1) translate(-71 0)"><g fill="none" stroke-width="6.4" stroke-linecap="round"><path d="M88 150 A98 98 0 0 1 186 52 H196" stroke="#e5484d"/><path d="M95 150 A91 91 0 0 1 186 59 H196" stroke="#f2994a"/><path d="M102 150 A84 84 0 0 1 186 66 H196" stroke="#f5c542"/><path d="M109 150 A77 77 0 0 1 186 73 H196" stroke="#5bb974"/><path d="M116 150 A70 70 0 0 1 186 80 H196" stroke="#4a90d9"/><path d="M123 150 A63 63 0 0 1 186 87 H196" stroke="#8e6bd1"/></g></g>
     </g>
     <g transform="translate(398) scale(-1 1)"><g class="sill-shutter" data-side="r">
     <path d="M34 6 L71 16 V168 L34 180 Z" fill="#75a19a" stroke="#52827e" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
@@ -288,12 +288,11 @@ export function windowSVG({ phase, snow } = skyNow()) {
     M39 76 L66 77 M39 93 L66 92 M39 110 L66 107
     M39 127 L66 123 M39 143 L66 138 M39 160 L66 153"
     fill="none" stroke="#548580" stroke-width="3" vector-effect="non-scaling-stroke"/>
-    <g class="sh-back" transform="translate(71 0) scale(-0.28902 1) translate(-71 0)"><path d="M135 76 q-4-12-10-16 M135 76 q4-12 10-16" fill="none" stroke="#2b2430" stroke-width="2.2" stroke-linecap="round"/>
-    <circle cx="125" cy="60" r="2.6" fill="#2b2430"/><circle cx="145" cy="60" r="2.6" fill="#2b2430"/>
-    <g fill="#f2994a" stroke="#2b2430" stroke-width="2.2"><ellipse cx="116" cy="86" rx="18" ry="22" transform="rotate(-28 116 86)"/><ellipse cx="154" cy="86" rx="18" ry="22" transform="rotate(28 154 86)"/></g>
-    <g fill="#e86a92" stroke="#2b2430" stroke-width="2.2"><ellipse cx="121" cy="114" rx="12" ry="14" transform="rotate(25 121 114)"/><ellipse cx="149" cy="114" rx="12" ry="14" transform="rotate(-25 149 114)"/></g>
-    <g fill="#fff6d8"><circle cx="111" cy="80" r="5"/><circle cx="159" cy="80" r="5"/><circle cx="121" cy="95" r="3"/><circle cx="149" cy="95" r="3"/><circle cx="120" cy="116" r="3.2"/><circle cx="150" cy="116" r="3.2"/></g>
-    <ellipse cx="135" cy="98" rx="4" ry="26" fill="#2b2430"/></g>
+    <g class="sh-back" transform="translate(71 0) scale(-0.28902 1) translate(-71 0)"><g transform="translate(398 0) scale(-1 1) translate(254 86) rotate(22) scale(.92) translate(-135 -95)"><g stroke="#2b2430" stroke-width="2.4" stroke-linejoin="round"><path d="M137 88 C150 58 178 50 186 64 C193 80 172 101 140 98 Z" fill="#f28c38"/><path d="M 133 88 C 120 58 92 50 84 64 C 77 80 98 101 130 98 Z" fill="#f28c38"/><path d="M139 100 C160 99 173 115 165 130 C157 143 142 129 138 106 Z" fill="#e8609a"/><path d="M 131 100 C 110 99 97 115 105 130 C 113 143 128 129 132 106 Z" fill="#e8609a"/></g>
+    <g><path d="M141 92 C152 72 169 64 176 70 C181 79 166 92 143 95 Z" fill="#ffc65c"/><path d="M 129 92 C 118 72 101 64 94 70 C 89 79 104 92 127 95 Z" fill="#ffc65c"/><path d="M141 104 C154 105 161 116 157 125 C151 130 144 119 141 107 Z" fill="#ffa3c7"/><path d="M 129 104 C 116 105 109 116 113 125 C 119 130 126 119 129 107 Z" fill="#ffa3c7"/></g>
+    <g fill="#fff"><circle cx="181" cy="64" r="2.4"/><circle cx="89" cy="64" r="2.4"/><circle cx="185" cy="74" r="2"/><circle cx="85" cy="74" r="2"/><circle cx="177" cy="86" r="1.7"/><circle cx="93" cy="86" r="1.7"/><circle cx="163" cy="127" r="2"/><circle cx="107" cy="127" r="2"/><circle cx="157" cy="135" r="1.6"/><circle cx="113" cy="135" r="1.6"/></g>
+    <path d="M134 76 C130 64 124 57 119 60 M136 76 C140 64 146 57 151 60" fill="none" stroke="#2b2430" stroke-width="2" stroke-linecap="round"/>
+    <g fill="#2b2430"><circle cx="118.5" cy="60.5" r="2.4"/><circle cx="151.5" cy="60.5" r="2.4"/><circle cx="135" cy="79" r="4.6"/><ellipse cx="135" cy="93" rx="4.6" ry="9.5"/><ellipse cx="135" cy="113" rx="3.3" ry="12.5"/></g></g></g>
     </g></g>
   </g>
 </svg>`;

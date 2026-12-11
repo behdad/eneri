@@ -278,6 +278,16 @@ export function sillToys(sill) {
   const SHUT = -3.46, shutters = [...sill.querySelectorAll('.sill-shutter')];
   shutters.forEach(g => { g._s = 1; });
   let pushTimer;
+  // Open, a shutter is drawn in perspective (its outer edge taller, the
+  // slats sloping); shut, flat against the window: a plain rectangle, the
+  // outer edge and slats eased to the hinge side's heights.
+  const L = [25, 42, 59, 76, 93, 110, 127, 143, 160], R = [31, 46, 62, 77, 92, 107, 123, 138, 153];
+  const shape = (g, k) => {
+    const t = (k - SHUT) / (1 - SHUT), y = (a, b) => (b + (a - b) * t).toFixed(1);
+    const [panel, slats] = g.querySelectorAll(':scope > path');
+    panel?.setAttribute('d', `M34 ${y(6, 12)} L71 ${y(16, 12)} V${y(168, 173)} L34 ${y(180, 173)} Z`); // shut: down to the sill
+    slats?.setAttribute('d', L.map((l, i) => `M39 ${y(l, R[i])} L66 ${R[i]}`).join(' '));
+  };
   const swing = (g, to, dur = 650) => {
     const from = g._s, t0 = performance.now();
     g._s = to;
@@ -285,6 +295,8 @@ export function sillToys(sill) {
       const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
       const k = from + (to - from) * e;
       g.setAttribute('transform', `translate(71 0) scale(${k.toFixed(3)} 1) translate(-71 0)`);
+      shape(g, k);
+      if (t === 1) sill.classList.toggle('shut', shutters.every(x => x._s === SHUT)); // hide the cat's bottom, peeking under them
       g.classList.toggle('flipped', k < 0); // its back shows: the rainbow or the butterfly
       if (t < 1) requestAnimationFrame(step);
     };
@@ -293,6 +305,7 @@ export function sillToys(sill) {
   };
   const toggleShutter = g => {
     clearTimeout(pushTimer);
+    sill.classList.remove('shut');
     swing(g, g._s === 1 ? SHUT : 1);
     // Both shut, over the cat: they rattle (a muffled meow from behind),
     // then burst open, the cat mid-swat.
@@ -300,6 +313,7 @@ export function sillToys(sill) {
       $('.sill-front', sill)?.animate([{ transform: 'none' }, { transform: 'translateX(2px)' }, { transform: 'translateX(-2px)' }, { transform: 'translateX(1px)' }, { transform: 'none' }], { duration: 300, iterations: 2 });
       sound.meow({ pitch: 0.8 });
       pushTimer = setTimeout(() => {
+        sill.classList.remove('shut');
         wake(); paw();
         shutters.forEach(s => swing(s, 1, 380));
         sound.meow({ pitch: 1.25, delay: 0.1 });
