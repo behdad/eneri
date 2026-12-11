@@ -64,13 +64,13 @@ export function riddle(from = null) {
     const [q, a] = RIDDLES[nextIndex()];
     o.innerHTML = `<div class="riddle-card">
       <p class="riddle-q">${esc(q)}</p>
-      <div class="riddle-slot">
+      <p class="riddle-a" aria-live="polite">${esc(a)}</p>
+      <div class="riddle-actions">
         <button type="button" class="btn primary riddle-show">Tap for the answer</button>
-        <p class="riddle-a" aria-live="polite">${esc(a)}</p>
-      </div>
-      <div class="row center riddle-more">
-        <button type="button" class="btn riddle-done">Done</button>
-        <button type="button" class="btn primary riddle-next">Another one!</button>
+        <div class="row center riddle-more">
+          <button type="button" class="btn riddle-done">Done</button>
+          <button type="button" class="btn primary riddle-next">Another one!</button>
+        </div>
       </div>
     </div>
     <div class="riddle-cat">${CAT_SVG}</div>`;
