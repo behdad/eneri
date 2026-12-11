@@ -359,7 +359,7 @@ An avatar is an emoji or a photo. **"Or a photo"** opens a photobooth: the
 front camera in a circle, a shutter (3-2-1, a flash and a click), then
 Again or Use it; or **Upload** a picture, or **paste** one. A "🐱 Ears"
 toggle adds cat ears, drawn into the photo when it's kept. The photo is
-the middle square, 160×160, as a JPEG data: URL of a few KB (camera shots
+the middle square, 320×320 (sharp when it zooms up big on picking a player), as a JPEG data: URL of about 30 KB (camera shots
 mirrored, as seen), kept in the player's `avatar`, so it goes to backups
 and Drive like the rest. The camera stops when the booth closes.
 `avatarHTML()` draws either kind, an `<img>` sized in `em` so it scales
@@ -553,7 +553,7 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
 - Photobooth effects, picked after the shot (or on an uploaded picture):
   Original, Black & white, Inverted (a negative) and Psychedelic (light and
   shade run round the rainbow, swirling out from the middle).  The booth works at 560px (sharp in the big circle) and shrinks
-  to 160×160 when kept, which smooths the effects' edges; ears go on last.
+  to 320×320 when kept, which smooths the effects' edges; ears go on last.
 - Home greets the player at the top (`helloText`): one of a bunch, picked
   when the page opens and kept while it's open. By the time of day (Good
   morning / afternoon / evening, Up late?), how they're doing (Welcome!

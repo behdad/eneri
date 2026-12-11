@@ -1,7 +1,7 @@
 // The photobooth: the front camera in a circle; tap the shutter, 3-2-1,
 // flash, and keep the picture or take it again.  Or upload a picture, or
 // paste one.  photobooth() resolves to a small JPEG data: URL (the middle
-// square, 160×160, taken bigger and shrunk at the end; camera shots mirrored as the player saw themselves), or
+// square, 320×320, taken bigger and shrunk at the end; camera shots mirrored as the player saw themselves), or
 // null if they closed it.  The camera stream never leaves the device, and
 // stops when the booth closes.
 
@@ -95,7 +95,7 @@ function fromFile(file, size) {
   });
 }
 
-export function photobooth({ size = 160 } = {}) {
+export function photobooth({ size = 320 } = {}) { // sharp even zoomed big (picking a player)
   return new Promise(resolve => {
     const o = document.createElement('div');
     o.className = 'booth';

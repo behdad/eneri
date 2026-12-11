@@ -7,7 +7,7 @@ import { wordHTML, forms, alone } from './persian.js?v=d25a07e14c';
 import { mountTrace } from './trace.js?v=bacae8ac97';
 import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr } from './learn.js?v=766acef0fd';
 import { card as shareCard, share, shareLabel } from './share.js?v=4d18881ab9';
-import { photobooth } from './photobooth.js?v=8abff53a52';
+import { photobooth } from './photobooth.js?v=0b7fcec4bf';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=629645faed';
 import { renderDots, dotsStatus } from './games/dots.js?v=acdda75652';
 import { renderWordle, wordleStatus } from './games/wordle.js?v=a05b773953';
@@ -808,12 +808,13 @@ function flyAvatar(from, { swapTo, then }) {
   fly.className = 'avatar-fly';
   fly.setAttribute('aria-hidden', 'true');
   fly.innerHTML = from.innerHTML;
-  fly.style.cssText = `left:${x0}px;top:${y0}px;font-size:${px}px`;
+  // Drawn at its biggest and scaled down (not up), so it's sharp in the middle.
+  const xc = innerWidth / 2, yc = innerHeight * 0.42, big = Math.min(innerWidth * 0.62, innerHeight * 0.4, 280) / px;
+  fly.style.cssText = `left:${x0}px;top:${y0}px;font-size:${px * big}px`;
   document.body.append(fly);
   from.style.fontSize = '0px'; // keep its circle, hide the emoji
   app._picking = true;
-  const at = (x, y, k, turn = 0) => `translate(calc(-50% + ${x - x0}px), calc(-50% + ${y - y0}px)) scale(${k}) rotateY(${turn}deg)`;
-  const xc = innerWidth / 2, yc = innerHeight * 0.42, big = Math.min(innerWidth * 0.42, 170) / px;
+  const at = (x, y, k, turn = 0) => `translate(calc(-50% + ${x - x0}px), calc(-50% + ${y - y0}px)) scale(${k / big}) rotateY(${turn}deg)`;
   const move = (frames, o) => fly.animate(frames.map(transform => ({ transform })), { fill: 'forwards', ...o }).finished;
   // A spiral about the middle (xc, yc): in, winding down onto it, or out,
   // unwinding from it to (x, y).  Offsets are measured in screen-sized
