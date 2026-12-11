@@ -20,9 +20,9 @@ import * as drive from './drive.js?v=5076354cab';
 import { award, BADGES } from './badges.js?v=4b765af291';
 import { celebrate as flair, cheer, finale } from './flair.js?v=c9edfed500';
 import * as sound from './sound.js?v=37b0d5b36e';
-import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=c0077a0a8d';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=2f7492b3cf';
-import { riddle } from './riddles.js?v=58df7da997';
+import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=8c62a22336';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=08509c6597';
+import { riddle } from './riddles.js?v=ac40cbffee';
 import * as remind from './remind.js?v=86267336c9';
 
 const app = document.getElementById('app');

@@ -576,3 +576,6 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
 - Before it dozes off, the windowsill cat says "Time for me to take a
   nap!" in a little bubble for about three seconds, a nod to a certain
   green owl.
+- The shutters' backs are painted: a rainbow on the left one and a
+  butterfly on the right, seen when you swing them shut (cat-svg.js
+  .sh-back, drawn where the shut shutter lands and un-flipped).

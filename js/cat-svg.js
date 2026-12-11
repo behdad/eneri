@@ -238,6 +238,7 @@ export function windowSVG({ phase, snow } = skyNow()) {
     .sill-star { animation: sill-twinkle 3.2s ease-in-out infinite; }
     @keyframes sill-twinkle { 50% { opacity: .35; } }
     .sill-shutter, .sill-basil { cursor: pointer; }
+    .sill-shutter .sh-back { display: none; } .sill-shutter.flipped .sh-back { display: inline; } /* painted on the back: a rainbow (left), a butterfly (right) */
     .sill-leaves, .sill-star, .sill-moon { transform-box: fill-box; transform-origin: 50% 100%; }
     .sill-star, .sill-moon { transform-origin: center; }
     @media (prefers-reduced-motion: reduce) { .sill-flake, .sill-star { animation: none; } }
@@ -279,6 +280,7 @@ export function windowSVG({ phase, snow } = skyNow()) {
     M39 76 L66 77 M39 93 L66 92 M39 110 L66 107
     M39 127 L66 123 M39 143 L66 138 M39 160 L66 153"
     fill="none" stroke="#548580" stroke-width="3" vector-effect="non-scaling-stroke"/>
+    <g class="sh-back" transform="translate(71 0) scale(-0.28902 1) translate(-71 0)"><path d="M87 112 A48 48 0 0 1 183 112" fill="none" stroke="#e5484d" stroke-width="6.4"/><path d="M93 112 A42 42 0 0 1 177 112" fill="none" stroke="#f2994a" stroke-width="6.4"/><path d="M99 112 A36 36 0 0 1 171 112" fill="none" stroke="#f5c542" stroke-width="6.4"/><path d="M105 112 A30 30 0 0 1 165 112" fill="none" stroke="#5bb974" stroke-width="6.4"/><path d="M111 112 A24 24 0 0 1 159 112" fill="none" stroke="#4a90d9" stroke-width="6.4"/><path d="M117 112 A18 18 0 0 1 153 112" fill="none" stroke="#8e6bd1" stroke-width="6.4"/><g fill="#fff"><circle cx="82" cy="114" r="9"/><circle cx="93" cy="111" r="11"/><circle cx="103" cy="116" r="8"/><circle cx="167" cy="116" r="8"/><circle cx="177" cy="111" r="11"/><circle cx="188" cy="114" r="9"/></g></g>
     </g>
     <g transform="translate(398) scale(-1 1)"><g class="sill-shutter" data-side="r">
     <path d="M34 6 L71 16 V168 L34 180 Z" fill="#75a19a" stroke="#52827e" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
@@ -286,6 +288,12 @@ export function windowSVG({ phase, snow } = skyNow()) {
     M39 76 L66 77 M39 93 L66 92 M39 110 L66 107
     M39 127 L66 123 M39 143 L66 138 M39 160 L66 153"
     fill="none" stroke="#548580" stroke-width="3" vector-effect="non-scaling-stroke"/>
+    <g class="sh-back" transform="translate(71 0) scale(-0.28902 1) translate(-71 0)"><path d="M135 76 q-4-12-10-16 M135 76 q4-12 10-16" fill="none" stroke="#2b2430" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="125" cy="60" r="2.6" fill="#2b2430"/><circle cx="145" cy="60" r="2.6" fill="#2b2430"/>
+    <g fill="#f2994a" stroke="#2b2430" stroke-width="2.2"><ellipse cx="116" cy="86" rx="18" ry="22" transform="rotate(-28 116 86)"/><ellipse cx="154" cy="86" rx="18" ry="22" transform="rotate(28 154 86)"/></g>
+    <g fill="#e86a92" stroke="#2b2430" stroke-width="2.2"><ellipse cx="121" cy="114" rx="12" ry="14" transform="rotate(25 121 114)"/><ellipse cx="149" cy="114" rx="12" ry="14" transform="rotate(-25 149 114)"/></g>
+    <g fill="#fff6d8"><circle cx="111" cy="80" r="5"/><circle cx="159" cy="80" r="5"/><circle cx="121" cy="95" r="3"/><circle cx="149" cy="95" r="3"/><circle cx="120" cy="116" r="3.2"/><circle cx="150" cy="116" r="3.2"/></g>
+    <ellipse cx="135" cy="98" rx="4" ry="26" fill="#2b2430"/></g>
     </g></g>
   </g>
 </svg>`;

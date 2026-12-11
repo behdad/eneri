@@ -283,7 +283,9 @@ export function sillToys(sill) {
     g._s = to;
     const step = now => {
       const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
-      g.setAttribute('transform', `translate(71 0) scale(${(from + (to - from) * e).toFixed(3)} 1) translate(-71 0)`);
+      const k = from + (to - from) * e;
+      g.setAttribute('transform', `translate(71 0) scale(${k.toFixed(3)} 1) translate(-71 0)`);
+      g.classList.toggle('flipped', k < 0); // its back shows: the rainbow or the butterfly
       if (t < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
