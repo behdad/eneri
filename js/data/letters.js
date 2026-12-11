@@ -5,12 +5,12 @@
 //       'R' = right-joining only (never connects to the following letter),
 //       'U' = non-joining.
 
-import { meaning } from '../i18n.js?v=9c63c25e9d';
+import { meaning } from '../i18n.js?v=2f2e987e84';
 
 export const LETTERS = {
   // آ only starts a word (or follows a non-joining letter), so it is only
   // ever seen in its isolated form.
-  'آ': { name: 'آ', pg: 'aa', sound: 'aa', join: 'R', isolatedOnly: true },
+  'آ': { name: 'آ', pg: 'aa', sound: 'aa', join: 'R', isolatedOnly: true, about: 'the long “aa” at the start of a word' },
   'ا': { name: 'اَلِف', pg: 'alef', sound: 'aa', join: 'R',
     where: {
       start: ['carries a short vowel: a, e or o', [['اَنار', 'anaar'], ['اِمروز', 'emrooz'], ['اُردک', 'ordak']]],
@@ -76,7 +76,8 @@ export const LETTERS = {
 
 // Units in book order.  `note` is shown on the lesson's intro card.
 export const UNITS = [
-  { letters: ['آ', 'ب', 'ا'], book: 'آب · بابا', note: 'آ says “aa”. In the middle of a word the long “aa” is written with ا. ب has one dot below.' },
+  // (ا before آ, its long-aa form at the start of a word: the plain letter first.)
+  { letters: ['ا', 'آ', 'ب'], book: 'آب · بابا', note: 'ا says “aa” in the middle or at the end of a word (بابا). At the start, the long “aa” is written آ, which is ا with a little wave on top. ب has one dot below.' },
   { letters: ['ن'], book: 'نان', note: 'ن has one dot above. At the end of a word it is a deep bowl.' },
   { letters: ['د'], book: 'داد', note: 'د never joins the letter after it, just like ا. New mark: the small stroke above a letter, ـَ, is the short vowel “a” (دَندان dandaan). Beginners’ books show these marks; later they disappear.' },
   { letters: ['ر'], book: 'بار · باران · آرد', note: 'ر dips below the line and never joins the letter after it. At the start of a word, a plain ا is usually the short vowel “a” (as in اَنار).' },
@@ -119,6 +120,7 @@ export const UNITS = [
 for (const u of UNITS) u.note = meaning.note(u.note);
 for (const L of Object.values(LETTERS)) {
   L.sound = meaning.note(L.sound);
+  if (L.about) L.about = meaning.note(L.about);
   for (const w of Object.values(L.where ?? {})) w[0] = meaning.note(w[0]);
 }
 

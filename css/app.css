@@ -523,6 +523,10 @@ body.style-vazir .fa { line-height: 1.7; }
 
 /* Intro card */
 .intro-letters { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; direction: rtl; }
+/* Up to three letters share one row (the cards narrow to fit). */
+.intro-letters:not(:has(> :nth-child(4))) { flex-wrap: nowrap; align-items: flex-start; }
+.intro-letters:not(:has(> :nth-child(4))) > .intro-card { min-width: 0; flex: 0 1 auto; }
+.intro-about { color: var(--muted); font-size: .9rem; margin-top: .2rem; }
 .intro-card {
   border: 1px solid var(--accent-border);
   border-radius: var(--radius);
@@ -531,16 +535,21 @@ body.style-vazir .fa { line-height: 1.7; }
   min-width: 13rem;
   max-width: 30rem;
 }
+/* The letter and its name side by side, the pair centered (flexible
+   columns either side), the forms underneath: compact, so Start is in
+   view. */
+.intro-card { display: grid; grid-template-columns: 1fr auto auto 1fr; grid-auto-flow: dense; align-content: start; column-gap: .8rem; align-items: center; padding: .4rem .8rem .7rem; direction: ltr; }
+.intro-card .intro-big { grid-column: 2; grid-row: span 2; }
+.intro-card .intro-name, .intro-card .intro-sound { grid-column: 3; text-align: start; }
+.intro-card .intro-about { grid-column: 1 / -1; text-align: center; }
+.intro-card .intro-big .fa { font-size: 3.8rem; }
+.intro-card .intro-forms, .intro-card .where { grid-column: 1 / -1; }
+/* One label column for all the rows. */
+.intro-card .where { grid-template-columns: auto 1fr; column-gap: .8rem; }
+.intro-card .where > div { display: contents; }
 @media (max-width: 520px) {
   .intro-letters { flex-direction: column; align-items: stretch; width: 100%; }
-  /* The letter and its name side by side, the pair centered (flexible
-     columns either side), the forms underneath. */
-  .intro-card { display: grid; grid-template-columns: 1fr auto auto 1fr; column-gap: .8rem; align-items: center; padding: .4rem .8rem .7rem; direction: ltr; }
-  .intro-card .intro-big { grid-column: 2; grid-row: span 2; }
-  .intro-card .intro-name, .intro-card .intro-sound { grid-column: 3; }
-  .intro-card .intro-big .fa { font-size: 3.8rem; }
-  .intro-card .intro-name, .intro-card .intro-sound { text-align: start; }
-  .intro-card .intro-forms, .intro-card .where { grid-column: 1 / -1; }
+  .intro-letters:not(:has(> :nth-child(4))) { flex-wrap: wrap; align-items: stretch; }
 }
 .intro-big .fa { font-size: 5rem; color: var(--accent); line-height: 1.6; }
 .intro-name { direction: ltr; }
@@ -1397,9 +1406,11 @@ html { touch-action: manipulation; }
    fades into the card, so what scrolls under it doesn't show through
    around the button. */
 .start-bar { align-self: stretch; text-align: center; }
+/* Start stays in view at the bottom of the screen, whatever the screen. */
+.stage > .start-bar { position: sticky; bottom: 0; z-index: 2; padding: 1.6rem 1rem max(.8rem, env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent, var(--surface) 1.4rem); }
+.start-bar .btn.start { box-shadow: 0 6px 18px rgb(200 78 78 / 35%); }
 @media (max-width: 520px) {
-  .stage > .start-bar { position: sticky; bottom: 0; z-index: 2; margin: 0 -1rem; padding: 1.6rem 1rem max(.8rem, env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent, var(--surface) 1.4rem); }
-  .start-bar .btn.start { box-shadow: 0 6px 18px rgb(200 78 78 / 35%); }
+  .stage > .start-bar { margin: 0 -1rem; }
 }
 
 /* Quick, light feedback motion (never long enough to wait on). */

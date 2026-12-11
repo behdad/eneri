@@ -88,7 +88,7 @@ for (const code of LANGS.filter(l => l !== 'en')) {
     TITLES: STORIES.map(st => st.title),
     CATEGORIES: CATEGORIES.map(c => c.key),
     // The letters' prose (not their Pinglish sounds, like "v · oo · o").
-    NOTES: [...UNITS.map(u => u.note), ...Object.values(LETTERS).flatMap(L => [L.sound, ...Object.values(L.where ?? {}).map(w => w[0])])]
+    NOTES: [...UNITS.map(u => u.note), ...Object.values(LETTERS).flatMap(L => [L.sound, L.about ?? '', ...Object.values(L.where ?? {}).map(w => w[0])])]
       .filter(s => / /.test(s) && !s.includes('·')),
   };
   for (const [part, keys] of Object.entries(want)) {

@@ -1,17 +1,17 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
-import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=79109afd14';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=8948958d28';
-import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=a5499f44af';
+import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=a188839384';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=b93e80a150';
+import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=09175c9924';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=629645faed';
 import * as store from './store.js?v=54ce783302';
-import { PERSIAN_KEYS } from './keyboard.js?v=159e3f66a3';
-import { CATEGORIES } from './data/categories.js?v=ac1d68b84e';
-import { mountTrace } from './trace.js?v=c9d0cafc8f';
+import { PERSIAN_KEYS } from './keyboard.js?v=187dd970ba';
+import { CATEGORIES } from './data/categories.js?v=abfdc12bc5';
+import { mountTrace } from './trace.js?v=90ddb6c1a8';
 import * as sound from './sound.js?v=b650d926ee';
-import { cheer } from './flair.js?v=512905c016';
-import { DIGITS, toFa } from './digits.js?v=2acac65c3f';
-import { tr, trn, fmtList, lang } from './i18n.js?v=9c63c25e9d';
+import { cheer } from './flair.js?v=5bd68a3671';
+import { DIGITS, toFa } from './digits.js?v=cd1af9f821';
+import { tr, trn, fmtList, lang } from './i18n.js?v=2f2e987e84';
 
 // ---- What a profile can be shown -------------------------------------------
 
@@ -756,10 +756,11 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
             <div class="intro-big">${fa(l)}</div>
             <div class="intro-name">${fa(info.name)} <span class="pg">${esc(info.pg)}</span></div>
             <div class="intro-sound">${tr('says <b>{sound}</b>', { sound: esc(info.sound) })}</div>
-            ${whereHTML(info, knownLetters(e.unit + 1))}
+            ${info.about ? `<div class="intro-about">${faRuns(info.about)}</div>` : ''}
             <div class="intro-forms" ${Object.keys(f).length < 2 ? 'hidden' : ''}>
               ${['final', 'medial', 'initial', 'isolated'].filter(p => f[p]).map(p => `<div><span class="fa form">${esc(alone(f[p]))}</span><small>${FORM_NAME[p]}</small></div>`).join('')}
             </div>
+            ${whereHTML(info, knownLetters(e.unit + 1))}
           </div>`;
         }).join('')}
       </div>
@@ -781,7 +782,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     // The big letter writes itself, then its forms, right to left.
     $$('.intro-card', stage).forEach(c => writeIn([$('.intro-big .fa', c), ...[...$$('.intro-forms:not([hidden]) .form', c)].reverse()].filter(Boolean)));
     $('.start', stage).onclick = next;
-    $('.start', stage).focus();
+    $('.start', stage).focus({ preventScroll: true }); // (open at the top, not scrolled down to it)
   }
 
   function renderFind(e, w) {
