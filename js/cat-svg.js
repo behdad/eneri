@@ -150,3 +150,38 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
     </g>
   </g></g>
 </svg>`;
+
+// The window the big cat sits in on "Who's playing?": a turquoise window
+// with open shutters and a pot of basil, from behdad.org/games (its
+// art/eneri-cat.svg, without the wall and the cat).  The live cat goes in
+// front of it, sitting on the sill as it does there (see .sill in app.css).
+export const WINDOW_SVG = `<svg class="sill-window" xmlns="http://www.w3.org/2000/svg" viewBox="100 4 334 180" aria-hidden="true">
+  <g transform="translate(68)">
+    <rect x="67" y="10" width="265" height="171" rx="4" fill="#d1b997"/>
+    <rect x="71" y="12" width="256" height="161" rx="3" fill="#50817d"/>
+    <rect x="77" y="18" width="244" height="149" fill="#d4e8df"/>
+    <path d="M77 135 142 81l37 33 43-28 64 38 35-22v65H77Z" fill="#c1d7ca"/>
+    <path d="M77 145q65-26 106-10t138-3v35H77Z" fill="#adc9b8"/>
+    <rect x="60" y="169" width="279" height="8" rx="2" fill="#65958d"/>
+    <path d="M66 177h267l-5 5H71Z" fill="#487571"/>
+    <g id="sill-shutter">
+    <path d="M34 6 L71 16 V168 L34 180 Z" fill="#75a19a" stroke="#52827e" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M39 25 L66 31 M39 42 L66 46 M39 59 L66 62
+    M39 76 L66 77 M39 93 L66 92 M39 110 L66 107
+    M39 127 L66 123 M39 143 L66 138 M39 160 L66 153"
+    fill="none" stroke="#548580" stroke-width="3"/>
+    </g>
+    <use href="#sill-shutter" transform="translate(398) scale(-1 1)"/>
+    <!-- Basil pot -->
+    <g transform="translate(105 158) scale(.8)">
+    <g stroke="#57765c" stroke-width="2.2" fill="#7f9271" stroke-linecap="round">
+    <path d="M1-4Q-2-23 4-37M0-10Q-10-22-18-27M0-15Q9-23 15-26" fill="none"/>
+    <ellipse cx="3" cy="-33" rx="3" ry="7" transform="rotate(19 3 -33)"/>
+    <ellipse cx="-10" cy="-22" rx="6" ry="3" transform="rotate(25 -10 -22)"/>
+    <ellipse cx="-3" cy="-23" rx="3" ry="6" transform="rotate(-35 -3 -23)"/>
+    <ellipse cx="12" cy="-25" rx="7" ry="3" transform="rotate(-26 12 -25)"/>
+    </g>
+    <path d="M-14-7h28l-4 21H-10Z" fill="#b57758"/><rect x="-16" y="-10" width="32" height="6" rx="1.5" fill="#cc9374"/>
+    </g>
+  </g>
+</svg>`;

@@ -21,7 +21,7 @@ import * as drive from './drive.js?v=5076354cab';
 import { award, BADGES } from './badges.js?v=4b765af291';
 import { celebrate as flair, cheer, finale } from './flair.js?v=4f7f8fb552';
 import * as sound from './sound.js?v=d7d01099b3';
-import { CAT_SVG } from './cat-svg.js?v=914711181e';
+import { CAT_SVG, WINDOW_SVG } from './cat-svg.js?v=d77384c3bd';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -137,7 +137,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'sleep') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<button class="mascot-btn" aria-label="Wake the cat">${CAT_SVG}</button><p class="hint">It dozes off after a moment of quiet here (30s on the real page). Tap it.</p>`;
+      box.innerHTML = `<div class="sill">${WINDOW_SVG}<button class="mascot-btn" aria-label="Wake the cat">${CAT_SVG}</button></div><p class="hint">It dozes off after a moment of quiet here (30s on the real page). Tap it.</p>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       box.scrollIntoView({ block: 'center' });
@@ -924,7 +924,7 @@ function renderProfiles() {
   app.innerHTML = `
     ${header(null)}
     <main class="card center">
-      <button class="mascot-btn" aria-label="Pet the cat">${CAT_SVG}</button>
+      <div class="sill">${WINDOW_SVG}<button class="mascot-btn" aria-label="Pet the cat">${CAT_SVG}</button></div>
       <h1 class="title">Who’s playing?</h1>
       ${installHTML()}
       <p class="lead">Learn to read and write Persian, one letter at a time.<br><span class="fa" lang="fa" dir="rtl">خواندن و نوشتن فارسی، حرف به حرف.</span></p>

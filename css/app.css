@@ -1455,3 +1455,11 @@ html { touch-action: manipulation; }
 .done-screen .share-btn { margin-top: .2rem; }
 .badge-share { position: absolute; inset: auto .4rem .4rem; padding: .25rem .4rem; border-radius: 99px; border: 0; background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; animation: pop .2s; }
 .hint.foot { text-align: center; text-wrap: balance; }
+
+/* "Who's playing?": the big cat on its windowsill (WINDOW_SVG, from
+   behdad.org/games).  The cat sits where it does in that picture. */
+.sill { position: relative; width: min(100%, 330px); aspect-ratio: 334 / 180; margin: 0 auto .7rem; }
+.sill-window { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sill .mascot-btn { position: absolute; left: 30.84%; top: 4.44%; width: 52.1%; margin: 0; }
+.sill .mascot { width: 100%; height: auto; margin: 0; }
+html.dark .sill-window { filter: brightness(.72) saturate(.85); }
