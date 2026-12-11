@@ -12,9 +12,11 @@ the browser.
 ```sh
 npm run serve      # http://localhost:8642
 npm test           # content checks
+npm run playtest   # plays through lessons, games and the windowsill in headless Chrome
+npm run bust       # refresh the ?v= cache-busting hashes after editing files
 ```
 
-To deploy, push to `main`, then pull on the web host.
+To deploy: `npm run bust`, commit, push to `main`, then pull on the web host.
 
 See [DESIGN.md](DESIGN.md) for the design and how to continue, and
 [CONTENT-REVIEW.md](CONTENT-REVIEW.md) for words and spellings that need a
