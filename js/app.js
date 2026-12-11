@@ -286,9 +286,10 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') $('.player-menu')?.remove();
 });
 
-// Theme: Automatic (follows the device), Light or Dark.  It belongs to the
-// device, not the player, so it can be set before there is a player: the
-// sun/moon button in the top row flips it, Settings can also set Automatic.
+// Theme: Light (the default: white, like paper), Dark, or Automatic (follows
+// the device).  It belongs to the device, not the player, so it can be set
+// before there is a player: the sun/moon button in the top row flips it,
+// Settings can also set Automatic.
 // Players saved before this kept the theme in their settings; that is
 // still honoured until the device has a choice of its own.
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
@@ -296,7 +297,7 @@ const THEME_KEY = 'eneri-theme';
 function themeMode(p) {
   let mode = null;
   try { mode = localStorage.getItem(THEME_KEY); } catch {}
-  return mode ?? p?.settings?.theme ?? 'auto';
+  return mode ?? p?.settings?.theme ?? 'light';
 }
 function setThemeMode(mode) {
   try { localStorage.setItem(THEME_KEY, mode); } catch {}
@@ -1252,9 +1253,9 @@ function renderSettings(p) {
           <label class="check"><input type="checkbox" name="sound" ${st.sound !== false ? 'checked' : ''}> <span>Sound effects <small>(a ding for right answers, a meow when you finish)</small></span></label>
         </fieldset>
         <fieldset><legend>Theme</legend>
-          <label class="radio"><input type="radio" name="theme" value="auto" ${themeMode(p) === 'auto' ? 'checked' : ''}> <span>Automatic <small>(follows this device's setting)</small></span></label>
-          <label class="radio"><input type="radio" name="theme" value="light" ${themeMode(p) === 'light' ? 'checked' : ''}> <span>Light</span></label>
+          <label class="radio"><input type="radio" name="theme" value="light" ${themeMode(p) === 'light' ? 'checked' : ''}> <span>Light <small>(the default)</small></span></label>
           <label class="radio"><input type="radio" name="theme" value="dark" ${themeMode(p) === 'dark' ? 'checked' : ''}> <span>Dark</span></label>
+          <label class="radio"><input type="radio" name="theme" value="auto" ${themeMode(p) === 'auto' ? 'checked' : ''}> <span>Automatic <small>(follows this device's setting)</small></span></label>
           <small class="hint">For everyone on this device. The ${MOON.replace('width="20" height="20"', 'width="14" height="14" style="vertical-align:-2px"')} button at the top switches it too.</small>
         </fieldset>
       </form>
