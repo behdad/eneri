@@ -983,10 +983,10 @@ function renderProfiles() {
   app.innerHTML = `
     ${header(null)}
     <main class="card center">
+      <p class="lead tagline">${tr('Learn to read and write Persian, one letter at a time.')}<br><span class="fa" lang="fa" dir="rtl">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
       <div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div>
       <h1 class="title">${tr('Who’s playing?')}</h1>
       ${installHTML()}
-      <p class="lead">${tr('Learn to read and write Persian, one letter at a time.')}<br><span class="fa" lang="fa" dir="rtl">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
       <div class="profile-list">
         ${ps.map(p => `<button class="profile" data-id="${p.id}"><span class="avatar big">${avatarHTML(p.avatar)}</span><span>${esc(p.name)}</span><small>${tr('{done} / {total} lessons', { done: p.unitsDone, total: UNITS.length })}</small>${store.liveStreak(p) ? `<small class="pstreak">🔥 ${trn('{n} day', '{n} days', store.liveStreak(p))}</small>` : ''}</button>`).join('')}
         <a class="profile add" href="#/new"><span class="avatar big">＋</span><span>${tr('New player')}</span></a>

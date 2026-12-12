@@ -1720,3 +1720,4 @@ html.dark .sill-mouse { filter: brightness(.8); }
 @media (hover: hover) {
   .tile:not(:disabled):not(.on):hover, .pair:not(.done):not(.sel):hover, .gtile:not(.on):hover, .k:not(:disabled):hover { border-color: var(--accent); }
 }
+.lead.tagline { margin: -.2rem 0 1rem; } /* "Who’s playing?": what Eneri is, above the cat */
