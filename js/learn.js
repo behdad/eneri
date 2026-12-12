@@ -897,6 +897,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       </div>
       <p class="find-count"><span class="find-pips">${targets.map(() => '<i></i>').join('')}</span><span></span></p>
       ${w.emoji || st.english ? promptHTML(w, st, { hidePg: false }) : ''}`;
+    $$('.find-target .fa', stage).forEach(fitPickBox); // (so each letter's ink is centred in its tile: CSS)
     const pips = $$('.find-pips i', stage);
     const paintCount = () => {
       pips.forEach((p, k) => p.classList.toggle('on', k < found.size));

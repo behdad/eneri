@@ -5,12 +5,12 @@ import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=ea685025bc';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=aa42d6dbd7';
 import { wordHTML, forms, alone } from './persian.js?v=e5a444b80e';
 import { mountTrace } from './trace.js?v=d1616466e7';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=a42672138a';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=bed57c5d6a';
 import { card as shareCard, canShare, share, shareLabel } from './share.js?v=4a6529549a';
 import { photobooth } from './photobooth.js?v=1ce9e7a4f4';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=93a0da4256';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=aa14ac5dfe';
+import { renderDots, dotsStatus } from './games/dots.js?v=35e6ea1a4d';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=60c0ddde9f';
 import { renderGroups, groupsStatus } from './games/groups.js?v=7b11fc483d';
 import { renderCards } from './cards.js?v=b4343e1333';
 import { renderRead } from './read.js?v=6da2dc66fc';
@@ -668,6 +668,7 @@ document.addEventListener('click', e => {
     // Asking is how the next language gets chosen.
     + `<hr><a class="pm-item" href="about.html#feedback"><span class="pm-avatar">＋</span><span>${tr('Other?')}<small class="pm-sub">${tr('Ask for your language')}</small></span></a>`;
   btn.after(menu);
+  menu.style.left = `${btn.offsetLeft + btn.offsetWidth / 2}px`; // (under the button, not its row's middle)
   menu.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { menu.remove(); setLang(b.dataset.lang); });
 });
 document.addEventListener('keydown', e => {
