@@ -82,7 +82,7 @@ export function sleepyCat(cat, after = 30000) {
 // and reaches for it.  Let go, it springs back and the cat bats it.  While
 // the dot is held, dragging isn't stroking (cat._dragging).
 export function dotToy(cat) {
-  const svg = $('svg', cat), dot = $('#mc-dot', svg), pupil = $('#mc-pupil', svg);
+  const svg = $('svg', cat), dot = $('#mc-dot', svg), pupil = $('#mc-pupil', svg), end = $('#mc-end', svg);
   if (!dot || !dot.animate) return;
   const REST = [170, 70], EYE = [118, 69.5];
   let held = null, at = [0, 0], moved = false, want = null;
@@ -102,6 +102,50 @@ export function dotToy(cat) {
     const v = [x - EYE[0], y - EYE[1]], n = Math.hypot(...v) || 1;
     pupil.style.transform = `translate(${(v[0] / n * 3).toFixed(2)}px, ${(v[1] / n * 3).toFixed(2)}px)`;
   };
+  // The yarn's loose end is a string: a few points kept a step apart,
+  // under gravity, tied to the ball and (unless the ball is held) to the
+  // cat's paw, so it sags and pulls as the ball hops and is batted, and,
+  // held, hangs from the ball and trails as it moves.  Worked out in the
+  // drawing's units (whatever the ball and paw's animations do), drawn in
+  // the ball's own.
+  const END_D = end?.getAttribute('d'), N = 9, TOP = [161.5, 77.5], TIP = [142, 92];
+  const paw = $('#mc-paw', svg);
+  let rope = null, seg = 0;
+  const toWorld = (el, [x, y]) => { const m = svg.getScreenCTM().inverse().multiply(el.getScreenCTM()); return [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]; };
+  const ropeDraw = () => {
+    const m = svg.getScreenCTM().inverse().multiply(dot.getScreenCTM()).inverse(), f = n => n.toFixed(1);
+    const q = rope.map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]);
+    let d = `M${f(q[0][0])} ${f(q[0][1])}`;
+    for (let i = 1; i < N - 1; i++) d += ` Q${f(q[i][0])} ${f(q[i][1])} ${f((q[i][0] + q[i + 1][0]) / 2)} ${f((q[i][1] + q[i + 1][1]) / 2)}`;
+    end.setAttribute('d', `${d} L${f(q[N - 1][0])} ${f(q[N - 1][1])}`);
+  };
+  const ropeStep = () => {
+    if (!cat.isConnected) return;
+    requestAnimationFrame(ropeStep);
+    if (!svg.getScreenCTM()) return; // (not laid out)
+    const top = toWorld(dot, TOP), tip = held == null && paw ? toWorld(paw, TIP) : null;
+    if (!rope) {
+      seg = end.getTotalLength() / (N - 1);
+      rope = [...Array(N)].map((_, i) => { const p = toWorld(dot, (({ x, y }) => [x, y])(end.getPointAtLength(i * seg))); return [...p, ...p]; });
+    }
+    for (let i = 1; i < N; i++) {
+      const p = rope[i], vx = (p[0] - p[2]) * 0.95, vy = (p[1] - p[3]) * 0.95;
+      p[2] = p[0]; p[3] = p[1]; p[0] += vx; p[1] += vy + 0.35;
+    }
+    const pin = () => { rope[0][0] = top[0]; rope[0][1] = top[1]; if (tip) { rope[N - 1][0] = tip[0]; rope[N - 1][1] = tip[1]; } };
+    for (let k = 0; k < 12; k++) {
+      pin();
+      for (let i = 0; i < N - 1; i++) {
+        const a = rope[i], b = rope[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, c = (d - seg) / d / 2;
+        a[0] += dx * c; a[1] += dy * c; b[0] -= dx * c; b[1] -= dy * c;
+      }
+    }
+    pin();
+    ropeDraw();
+  };
+  if (end && !still.matches) requestAnimationFrame(ropeStep);
+  // (Moving less: it keeps its drawn shape, and hangs straight when held.)
+  const hangStill = on => { if (end && still.matches) end.setAttribute('d', on ? `M${TOP[0]} ${TOP[1]} l0 ${end.getTotalLength().toFixed(1)}` : END_D); };
   cat.addEventListener('pointerdown', e => {
     cat._dropped = false; // a new press: whatever came before is over
     const [x, y] = toSvg(e);
@@ -111,6 +155,7 @@ export function dotToy(cat) {
     svg.classList.remove('sleep', 'swat', 'spin');
     $('.zzz', cat)?.remove();
     svg.classList.add('idle', 'dragging');
+    hangStill(true);
     e.preventDefault();
   });
   cat.addEventListener('pointermove', e => {
@@ -126,7 +171,8 @@ export function dotToy(cat) {
     held = null;
     wanting(false);
     setTimeout(() => { cat._dragging = false; }, 0);
-    if (!moved) { svg.classList.remove('dragging'); dot.style.transform = pupil.style.transform = ''; return; }
+    if (!moved) { svg.classList.remove('dragging'); dot.style.transform = pupil.style.transform = ''; hangStill(false); return; }
+    hangStill(false);
     cat._dropped = true; // the click that follows isn't a tap
     const from = `translate(${at[0]}px, ${at[1]}px)`;
     dot.animate([{ transform: from }, { transform: 'translate(0, 0)' }], { duration: 520, easing: 'cubic-bezier(.3, 1.5, .5, 1)' }).finished.then(() => {

@@ -182,7 +182,7 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
   <!-- the dot (last, so dragged over the head, it stays in front) -->
   <g id="mc-dot">
     <!-- a ball of yarn, its loose end trailing down to the paw -->
-    <path d="M161.5 77.5 C 157 83, 152 81, 150 86 S 146 93, 142 92" fill="none" stroke="#c84e4e" stroke-width="1.8" stroke-linecap="round"/>
+    <path id="mc-end" d="M161.5 77.5 C 157 83, 152 81, 150 86 S 146 93, 142 92" fill="none" stroke="#c84e4e" stroke-width="1.8" stroke-linecap="round"/>
     <circle cx="170" cy="70" r="11" fill="url(#mc-ball)"/>
     <g clip-path="url(#mc-yarn)" fill="none" stroke-linecap="round">
       <g stroke="#8e2c32" stroke-width="1.3" opacity=".75">

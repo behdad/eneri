@@ -20,10 +20,10 @@ import * as drive from './drive.js?v=7e20bd9edb';
 import { award, BADGES } from './badges.js?v=1cf975f01d';
 import { celebrate as flair, cheer, finale } from './flair.js?v=1d357d782b';
 import * as sound from './sound.js?v=447f6268b0';
-import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=960c2232c7';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=f20e7f67ab';
+import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=2f6021467a';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=88adadc238';
 import { flutter } from './butterfly.js?v=4e13ad4c58';
-import { riddle } from './riddles.js?v=d71b15eff3';
+import { riddle } from './riddles.js?v=ce5dd63eb6';
 import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=d6d58e2e6e';
 import * as remind from './remind.js?v=8d02c52687';
 
