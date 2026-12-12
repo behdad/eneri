@@ -266,7 +266,7 @@ export const UI = {
   'Meow! You found the word!': 'Miauw! Je hebt het woord gevonden!',
   'Middle / end': 'Midden / einde',
   'Modern': 'Modern',
-  'More?': 'Meer?',
+  'Other?': 'Andere?',
   'Name': 'Naam',
   'name: {name}': 'naam: {name}',
   'Never': 'Nooit',
