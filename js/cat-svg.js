@@ -153,24 +153,6 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
     <path d="M118 128 C 128 116, 138 104, 148 96" fill="none" stroke="url(#mc-fur)" stroke-width="15" stroke-linecap="round"/>
     <circle cx="150" cy="93" r="9.5" fill="url(#mc-fur)"/>
   </g>
-  <!-- the dot -->
-  <g id="mc-dot">
-    <!-- a ball of yarn, its loose end trailing down to the paw -->
-    <path d="M161.5 77.5 C 157 83, 152 81, 150 86 S 146 93, 142 92" fill="none" stroke="#c84e4e" stroke-width="1.8" stroke-linecap="round"/>
-    <circle cx="170" cy="70" r="11" fill="url(#mc-ball)"/>
-    <g clip-path="url(#mc-yarn)" fill="none" stroke-linecap="round">
-      <g stroke="#8e2c32" stroke-width="1.3" opacity=".75">
-        <path d="M159 66 C 165 73, 175 75, 182 68"/>
-        <path d="M158.5 74 C 165 80, 175 81, 181.5 75"/>
-        <path d="M164 58.5 C 160 66, 161 76, 167 82"/>
-        <path d="M173 58.5 C 167 65, 167 75, 174 81.5"/>
-      </g>
-      <g stroke="#f4a49a" stroke-width="1.1" opacity=".7">
-        <path d="M162 61 C 168 62, 175 64, 180 70"/>
-        <path d="M160 69 C 166 75, 172 77, 178 76"/>
-      </g>
-    </g>
-  </g>
   <!-- head, tilted (the outer group moves in the intro) -->
   <g id="mc-head"><g transform="rotate(-10 96 76)">
     <path d="M58 62 L 60 24 L 84 46 Z" fill="url(#mc-fur)"/>
@@ -197,6 +179,24 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
       <path d="M114 86 L 142 80 M 114 90 L 142 92"/>
     </g>
   </g></g>
+  <!-- the dot (last, so dragged over the head, it stays in front) -->
+  <g id="mc-dot">
+    <!-- a ball of yarn, its loose end trailing down to the paw -->
+    <path d="M161.5 77.5 C 157 83, 152 81, 150 86 S 146 93, 142 92" fill="none" stroke="#c84e4e" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="170" cy="70" r="11" fill="url(#mc-ball)"/>
+    <g clip-path="url(#mc-yarn)" fill="none" stroke-linecap="round">
+      <g stroke="#8e2c32" stroke-width="1.3" opacity=".75">
+        <path d="M159 66 C 165 73, 175 75, 182 68"/>
+        <path d="M158.5 74 C 165 80, 175 81, 181.5 75"/>
+        <path d="M164 58.5 C 160 66, 161 76, 167 82"/>
+        <path d="M173 58.5 C 167 65, 167 75, 174 81.5"/>
+      </g>
+      <g stroke="#f4a49a" stroke-width="1.1" opacity=".7">
+        <path d="M162 61 C 168 62, 175 64, 180 70"/>
+        <path d="M160 69 C 166 75, 172 77, 178 76"/>
+      </g>
+    </g>
+  </g>
 </svg>`;
 
 // The window the big cat sits in on "Who's playing?": a turquoise window
