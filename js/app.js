@@ -49,6 +49,9 @@ function route() {
   const [, view, arg] = (location.hash || '#/').split('/');
   if (view === 'fun') { sound.forAnyone(true); return renderFun(p, arg, (location.hash.split('/')[3] ?? '')); }
   if (!p && view !== 'new') return renderProfiles();
+  // A player with a PIN, not unlocked in this tab (just opened, say):
+  // "Who's playing?", where picking them asks for it.
+  if (locked(p) && view !== 'new' && view !== 'profiles') return renderProfiles();
   // Opening the app's address (no #…) starts at "Who's playing?".
   if (!location.hash) return renderProfiles();
   switch (view) {
@@ -525,6 +528,24 @@ document.addEventListener('click', e => {
   if (catDragged && e.target.closest('a.home-link')) { e.preventDefault(); e.stopImmediatePropagation(); catDragged = false; }
 }, true);
 
+// Who's unlocked: the one player whose PIN was typed in this tab
+// (sessionStorage), so a reload keeps them in, but opening the app afresh
+// asks again.  Never more than one: picking another player locks this one.
+const OPEN = 'eneri-open';
+const isOpen = p => !!p && sessionStorage.getItem(OPEN) === p.id;
+const setOpen = id => { if (id) sessionStorage.setItem(OPEN, id); else sessionStorage.removeItem(OPEN); };
+const locked = p => store.hasPin(p) && !isOpen(p);
+// Picking a player: their PIN, unless they're the one already unlocked.
+async function unlock(q) {
+  if (locked(q) && !await askPin(q, avatarHTML(q.avatar))) return false;
+  setOpen(q.id);
+  return true;
+}
+// A small padlock by a player with a PIN: shut, or open for the one
+// unlocked (drawn, as the emoji 🔒 and 🔓 look alike when small).
+const LOCK = open => `<svg viewBox="0 0 16 16" width="1em" height="1em"><path d="${open ? 'M11.5 7.5V3.8a3.5 3.5 0 0 0-7 0' : 'M4.5 7.5V5a3.5 3.5 0 0 1 7 0v2.5'}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><rect x="2.5" y="7" width="11" height="8" rx="2" fill="currentColor"/></svg>`;
+const lockMark = (p, cls) => store.hasPin(p) ? `<span class="${cls}${isOpen(p) ? ' open' : ''}">${LOCK(isOpen(p))}</span>` : '';
+
 // The big cat is a toy, not a control: a tap doesn't leave it focused (or
 // a key pressed next, like Esc, would ring it).  Tabbing to it still does.
 document.addEventListener('pointerup', e => e.target.closest?.('.mascot-btn')?.blur());
@@ -543,7 +564,7 @@ document.addEventListener('click', e => {
   const menu = document.createElement('div');
   menu.className = 'player-menu';
   menu.innerHTML = `
-    ${store.profiles().map(q => `<button class="pm-item ${q.id === cur?.id ? 'on' : ''}" data-id="${q.id}"><span class="pm-avatar">${avatarHTML(q.avatar)}</span><span>${esc(q.name)}</span>${q.id === cur?.id ? '<span class="pm-check">✓</span>' : ''}</button>`).join('')}
+    ${store.profiles().map(q => `<button class="pm-item ${q.id === cur?.id ? 'on' : ''}" data-id="${q.id}"><span class="pm-avatar">${avatarHTML(q.avatar)}</span><span>${esc(q.name)}</span>${lockMark(q, 'pm-lock-mark')}${q.id === cur?.id ? '<span class="pm-check">✓</span>' : ''}</button>`).join('')}
     <a class="pm-item" href="#/new"><span class="pm-avatar">＋</span><span>${tr('New player')}</span></a>
     <hr>
     <a class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>${tr('Settings')}</span></a>
@@ -556,7 +577,7 @@ document.addEventListener('click', e => {
     if (it.dataset.id === cur?.id) return;
     if (app._picking) return;
     const q = store.profiles().find(x => x.id === it.dataset.id);
-    if (!q || !await askPin(q, avatarHTML(q.avatar))) return;
+    if (!q || !await unlock(q)) return;
     store.select(q.id);
     flyAvatar(btn, { swapTo: store.current().avatar, then: () => go('#/') });
   });
@@ -564,7 +585,7 @@ document.addEventListener('click', e => {
   // Lock: nobody is playing on this device till someone picks a player
   // (and for this one, types the PIN).
   const lock = $('.pm-lock', menu);
-  if (lock) lock.onclick = () => { menu.remove(); store.select(null); go('#/profiles'); };
+  if (lock) lock.onclick = () => { menu.remove(); setOpen(null); store.select(null); go('#/profiles'); };
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') $('.player-menu')?.remove();
@@ -1059,7 +1080,7 @@ function renderProfiles() {
       <h1 class="title">${tr('Knock knock. Who’s there?')}</h1>
       ${installHTML()}
       <div class="profile-list">
-        ${ps.map(p => `<button class="profile" data-id="${p.id}"><span class="avatar big">${avatarHTML(p.avatar)}</span><span>${esc(p.name)}</span><small>${tr('{done} / {total} lessons', { done: p.unitsDone, total: UNITS.length })}</small>${store.liveStreak(p) ? `<small class="pstreak">🔥 ${trn('{n} day', '{n} days', store.liveStreak(p))}</small>` : ''}</button>`).join('')}
+        ${ps.map(p => `<button class="profile" data-id="${p.id}"><span class="avatar big">${avatarHTML(p.avatar)}${lockMark(p, 'pin-lock')}</span><span>${esc(p.name)}</span><small>${tr('{done} / {total} lessons', { done: p.unitsDone, total: UNITS.length })}</small>${store.liveStreak(p) ? `<small class="pstreak">🔥 ${trn('{n} day', '{n} days', store.liveStreak(p))}</small>` : ''}</button>`).join('')}
         <a class="profile add" href="#/new"><span class="avatar big">＋</span><span>${tr('New player')}</span></a>
       </div>
       ${ps.length > 1 ? boardHTML(ps) : ''}
@@ -1072,7 +1093,7 @@ function renderProfiles() {
   $$('.profile[data-id]', app).forEach(b => b.onclick = async () => {
     if (app._picking) return;
     const q = store.profiles().find(x => x.id === b.dataset.id);
-    if (!q || !await askPin(q, avatarHTML(q.avatar))) return;
+    if (!q || !await unlock(q)) return;
     store.select(q.id);
     flyAvatar($('.avatar', b), { then: () => go('#/') });
   });
@@ -1313,7 +1334,7 @@ function renderNewProfile() {
     e.preventDefault();
     const f = new FormData(e.target);
     const prof = store.createProfile({ name: f.get('name').trim() || tr('Player'), avatar, speaks: f.get('speaks') === '1' });
-    if (pin) store.setPin(prof.id, pin);
+    if (pin) { store.setPin(prof.id, pin); setOpen(prof.id); }
     const startAt = Number(f.get('start')) || 0;
     if (startAt > 0) store.update(q => { q.unitsDone = startAt; });
     store.requestPersistence();
@@ -2152,7 +2173,7 @@ function renderSettings(p) {
   };
   const pinNew = async () => {
     const pin = await newPin(p, avatarHTML(p.avatar));
-    if (pin) { store.setPin(p.id, pin); toast(`🔒 ${tr('PIN set')}`); route(); }
+    if (pin) { store.setPin(p.id, pin); setOpen(p.id); toast(`🔒 ${tr('PIN set')}`); route(); }
   };
   $('#pin-set', app)?.addEventListener('click', pinNew);
   $('#pin-change', app)?.addEventListener('click', async () => { if (await askPin(p, avatarHTML(p.avatar))) pinNew(); });

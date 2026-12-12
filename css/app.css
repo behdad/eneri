@@ -315,6 +315,12 @@ body.style-vazir .fa { line-height: 1.7; }
 .form .radio > span, .form .check > span { min-width: 0; }
 .form .radio small, .form .check small { color: var(--muted); }
 .player-form fieldset { display: grid; gap: 1rem; }
+/* A player with a PIN: a little lock on their avatar ("Who's playing?") and by their name (the avatar menu). */
+.profile .avatar { position: relative; }
+.pin-lock { position: absolute; right: -.2rem; bottom: -.15rem; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--surface); border: 1px solid var(--accent-border); color: var(--muted); font-size: .9rem; }
+.pm-lock-mark { display: inline-flex; color: var(--muted); font-size: .85rem; margin-inline-start: -.2rem; }
+.pin-lock.open, .pm-lock-mark.open { color: #3f8f4e; }
+html.dark .pin-lock.open, html.dark .pm-lock-mark.open { color: #6cc27c; }
 .danger-zone { margin-top: 2.4rem; padding-top: 1.4rem; border-top: 1px solid var(--accent-border); color: var(--bad); }
 .new-pin .row { align-items: center; }
 .pin-ok { font-weight: 700; margin-inline-end: .3rem; }

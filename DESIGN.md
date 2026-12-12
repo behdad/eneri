@@ -213,8 +213,13 @@ menu), before deleting them, and to change or remove it.  It keeps
 siblings out of each other's progress; it isn't security (it's kept as a
 small hash, `{ h, t }`, and the latest set or removal wins in a sync).
 "Forgot the PIN?" asks a grown-up a three-digit multiplication; right, and
-the PIN is gone.  Locking (the avatar menu) forgets who's playing on this
-device, and a Drive sync doesn't pick anyone back.  No separate admin password: the Drive connection
+the PIN is gone.  One player at most is unlocked: the one whose PIN was
+typed in this tab (sessionStorage `eneri-open`), so a reload keeps them
+in, but opening the app afresh asks again (any page, not only "Who's
+playing?"), and picking another player locks them.  A small padlock by
+each player with a PIN (on "Who's playing?" and in the avatar menu): open
+and green for the one unlocked.  Locking (the avatar menu) forgets who's
+playing on this device, and a Drive sync doesn't pick anyone back.  No separate admin password: the Drive connection
 belongs to the device, not to a person, and a second secret would need
 its own way back.
 
