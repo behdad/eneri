@@ -16,7 +16,7 @@ import { renderCards } from './cards.js?v=57ea02dd6d';
 import { renderRead } from './read.js?v=04f6e02548';
 import { renderStats } from './stats.js?v=1529401e73';
 import { digitsExercises, DIGITS } from './digits.js?v=8771a0b059';
-import * as drive from './drive.js?v=336e7332a6';
+import * as drive from './drive.js?v=8bbaa7f8b3';
 import { award, BADGES } from './badges.js?v=e7fa2fa885';
 import { celebrate as flair, cheer, finale } from './flair.js?v=a084fe931a';
 import * as sound from './sound.js?v=55b453a989';
@@ -2059,6 +2059,13 @@ if (drive.connected()) {
   drive.preload();
   drive.sync().then(changed => { if (changed) route(); });
 }
+// Back online after being offline: get Google's script if it couldn't load,
+// and sync.
+addEventListener('online', () => {
+  if (!drive.connected()) return;
+  drive.preload();
+  drive.sync().then(changed => { if (changed) route(); });
+});
 // Badges: check after every change and celebrate new ones.
 let awarding = false;
 store.onChange(() => {

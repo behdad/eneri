@@ -84,7 +84,8 @@ export async function connect() {
 // already, and the account's email is passed as a hint, so Google can
 // answer without asking anything (no account chooser).
 let tokenClient = null;
-let refreshing = false;
+let refreshing = false, lastAsk = 0;
+const offline = () => navigator.onLine === false;
 export function preload() {
   if (!connected()) return;
   loadGIS().then(() => {
@@ -100,19 +101,22 @@ export function preload() {
         saveSaved({ ...loadSaved(), connected: true, token, expires });
         sync();
       },
-      error_callback: () => { refreshing = false; setStatus({ state: 'expired' }); },
+      // The window closed, or couldn't load (offline): no new token this time.
+      error_callback: () => { refreshing = false; setStatus({ state: offline() ? 'waiting' : 'expired' }); },
     });
   }).catch(() => {});
 }
 
 // Returns true if it asked Google for a new token (sync follows by itself).
 export function refreshOnGesture({ force = false } = {}) {
-  if (!connected() || refreshing || !tokenClient) return false;
+  if (!connected() || refreshing || !tokenClient || offline()) return false; // (offline, Google's window can't load)
+  if (!force && Date.now() - lastAsk < 10 * 60000) return false; // asked lately: not on every tap
   const saved = loadSaved();
   const exp = token ? expires : saved?.expires ?? 0;
   if (!force && Date.now() < exp - 15 * 60000) return false; // still good for a while
   if (force && Date.now() < exp) return false;
   refreshing = true;
+  lastAsk = Date.now();
   tokenClient.requestAccessToken({ prompt: '', ...(saved?.email ? { login_hint: saved.email } : {}) });
   return true;
 }
@@ -184,6 +188,7 @@ async function upload(data) {
 let running = null;
 // Pull, merge, push.  Returns true if local data changed.
 export function sync() {
+  if (offline()) return Promise.resolve(false); // when the network's back (app.js)
   if (!connected()) return Promise.resolve(false);
   if (!haveToken()) { if (status.state !== 'expired') setStatus({ state: 'waiting' }); return Promise.resolve(false); }
   running ??= (async () => {
