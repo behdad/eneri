@@ -1,7 +1,7 @@
 // Persian text helpers: normalization, letter splitting, joining-aware
 // rendering of individual letters inside a word, and dotless skeletons.
 
-import { LETTERS } from './data/letters.js?v=7b9f65247e';
+import { LETTERS } from './data/letters.js?v=95908b8581';
 
 export const ZWJ = '‍';
 export const ZWNJ = '‌';
