@@ -24,6 +24,7 @@ dependencies and no server.
 npm run serve      # http://localhost:8642
 npm test           # content and translation checks
 npm run playtest   # plays through lessons, games and the windowsill in headless Chrome
+npm run fontsweep  # every screen in both letter styles, for clipped Persian (slow; for font or layout changes)
 npm run bust       # refresh the ?v= cache-busting hashes after editing files
 ```
 

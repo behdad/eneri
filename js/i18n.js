@@ -30,7 +30,19 @@ export const LANGS = ['en', 'de', 'fr', 'nl'];
 const KEY = 'eneri-lang';
 const browser = typeof window !== 'undefined';
 
+// A link with ?lang=fr (to share Eneri in a language) chooses it, as the
+// menu would, and leaves the address bar without it.
+function fromLink() {
+  if (!browser) return;
+  const u = new URL(location.href), code = u.searchParams.get('lang');
+  if (code === null) return;
+  if (LANGS.includes(code)) try { localStorage.setItem(KEY, code); } catch {}
+  u.searchParams.delete('lang');
+  history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+}
+
 function pick() {
+  fromLink();
   let saved = null;
   try { saved = browser && localStorage.getItem(KEY); } catch {}
   if (saved && (LANGS.includes(saved) || saved === 'xx')) return saved;

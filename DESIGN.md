@@ -122,6 +122,8 @@ js/data/sentences.js  [fa, english, blank word]
 sw.js, manifest.webmanifest   offline and installable
 test/*.mjs            content, sync-merge and puzzle checks (npm test)
 scripts/playtest.mjs  plays the whole app in headless Chrome (npm run playtest)
+scripts/fontsweep.mjs every screen in both letter styles, for clipped Persian
+                      (npm run fontsweep: slow, before and after font or layout changes)
 ```
 
 There's no build step. ES modules load directly, but they need HTTP, not
@@ -385,7 +387,8 @@ and contributed).  More only when someone asks.
   `trn('{n} lesson', '{n} lessons', n)` (plural forms by
   `Intl.PluralRules`).  Always literal strings.  Dates, lists and numbers come
   from `Intl` (`fmtDate`, `fmtList`, `fmtNum`); language names from
-  `Intl.DisplayNames`.
+  `Intl.DisplayNames`.  A link with `?lang=fr` chooses the language, as the
+  menu would (for sharing Eneri in one).
 - **One file per language,** `js/i18n/<code>.js`: `UI` (the interface), and the
   content's meanings: `WORDS`, `SENTENCES` (and story lines), `TITLES`,
   `CATEGORIES` keyed by the Persian or the category key, and `NOTES` (the
