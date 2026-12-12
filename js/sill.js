@@ -63,6 +63,7 @@ export function sleepyCat(cat, after = 30000) {
   const stop = () => { clearTimeout(t); events.forEach(e => removeEventListener(e, poke, true)); };
   const doze = () => {
     if (!cat.isConnected) return stop();
+    if (cat._asking?.()) { t = setTimeout(doze, 2000); return; } // (it has a riddle for you: awake a while)
     svg.classList.remove('swat', 'spin');
     svg.classList.add('idle', 'sleep');
     cat.insertAdjacentHTML('beforeend', '<span class="zzz"><span>z</span><span>z</span><span>z</span></span>');
@@ -596,12 +597,12 @@ export function eyesFollow(cat) {
 }
 
 // Ten seconds in (after the logo's Eneri ↔ Irene dance), a little "?"
-// bubble pops up to the right of the window
-// (just inside it, when there's no room beside it);
-// tap it and the cat asks a riddle (onAsk; riddles.js).  Taps on the cat
-// itself stay the cat's.  It hides while the cat is carried; if the cat
-// has dozed off, a tap on it wakes the cat to ask.  After a riddle it comes
-// back later.
+// speech bubble pops up beside the cat's head (up and to its left, or to
+// its right when the cat is at the window's left edge), its tail toward the
+// cat, and follows the cat around; tap it and the cat asks a riddle (onAsk;
+// riddles.js).  Taps on the cat itself stay the cat's.  It hides while the
+// cat is carried or asleep, and comes back when it's put down or wakes up.
+// After a riddle it comes back later.
 export function riddleHint(cat, onAsk, { first = 10000, again = 25000 } = {}) {
   const sill = cat.closest('.sill'), svg = $('svg', cat);
   if (!sill) return;
@@ -611,33 +612,44 @@ export function riddleHint(cat, onAsk, { first = 10000, again = 25000 } = {}) {
   b.hidden = true;
   b.textContent = '?';
   sill.append(b);
-  let t;
+  let t, due = false, raf = 0, shownAt = 0;
+  // Asking keeps the cat awake (sleepyCat): for 20s, then it may doze off
+  // (and the bubble goes, till it wakes).
+  cat._asking = () => !b.hidden && performance.now() - shownAt < 20000;
+  // Beside the head: the head's top corners, in the cat's 200×200 drawing.
   const place = () => {
-    const sr = sill.getBoundingClientRect(), room = (sill.parentElement?.getBoundingClientRect().right ?? innerWidth) - sr.right;
-    const outside = room > 56;
-    b.classList.toggle('outside', outside);
-    b.style.left = outside ? 'calc(100% + 10px)' : 'calc(100% - 3.6rem)';
-    b.style.top = '18%';
+    const sr = sill.getBoundingClientRect(), cr = svg.getBoundingClientRect(), k = cr.width / 200;
+    const w = b.offsetWidth, h = b.offsetHeight;
+    let x = cr.left - sr.left + 54 * k - w, right = x < 4;
+    if (right) x = cr.left - sr.left + 138 * k;
+    b.classList.toggle('right', right);
+    b.style.left = `${Math.round(x)}px`;
+    b.style.top = `${Math.round(cr.top - sr.top + 34 * k - h)}px`;
   };
+  const follow = () => { place(); raf = b.hidden ? 0 : requestAnimationFrame(follow); };
+  const busy = () => cat._dragging || svg.classList.contains('sleep') || document.querySelector('.riddle');
   const show = () => {
     if (!sill.isConnected) return;
-    if (cat._dragging || document.querySelector('.riddle')) { t = setTimeout(show, 4000); return; }
-    place();
-    b.hidden = false;
+    due = true;
+    if (busy()) return;
+    b.hidden = false; shownAt = performance.now();
+    if (!raf) follow();
     b.animate?.([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 400, easing: 'ease-out' });
   };
   const hide = () => { b.hidden = true; };
   b.onclick = e => {
     e.stopPropagation();
-    hide();
+    hide(); due = false;
     cat._wake?.();
     onAsk(cat);
     clearTimeout(t);
     t = setTimeout(show, again);
   };
-  addEventListener('resize', () => { if (!b.hidden) place(); });
-  new MutationObserver(() => { if (cat._dragging) hide(); })
-    .observe(svg, { attributes: true, attributeFilter: ['class'] });
+  // Carried or dozing off: away; put down or awake again: back, if it was due.
+  new MutationObserver(() => {
+    if (busy()) hide();
+    else if (due && b.hidden) setTimeout(() => { if (b.hidden && due && !busy()) show(); }, 1200);
+  }).observe(svg, { attributes: true, attributeFilter: ['class'] });
   sill._riddleHint = () => { clearTimeout(t); show(); }; // (for the playtest)
   t = setTimeout(show, first);
 }

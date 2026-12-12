@@ -21,7 +21,7 @@ import { award, BADGES } from './badges.js?v=1cf975f01d';
 import { celebrate as flair, cheer, finale } from './flair.js?v=1d357d782b';
 import * as sound from './sound.js?v=447f6268b0';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=960c2232c7';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=9a7720fbe8';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=f20e7f67ab';
 import { flutter } from './butterfly.js?v=4e13ad4c58';
 import { riddle } from './riddles.js?v=d71b15eff3';
 import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=d6d58e2e6e';
@@ -112,7 +112,7 @@ const FUN = [
   ['word-tile', '🔤', en('Word: tap a tile'), en('In the Word game, tap a checked letter to see which letter it is.')],
   ['knock', '🪴', en('Knock it off'), en('Tap the basil: it wiggles, the cat gives it a look, and pushes the pot off the sill.')],
   ['yarn', '🧶', en('Give it back!'), en('Drag the cat’s ball of yarn far away: it meows and meows, and reaches for it. Let go and it bats it.')],
-  ['riddle', '🤔', en('A riddle'), en('“Who’s playing?”: after a few seconds a ? pops up beside the window; tap it for a cat riddle.')],
+  ['riddle', '🤔', en('A riddle'), en('“Who’s playing?”: after a few seconds a ? pops up by the cat’s head; tap it for a cat riddle.')],
   ['mouse', '🐭', en('A mouse!'), en('A few seconds into the cat’s nap, now and then, a mouse runs along the sill: the cat wakes and swats, then picks its yarn back up.')],
   ['butterfly', '🦋', en('A butterfly'), en('“Who’s playing?”: the shutters’ butterfly flutters around the page; tap it and it startles off. Near the window, Pishi watches it, and swats.')],
   ['fishu', '🐡', 'Fishu', en('“Who’s playing?”: every other visit, Fishu the puffer fish drifts by instead of the butterfly, now and then right up to Pishi, who watches it and swats. Tap it: “Fishu”; tap twice: “Fish Fishu”.')],
