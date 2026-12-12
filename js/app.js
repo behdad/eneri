@@ -1326,6 +1326,7 @@ function layPath() {
     [...ol.children].forEach((li, i) => {
       const r = Math.floor(i / n), c = i % n;
       li.style.gridArea = `${r + 1} / ${r % 2 ? n - c : c + 1}`;
+      if (li.classList.contains('grad')) li.classList.toggle('flip', r % 2 === 0); // the cat faces on, the way its row runs (rows 1, 3, … run leftwards)
     });
   }
   drawPath(ol, svg, n);
@@ -1340,7 +1341,7 @@ document.fonts?.ready.then(layPath);
 function drawPath(ol, svg, cols) {
   const gap = 5, out = 28;
   const pts = [...ol.children].map(li => {
-    const b = $('.bubble', li), r = b.offsetWidth / 2;
+    const b = $('.bubble', li) || $('.path-cat', li), r = b.offsetWidth / 2;
     return { x: li.offsetLeft + b.offsetLeft + r, y: li.offsetTop + b.offsetTop + r, r, li };
   });
   svg.innerHTML = pts.slice(1).map((b, k) => {
@@ -1358,6 +1359,17 @@ function drawPath(ol, svg, cols) {
     return `<path data-to="${k + 1}" class="${walked ? 'walked' : ''}${hold ? ' hold' : ''}" d="${d}"/>`;
   }).join('');
 }
+
+// All the lessons done: the cat, in a mortarboard, sits where the next
+// lesson would be, at the end of the line (the cap is drawn in the cat's
+// own 200×200 box, over its head, tilted with it).
+const GRAD_CAT = `<span class="path-cat grad"><img src="icons/cat.svg?v=799ddd03e9" alt="" width="40" height="40"><svg viewBox="0 0 200 200"><g transform="rotate(-10 96 76)">
+  <path d="M70 34 L122 34 L119 58 Q96 50 73 58 Z" fill="#26305e"/>
+  <path d="M44 28 L96 54 L148 28 L148 33 L96 59 L44 33 Z" fill="#1f2750"/>
+  <path d="M44 28 L96 2 L148 28 L96 54 Z" fill="#33407e" stroke="#5a6ab8" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M96 28 L141 31 L142 60" fill="none" stroke="#f3c63c" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M137 58 L147 58 L145 73 L139 73 Z" fill="#f3c63c"/>
+  <circle cx="96" cy="28" r="4" fill="#f3c63c"/></g></svg></span>`;
 
 // The little cat on the path trots from the lesson just done to the one
 // it unlocked, in a few hops along the line, drawing it as it goes, and
@@ -1414,7 +1426,7 @@ function walkCat() {
 function nudgeCat(c) {
   if (!c.animate || c._busy) return;
   c._busy = true;
-  const bubble = c.closest('.node')?.querySelector('.bubble');
+  const node = c.closest('.node'), bubble = $('.bubble', node.classList.contains('grad') ? node.previousElementSibling : node);
   c.animate([
     { transform: 'none' },
     { transform: 'translateY(4px) scale(1.3, .72)', offset: .22 },
@@ -1566,6 +1578,7 @@ function renderHome(p) {
               ${starsHTML(p, i)}
             </li>`;
           }).join('')}
+          ${next >= UNITS.length ? `<li class="node grad">${GRAD_CAT}</li>` : ''}
         </ol></div>
       </section>
     </main>`;

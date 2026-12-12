@@ -1612,6 +1612,9 @@ html.dark .sill-window { filter: brightness(.72) saturate(.85); }
 .node { position: relative; }
 .path-cat { position: absolute; top: -30px; right: -14px; width: 40px; height: 40px; z-index: 2; cursor: pointer; transform-origin: 50% 90%; }
 .path-cat.away { visibility: hidden; }
+.node.grad .path-cat { position: relative; top: auto; right: auto; width: 76px; height: 76px; margin-top: -3px; }
+.path-cat.grad > * { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.node.grad.flip .path-cat > * { transform: scaleX(-1); }
 .path-cat.walking { position: absolute; top: 0; right: auto; z-index: 30; pointer-events: none; }
 html.dark .path-cat { filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 70%)); }
 .fun-demo { width: 100%; }
