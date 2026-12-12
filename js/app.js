@@ -1,31 +1,31 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=54ce783302';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=ea685025bc';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=aa42d6dbd7';
-import { wordHTML, forms, alone } from './persian.js?v=e5a444b80e';
-import { mountTrace } from './trace.js?v=d1616466e7';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=bed57c5d6a';
-import { card as shareCard, canShare, share, shareLabel } from './share.js?v=4a6529549a';
-import { photobooth } from './photobooth.js?v=1ce9e7a4f4';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=dea214b592';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=f41bf43dda';
+import { wordHTML, forms, alone } from './persian.js?v=4a3041b4ec';
+import { mountTrace } from './trace.js?v=e84635993f';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=5c724de60e';
+import { card as shareCard, canShare, share, shareLabel } from './share.js?v=12f8392fa3';
+import { photobooth } from './photobooth.js?v=43df103ce0';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=35e6ea1a4d';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=60c0ddde9f';
-import { renderGroups, groupsStatus } from './games/groups.js?v=7b11fc483d';
-import { renderCards } from './cards.js?v=b4343e1333';
-import { renderRead } from './read.js?v=6da2dc66fc';
-import { renderStats } from './stats.js?v=0ce33b56cf';
-import { digitsExercises, DIGITS } from './digits.js?v=236321e5a9';
-import * as drive from './drive.js?v=da7c0baef9';
-import { award, BADGES } from './badges.js?v=c0860311be';
-import { celebrate as flair, cheer, finale } from './flair.js?v=41f9f128b7';
+import { renderDots, dotsStatus } from './games/dots.js?v=2bcf7e1e5a';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=e6f8f293f1';
+import { renderGroups, groupsStatus } from './games/groups.js?v=34068efd2d';
+import { renderCards } from './cards.js?v=b44af2112a';
+import { renderRead } from './read.js?v=6eb9673499';
+import { renderStats } from './stats.js?v=70280da4a4';
+import { digitsExercises, DIGITS } from './digits.js?v=3dccbf4e6f';
+import * as drive from './drive.js?v=c9d2ecf896';
+import { award, BADGES } from './badges.js?v=ae347104d7';
+import { celebrate as flair, cheer, finale } from './flair.js?v=562201847d';
 import * as sound from './sound.js?v=447f6268b0';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=9e15c48f0c';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=0ecd0c2985';
-import { flutter } from './butterfly.js?v=f09b151d13';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=b7096443b4';
+import { flutter } from './butterfly.js?v=e8fd53959c';
 import { riddle } from './riddles.js?v=3f73b73992';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=4998b5c626';
-import * as remind from './remind.js?v=cf4a85de56';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=70860c03fc';
+import * as remind from './remind.js?v=536b5f3cb5';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -600,11 +600,14 @@ function deviceInfo(p) {
     errorsInfo(),
   ].filter(Boolean).join('\n');
 }
+// The feedback message: by GitHub, by email (the mail app), in Gmail (for
+// anyone without a mail app), or copied, for any other mail.
+const reportBody = p => `${tr('What happened?')}\n\n\n${tr('What did you expect?')}\n\n\n---\n${deviceInfo(p)}\n`;
 function reportURL(kind, p) {
-  const body = `${tr('What happened?')}\n\n\n${tr('What did you expect?')}\n\n\n---\n${deviceInfo(p)}\n`;
-  return kind === 'github'
-    ? `https://github.com/behdad/eneri/issues/new?body=${encodeURIComponent(body)}`
-    : `mailto:eneri@behdad.org?subject=${encodeURIComponent('Eneri feedback')}&body=${encodeURIComponent(body)}`;
+  const body = encodeURIComponent(reportBody(p)), subject = encodeURIComponent('Eneri feedback');
+  return kind === 'github' ? `https://github.com/behdad/eneri/issues/new?body=${body}`
+    : kind === 'gmail' ? `https://mail.google.com/mail/?view=cm&fs=1&to=eneri@behdad.org&su=${subject}&body=${body}`
+    : `mailto:eneri@behdad.org?subject=${subject}&body=${body}`;
 }
 // All the lessons done: tell us how it went (the About page's feedback).
 const finishedHTML = (cls = 'btn') => `<a class="${cls}" href="about.html#feedback">${tr('✉️ Tell us how it went')}</a>`;
@@ -1866,6 +1869,7 @@ function renderSettings(p) {
         <a class="btn" href="${esc(reportURL('github', p))}" target="_blank" rel="noopener">🐞 ${tr('Report on GitHub')}</a>
         <a class="btn" href="${esc(reportURL('email', p))}">✉️ ${tr('Email {address}', { address: 'eneri@behdad.org' })}</a>
       </div>
+      <p class="hint">${tr('No mail app?')} <a href="${esc(reportURL('gmail', p))}" target="_blank" rel="noopener">${tr('Open in Gmail')}</a> · <a href="#" id="copy-report">${tr('Copy the message')}</a></p>
       <details class="report-info"><summary>${tr('What the message includes')}</summary><pre translate="no">${esc(deviceInfo(p))}</pre><p class="hint">${tr('No names, photos or email addresses; you can edit it before sending.')}</p></details>
       <p class="hint"><a href="about.html">${tr('About Eneri')}</a> · <a href="privacy.html">${tr('Privacy')}</a> · <a href="terms.html">${tr('Terms')}</a></p>
     </main>`;
@@ -1939,6 +1943,13 @@ function renderSettings(p) {
     } catch (err) {
       toast(tr('That file is not an Eneri backup'));
     }
+  };
+  $('#copy-report', app).onclick = async e => {
+    e.preventDefault();
+    const b = e.currentTarget, was = b.innerHTML;
+    try { await navigator.clipboard.writeText(`To: eneri@behdad.org\nSubject: Eneri feedback\n\n${reportBody(p)}`); } catch { return toast(tr('Couldn’t copy')); }
+    b.innerHTML = `✓ ${tr('Copied')}`;
+    setTimeout(() => { b.innerHTML = was; }, 2000);
   };
   $('#delete', app).onclick = () => {
     if (confirm(tr('Delete {name} and all their progress?\n\nThis can’t be undone.', { name: p.name }) + (drive.connected() ? ` ${tr('It’s also removed from Google Drive and your other synced devices.')}` : ''))) {

@@ -44,7 +44,7 @@ const BASE = `http://127.0.0.1:${server.address().port}/`;
 const port = 9300 + Math.floor(Math.random() * 500);
 const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${await mkdtemp(join(tmpdir(), 'eneri-'))}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
 const quit = code => { chrome.kill(); server.close(); process.exit(code); };
-setTimeout(() => { fail('timed out'); quit(1); }, 240000).unref();
+setTimeout(() => { fail('timed out'); quit(1); }, 360000).unref();
 let targets;
 for (let i = 0; i < 100 && !targets; i++) { try { targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); } catch { await sleep(100); } }
 const ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);
@@ -146,6 +146,28 @@ for (let i = 0; i < units; i++) {
 }
 const done = await js(`return (await import(location.origin + '/js/store.js?t=' + Date.now())).current().unitsDone;`);
 done === units ? ok(`all ${units} lessons played through (exercise types: ${[...allTypes].sort().join(', ')})`) : fail(`only ${done} of ${units} lessons completed`);
+
+// Every lesson's intro fits above Start (which stays pinned at the bottom,
+// so more would scroll under it): on a laptop, and on a small tablet on
+// its side (the compact layout for short, wide screens, css/app.css).
+console.log('Lesson intros above Start');
+for (const [what, width, height] of [['laptop', 1280, 800], ['small tablet sideways', 1133, 670]]) {
+  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+  const hidden = [];
+  for (let i = 0; i < units; i++) {
+    const px = await js(`location.hash = '#/lesson/${i}'; await new Promise(r => setTimeout(r, 450)); scrollTo(0, 0);
+      const st = document.querySelector('.stage'), sb = st?.querySelector(':scope > .start-bar');
+      if (!sb) return null;
+      const bottom = Math.max(...[...st.children].filter(e => e !== sb).map(e => e.getBoundingClientRect().bottom));
+      return Math.round(bottom - sb.getBoundingClientRect().top);`);
+    if (px == null) fail(`lesson ${i + 1}: no intro with Start (${what})`);
+    else if (px > 2) hidden.push(`${i + 1} (${px}px)`);
+  }
+  hidden.length ? fail(`${what} (${width}×${height}): under Start in lesson ${hidden.join(', ')}`) : ok(`${what} (${width}×${height}): every intro fits above Start`);
+  checkErrors(`intros, ${what}`);
+}
+await send('Emulation.setDeviceMetricsOverride', { width: 393, height: 852, deviceScaleFactor: 2, mobile: true });
+await js(`location.hash = '#/';`); await sleep(300);
 
 console.log('Practice and numbers');
 for (const [name, hash] of [['practice', '#/practice'], ['numbers', '#/numbers']]) {
@@ -273,7 +295,7 @@ const sweep = async (where, before = '') => {
     const cats = (await import(performance.getEntriesByType('resource').map(e => e.name).find(n => /\\/js\\/data\\/categories\\.js\\?v=/.test(n)))).CATEGORIES;
     const L = (await import(performance.getEntriesByType('resource').map(e => e.name).find(n => /\\/js\\/data\\/letters\\.js\\?v=/.test(n)))).LETTERS;
     const data = [...Object.values(L).flatMap(l => [l.pg, l.sound]), ...c.WORD_LIST.flatMap(w => [w.en, w.pg]), ...c.SENTENCE_LIST.map(s => s.en), ...c.STORY_LIST.flatMap(s => [s.en, ...s.lines.map(l => l.en)]), ...cats.map(k => k.en),
-      'Eneri', 'Pinglish', 'Pishi', 'Fishu', 'Google Drive', 'Google', 'GitHub', 'Test', 'XX', 'EN', 'DE', 'NL', 'English', 'Deutsch', 'Nederlands', 'Xx', 'Vazirmatn', 'Noto Naskh']
+      'Eneri', 'Pinglish', 'Pishi', 'Fishu', 'Google Drive', 'Google', 'GitHub', 'Gmail', 'Test', 'XX', 'EN', 'DE', 'NL', 'English', 'Deutsch', 'Nederlands', 'Xx', 'Vazirmatn', 'Noto Naskh']
       .filter(Boolean).sort((a, b) => b.length - a.length);
     const strip = s => { s = s.replace(new RegExp(A + '[^' + B + ']*' + B, 'g'), ' '); for (const d of data) s = s.split(d).join(' '); return s; };
     const found = new Set();
