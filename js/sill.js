@@ -4,7 +4,7 @@
 // things (snowflakes, stars, the moon, the shutters, the basil) can be
 // tapped.  windowCat() wires all of it; the window itself is cat-svg.js.
 import { $ } from './util.js?v=3db1fbeaec';
-import * as sound from './sound.js?v=1d0d7b2025';
+import * as sound from './sound.js?v=447f6268b0';
 import { tr } from './i18n.js?v=5a0ce2da24';
 
 // When someone last touched the page (for the mouse: sill below).
@@ -466,14 +466,18 @@ export function sillToys(sill) {
     };
     const coming = run(stop, 1100, 'cubic-bezier(.2, .6, .4, 1)');
     await wait(450);
-    // Awake with a start, and the yarn drops.
+    // Awake with a start.  The yarn stays on the sill, where it fell when
+    // the cat dozed off (cat-svg.js, mc-drop); awake, it drops now.
+    const down = 'translate(8px, 95px) rotate(78deg)', wasDown = csvg.classList.contains('sleep');
     cat._wake?.(); wake();
     csvg.classList.add('dragging');
     requestAnimationFrame(eye);
-    const down = 'translate(6px, 93px)';
-    dot.animate([{ transform: 'none' }, { transform: 'translate(3px, 93px)', offset: .55, easing: 'ease-out' }, { transform: 'translate(5px, 80px)', offset: .75, easing: 'ease-in' }, { transform: down }],
-      { duration: 650, easing: 'ease-in', fill: 'forwards' });
-    setTimeout(() => sound.tick(), 360);
+    if (wasDown) dot.animate([{ transform: down }, { transform: down }], { duration: 1, fill: 'forwards' });
+    else {
+      dot.animate([{ transform: 'none' }, { transform: 'translate(5px, 95px) rotate(45deg)', offset: .55, easing: 'ease-out' }, { transform: 'translate(7px, 84px) rotate(62deg)', offset: .75, easing: 'ease-in' }, { transform: down }],
+        { duration: 650, easing: 'ease-in', fill: 'forwards' });
+      setTimeout(() => sound.tick(), 360);
+    }
     await coming;
     m.classList.remove('run');
     m.classList.add('sniff');

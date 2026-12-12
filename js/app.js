@@ -5,25 +5,25 @@ import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=256f36560c';
 import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=8135f17187';
 import { wordHTML, forms, alone } from './persian.js?v=5250004738';
 import { mountTrace } from './trace.js?v=129a365908';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=bbe78b4210';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=f4746ea1e5';
 import { card as shareCard, canShare, share, shareLabel } from './share.js?v=f48d873f9c';
-import { photobooth } from './photobooth.js?v=b34f66b81b';
+import { photobooth } from './photobooth.js?v=1645f44733';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=0f95ce84c1';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=0cc219b4d1';
-import { renderGroups, groupsStatus } from './games/groups.js?v=c972fb302b';
+import { renderDots, dotsStatus } from './games/dots.js?v=b3983a16d1';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=91228869de';
+import { renderGroups, groupsStatus } from './games/groups.js?v=b3b6848bb7';
 import { renderCards } from './cards.js?v=3e7c0724eb';
 import { renderRead } from './read.js?v=f014078b09';
-import { renderStats } from './stats.js?v=b1cd74075d';
+import { renderStats } from './stats.js?v=2b301665cf';
 import { digitsExercises, DIGITS } from './digits.js?v=113a83c5f6';
 import * as drive from './drive.js?v=396493ff2e';
 import { award, BADGES } from './badges.js?v=cd758975b8';
-import { celebrate as flair, cheer, finale } from './flair.js?v=fd529ab387';
-import * as sound from './sound.js?v=1d0d7b2025';
-import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=2e8d8b7bd3';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=044d7e09c9';
-import { flutter } from './butterfly.js?v=07a6d401f3';
-import { riddle } from './riddles.js?v=35463cd0f7';
+import { celebrate as flair, cheer, finale } from './flair.js?v=9ea009840e';
+import * as sound from './sound.js?v=447f6268b0';
+import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=7dd1a431ac';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=23fc53d86c';
+import { flutter } from './butterfly.js?v=54f2c6f27e';
+import { riddle } from './riddles.js?v=1842ccfbcb';
 import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=5a0ce2da24';
 import * as remind from './remind.js?v=91ad9448aa';
 
@@ -99,7 +99,7 @@ const FUN = [
   ['unlock', '🔓', en('Lesson unlocked'), en('Home, with the next lesson popping open on the path.')],
   ['streak', '🔥', en('Streak goes up'), en('First lesson of the day: the day count flips up, the cat and your emoji hop.')],
   ['stars', '⭐', en('Stars fly home'), en('New stars from a lesson fly into its bubble on the path.')],
-  ['sleep', '😴', en('Sleepy cat'), en('Left alone 30s on “Who’s playing?”, the cat dozes off. Tap to wake it, stroke it (drag across it) to make it purr, drag its red dot around, or pull it off its spot to carry it.')],
+  ['sleep', '😴', en('Sleepy cat'), en('Left alone 30s on “Who’s playing?”, the cat dozes off, its paw down and its yarn dropped on the sill. Tap to wake it, stroke it (drag across it) to make it purr, drag its red dot around, or pull it off its spot to carry it.')],
   ['goal', '🎯', en('Daily goal reached'), en('Home, with today’s goal bar filling up the moment you pass it.')],
   ['switch', '🔄', en('Switch player'), en('Your emoji spirals in, flips into the next player’s, and spirals out to the top bar. (It really switches.)')],
   ['lesson-done', '🎊', en('Lesson complete'), en('The letters you know (the new ones bigger) circle your emoji and become \u2067آفرین!\u2069')],
@@ -113,7 +113,7 @@ const FUN = [
   ['knock', '🪴', en('Knock it off'), en('Tap the basil: it wiggles, the cat gives it a look, and pushes the pot off the sill.')],
   ['yarn', '🧶', en('Give it back!'), en('Drag the cat’s ball of yarn far away: it meows and meows, and reaches for it. Let go and it bats it.')],
   ['riddle', '🤔', en('A riddle'), en('“Who’s playing?”: after a few seconds a ? pops up beside the window; tap it for a cat riddle.')],
-  ['mouse', '🐭', en('A mouse!'), en('A few seconds into the cat’s nap, now and then, a mouse runs along the sill: the cat wakes, drops its yarn, and swats.')],
+  ['mouse', '🐭', en('A mouse!'), en('A few seconds into the cat’s nap, now and then, a mouse runs along the sill: the cat wakes and swats, then picks its yarn back up.')],
   ['butterfly', '🦋', en('A butterfly'), en('“Who’s playing?”: the shutters’ butterfly flutters around the page; tap it and it startles off. Near the window, Pishi watches it, and swats.')],
   ['fishu', '🐡', 'Fishu', en('“Who’s playing?”: every other visit, Fishu the puffer fish drifts by instead of the butterfly, now and then right up to Pishi, who watches it and swats. Tap it: “Fishu”; tap twice: “Fish Fishu”.')],
 ];

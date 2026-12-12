@@ -10,7 +10,12 @@ let ctx = null;
 let anyone = false;
 // On a page that belongs to no player (app.js sets it per page).
 export function forAnyone(on) { anyone = on; }
+// Not while the page is hidden or in the background (another tab or
+// window in front): the cat's visitors come and go by themselves, and
+// shouldn't meow from nowhere.  A tap always brings the page to the front.
+const away = () => document.hidden || !document.hasFocus();
 function audio() {
+  if (away()) return null;
   if (!anyone && store.current()?.settings?.sound === false) return null;
   try {
     ctx ??= new (window.AudioContext || window.webkitAudioContext)();
@@ -37,6 +42,7 @@ function tone(a, { freq, type = 'sine', start = 0, dur = 0.15, vol = 0.2, to = n
 
 // Say a word out loud (the browser's voice), under the same switch.
 export function say(text, { rate = 1, pitch = 1, lang = 'en-US' } = {}) {
+  if (away()) return;
   if (!anyone && store.current()?.settings?.sound === false) return;
   try {
     const u = new SpeechSynthesisUtterance(text);

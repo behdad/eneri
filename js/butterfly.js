@@ -14,7 +14,7 @@
 // behdad.org).
 
 import { tr } from './i18n.js?v=5a0ce2da24';
-import * as sound from './sound.js?v=1d0d7b2025';
+import * as sound from './sound.js?v=447f6268b0';
 
 const SVG = `<svg viewBox="-20 -20 40 40">
   <g class="bw bw-l">

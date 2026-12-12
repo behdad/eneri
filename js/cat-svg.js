@@ -96,7 +96,20 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
        shut, its paw down, the dot still, its head nodding slowly. */
     .mascot-svg.sleep #mc-eye { animation: none; transform: scaleY(.08); }
     .mascot-svg.sleep #mc-paw { animation: none; transform: rotate(75deg); transition: transform .9s ease-in-out; }
-    .mascot-svg.sleep #mc-dot { animation: none; }
+    /* With the paw down, the yarn drops to the sill beside it: a bounce, and
+       it rolls a little, its loose end toward the paw.  Woken (the stretch),
+       the cat picks it back up. */
+    .mascot-svg.sleep #mc-dot { animation: mc-drop 1.1s .3s both; }
+    .mascot-svg.stretch #mc-dot { animation: mc-pickup .7s ease-out; }
+    @keyframes mc-drop {
+      0% { transform: none; animation-timing-function: ease-in; }
+      45% { transform: translate(5px, 95px) rotate(45deg); animation-timing-function: ease-out; }
+      62% { transform: translate(7px, 85px) rotate(62deg); animation-timing-function: ease-in; }
+      78% { transform: translate(8px, 95px) rotate(74deg); animation-timing-function: ease-out; }
+      88% { transform: translate(8px, 92px) rotate(77deg); animation-timing-function: ease-in; }
+      100% { transform: translate(8px, 95px) rotate(78deg); }
+    }
+    @keyframes mc-pickup { 0% { transform: translate(8px, 95px) rotate(78deg); } 55% { transform: translate(2px, -8px) rotate(-10deg); } 100% { transform: none; } }
     .mascot-svg.sleep #mc-head { animation: mc-doze 3.6s ease-in-out infinite; }
     .mascot-svg.sleep #mc-tail { animation: mc-sway 8s ease-in-out infinite; }
     /* Its dot held (dotToy in app.js): no animations, the dot and the eye
