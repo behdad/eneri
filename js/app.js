@@ -2,20 +2,20 @@
 
 import * as store from './store.js?v=e4da1d6594';
 import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=7b9f65247e';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=03e1e548ff';
+import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=255e94e8ae';
 import { wordHTML, forms, alone } from './persian.js?v=3955b8bbce';
 import { mountTrace } from './trace.js?v=ff6459895d';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=ddbb42f715';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=cf8ced206c';
 import { card as shareCard, canShare, share, shareLabel } from './share.js?v=918de3b8f4';
 import { photobooth } from './photobooth.js?v=cc61bf37c3';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=45cd975c13';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=150b25ba31';
-import { renderGroups, groupsStatus } from './games/groups.js?v=46c2bf8d61';
-import { renderCards } from './cards.js?v=dc10ff4db5';
-import { renderRead } from './read.js?v=93464ff4c8';
-import { renderStats } from './stats.js?v=f3769b1ca9';
-import { digitsExercises, DIGITS } from './digits.js?v=67dcf1966d';
+import { renderDots, dotsStatus } from './games/dots.js?v=d8e4710e83';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=0cfe1c0503';
+import { renderGroups, groupsStatus } from './games/groups.js?v=eab24db6f9';
+import { renderCards } from './cards.js?v=57ea02dd6d';
+import { renderRead } from './read.js?v=04f6e02548';
+import { renderStats } from './stats.js?v=1529401e73';
+import { digitsExercises, DIGITS } from './digits.js?v=8771a0b059';
 import * as drive from './drive.js?v=336e7332a6';
 import { award, BADGES } from './badges.js?v=e7fa2fa885';
 import { celebrate as flair, cheer, finale } from './flair.js?v=a084fe931a';
@@ -2041,7 +2041,18 @@ function renderSettings(p) {
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/^(localhost|127\.)/.test(location.hostname)) {
   remind.watch();
-  navigator.serviceWorker.register('sw.js?v=5487ac4076').catch(() => {});
+  // Offline, everything works that this device has loaded online (sw.js
+  // keeps it).  What only some lessons or links need, the drawn pictures and
+  // About, Privacy, Terms, is fetched ahead, once, for when there's no network.
+  const ahead = async () => {
+    for (const u of [...PIC_URLS, 'about.html', 'privacy.html', 'terms.html']) {
+      if (!(await caches.match(u))) await fetch(u).catch(() => {});
+    }
+  };
+  navigator.serviceWorker.register('sw.js?v=5487ac4076').then(() => {
+    if (navigator.serviceWorker.controller) setTimeout(ahead, 4000);
+    else navigator.serviceWorker.addEventListener('controllerchange', () => setTimeout(ahead, 4000), { once: true });
+  }).catch(() => {});
 }
 route();
 if (drive.connected()) {

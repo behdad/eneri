@@ -30,6 +30,7 @@ const PICS = {
   'لیوان': 'pics/livaan.svg?v=7093f991b9', 'حوله': 'pics/hoole.svg?v=1161e451c4', 'کلاغ': 'pics/kalaagh.svg?v=3df2f4f367',
   'آرد': 'pics/aard.svg?v=a3e726d350', 'تخته': 'pics/takhte.svg?v=ce46e47ed9',
 };
+export const PIC_URLS = Object.values(PICS); // (fetched ahead for offline: app.js)
 
 // (`en` is the meaning in the interface's language: English unless i18n.js says otherwise.)
 export const WORD_LIST = WORDS.map(([fa, pg, en, emoji]) => {

@@ -2,12 +2,12 @@
 // at the end every word you can read (words.js).
 
 import { UNITS } from './data/letters.js?v=7b9f65247e';
-import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=03e1e548ff';
+import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=255e94e8ae';
 import { esc, toast } from './util.js?v=3db1fbeaec';
 import * as store from './store.js?v=e4da1d6594';
 import * as sound from './sound.js?v=55b453a989';
 import { canShare, card, share, shareLabel } from './share.js?v=918de3b8f4';
-import { renderWords } from './words.js?v=bfedcdaf11';
+import { renderWords } from './words.js?v=082908c8c5';
 import { BADGES } from './badges.js?v=e7fa2fa885';
 import { tr, fmtDate } from './i18n.js?v=a1babcfd39';
 

@@ -1,7 +1,7 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
 import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=7b9f65247e';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=03e1e548ff';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=255e94e8ae';
 import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=3955b8bbce';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=3db1fbeaec';
 import * as store from './store.js?v=e4da1d6594';
@@ -10,7 +10,7 @@ import { CATEGORIES } from './data/categories.js?v=cb0a430e7b';
 import { mountTrace } from './trace.js?v=ff6459895d';
 import * as sound from './sound.js?v=55b453a989';
 import { cheer } from './flair.js?v=a084fe931a';
-import { DIGITS, toFa } from './digits.js?v=67dcf1966d';
+import { DIGITS, toFa } from './digits.js?v=8771a0b059';
 import { tr, trn, fmtList } from './i18n.js?v=a1babcfd39';
 
 // ---- What a profile can be shown -------------------------------------------
