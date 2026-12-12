@@ -1,7 +1,7 @@
 {
   "name": "Eneri · اِنِری",
   "short_name": "Eneri",
-  "description": "Learn to read and write Persian, one letter at a time.",
+  "description": "Learn to read and write Persian (Farsi), one letter at a time.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
