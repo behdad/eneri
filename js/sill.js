@@ -174,8 +174,10 @@ export function dotToy(cat) {
     if (!moved) { svg.classList.remove('dragging'); dot.style.transform = pupil.style.transform = ''; hangStill(false); return; }
     hangStill(false);
     cat._dropped = true; // the click that follows isn't a tap
-    const from = `translate(${at[0]}px, ${at[1]}px)`;
-    dot.animate([{ transform: from }, { transform: 'translate(0, 0)' }], { duration: 520, easing: 'cubic-bezier(.3, 1.5, .5, 1)' }).finished.then(() => {
+    // (Back it flies, spinning: a turn per 60 or so units, the way it goes.)
+    const from = `translate(${at[0]}px, ${at[1]}px) rotate(0deg)`, turns = Math.max(1, Math.round(Math.hypot(...at) / 60));
+    const to = `translate(0, 0) rotate(${(at[0] > 0 ? -360 : 360) * turns}deg)`;
+    dot.animate([{ transform: from }, { transform: to }], { duration: 520, easing: 'cubic-bezier(.3, 1.5, .5, 1)' }).finished.then(() => {
       svg.classList.remove('dragging');
       dot.style.transform = pupil.style.transform = '';
       svg.classList.add('swat');

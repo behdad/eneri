@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Dark mode, as chosen in the app (app.js's applyTheme), before the page draws. -->
+  <script>try { const s = JSON.parse(localStorage.getItem('eneri-v1') || '{}'), m = localStorage.getItem('eneri-theme') ?? s.profiles?.[s.current]?.settings?.theme ?? 'light'; if (m === 'dark' || (m === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark'); } catch {}</script>
   <title>Eneri · Terms</title>
   <link rel="icon" href="icons/icon.svg?v=fc28de7654" type="image/svg+xml">
   <link rel="canonical" href="https://behdad.org/eneri/terms.html">

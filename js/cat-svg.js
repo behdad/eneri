@@ -11,7 +11,7 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
        ends, so it takes over from the same resting pose. */
     .mascot-svg #mc-tail { transform-origin: 60px 170px; animation: mc-sway 3.2s ease-in-out infinite; }
     .mascot-svg #mc-paw { transform-origin: 118px 128px; animation: mc-paw-in 2.4s ease-in-out, mc-bat 2.4s ease-in-out 2.4s infinite; }
-    .mascot-svg #mc-dot { transform-box: fill-box; transform-origin: 70% 30%; animation: mc-dot-in 2.4s linear, mc-hop 2.4s ease-in-out 2.4s infinite; }
+    .mascot-svg #mc-dot { transform-box: view-box; transform-origin: 170px 70px; /* (the ball's middle) */ animation: mc-dot-in 2.4s linear, mc-hop 2.4s ease-in-out 2.4s infinite; }
     .mascot-svg #mc-pupil { animation: mc-look 2.4s ease-in-out; }
     .mascot-svg #mc-head { transform-origin: 96px 80px; animation: mc-head-in 2.4s ease-in-out; }
     .mascot-svg #mc-eye { transform-box: fill-box; transform-origin: center; animation: mc-blink 4.6s 2.4s infinite; }
@@ -61,8 +61,8 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
     }
     @keyframes mc-hop {
       0%, 66%, 100% { transform: translate(0, 0); }
-      76% { transform: translate(4px, -14px); }
-      86% { transform: translate(2px, -3px); }
+      76% { transform: translate(4px, -14px) rotate(24deg); }
+      86% { transform: translate(2px, -3px) rotate(8deg); }
     }
     @keyframes mc-blink {
       0%, 92%, 100% { transform: scaleY(1); }
@@ -85,10 +85,10 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
     @keyframes mc-swat { 0% { transform: rotate(0deg); } 28% { transform: rotate(12deg); } 46% { transform: rotate(-16deg); } 62% { transform: rotate(5deg); } 80%, 100% { transform: rotate(0deg); } }
     @keyframes mc-fly {
       0%, 40% { transform: translate(0, 0); animation-timing-function: ease-out; }
-      66% { transform: translate(-6px, -54px); animation-timing-function: ease-in; }
-      88% { transform: translate(0, 0); animation-timing-function: ease-out; }
-      94% { transform: translate(1px, -6px); animation-timing-function: ease-in; }
-      100% { transform: translate(0, 0); }
+      66% { transform: translate(-6px, -54px) rotate(-200deg); animation-timing-function: ease-in; }
+      88% { transform: translate(0, 0) rotate(-340deg); animation-timing-function: ease-out; }
+      94% { transform: translate(1px, -6px) rotate(-354deg); animation-timing-function: ease-in; }
+      100% { transform: translate(0, 0) rotate(-360deg); }
     }
     @keyframes mc-watch { 0%, 40% { transform: translate(0, 0); } 64% { transform: translate(-1px, -2px); } 90%, 100% { transform: translate(0, 0); } }
     @keyframes mc-nod { 0%, 40% { transform: rotate(0deg); } 64% { transform: rotate(-3deg) translateY(-3px); } 90%, 100% { transform: rotate(0deg); } }
