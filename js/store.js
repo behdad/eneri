@@ -49,8 +49,17 @@ export function requestPersistence() {
   } catch { /* ignore */ }
 }
 
+// The players in the order they were dragged into on the front page
+// (state.order: { ids, t }), then any not in it yet, oldest first.
 export function profiles() {
-  return Object.values(state.profiles).sort((a, b) => a.created - b.created);
+  const at = new Map((state.order?.ids ?? []).map((id, i) => [id, i]));
+  const pos = p => at.get(p.id) ?? Infinity;
+  return Object.values(state.profiles).sort((a, b) => (pos(a) - pos(b)) || a.created - b.created);
+}
+
+export function setOrder(ids) {
+  state.order = { ids, t: Date.now() };
+  save();
 }
 
 export function current() {
@@ -165,6 +174,9 @@ export function mergeStates(a, b) {
     out.profiles[id] = merged;
   }
   if (!out.profiles[out.current]) out.current = Object.keys(out.profiles)[0] ?? null;
+  // The players' order: the one set last (a reorder touches no progress).
+  const order = (b?.order?.t ?? 0) > (a?.order?.t ?? 0) ? b.order : a?.order;
+  if (order) out.order = order;
   return out;
 }
 

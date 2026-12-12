@@ -5,8 +5,8 @@
 // played, that player's name and streak, and the notification's texts in
 // the interface's language (i18n.js).  In the evening of a day nobody
 // has played, sw.js shows one notification.  Nothing leaves the device.
-import * as store from './store.js?v=54ce783302';
-import { tr } from './i18n.js?v=bc6df5df1b';
+import * as store from './store.js?v=e4da1d6594';
+import { tr } from './i18n.js?v=a1babcfd39';
 
 const KEY = 'eneri-remind', TAG = 'eneri-remind', NOTE = 'eneri-note';
 

@@ -3,7 +3,7 @@
 // for the next.  They come round in a shuffled order that carries on
 // across visits (localStorage 'eneri-riddle'), so they don't repeat soon.
 import { esc } from './util.js?v=3db1fbeaec';
-import * as sound from './sound.js?v=447f6268b0';
+import * as sound from './sound.js?v=55b453a989';
 import { CAT_SVG } from './cat-svg.js?v=9e15c48f0c';
 
 export const RIDDLES = [

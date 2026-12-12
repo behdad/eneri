@@ -2,8 +2,8 @@
 // (they're the Dots game's dots).  Paired with the meow sound.
 
 import { avatarHTML } from './util.js?v=3db1fbeaec';
-import * as sound from './sound.js?v=447f6268b0';
-import { tr } from './i18n.js?v=bc6df5df1b';
+import * as sound from './sound.js?v=55b453a989';
+import { tr } from './i18n.js?v=a1babcfd39';
 
 export function celebrate({ text = 'میو!', sub = tr('Meow!'), meow = true, anchor = null } = {}) {
   // With an anchor (a cat already on screen), that cat does the jump and

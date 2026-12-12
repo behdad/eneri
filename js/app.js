@@ -1,31 +1,31 @@
 // App shell: hash router and screens.
 
-import * as store from './store.js?v=54ce783302';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=d208bd4a81';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=353db12a37';
-import { wordHTML, forms, alone } from './persian.js?v=8f098b9ff7';
-import { mountTrace } from './trace.js?v=2dd9b24bde';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=edb9a0778a';
-import { card as shareCard, canShare, share, shareLabel } from './share.js?v=c23a3591e5';
-import { photobooth } from './photobooth.js?v=2feb402f6d';
+import * as store from './store.js?v=e4da1d6594';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=7b9f65247e';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=03e1e548ff';
+import { wordHTML, forms, alone } from './persian.js?v=3955b8bbce';
+import { mountTrace } from './trace.js?v=ff6459895d';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=ddbb42f715';
+import { card as shareCard, canShare, share, shareLabel } from './share.js?v=918de3b8f4';
+import { photobooth } from './photobooth.js?v=cc61bf37c3';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=69bff14561';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=a82b126e07';
-import { renderGroups, groupsStatus } from './games/groups.js?v=4a1b0820b6';
-import { renderCards } from './cards.js?v=3f17874565';
-import { renderRead } from './read.js?v=7a6cf6269a';
-import { renderStats } from './stats.js?v=35867b0e52';
-import { digitsExercises, DIGITS } from './digits.js?v=49e0fd70ff';
-import * as drive from './drive.js?v=c1a84e498c';
-import { award, BADGES } from './badges.js?v=8ff0c1cc67';
-import { celebrate as flair, cheer, finale } from './flair.js?v=a86f561fe0';
-import * as sound from './sound.js?v=447f6268b0';
+import { renderDots, dotsStatus } from './games/dots.js?v=45cd975c13';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=150b25ba31';
+import { renderGroups, groupsStatus } from './games/groups.js?v=46c2bf8d61';
+import { renderCards } from './cards.js?v=dc10ff4db5';
+import { renderRead } from './read.js?v=93464ff4c8';
+import { renderStats } from './stats.js?v=f3769b1ca9';
+import { digitsExercises, DIGITS } from './digits.js?v=67dcf1966d';
+import * as drive from './drive.js?v=336e7332a6';
+import { award, BADGES } from './badges.js?v=e7fa2fa885';
+import { celebrate as flair, cheer, finale } from './flair.js?v=a084fe931a';
+import * as sound from './sound.js?v=55b453a989';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=9e15c48f0c';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=f0908478de';
-import { flutter } from './butterfly.js?v=b424b79b3c';
-import { riddle } from './riddles.js?v=3f73b73992';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=bc6df5df1b';
-import * as remind from './remind.js?v=7593604c72';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=3146d2e0bb';
+import { flutter } from './butterfly.js?v=6a38a149c4';
+import { riddle } from './riddles.js?v=ac2ef6dcec';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=a1babcfd39';
+import * as remind from './remind.js?v=91a18e0d6d';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -1054,6 +1054,7 @@ function renderProfiles() {
         : `<p class="hint">${tr('Played on another device?')} <button class="btn small drive-connect">🔗 ${tr('Restore from Google Drive')}</button><br><small>${tr('Brings back every player saved in that Google account.')}</small></p>`}
       <p class="hint foot">${drive.connected() ? '' : `${tr('Progress stays on this device unless you connect Google Drive.')}<br>`}<a href="about.html">${tr('About')}</a> · <a href="privacy.html">${tr('Privacy')}</a> · <a href="terms.html">${tr('Terms')}</a> · <a href="about.html#feedback">${tr('Feedback')}</a> · <a class="gh-link" href="https://github.com/behdad/eneri" target="_blank" rel="noopener" title="${tr('Eneri on GitHub')}"><svg viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></p>
     </main>`;
+  sortable($('.profile-list', app));
   $$('.profile[data-id]', app).forEach(b => b.onclick = () => {
     if (app._picking) return;
     store.select(b.dataset.id);
@@ -1093,6 +1094,83 @@ function renderProfiles() {
   };
   wireInstall();
   wireDrive();
+}
+
+// Drag a player's card to move it (store.setOrder): with a mouse as soon as
+// it moves; on touch after a short press, so a tap still picks the player
+// and a swipe still scrolls.  The others slide out of the way.
+function sortable(list) {
+  const cards = () => $$('.profile[data-id]', list);
+  if (cards().length < 2) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let d = null, swallow = false;
+  const place = (x, y) => { // the card under the pointer, where it was grabbed
+    const c = d.card;
+    c.style.translate = '';
+    const r = c.getBoundingClientRect();
+    c.style.translate = `${x - d.gx - r.left}px ${y - d.gy - r.top}px`;
+  };
+  const start = () => {
+    d.live = true;
+    const r = d.card.getBoundingClientRect();
+    d.gx = d.x - r.left; d.gy = d.y - r.top;
+    d.card.classList.add('dragging');
+    try { d.card.setPointerCapture(d.id); } catch {}
+    if (d.touch) navigator.vibrate?.(10);
+  };
+  const reorder = (x, y) => {
+    const over = cards().find(c => { // where it is, not where it's sliding from
+      if (c === d.card) return false;
+      const r = c.getBoundingClientRect(), [tx = 0, ty = 0] = getComputedStyle(c).translate.split(' ').map(parseFloat).map(v => v || 0);
+      return x >= r.left - tx && x <= r.right - tx && y >= r.top - ty && y <= r.bottom - ty;
+    });
+    if (!over) return;
+    const all = cards(), before = new Map(all.map(c => [c, c.getBoundingClientRect()]));
+    if (all.indexOf(over) > all.indexOf(d.card)) over.after(d.card); else over.before(d.card);
+    if (!calm) for (const c of all) {
+      if (c === d.card) continue;
+      const a = before.get(c), b = c.getBoundingClientRect();
+      if (a.left !== b.left || a.top !== b.top) c.animate([{ translate: `${a.left - b.left}px ${a.top - b.top}px` }, { translate: '0 0' }], { duration: 180, easing: 'ease-out' });
+    }
+  };
+  const end = drop => {
+    const c = d?.card;
+    clearTimeout(d?.timer);
+    if (d?.live) {
+      const from = c.style.translate;
+      c.classList.remove('dragging');
+      c.style.translate = '';
+      if (!calm && from) c.animate([{ translate: from }, { translate: '0 0' }], { duration: 160, easing: 'ease-out' });
+      swallow = true; setTimeout(() => { swallow = false; }, 400);
+      const ids = cards().map(e => e.dataset.id);
+      if (drop && ids.join() !== store.profiles().map(p => p.id).join()) store.setOrder(ids);
+    }
+    d = null;
+  };
+  list.addEventListener('pointerdown', e => {
+    const card = e.target.closest('.profile[data-id]');
+    if (!card || e.button > 0 || app._picking) return;
+    d = { card, id: e.pointerId, x: e.clientX, y: e.clientY, touch: e.pointerType !== 'mouse', live: false };
+    if (d.touch) d.timer = setTimeout(() => d && start(), 350);
+  });
+  list.addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return;
+    if (!d.live) {
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
+      if (d.touch) return end(false); // moved before the press: a swipe
+      start();
+    }
+    place(e.clientX, e.clientY);
+    reorder(e.clientX, e.clientY);
+    place(e.clientX, e.clientY);
+  });
+  list.addEventListener('pointerup', () => end(true));
+  list.addEventListener('pointercancel', () => end(false));
+  list.addEventListener('touchmove', e => { if (d?.live) e.preventDefault(); }, { passive: false });
+  list.addEventListener('contextmenu', e => { if (d) e.preventDefault(); });
+  list.addEventListener('dragstart', e => e.preventDefault());
+  // The click after a drag isn't a pick.
+  list.addEventListener('click', e => { if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
 }
 
 // Family board: this week's XP, streaks and letters, side by side.
@@ -1464,7 +1542,7 @@ function practiceCardHTML(p) {
   const n = reviewCount(p);
   return `<a class="practice-card" href="#/practice">
     <span class="pc-icon">🔁</span>
-    <span class="cc-text"><small>${tr('Review')}</small><b>${n ? trn('{n} word', '{n} words', n) : tr('Your words')}</b></span>
+    <span class="cc-text"><small>${tr('Review')}</small><b>${n ? trn('{n} word to review', '{n} words to review', n) : tr('Your words')}</b></span>
     <span class="cc-go"></span>
   </a>`;
 }

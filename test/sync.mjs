@@ -28,6 +28,11 @@ check(r.streak.count === 5 && r.streak.best === 5, 'keeps the later streak');
 check(r.daily['2026-12-02'].dots.done, 'keeps finished daily games');
 check(r.badges.first && r.badges.l5 && r.read.includes('x'), 'unions badges and reads');
 check(r.name === 'S', 'name and settings from the more recently updated copy');
+// The players' order: the one set last.
+m = mergeStates({ profiles: { a: P('a', 1, 1) }, order: { ids: ['a', 'b'], t: 5 } }, { profiles: { b: P('b', 1, 1) }, order: { ids: ['b', 'a'], t: 9 } });
+check(m.order.ids[0] === 'b', 'the later order wins');
+m = mergeStates({ profiles: { a: P('a', 1, 1) }, order: { ids: ['a'], t: 5 } }, { profiles: {} });
+check(m.order.ids[0] === 'a', 'an order with nothing to merge stays');
 
 if (fails) process.exit(1);
 console.log('✓ sync merge ok');

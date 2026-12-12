@@ -1,13 +1,13 @@
 // Groups (دسته): a daily Connections-style game.  Sixteen words, four
 // hidden groups: by meaning (animals, food…) or by letters (starts with ب…).
 
-import { CATEGORIES } from '../data/categories.js?v=8db727314f';
-import { LETTERS } from '../data/letters.js?v=d208bd4a81';
-import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=353db12a37';
+import { CATEGORIES } from '../data/categories.js?v=cb0a430e7b';
+import { LETTERS } from '../data/letters.js?v=7b9f65247e';
+import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=03e1e548ff';
 import { esc, rng, shuffle, $, $$, toast, howtoAttrs } from '../util.js?v=3db1fbeaec';
-import * as store from '../store.js?v=54ce783302';
-import { celebrate as flair } from '../flair.js?v=a86f561fe0';
-import { tr, trn } from '../i18n.js?v=bc6df5df1b';
+import * as store from '../store.js?v=e4da1d6594';
+import { celebrate as flair } from '../flair.js?v=a084fe931a';
+import { tr, trn } from '../i18n.js?v=a1babcfd39';
 
 // Show the how-to box until the player has finished this game once.
 function firstTime(p, key) {

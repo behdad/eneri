@@ -36,7 +36,7 @@ export const UI = {
   '{n} of {total} sentences read. Read each one out loud, then tap it to check.': '{n} phrases lues sur {total}. Lis chaque phrase à voix haute, puis touche-la pour vérifier.',
   '{n} of 4 selected · Mistakes left: {dots}': '{n} sur 4 choisis · Erreurs restantes : {dots}',
   '{n} streak freeze 🧊 saved: it covers a missed day': { one: '{n} gel de série 🧊 en réserve : il couvre un jour manqué', many: '{n} gels de série 🧊 en réserve : chacun couvre un jour manqué', other: '{n} gels de série 🧊 en réserve : chacun couvre un jour manqué' },
-  '{n} word': { one: '{n} mot', many: '{n} mots', other: '{n} mots' },
+  '{n} word to review': { one: '{n} mot à revoir', many: '{n} mots à revoir', other: '{n} mots à revoir' },
   '{n} word you can read. Search in Persian, English or Pinglish.': { one: '{n} mot que tu sais lire. Cherche en persan, en français ou en pinglish.', many: '{n} mots que tu sais lire. Cherche en persan, en français ou en pinglish.', other: '{n} mots que tu sais lire. Cherche en persan, en français ou en pinglish.' },
   '{n} XP': '{n} XP',
   '{n} XP to go': 'Encore {n} XP',

@@ -33,7 +33,7 @@ export const UI = {
   '{n} of {total} sentences read. Read each one out loud, then tap it to check.': '{n} von {total} Sätzen gelesen. Lies jeden Satz laut vor und tippe ihn dann an, um nachzusehen.',
   '{n} of 4 selected · Mistakes left: {dots}': '{n} von 4 gewählt · Fehler übrig: {dots}',
   '{n} streak freeze 🧊 saved: it covers a missed day': { one: '{n} Serienschutz 🧊 gespart: Er deckt einen verpassten Tag ab', other: '{n}× Serienschutz 🧊 gespart: Jeder deckt einen verpassten Tag ab' },
-  '{n} word': { one: '{n} Wort', other: '{n} Wörter' },
+  '{n} word to review': { one: '{n} Wort zum Wiederholen', other: '{n} Wörter zum Wiederholen' },
   '{n} word you can read. Search in Persian, English or Pinglish.': { one: '{n} Wort, das du lesen kannst. Suche auf Persisch, Deutsch oder in Pinglish.', other: '{n} Wörter, die du lesen kannst. Suche auf Persisch, Deutsch oder in Pinglish.' },
   '{n} XP': '{n} EP',
   '{n} XP to go': 'Noch {n} EP',

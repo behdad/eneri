@@ -4,7 +4,7 @@
 // "Who's playing?", which is nobody's yet (the app's front page: the cat
 // there always meows, whoever played last), and on /fun, the toy box.
 
-import * as store from './store.js?v=54ce783302';
+import * as store from './store.js?v=e4da1d6594';
 
 let ctx = null;
 let anyone = false;

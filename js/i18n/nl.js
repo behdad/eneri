@@ -33,7 +33,7 @@ export const UI = {
   '{n} of {total} sentences read. Read each one out loud, then tap it to check.': '{n} van de {total} zinnen gelezen. Lees elke zin hardop en tik erop om te controleren.',
   '{n} of 4 selected · Mistakes left: {dots}': '{n} van de 4 gekozen · Fouten over: {dots}',
   '{n} streak freeze 🧊 saved: it covers a missed day': { one: '{n} reeksbeschermer 🧊 bewaard: die dekt een gemiste dag', other: '{n} reeksbeschermers 🧊 bewaard: elk dekt een gemiste dag' },
-  '{n} word': { one: '{n} woord', other: '{n} woorden' },
+  '{n} word to review': { one: '{n} woord om te herhalen', other: '{n} woorden om te herhalen' },
   '{n} word you can read. Search in Persian, English or Pinglish.': { one: '{n} woord dat je kunt lezen. Zoek in het Perzisch, Nederlands of Pinglish.', other: '{n} woorden die je kunt lezen. Zoek in het Perzisch, Nederlands of Pinglish.' },
   '{n} XP': '{n} XP',
   '{n} XP to go': 'Nog {n} XP te gaan',
