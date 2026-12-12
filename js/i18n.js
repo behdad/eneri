@@ -24,7 +24,9 @@
 // 'xx' is a test-only pseudo-language (playtest): every tr() comes back
 // wrapped in invisible markers, so text that was never translated shows up.
 
-export const LANGS = ['en', 'de', 'nl'];
+// English (the original) first, then the others by their own name: Deutsch,
+// Français, Nederlands.
+export const LANGS = ['en', 'de', 'fr', 'nl'];
 const KEY = 'eneri-lang';
 const browser = typeof window !== 'undefined';
 
@@ -43,6 +45,7 @@ export const lang = pick();
 const LOAD = {
   de: () => import('./i18n/de.js?v=41922ef2c9'),
   nl: () => import('./i18n/nl.js?v=db3a53c29c'),
+  fr: () => import('./i18n/fr.js?v=04eda4002a'),
 };
 let dict = {};
 if (LOAD[lang]) {
@@ -76,7 +79,7 @@ export const meaning = {
 };
 
 // How to read Pinglish, for languages whose letters say other sounds than
-// English's (German j, z, v…; Dutch oo, sh, g…): [spelling, say it like,
+// English's (German j, z, v…; Dutch oo, sh, g…; French ch, j, h, an…): [spelling, say it like,
 // example word]; null
 // where Pinglish needs no key.
 export const pinglishKey = dict.PINGLISH ?? null;
@@ -86,7 +89,7 @@ const loc = lang === 'xx' ? 'en' : lang;
 export const fmtDate = (d, opts) => mark(new Intl.DateTimeFormat(loc, opts).format(d));
 export const fmtList = (items, type = 'conjunction') => mark(new Intl.ListFormat(loc, { style: 'long', type }).format(items));
 export const fmtNum = n => mark(new Intl.NumberFormat(loc).format(n));
-// Each language's name in itself: English, Deutsch, Nederlands.
+// Each language's name in itself: English, Deutsch, Nederlands, Français.
 export function langName(code) {
   try {
     const s = new Intl.DisplayNames([code], { type: 'language' }).of(code);

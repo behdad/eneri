@@ -386,7 +386,7 @@ and contributed).  More only when someone asks.
   `Intl.PluralRules`).  Always literal strings.  Dates, lists and numbers come
   from `Intl` (`fmtDate`, `fmtList`, `fmtNum`); language names from
   `Intl.DisplayNames`.
-- **One file per language,** `js/i18n/de.js`, `js/i18n/nl.js`: `UI` (the interface), and the
+- **One file per language,** `js/i18n/<code>.js`: `UI` (the interface), and the
   content's meanings: `WORDS`, `SENTENCES` (and story lines), `TITLES`,
   `CATEGORIES` keyed by the Persian or the category key, and `NOTES` (the
   letters' explanations) keyed by the English.  Only the chosen language's
@@ -403,10 +403,10 @@ and contributed).  More only when someone asks.
   languages), About / Privacy / Terms (machine-translated legal text is worse
   than none), Pinglish, and the developer's lines in the feedback mail.
 - **Pinglish stays as it is** in every language: it's what Iranians
-  type, abroad too.  For German and Dutch, whose letters say other sounds
-  (j, z, v, sch…; oo, sh, g…), a collapsed "How to read Pinglish" key with an
+  type, abroad too.  For languages whose letters say other sounds
+  (German j, z, v…), a collapsed "How to read Pinglish" key with an
   example word per sound, on the Letters page and under the Pinglish setting
-  (`PINGLISH` in de.js / nl.js; the test checks each example is a word with
+  (`PINGLISH` in the language's file; the test checks each example is a word with
   that sound in it).
 - **No browser translation:** `<html translate="no">` and Google's
   `notranslate` meta.  Chrome offers to translate a German or Dutch page, and its
