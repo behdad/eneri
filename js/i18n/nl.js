@@ -47,7 +47,6 @@ export const UI = {
   '{name} learned the whole Persian alphabet!': '{name} heeft het hele Perzische alfabet geleerd!',
   '{name}, the cat misses you! Five minutes of Persian today?': '{name}, de kat mist je! Vandaag vijf minuutjes Perzisch?',
   '{name}, the cat misses you! Play today to keep your 🔥 {n}-day streak.': '{name}, de kat mist je! Speel vandaag om je reeks van 🔥 {n} dagen te houden.',
-  '{words} are {category}': '{words} zijn {category}',
   '↺ Again': '↺ Opnieuw',
   '×{f} saved': '×{f} bewaard',
   '<b>{n} days in a row: you earned a streak freeze!</b> If you miss a day, it keeps your streak going.': '<b>{n} dagen achter elkaar: je hebt een reeksbeschermer verdiend!</b> Als je een dag mist, blijft je reeks daarmee doorgaan.',

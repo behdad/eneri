@@ -1,17 +1,17 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
-import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=bd2ec8c583';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=ce252f62f1';
-import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=d36b889728';
+import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=335f069a6b';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=680cf63e9b';
+import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=008fa051b4';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=3db1fbeaec';
 import * as store from './store.js?v=54ce783302';
-import { PERSIAN_KEYS } from './keyboard.js?v=6c89b93a85';
-import { CATEGORIES } from './data/categories.js?v=a9cd804101';
-import { mountTrace } from './trace.js?v=cadf20f568';
+import { PERSIAN_KEYS } from './keyboard.js?v=5dedad3f0d';
+import { CATEGORIES } from './data/categories.js?v=f6f90d2693';
+import { mountTrace } from './trace.js?v=300a1593d3';
 import * as sound from './sound.js?v=447f6268b0';
-import { cheer } from './flair.js?v=52e7265411';
-import { DIGITS, toFa } from './digits.js?v=578401436f';
-import { tr, trn, fmtList, lang } from './i18n.js?v=497509892a';
+import { cheer } from './flair.js?v=cf3b4a2012';
+import { DIGITS, toFa } from './digits.js?v=b143dcbc65';
+import { tr, trn, fmtList } from './i18n.js?v=3ea3a75f3c';
 
 // ---- What a profile can be shown -------------------------------------------
 
@@ -619,16 +619,22 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     progress();
     fb.hidden = false;
     fb.classList.add(ok ? 'good' : 'bad');
-    let sentenceLine = (e.type === 'read' || e.type === 'blank') && st.english ? `<div class="fb-sentence">${esc(e.en)}</div>` : '';
+    // (Fill in the blank shows the sentence's English already.)
+    let sentenceLine = e.type === 'read' && st.english ? `<div class="fb-sentence">${esc(e.en)}</div>` : '';
     if (e.type === 'odd') {
       const cat = CATEGORIES.find(c => c.key === e.cat);
       const words = e.choices.filter(c => c !== e.word).map(c => `${fa(c)} ${WORD_BY_FA[c].emoji ?? ''}`).join(' · ');
-      // (German nouns keep their capital letter.)
-      const category = esc(lang === 'de' ? cat.en : cat.en.toLowerCase());
-      sentenceLine = `<div class="fb-sentence">${cat.emoji} ${st.english ? tr('{words} are {category}', { words, category }) : words}</div>`;
+      // "🫀 Body: دندان 🦷 · بدن" (a label: right for any category's name).
+      sentenceLine = `<div class="fb-sentence">${cat.emoji} ${st.english ? `${esc(cat.en)}: ${words}` : words}</div>`;
     }
     if (!ok) sentenceLine += confusionHTML(e.word ?? e.letter, picked);
-    const extra = sentenceLine + (w ? `<div class="fb-word">${faW(w.fa)} ${w.emoji ?? ''} <span class="en">${esc(w.en)}</span> ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>` : '');
+    const wordLine = w ? `${faW(w.fa)} ${w.emoji ?? ''} <span class="en">${esc(w.en)}</span> ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}` : '';
+    // When the answer is the word itself (or its picture), one line says both:
+    // "Answer: قاضی 🧑‍⚖️ judge", not the answer and then the word again.
+    const answerIsWord = !ok && w && [faW(w.fa), fa(w.fa), w.emoji].includes(shownAnswer);
+    const answerLine = !ok && shownAnswer
+      ? `<div${answerIsWord ? ' class="fb-word"' : ''}>${tr('Answer: {answer}', { answer: answerIsWord ? wordLine : shownAnswer })}</div>` : '';
+    const extra = sentenceLine + (w && !answerIsWord ? `<div class="fb-word">${wordLine}</div>` : '');
     // Every 5 right in a row, the cat does a flip and the praise gets bigger.
     const hot = ok && run % 5 === 0;
     if (hot) { sound.meow({ delay: 0.15, pitch: 1.1 }); cheer(profile.avatar); }
@@ -637,13 +643,23 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       <img class="fb-cat${ok ? '' : ' hmm'}" src="icons/cat.svg?v=799ddd03e9" alt="" width="56" height="56">
       <div class="fb-text">
         <strong>${hot ? `${tr('{n} in a row!', { n: run })} <span lang="fa" dir="rtl">آفرین!</span>` : ok ? pick([tr('Nice!'), tr('Great!'), '<span lang="fa" dir="rtl">آفرین!</span>', tr('Correct!'), '<span lang="fa" dir="rtl">عالی!</span>']) : tr('Not quite')}</strong>
-        ${!ok && shownAnswer ? `<div>${tr('Answer: {answer}', { answer: shownAnswer })}</div>` : ''}
+        ${answerLine}
         ${extra}
       </div>
       <button class="btn primary continue">${tr('Continue')}</button>`;
     const btn = $('.continue', fb);
     btn.focus();
     btn.onclick = next;
+    // The panel sticks to the bottom of the screen: if it covers the answer
+    // it marks (green, or the red pick), scroll just enough to show it.
+    // (Once it has slid in: measured mid-slide, it's lower than it ends up.)
+    requestAnimationFrame(() => Promise.all(fb.getAnimations().map(a => a.finished)).catch(() => {}).then(() => {
+      if (fb.hidden) return;
+      const marked = $$('.right, .wrong', stage);
+      if (!marked.length) return;
+      const over = Math.max(...marked.map(el => el.getBoundingClientRect().bottom)) - fb.getBoundingClientRect().top + 10;
+      if (over > 0) scrollBy({ top: over, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }));
   }
 
   function finish() {
