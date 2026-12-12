@@ -4,8 +4,8 @@
 import { UNITS } from './data/letters.js?v=93dc4c76ed';
 import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=290e641bed';
 import { esc, toast } from './util.js?v=3db1fbeaec';
-import * as store from './store.js?v=5f71ebe703';
-import * as sound from './sound.js?v=d9d673b54a';
+import * as store from './store.js?v=8e139019b3';
+import * as sound from './sound.js?v=451a6f59f7';
 import { canShare, card, share, shareLabel } from './share.js?v=464fc26b14';
 import { renderWords } from './words.js?v=4a2481212a';
 import { BADGES } from './badges.js?v=706f7748f2';

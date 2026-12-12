@@ -212,7 +212,7 @@ when someone picks that player (on "Who's playing?", or from the avatar
 menu), before deleting them, and to change or remove it.  It keeps
 siblings out of each other's progress; it isn't security (it's kept as a
 small hash, `{ h, t }`, and the latest set or removal wins in a sync).
-"Forgot the PIN?" asks a grown-up a two-digit multiplication; right, and
+"Forgot the PIN?" asks a grown-up a three-digit multiplication; right, and
 the PIN is gone.  Locking (the avatar menu) forgets who's playing on this
 device, and a Drive sync doesn't pick anyone back.  No separate admin password: the Drive connection
 belongs to the device, not to a person, and a second secret would need
@@ -493,9 +493,13 @@ Optional, and it runs entirely in the browser:
   - the more recently `updated` copy of each profile wins;
   - deletions are kept as tombstones;
   - restoring a backup file uses the same merge.
-- **XP on two devices:** XP and daily XP merge with `max`, so XP earned on
-  two devices in the same period keeps only the larger total. Lessons,
-  words, puzzles and badges all come through intact.
+- **XP on two devices:** each device keeps its own XP count (`xpBy`,
+  per device and per day; the device's id is localStorage `eneri-device`)
+  and only ever adds to it; a merge takes each device's larger count, and
+  `xp` and `xpDays` are the sums.  So XP earned on two devices between
+  syncs adds up, and merging the same copies again changes nothing (an
+  interrupted sync or a backup restored twice can't count XP twice).  XP
+  from before this counts as one device, `old`.
 - **Expiry:** tokens last about an hour (implicit flow, no server, so no
   refresh token). From 15 minutes before expiry, the next tap at a **calm
   moment** (home, "Who's playing?", Settings, Progress, Letters, Words,

@@ -153,19 +153,16 @@ export function mergeProfile(a, b) {
   for (const [f, w] of Object.entries(b.words ?? {})) {
     if (!words[f] || (w.t ?? 0) > (words[f].t ?? 0)) words[f] = w;
   }
-  const xpDays = { ...a.xpDays };
-  for (const [d, x] of Object.entries(b.xpDays ?? {})) xpDays[d] = Math.max(xpDays[d] ?? 0, x);
   const sa = a.streak ?? {}, sb = b.streak ?? {};
   const streak = (sb.last ?? '') > (sa.last ?? '') ? { ...sb } : { ...sa };
   streak.best = Math.max(sa.best ?? 0, sb.best ?? 0, streak.count ?? 0);
   const union = k => [...new Set([...(a[k] ?? []), ...(b[k] ?? [])])];
-  return {
+  return sumXP({
     ...newer,                                   // name, avatar, settings
     created: Math.min(a.created ?? Infinity, b.created ?? Infinity),
     updated: Math.max(a.updated ?? 0, b.updated ?? 0),
     unitsDone: Math.max(a.unitsDone ?? 0, b.unitsDone ?? 0),
-    xp: Math.max(a.xp ?? 0, b.xp ?? 0),
-    xpDays,
+    xpBy: mergeXP(a, b),                        // (xp and xpDays: their sums)
     words,
     streak,
     daily: mergeDaily(a.daily, b.daily),
@@ -176,7 +173,7 @@ export function mergeProfile(a, b) {
     pin: (a.pin?.t ?? 0) >= (b.pin?.t ?? 0) ? a.pin : b.pin,
     stars: Object.fromEntries([...new Set([...Object.keys(a.stars ?? {}), ...Object.keys(b.stars ?? {})])]
       .map(k => [k, Math.max(a.stars?.[k] ?? 0, b.stars?.[k] ?? 0)])),
-  };
+  });
 }
 
 // Merge two saved states: profiles are merged field by field; a deletion
@@ -251,11 +248,51 @@ export function liveStreak(p) {
 
 export const DAILY_GOAL = 30;
 
+// XP is counted per device: xpBy = { device: { total, days: { date: n } } },
+// each device only ever adding to its own count.  A merge takes each
+// device's larger count, and p.xp and p.xpDays (what everything reads)
+// are the sums.  So XP earned on two devices between syncs adds up, and
+// merging the same copies twice changes nothing.  XP from before this
+// counts as one device, "old".
+let device = null;
+function deviceId() {
+  if (device) return device;
+  try { device = localStorage.getItem('eneri-device'); } catch {}
+  if (!device) {
+    device = Math.random().toString(36).slice(2, 10);
+    try { localStorage.setItem('eneri-device', device); } catch {}
+  }
+  return device;
+}
+const tallies = p => p.xpBy ?? (p.xp ? { old: { total: p.xp, days: { ...p.xpDays } } } : {});
+function sumXP(p) {
+  p.xp = 0;
+  p.xpDays = {};
+  for (const t of Object.values(p.xpBy)) {
+    p.xp += t.total;
+    for (const [d, n] of Object.entries(t.days)) p.xpDays[d] = (p.xpDays[d] ?? 0) + n;
+  }
+  return p;
+}
+function mergeXP(a, b) {
+  const by = {};
+  for (const tl of [tallies(a), tallies(b)]) {
+    for (const [dev, t] of Object.entries(tl)) {
+      const o = by[dev] ??= { total: 0, days: {} };
+      o.total = Math.max(o.total, t.total ?? 0);
+      for (const [d, n] of Object.entries(t.days ?? {})) o.days[d] = Math.max(o.days[d] ?? 0, n);
+    }
+  }
+  return by;
+}
+
 export function addXP(p, n) {
-  p.xp += n;
+  p.xpBy = tallies(p);
+  const mine = p.xpBy[deviceId()] ??= { total: 0, days: {} };
   const t = today();
-  p.xpDays ??= {};
-  p.xpDays[t] = (p.xpDays[t] ?? 0) + n;
+  mine.total += n;
+  mine.days[t] = (mine.days[t] ?? 0) + n;
+  sumXP(p);
 }
 
 // XP over the last 7 days (today included).

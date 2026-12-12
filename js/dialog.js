@@ -3,7 +3,7 @@
 // delete a player; a PIN pad).  Each returns a promise.
 import { esc, $, $$ } from './util.js?v=3db1fbeaec';
 import { tr } from './i18n.js?v=820c5be889';
-import * as store from './store.js?v=5f71ebe703';
+import * as store from './store.js?v=8e139019b3';
 
 let closeOpen = null; // the open dialog's "cancel", for the back button
 
@@ -125,7 +125,7 @@ export function askPin(p, who = '') {
 }
 
 function grownUp(d, head, p, done) {
-  const n = () => 12 + Math.floor(Math.random() * 88);
+  const n = () => 101 + Math.floor(Math.random() * 899); // three digits each
   let a = n(), b = n();
   $('.box-in', d).innerHTML = `${head}<p class="pin-say">${tr('A grown-up can clear the PIN:')}</p>
     <p class="gate-q" dir="ltr"><span class="gate-sum">${a} × ${b}</span> = ?</p>${PAD}
@@ -142,7 +142,7 @@ function grownUp(d, head, p, done) {
     say.textContent = tr('Not quite. Try this one:');
     ans.wrong();
   };
-  const ans = pad(d, { dots: false, max: 5, onEnter: check });
+  const ans = pad(d, { dots: false, max: 6, onEnter: check });
   $('[data-ok]', d).onclick = () => check(ans.value);
 }
 

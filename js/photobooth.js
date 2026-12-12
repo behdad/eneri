@@ -5,7 +5,7 @@
 // null if they closed it.  The camera stream never leaves the device, and
 // stops when the booth closes.
 
-import * as sound from './sound.js?v=d9d673b54a';
+import * as sound from './sound.js?v=451a6f59f7';
 import { tr } from './i18n.js?v=820c5be889';
 
 export const hasCamera = () => !!navigator.mediaDevices?.getUserMedia;

@@ -1,6 +1,6 @@
 // Merge logic for Drive sync and backup restore: npm test runs this too.
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
-const { mergeStates, mergeProfile } = await import('../js/store.js');
+const { mergeStates, mergeProfile, addXP, today } = await import('../js/store.js');
 let fails = 0;
 const check = (c, m) => { if (!c) { fails++; console.error('✗ ' + m); } };
 const P = (id, updated, xp) => ({ id, name: id, updated, created: 1, xp });
@@ -38,6 +38,20 @@ let q = mergeProfile({ ...P('a', 1, 9), pin: { h: 'x', t: 5 } }, P('a', 50, 20))
 check(q.pin?.h === 'x', 'a PIN set on one device survives a newer copy without one');
 q = mergeProfile({ ...P('a', 50, 20), pin: { h: 'x', t: 5 } }, { ...P('a', 1, 9), pin: { h: null, t: 8 } });
 check(q.pin.h === null, 'a later removal of the PIN wins');
+// XP: each device's own count, so two devices' XP between syncs adds up.
+const day = '2020-01-01'; // (not today, for the addXP check)
+const base = { ...P('x', 1, 10), xpBy: { A: { total: 10, days: { [day]: 10 } } } };
+const onA = { ...base, updated: 5, xpBy: { A: { total: 30, days: { [day]: 30 } } } };
+const onB = { ...base, updated: 6, xpBy: { A: { total: 10, days: { [day]: 10 } }, B: { total: 15, days: { [day]: 15 } } } };
+q = mergeProfile(onA, onB);
+check(q.xp === 45 && q.xpDays[day] === 45, 'XP earned on two devices between syncs adds up');
+check(mergeProfile(q, onA).xp === 45 && mergeProfile(q, q).xp === 45, 'merging again changes no XP');
+q = mergeProfile({ ...P('x', 1, 40), xpDays: { [day]: 40 } }, { ...P('x', 2, 45), xpBy: { old: { total: 40, days: { [day]: 40 } }, C: { total: 5, days: { [day]: 5 } } } });
+check(q.xp === 45 && q.xpDays[day] === 45, 'XP from before the per-device count merges with it');
+check(r.xp === 120 && r.xpDays['2026-12-01'] === 30, 'old-style XP alone: the larger copy, as before');
+const old = { ...P('y', 1, 40), xpDays: { [day]: 40 } };
+addXP(old, 5);
+check(old.xp === 45 && old.xpDays[day] === 40 && old.xpDays[today()] === 5 && old.xpBy.old.total === 40, 'earning XP on an old save keeps its XP as "old"');
 
 if (fails) process.exit(1);
 console.log('✓ sync merge ok');
