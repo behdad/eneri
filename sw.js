@@ -19,7 +19,9 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== NOTE).map(k => caches.delete(k))))
+    // Only Eneri's own old caches: behdad.org's other apps (calendar, editor)
+    // share this origin's cache store.
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('eneri-') && k !== CACHE && k !== NOTE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 

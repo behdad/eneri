@@ -2049,7 +2049,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/^(localho
       if (!(await caches.match(u))) await fetch(u).catch(() => {});
     }
   };
-  navigator.serviceWorker.register('sw.js?v=5487ac4076').then(() => {
+  navigator.serviceWorker.register('sw.js?v=b720706432').then(() => {
     if (navigator.serviceWorker.controller) setTimeout(ahead, 4000);
     else navigator.serviceWorker.addEventListener('controllerchange', () => setTimeout(ahead, 4000), { once: true });
   }).catch(() => {});
