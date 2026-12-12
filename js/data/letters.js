@@ -5,7 +5,7 @@
 //       'R' = right-joining only (never connects to the following letter),
 //       'U' = non-joining.
 
-import { meaning } from '../i18n.js?v=5a0ce2da24';
+import { meaning } from '../i18n.js?v=497509892a';
 
 export const LETTERS = {
   // آ only starts a word (or follows a non-joining letter), so it is only
@@ -55,14 +55,14 @@ export const LETTERS = {
   'و': { name: 'واو', pg: 'vaav', sound: 'v · oo · o', join: 'R',
     where: {
       start: ['v', [['ورزش', 'varzesh'], ['وقت', 'vaght']]],
-      middle: ['v, oo or o; silent in some words after kh', [['دوست', 'doost'], ['زود', 'zood'], ['خواب', 'khaab']]],
+      middle: ['v, oo or o; silent in some words after kh', [['دوست', 'doost'], ['زود', 'zood'], ';', ['خواب', 'khaab']]],
       end: ['oo, o or v', [['او', 'oo'], ['تو', 'to'], ['گاو', 'gaav']]],
     } },
   'ه': { name: 'هِ', pg: 'he', sound: 'h · e', join: 'D',
     where: {
       start: ['h', [['هفت', 'haft']]],
       middle: ['h', [['دهان', 'dahaan']]],
-      end: ['usually just the vowel e; h after a long vowel', [['نامه', 'naame'], ['ماه', 'maah'], ['کوه', 'kooh']]],
+      end: ['usually just the vowel e; h after a long vowel', [['نامه', 'naame'], ';', ['ماه', 'maah'], ['کوه', 'kooh']]],
     } },
   'ی': { name: 'یِ', pg: 'ye', sound: 'y · i', join: 'D',
     where: {
@@ -76,7 +76,8 @@ export const LETTERS = {
   'ؤ': { name: 'هَمزه روی واو', pg: 'hamze', sound: "'", join: 'R' },
 };
 
-// Units in book order.  `note` is shown on the lesson's intro card.
+// Units in book order.  `note` is shown on the lesson's intro card; `book`
+// is that lesson's words in the 1362 textbook (a record, not shown).
 export const UNITS = [
   // (ا before آ, its long-aa form at the start of a word: the plain letter first.)
   { letters: ['ا', 'آ', 'ب'], book: 'آب · بابا', note: 'ا says “aa” in the middle or at the end of a word (بابا). At the start, the long “aa” is written آ, ا with a hat (aa baa kolaah). ب has one dot below.' },
@@ -114,6 +115,7 @@ export const UNITS = [
 ];
 
 // `where`: for letters whose sound depends on position, { start, middle, end }
+// (a text "A; B" may split its examples with a ';': A's, then B's)
 // each [description, [[example, pinglish], …]].  Examples are only shown once
 // all their letters are known.
 

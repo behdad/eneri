@@ -60,7 +60,10 @@ UNITS.forEach((u, i) => {
 for (const [l, info] of Object.entries(LETTERS)) {
   for (const [k, [text, examples]] of Object.entries(info.where ?? {})) {
     for (const x of lettersOf(text)) if (!(unitOf[x] <= unitOf[l])) fail(`${l} where.${k} text uses ${x}`);
-    for (const [f, pg] of examples) if (!pg || !lettersOf(f).length) fail(`${l} where.${k}: bad example ${f}`);
+    // (A ';' splits the examples of a text "A; B": as many parts as ';'.)
+    const seps = examples.filter(x => x === ';').length;
+    if (seps && seps !== text.split('; ').length - 1) fail(`${l} where.${k}: ${seps} ';' in the examples, but the text has ${text.split('; ').length} parts`);
+    for (const [f, pg] of examples.filter(x => x !== ';')) if (!pg || !lettersOf(f).length) fail(`${l} where.${k}: bad example ${f}`);
   }
 }
 

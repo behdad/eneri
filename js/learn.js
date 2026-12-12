@@ -1,17 +1,17 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
-import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=256f36560c';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=8135f17187';
-import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=5250004738';
+import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=bd2ec8c583';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=ce252f62f1';
+import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=d36b889728';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=3db1fbeaec';
 import * as store from './store.js?v=54ce783302';
-import { PERSIAN_KEYS } from './keyboard.js?v=65a5fa8ebc';
-import { CATEGORIES } from './data/categories.js?v=0d0646a4d1';
-import { mountTrace } from './trace.js?v=129a365908';
+import { PERSIAN_KEYS } from './keyboard.js?v=6c89b93a85';
+import { CATEGORIES } from './data/categories.js?v=a9cd804101';
+import { mountTrace } from './trace.js?v=cadf20f568';
 import * as sound from './sound.js?v=447f6268b0';
-import { cheer } from './flair.js?v=9ea009840e';
-import { DIGITS, toFa } from './digits.js?v=113a83c5f6';
-import { tr, trn, fmtList, lang } from './i18n.js?v=5a0ce2da24';
+import { cheer } from './flair.js?v=52e7265411';
+import { DIGITS, toFa } from './digits.js?v=578401436f';
+import { tr, trn, fmtList, lang } from './i18n.js?v=497509892a';
 
 // ---- What a profile can be shown -------------------------------------------
 
@@ -53,9 +53,19 @@ export function whereHTML(info, known) {
   places = merged;
   const rows = places
     .map(({ label, text, examples }) => {
-      const ex = examples.filter(([f]) => lettersOf(f).every(l => known.has(l)));
-      const exHTML = ex.length ? ` (${ex.map(([f, pg]) => `${fa(f)} <i class="pg">${esc(pg)}</i>`).join(', ')})` : '';
-      return `<div><dt>${label}</dt><dd>${faRuns(text)}${exHTML}</dd></div>`;
+      // (Only examples whose letters are known.)
+      const exHTML = list => {
+        const ex = list.filter(([f]) => lettersOf(f).every(l => known.has(l)));
+        return ex.length ? ` (${ex.map(([f, pg]) => `${fa(f)} <i class="pg">${esc(pg)}</i>`).join(', ')})` : '';
+      };
+      // "A; B", its examples split by a ';' in the list: each part's
+      // examples right after it ("v, oo or o (دوست); silent after kh (خواب)").
+      const parts = text.split('; '), groups = [[]];
+      for (const x of examples) x === ';' ? groups.push([]) : groups.at(-1).push(x);
+      const dd = parts.length === groups.length
+        ? parts.map((t, i) => faRuns(t) + exHTML(groups[i])).join('; ')
+        : faRuns(text) + exHTML(groups.flat());
+      return `<div><dt>${label}</dt><dd>${dd}</dd></div>`;
     }).join('');
   return `<dl class="where">${rows}</dl>`;
 }

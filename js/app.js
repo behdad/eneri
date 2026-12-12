@@ -1,31 +1,31 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=54ce783302';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=256f36560c';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=8135f17187';
-import { wordHTML, forms, alone } from './persian.js?v=5250004738';
-import { mountTrace } from './trace.js?v=129a365908';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=f4746ea1e5';
-import { card as shareCard, canShare, share, shareLabel } from './share.js?v=f48d873f9c';
-import { photobooth } from './photobooth.js?v=1645f44733';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=bd2ec8c583';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=ce252f62f1';
+import { wordHTML, forms, alone } from './persian.js?v=d36b889728';
+import { mountTrace } from './trace.js?v=cadf20f568';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=d34092abea';
+import { card as shareCard, canShare, share, shareLabel } from './share.js?v=49bc212858';
+import { photobooth } from './photobooth.js?v=4f77b1d9d6';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=b3983a16d1';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=91228869de';
-import { renderGroups, groupsStatus } from './games/groups.js?v=b3b6848bb7';
-import { renderCards } from './cards.js?v=3e7c0724eb';
-import { renderRead } from './read.js?v=f014078b09';
-import { renderStats } from './stats.js?v=2b301665cf';
-import { digitsExercises, DIGITS } from './digits.js?v=113a83c5f6';
-import * as drive from './drive.js?v=396493ff2e';
-import { award, BADGES } from './badges.js?v=cd758975b8';
-import { celebrate as flair, cheer, finale } from './flair.js?v=9ea009840e';
+import { renderDots, dotsStatus } from './games/dots.js?v=7545b2cde3';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=d4c259f372';
+import { renderGroups, groupsStatus } from './games/groups.js?v=6552b65e12';
+import { renderCards } from './cards.js?v=aa6bb4f9f0';
+import { renderRead } from './read.js?v=424db042fc';
+import { renderStats } from './stats.js?v=ee38a7073b';
+import { digitsExercises, DIGITS } from './digits.js?v=578401436f';
+import * as drive from './drive.js?v=c2f5534ee8';
+import { award, BADGES } from './badges.js?v=4cfdc325af';
+import { celebrate as flair, cheer, finale } from './flair.js?v=52e7265411';
 import * as sound from './sound.js?v=447f6268b0';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=7dd1a431ac';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=23fc53d86c';
-import { flutter } from './butterfly.js?v=54f2c6f27e';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=af66e0a4cc';
+import { flutter } from './butterfly.js?v=3330bd7730';
 import { riddle } from './riddles.js?v=1842ccfbcb';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=5a0ce2da24';
-import * as remind from './remind.js?v=91ad9448aa';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=497509892a';
+import * as remind from './remind.js?v=b2262d2b76';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -538,6 +538,34 @@ document.addEventListener('keydown', e => {
 
 // "Report a problem" (Settings → Help & feedback): a GitHub issue or an
 // email, started with what helps find a bug, and nothing personal.
+
+// The last few errors in Eneri's own code, kept on this device only, for
+// that message: a report of "it froze" then says where.  (Not from browser
+// extensions or other sites' scripts.)
+const ERRORS = 'eneri-errors';
+function keepError(msg, file, line) {
+  if (!msg || (file && !file.startsWith(location.origin))) return;
+  try {
+    const at = file ? `${file.slice(location.origin.length).replace(/\?v=\w+/, '')}:${line ?? '?'}` : '';
+    const list = JSON.parse(localStorage.getItem(ERRORS) ?? '[]');
+    const last = list.at(-1);
+    if (last && last.msg === String(msg).slice(0, 200) && last.at === at) last.n = (last.n ?? 1) + 1;
+    else list.push({ msg: String(msg).slice(0, 200), at, page: location.hash || '#/', t: new Date().toISOString().slice(0, 16).replace('T', ' ') });
+    localStorage.setItem(ERRORS, JSON.stringify(list.slice(-5)));
+  } catch { /* never let this break anything */ }
+}
+addEventListener('error', e => { if (e.error || e.message) keepError(e.message, e.filename, e.lineno); });
+addEventListener('unhandledrejection', e => {
+  const r = e.reason, m = (r?.stack ?? '').match(/(https?:\/\/[^\s)]+?):(\d+):\d+/);
+  keepError(`${r?.name ?? 'Error'}: ${r?.message ?? r}`, m?.[1], m?.[2]);
+});
+function errorsInfo() {
+  try {
+    const list = JSON.parse(localStorage.getItem(ERRORS) ?? '[]');
+    return list.length ? ['Recent errors (UTC):', ...list.map(e => `  ${e.t} ${e.page} ${e.at}: ${e.msg}${e.n > 1 ? ` (×${e.n})` : ''}`)].join('\n') : '';
+  } catch { return ''; }
+}
+
 function deviceInfo(p) {
   const st = p?.settings ?? {};
   const v = new URL(import.meta.url).searchParams.get('v') ?? 'dev';
@@ -550,6 +578,7 @@ function deviceInfo(p) {
     p ? `Lessons done: ${p.unitsDone} / ${UNITS.length}` : 'No player',
     p ? `Settings: English ${st.english ? 'on' : 'off'}, pinglish ${st.pinglish ? 'on' : 'off'}, vowel marks ${st.vowels ?? 'auto'}, letters ${st.letterStyle ?? 'naskh'}, keyboard ${st.keyboard ?? 'alpha'}, sound ${st.sound === false ? 'off' : 'on'}` : '',
     `Google Drive: ${drive.connected() ? drive.getStatus()?.state ?? 'connected' : 'not connected'}`,
+    errorsInfo(),
   ].filter(Boolean).join('\n');
 }
 function reportURL(kind, p) {
@@ -983,7 +1012,7 @@ function renderProfiles() {
   app.innerHTML = `
     ${header(null)}
     <main class="card center">
-      <p class="lead tagline">${tr('Learn to read and write Persian, one letter at a time.')}<br><span class="fa" lang="fa" dir="rtl">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
+      <p class="lead tagline">${tr('Learn to read and write Persian (Farsi), one letter at a time.')}<br><span class="fa" lang="fa" dir="rtl">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
       <div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div>
       <h1 class="title">${tr('Who’s playing?')}</h1>
       ${installHTML()}
@@ -1372,7 +1401,7 @@ function renderHome(p) {
                 : `<a class="bubble" href="#/lesson/${i}">${fa(label)}</a>`}
               ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i}">${i === 0 ? tr('Start here') : tr('Next')}</a><img class="path-cat${unlock ? ' away' : ''}" src="icons/cat.svg?v=799ddd03e9" alt="" width="40" height="40">` : ''}
               ${starsHTML(p, i)}
-              <span class="book fa" lang="fa">${esc(u.book)}</span>
+              <span class="num">${i + 1}</span>
             </li>`;
           }).join('')}
         </ol>

@@ -69,6 +69,10 @@ button, input, select { font: inherit; color: inherit; }
    page wider, to breathe. */
 @media (min-width: 1200px) and (min-height: 860px) {
   html { font-size: 112.5%; }
+}
+/* The wider page, on any wide screen (laptops are wide but short: a lesson's
+   intro fits better wide). */
+@media (min-width: 1200px) {
   html #app { max-width: 1060px; }
 }
 
@@ -204,7 +208,7 @@ section:first-child h2 { margin-top: 0; }
 p, li, dd, small, .lead, .hint { text-wrap: pretty; }
 h1, h2, h3, h4, legend, summary, .title, .result, .lead.center, #toast, .word-tip, .strip-tip, .feedback,
 .flair-bubble, .cal-detail, .write-step, .write-done, .done-screen p, .policy h1, .policy h2,
-.stage p, .card.center p, .game-card p, .start-bar, .booth-card p, .node .book, .fun-write p { text-wrap: balance; } /* centred paragraphs too */
+.stage p, .card.center p, .game-card p, .start-bar, .booth-card p, .fun-write p { text-wrap: balance; } /* centred paragraphs too */
 
 .row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
 .row.center { justify-content: center; }
@@ -428,7 +432,8 @@ body.style-vazir .fa { line-height: 1.7; }
   60% { transform: translateY(.1em) scale(1.1); opacity: 1; }
   100% { transform: none; opacity: 1; }
 }
-.node .book { font-size: 1.05rem; color: var(--muted); font-family: var(--naskh); line-height: 1.35; text-align: center; } /* big enough for a kid to read the dots */
+.node .num { font-size: .95rem; color: var(--muted); line-height: 1.3; font-variant-numeric: tabular-nums; } /* the lesson's number: the grid runs right to left */
+.node.next .num { color: var(--accent); font-weight: 700; }
 .start-tag {
   position: absolute;
   top: -.8rem;
@@ -1721,3 +1726,11 @@ html.dark .sill-mouse { filter: brightness(.8); }
   .tile:not(:disabled):not(.on):hover, .pair:not(.done):not(.sel):hover, .gtile:not(.on):hover, .k:not(:disabled):hover { border-color: var(--accent); }
 }
 .lead.tagline { margin: -.2rem 0 1rem; } /* "Who’s playing?": what Eneri is, above the cat */
+
+/* Wide screens, a lesson's intro: four cards stay in one row (so Start
+   shows without scrolling). */
+@media (min-width: 760px) {
+  .intro-letters:has(> :nth-child(4)):not(:has(> :nth-child(5))) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
+  .intro-letters:has(> :nth-child(4)):not(:has(> :nth-child(5))) > .intro-card { min-width: 0; max-width: none; padding-inline: .6rem; }
+  .intro-letters:has(> :nth-child(4)):not(:has(> :nth-child(5))) .intro-name { white-space: normal; }
+}

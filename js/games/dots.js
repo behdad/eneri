@@ -1,12 +1,12 @@
 // Dots (نقطه): put the dots back on dotless words.  Daily, 5 words.
 
-import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=8135f17187';
-import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=5250004738';
-import { fitPickBox, pickLetters, promptHTML } from '../learn.js?v=f4746ea1e5';
+import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=ce252f62f1';
+import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=d36b889728';
+import { fitPickBox, pickLetters, promptHTML } from '../learn.js?v=d34092abea';
 import { esc, rng, shuffle, $, $$, toast, howtoAttrs } from '../util.js?v=3db1fbeaec';
 import * as store from '../store.js?v=54ce783302';
-import { celebrate as flair } from '../flair.js?v=9ea009840e';
-import { tr } from '../i18n.js?v=5a0ce2da24';
+import { celebrate as flair } from '../flair.js?v=52e7265411';
+import { tr } from '../i18n.js?v=497509892a';
 
 // Show the how-to box until the player has finished this game once.
 function firstTime(p, key) {
@@ -90,7 +90,7 @@ export function renderDots(root, p) {
         <summary>${tr('How to play')}</summary>
         <ol>
           <li>${tr('Each word has lost its dots. The picture tells you which word it is.')}</li>
-          <li>${tr('Tap a <b>highlighted letter</b>, then choose the right dots for it below.')}</li>
+          <li>${tr('Tap a letter in a <b>dashed box</b>, then choose the right dots for it below.')}</li>
           <li>${tr('Press <b>Check</b>. 🟢 = right first time, 🟡 = second try, 🟠 = more, 🔵 = you asked to be shown.')}</li>
         </ol>
       </details>
