@@ -109,6 +109,24 @@ export function update(fn) {
   save();
 }
 
+// A player's PIN (optional, 4 digits): kept as a hash with the time it was
+// set or removed, so the latest change wins when devices sync.  It keeps
+// siblings out of each other's progress; it isn't security.
+export function pinHash(id, pin) {
+  let h = 2166136261;
+  for (const c of `${id}:${pin}`) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36);
+}
+export function setPin(id, pin) {
+  const p = state.profiles[id];
+  if (!p) return;
+  p.pin = { h: pin ? pinHash(id, pin) : null, t: Date.now() };
+  p.updated = Date.now();
+  save();
+}
+export const hasPin = p => !!p?.pin?.h;
+export const pinOK = (p, pin) => p.pin?.h === pinHash(p.id, pin);
+
 // ---- Merging (for sync) -------------------------------------------------------
 
 // Merge two copies of a profile field by field, so progress made on either
@@ -155,6 +173,7 @@ export function mergeProfile(a, b) {
     read: union('read'),
     storiesRead: union('storiesRead'),
     badges: { ...b.badges, ...a.badges },
+    pin: (a.pin?.t ?? 0) >= (b.pin?.t ?? 0) ? a.pin : b.pin,
     stars: Object.fromEntries([...new Set([...Object.keys(a.stars ?? {}), ...Object.keys(b.stars ?? {})])]
       .map(k => [k, Math.max(a.stars?.[k] ?? 0, b.stars?.[k] ?? 0)])),
   };
@@ -173,7 +192,7 @@ export function mergeStates(a, b) {
     if ((out.deleted[id] ?? 0) > (merged.updated ?? merged.created ?? 0)) continue;
     out.profiles[id] = merged;
   }
-  if (!out.profiles[out.current]) out.current = Object.keys(out.profiles)[0] ?? null;
+  if (!out.profiles[out.current]) out.current = null; // (nobody playing: "Who's playing?")
   // The players' order: the one set last (a reorder touches no progress).
   const order = (b?.order?.t ?? 0) > (a?.order?.t ?? 0) ? b.order : a?.order;
   if (order) out.order = order;

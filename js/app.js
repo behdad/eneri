@@ -1,31 +1,32 @@
 // App shell: hash router and screens.
 
-import * as store from './store.js?v=e4da1d6594';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=95908b8581';
-import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=cea4b9122b';
-import { wordHTML, forms, alone } from './persian.js?v=e9fc7e8cac';
-import { mountTrace } from './trace.js?v=23715b030a';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=dde09f0bb5';
-import { card as shareCard, canShare, share, shareLabel } from './share.js?v=d1c0e4d464';
-import { photobooth } from './photobooth.js?v=59c94651dd';
+import * as store from './store.js?v=5f71ebe703';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=93dc4c76ed';
+import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=290e641bed';
+import { wordHTML, forms, alone } from './persian.js?v=b027b24441';
+import { mountTrace } from './trace.js?v=61552aad3e';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=2e827ef078';
+import { card as shareCard, canShare, share, shareLabel } from './share.js?v=464fc26b14';
+import { photobooth } from './photobooth.js?v=e576aa2ff2';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=49f233cfe2';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=00837cdfcd';
-import { renderGroups, groupsStatus } from './games/groups.js?v=3eb3976ade';
-import { renderCards } from './cards.js?v=1bf3d9b83a';
-import { renderRead } from './read.js?v=985dfd250f';
-import { renderStats } from './stats.js?v=14f27d8faf';
-import { digitsExercises, DIGITS } from './digits.js?v=714dcb2327';
-import * as drive from './drive.js?v=6360740448';
-import { award, BADGES } from './badges.js?v=e4d8c57c18';
-import { celebrate as flair, cheer, finale } from './flair.js?v=74675c0dcf';
-import * as sound from './sound.js?v=55b453a989';
+import { renderDots, dotsStatus } from './games/dots.js?v=5e9e1b5d54';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=bb305d3522';
+import { renderGroups, groupsStatus } from './games/groups.js?v=d4cf0f22a8';
+import { renderCards } from './cards.js?v=40394602d1';
+import { renderRead } from './read.js?v=324991c460';
+import { renderStats } from './stats.js?v=ddf97a2100';
+import { digitsExercises, DIGITS } from './digits.js?v=ff15ecefa9';
+import * as drive from './drive.js?v=da580fcdd3';
+import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=d364608834';
+import { award, BADGES } from './badges.js?v=706f7748f2';
+import { celebrate as flair, cheer, finale } from './flair.js?v=76a6792294';
+import * as sound from './sound.js?v=d9d673b54a';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=9e15c48f0c';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=55c367817b';
-import { flutter } from './butterfly.js?v=29d6d6cb5f';
-import { riddle } from './riddles.js?v=ac2ef6dcec';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=e28200c5b8';
-import * as remind from './remind.js?v=0e16b751b2';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=6699021f79';
+import { flutter } from './butterfly.js?v=ad7793a568';
+import { riddle } from './riddles.js?v=aaa63f3722';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=820c5be889';
+import * as remind from './remind.js?v=920216d01d';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -382,14 +383,22 @@ function pickWriteLetter(p) {
   return learned.at(-1) || 'خ';
 }
 
-// Leaving a lesson half-way (Android back button/gesture) asks first.
-let currentHash = location.hash;
-window.addEventListener('hashchange', () => {
-  const lesson = $('.lesson-card', app);
-  if (lesson?._inProgress?.() && !confirm(tr('Leave this lesson? Your answers so far won’t count.'))) {
+// Leaving a lesson half-way (Android back button/gesture) asks first: the
+// address goes back to the lesson while it asks, and if you do leave, it
+// steps back again, this time without asking.  With a dialog open, the
+// back button closes it.
+let currentHash = location.hash, leaving = false;
+window.addEventListener('hashchange', async () => {
+  if (dialogOpen()) {
     history.pushState(null, '', currentHash);
+    return closeDialog();
+  }
+  if (!leaving && $('.lesson-card', app)?._inProgress?.()) {
+    history.pushState(null, '', currentHash);
+    if (await leaveLesson()) { leaving = true; history.back(); }
     return;
   }
+  leaving = false;
   currentHash = location.hash;
   route();
 });
@@ -521,21 +530,25 @@ document.addEventListener('click', e => {
     ${store.profiles().map(q => `<button class="pm-item ${q.id === cur?.id ? 'on' : ''}" data-id="${q.id}"><span class="pm-avatar">${avatarHTML(q.avatar)}</span><span>${esc(q.name)}</span>${q.id === cur?.id ? '<span class="pm-check">✓</span>' : ''}</button>`).join('')}
     <a class="pm-item" href="#/new"><span class="pm-avatar">＋</span><span>${tr('New player')}</span></a>
     <hr>
-    <a class="pm-item" href="#/settings"><span class="pm-avatar">☁️</span><span>${drive.connected()
-      ? `Google Drive<small class="pm-sub">${tr('All players · {status}', { status: esc(driveStatusText(drive.getStatus(), true)) })}</small>`
-      : `${tr('Back up to Google Drive')}<small class="pm-sub">${tr('All players on this device')}</small>`}</span></a>
-    <a class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>${tr('Settings')}</span></a>`;
+    <a class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>${tr('Settings')}</span></a>
+    ${store.hasPin(cur) ? `<button class="pm-item pm-lock"><span class="pm-avatar">🔒</span><span>${tr('Lock {name}', { name: esc(cur.name) })}</span></button>` : ''}`;
   btn.after(menu);
   // Switching player: your emoji flies to the middle, flips over into
   // theirs, and lands in their top bar.
-  menu.querySelectorAll('.pm-item[data-id]').forEach(it => it.onclick = () => {
+  menu.querySelectorAll('.pm-item[data-id]').forEach(it => it.onclick = async () => {
     menu.remove();
     if (it.dataset.id === cur?.id) return;
     if (app._picking) return;
-    store.select(it.dataset.id);
+    const q = store.profiles().find(x => x.id === it.dataset.id);
+    if (!q || !await askPin(q, avatarHTML(q.avatar))) return;
+    store.select(q.id);
     flyAvatar(btn, { swapTo: store.current().avatar, then: () => go('#/') });
   });
   menu.querySelectorAll('a.pm-item').forEach(a => a.addEventListener('click', () => menu.remove()));
+  // Lock: nobody is playing on this device till someone picks a player
+  // (and for this one, types the PIN).
+  const lock = $('.pm-lock', menu);
+  if (lock) lock.onclick = () => { menu.remove(); store.select(null); go('#/profiles'); };
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') $('.player-menu')?.remove();
@@ -701,13 +714,12 @@ function cloudClass() {
 }
 
 // short: for the player menu ("synced at 10:30", no full stop).
-function driveStatusText(st, short = false) {
+function driveStatusText(st) {
   const t = st.at ? new Date(st.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
   const s = (() => {
     switch (st.state) {
       case 'syncing': return tr('Syncing…');
       case 'ok':
-        if (short) return t ? tr('synced at {time}', { time: t }) : tr('synced');
         return t ? tr('✓ Synced with Google Drive at {time}.', { time: t }) : tr('✓ Synced with Google Drive.');
       case 'waiting': return tr('Sync resumes by itself next time you’re on the home page.');
       case 'expired': return tr('Sync paused: Google needs you to sign in again.');
@@ -715,7 +727,7 @@ function driveStatusText(st, short = false) {
       default: return drive.connected() ? tr('Connected to Google Drive.') : '';
     }
   })();
-  return short ? s.replace(/\.$/, '') : s;
+  return s;
 }
 
 function playerNames() {
@@ -756,8 +768,8 @@ function wireDrive() {
     if (changed) route(); else refreshDriveStatus();
   };
   const off = $('.drive-off', app);
-  if (off) off.onclick = () => {
-    if (confirm(tr('Stop syncing on this device? Your progress stays here and in Google Drive, and your other devices keep syncing.'))) { drive.disconnect(); route(); }
+  if (off) off.onclick = async () => {
+    if (await confirmBox({ text: tr('Stop syncing on this device? Your progress stays here and in Google Drive, and your other devices keep syncing.'), ok: tr('Stop syncing'), danger: true })) { drive.disconnect(); route(); }
   };
 }
 
@@ -1041,9 +1053,11 @@ function renderProfiles() {
       <p class="hint foot">${drive.connected() ? '' : `${tr('Progress stays on this device unless you connect Google Drive.')}<br>`}<a href="about.html">${tr('About')}</a> · <a href="privacy.html">${tr('Privacy')}</a> · <a href="terms.html">${tr('Terms')}</a> · <a href="about.html#feedback">${tr('Feedback')}</a> · <a class="gh-link" href="https://github.com/behdad/eneri" target="_blank" rel="noopener" title="${tr('Eneri on GitHub')}"><svg viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></p>
     </main>`;
   sortable($('.profile-list', app));
-  $$('.profile[data-id]', app).forEach(b => b.onclick = () => {
+  $$('.profile[data-id]', app).forEach(b => b.onclick = async () => {
     if (app._picking) return;
-    store.select(b.dataset.id);
+    const q = store.profiles().find(x => x.id === b.dataset.id);
+    if (!q || !await askPin(q, avatarHTML(q.avatar))) return;
+    store.select(q.id);
     flyAvatar($('.avatar', b), { then: () => go('#/') });
   });
   // Tap the cat: it swats the dot and meows.  Three quick taps and it
@@ -1246,6 +1260,9 @@ function renderNewProfile() {
         <fieldset><legend>${tr('Pick an avatar')}</legend>
           ${avatarPickerHTML(avatar)}
         </fieldset>
+        <fieldset class="new-pin"><legend>${tr('PIN (optional)')}</legend><div class="pin-here"></div>
+          <small class="hint">${tr('It’s asked when someone picks this player, and before deleting.')}</small>
+        </fieldset>
         <fieldset><legend>${tr('Do you already speak Persian?')}</legend>
           <label class="radio"><input type="radio" name="speaks" value="1"><span>${tr('Yes, I just can’t read it yet <small>(pictures first; English and Pinglish start hidden)</small>')}</span></label>
           <label class="radio"><input type="radio" name="speaks" value="0" checked><span>${tr('I’m learning the language too <small>(adds English and Pinglish)</small>')}</span></label>
@@ -1262,10 +1279,25 @@ function renderNewProfile() {
       </form>
     </main>`;
   wireAvatarPicker(app, a => { avatar = a; });
+  // An optional PIN, chosen on the pad; kept till the player is made.
+  let pin = null;
+  const pinHere = () => {
+    const box = $('.pin-here', app);
+    box.innerHTML = pin
+      ? `<div class="row"><span class="pin-ok">🔒 ${tr('PIN set')}</span><button type="button" class="btn small" data-pin="set">${tr('Change PIN')}</button><button type="button" class="btn small" data-pin="off">${tr('Remove PIN')}</button></div>`
+      : `<div class="row"><button type="button" class="btn small" data-pin="set">🔒 ${tr('Set a PIN')}</button></div>`;
+    $$('[data-pin]', box).forEach(b => b.onclick = async () => {
+      if (b.dataset.pin === 'off') pin = null;
+      else pin = await newPin({ name: $('input[name=name]', app).value.trim() || tr('New player') }, avatarHTML(avatar)) ?? pin;
+      pinHere();
+    });
+  };
+  pinHere();
   $('form', app).onsubmit = e => {
     e.preventDefault();
     const f = new FormData(e.target);
     const prof = store.createProfile({ name: f.get('name').trim() || tr('Player'), avatar, speaks: f.get('speaks') === '1' });
+    if (pin) store.setPin(prof.id, pin);
     const startAt = Number(f.get('start')) || 0;
     if (startAt > 0) store.update(q => { q.unitsDone = startAt; });
     store.requestPersistence();
@@ -1595,10 +1627,10 @@ function renderHome(p) {
 }
 
 function wireJumps(p) {
-  $$('.bubble.jump', app).forEach(b => b.onclick = () => {
+  $$('.bubble.jump', app).forEach(b => b.onclick = async () => {
     const i = Number(b.dataset.unit);
-    const letters = UNITS.slice(p.unitsDone, i).flatMap(u => u.letters).join(' ');
-    if (confirm(tr('Jump ahead to lesson {num}?\n\nThis unlocks {letters}. You can still go back to any earlier lesson.', { num: i + 1, letters }))) {
+    const letters = fa(UNITS.slice(p.unitsDone, i).flatMap(u => u.letters).join(' '));
+    if (await confirmBox({ text: tr('Jump ahead to lesson {num}?\n\nThis unlocks {letters}. You can still go back to any earlier lesson.', { num: i + 1, letters }), ok: tr('Jump ahead') })) {
       store.update(q => { q.unitsDone = Math.max(q.unitsDone, i); });
       go('#/lesson/' + i);
     }
@@ -1950,6 +1982,12 @@ function renderSettings(p) {
         <fieldset><legend>${tr('Player')}</legend>
           <label>${tr('Name')} <input name="pname" maxlength="24" value="${esc(p.name)}"></label>
           ${avatarPickerHTML(p.avatar)}
+          <div class="pin-row">
+            <div class="row">${store.hasPin(p)
+              ? `<button type="button" class="btn small" id="pin-change">🔒 ${tr('Change PIN')}</button><button type="button" class="btn small" id="pin-off">${tr('Remove PIN')}</button>`
+              : `<button type="button" class="btn small" id="pin-set">🔒 ${tr('Set a PIN')}</button>`}</div>
+            <p class="hint">${tr('With a PIN, it’s asked when someone picks {name}, and before deleting.', { name: esc(p.name) })}</p>
+          </div>
         </fieldset>
       </form>
       <form class="form settings">
@@ -2006,11 +2044,6 @@ function renderSettings(p) {
         <button class="btn" id="export">💾 ${tr('Save backup')}</button>
         <label class="btn">📂 ${tr('Restore backup')}<input type="file" id="import" accept="application/json,.json,text/plain" hidden></label>
       </div>
-      <h2>${tr('Players')}</h2>
-      <div class="row">
-        <a class="btn" href="#/profiles">${tr('Switch player')}</a>
-        <button class="btn danger" id="delete">${tr('Delete {name}', { name: esc(p.name) })}</button>
-      </div>
       <h2>${tr('Help &amp; feedback')}</h2>
       <p class="hint">${tr('Something not working, a word that’s wrong, or an idea? Tell us: the message starts with a few details about this device, to help find the problem.')}</p>
       <div class="row">
@@ -2019,6 +2052,8 @@ function renderSettings(p) {
       </div>
       <p class="hint">${tr('No mail app?')} <a href="${esc(reportURL('gmail', p))}" target="_blank" rel="noopener">${tr('Open in Gmail')}</a> · <a href="#" id="copy-report">${tr('Copy the message')}</a></p>
       <details class="report-info"><summary>${tr('What the message includes')}</summary><pre translate="no">${esc(deviceInfo(p))}</pre><p class="hint">${tr('No names, photos or email addresses; you can edit it before sending.')}</p></details>
+      <h2 class="danger-zone">${tr('Danger zone')}</h2>
+      <div class="row"><button class="btn danger" id="delete">${tr('Delete {name}', { name: esc(p.name) })}</button></div>
       <p class="hint"><a href="about.html">${tr('About Eneri')}</a> · <a href="privacy.html">${tr('Privacy')}</a> · <a href="terms.html">${tr('Terms')}</a></p>
     </main>`;
   const rm = $('#remind', app);
@@ -2099,8 +2134,21 @@ function renderSettings(p) {
     b.innerHTML = `✓ ${tr('Copied')}`;
     setTimeout(() => { b.innerHTML = was; }, 2000);
   };
-  $('#delete', app).onclick = () => {
-    if (confirm(tr('Delete {name} and all their progress?\n\nThis can’t be undone.', { name: p.name }) + (drive.connected() ? ` ${tr('It’s also removed from Google Drive and your other synced devices.')}` : ''))) {
+  const pinNew = async () => {
+    const pin = await newPin(p, avatarHTML(p.avatar));
+    if (pin) { store.setPin(p.id, pin); toast(`🔒 ${tr('PIN set')}`); route(); }
+  };
+  $('#pin-set', app)?.addEventListener('click', pinNew);
+  $('#pin-change', app)?.addEventListener('click', async () => { if (await askPin(p, avatarHTML(p.avatar))) pinNew(); });
+  $('#pin-off', app)?.addEventListener('click', async () => {
+    if (!await askPin(p, avatarHTML(p.avatar))) return;
+    store.setPin(p.id, null);
+    toast(tr('PIN removed'));
+    route();
+  });
+  $('#delete', app).onclick = async () => {
+    if (!await askPin(p, avatarHTML(p.avatar))) return;
+    if (await deleteBox(p, tr('Delete {name} and all their progress?\n\nThis can’t be undone.', { name: esc(p.name) }) + (drive.connected() ? ` ${tr('It’s also removed from Google Drive and your other synced devices.')}` : ''))) {
       store.deleteProfile(p.id);
       go('#/profiles');
     }

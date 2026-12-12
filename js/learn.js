@@ -1,17 +1,18 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
-import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=95908b8581';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=cea4b9122b';
-import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=e9fc7e8cac';
+import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=93dc4c76ed';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=290e641bed';
+import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=b027b24441';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=3db1fbeaec';
-import * as store from './store.js?v=e4da1d6594';
-import { PERSIAN_KEYS } from './keyboard.js?v=9f9ba16ada';
-import { CATEGORIES } from './data/categories.js?v=6aee6d3dc6';
-import { mountTrace } from './trace.js?v=23715b030a';
-import * as sound from './sound.js?v=55b453a989';
-import { cheer } from './flair.js?v=74675c0dcf';
-import { DIGITS, toFa } from './digits.js?v=714dcb2327';
-import { tr, trn, fmtList } from './i18n.js?v=e28200c5b8';
+import * as store from './store.js?v=5f71ebe703';
+import { PERSIAN_KEYS } from './keyboard.js?v=78bdd2dc26';
+import { CATEGORIES } from './data/categories.js?v=9e28b5889d';
+import { mountTrace } from './trace.js?v=61552aad3e';
+import * as sound from './sound.js?v=d9d673b54a';
+import { cheer } from './flair.js?v=76a6792294';
+import { DIGITS, toFa } from './digits.js?v=ff15ecefa9';
+import { tr, trn, fmtList } from './i18n.js?v=820c5be889';
+import { leaveLesson } from './dialog.js?v=d364608834';
 
 // ---- What a profile can be shown -------------------------------------------
 
@@ -579,8 +580,8 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     </div>`;
   const stage = $('.stage', root);
   const fb = $('.feedback', root);
-  $('.quit', root).onclick = () => {
-    if (done > 0 && queue.length && !confirm(tr('Leave this lesson? Your answers so far won’t count.'))) return;
+  $('.quit', root).onclick = async () => {
+    if (done > 0 && queue.length && !await leaveLesson()) return;
     onQuit();
   };
   // For scripts/playtest.mjs only (never set in the app): answer the

@@ -4,8 +4,8 @@
 // things (snowflakes, stars, the moon, the shutters, the basil) can be
 // tapped.  windowCat() wires all of it; the window itself is cat-svg.js.
 import { $ } from './util.js?v=3db1fbeaec';
-import * as sound from './sound.js?v=55b453a989';
-import { tr } from './i18n.js?v=e28200c5b8';
+import * as sound from './sound.js?v=d9d673b54a';
+import { tr } from './i18n.js?v=820c5be889';
 
 // When someone last touched the page (for the mouse: sill below).
 let userAt = 0;

@@ -194,14 +194,33 @@ each type that applies (`capVariety`).
 
 **Navigation:**
 - the bare address (no `#`) and the title both open "Who's playing?";
-- tapping your avatar opens a menu to switch player, add a player, see the
-  Google Drive status, or open Settings;
+- tapping your avatar opens a menu to switch player, add a player, open
+  Settings, or (with a PIN) lock: nobody is playing on this device till
+  someone picks a player again;
 - a ☁️ next to the avatar shows the sync state (✓ synced, pulsing while
   syncing, ! if it needs attention);
 - leaving a lesson half-way (✕, or the Android back gesture) asks first.
 
+**Dialogs** (`js/dialog.js`) are Eneri's own, never the browser's
+`confirm()`: leaving a lesson, jumping ahead, stopping Drive sync,
+deleting a player.  The back button closes an open one.  Deleting a
+player is GitHub-style: the button wakes only once their name is typed.
+
+**PIN** (optional, per player, 4 digits, set when making the player or
+in Settings → Player): asked
+when someone picks that player (on "Who's playing?", or from the avatar
+menu), before deleting them, and to change or remove it.  It keeps
+siblings out of each other's progress; it isn't security (it's kept as a
+small hash, `{ h, t }`, and the latest set or removal wins in a sync).
+"Forgot the PIN?" asks a grown-up a two-digit multiplication; right, and
+the PIN is gone.  Locking (the avatar menu) forgets who's playing on this
+device, and a Drive sync doesn't pick anyone back.  No separate admin password: the Drive connection
+belongs to the device, not to a person, and a second secret would need
+its own way back.
+
 **Settings**, from top to bottom:
 - **Player:** name and avatar: any emoji, or a photo (see "Photo avatars");
+  and a PIN (below);
 - **Learning:** what's shown with each word, vowel marks, letter style,
   keyboard, progress;
 - **App:** sound, and the theme: **Light** (the default: white, like
@@ -209,7 +228,8 @@ each type that applies (`capVariety`).
   the device). The theme belongs to the device (localStorage
   `eneri-theme`); the sun/moon button is only in the top bar of the
   player-less pages ("Who's playing?", a new player);
-- then Backup (Google Drive and files), Install and Players.
+- then Backup (Google Drive and files) and Install; last, under **Danger
+  zone**, Delete (switching player is in the avatar menu).
 
 **Phone polish:**
 - no double-tap zoom or long-press selection on tappable things;

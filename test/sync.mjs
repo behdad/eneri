@@ -1,6 +1,6 @@
 // Merge logic for Drive sync and backup restore: npm test runs this too.
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
-const { mergeStates } = await import('../js/store.js');
+const { mergeStates, mergeProfile } = await import('../js/store.js');
 let fails = 0;
 const check = (c, m) => { if (!c) { fails++; console.error('✗ ' + m); } };
 const P = (id, updated, xp) => ({ id, name: id, updated, created: 1, xp });
@@ -33,6 +33,11 @@ m = mergeStates({ profiles: { a: P('a', 1, 1) }, order: { ids: ['a', 'b'], t: 5 
 check(m.order.ids[0] === 'b', 'the later order wins');
 m = mergeStates({ profiles: { a: P('a', 1, 1) }, order: { ids: ['a'], t: 5 } }, { profiles: {} });
 check(m.order.ids[0] === 'a', 'an order with nothing to merge stays');
+// A PIN: the latest set or removal wins, whichever copy is newer otherwise.
+let q = mergeProfile({ ...P('a', 1, 9), pin: { h: 'x', t: 5 } }, P('a', 50, 20));
+check(q.pin?.h === 'x', 'a PIN set on one device survives a newer copy without one');
+q = mergeProfile({ ...P('a', 50, 20), pin: { h: 'x', t: 5 } }, { ...P('a', 1, 9), pin: { h: null, t: 8 } });
+check(q.pin.h === null, 'a later removal of the PIN wins');
 
 if (fails) process.exit(1);
 console.log('✓ sync merge ok');

@@ -6,8 +6,8 @@
 // The client ID is public by design; it only works from the authorized
 // origins configured in Google Cloud (https://behdad.org, localhost).
 
-import * as store from './store.js?v=e4da1d6594';
-import { tr } from './i18n.js?v=e28200c5b8';
+import * as store from './store.js?v=5f71ebe703';
+import { tr } from './i18n.js?v=820c5be889';
 
 const CLIENT_ID = '700094798069-u7f7mbnt91ikjv5ibg9qmgof7s64vqbn.apps.googleusercontent.com';
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
@@ -198,7 +198,7 @@ export function sync() {
       const remote = id ? await download(id) : null;
       const local = store.getState();
       const merged = store.mergeStates(local, remote);
-      merged.current = local.current && merged.profiles[local.current] ? local.current : merged.current;
+      merged.current = local.current && merged.profiles[local.current] ? local.current : null; // (locked, or gone: "Who's playing?")
       const changedLocal = JSON.stringify(merged.profiles) !== JSON.stringify(local.profiles);
       if (changedLocal) store.replaceState(merged);
       if (JSON.stringify(merged.profiles) !== JSON.stringify(remote?.profiles ?? null) ||
