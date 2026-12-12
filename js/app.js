@@ -20,10 +20,10 @@ import * as drive from './drive.js?v=efb9248434';
 import { award, BADGES } from './badges.js?v=2b5ed393a0';
 import { celebrate as flair, cheer, finale } from './flair.js?v=cf3b4a2012';
 import * as sound from './sound.js?v=447f6268b0';
-import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=7dd1a431ac';
+import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=a490833f27';
 import { windowCat, sillToys, riddleHint } from './sill.js?v=a460b22c0a';
-import { flutter } from './butterfly.js?v=08046ce93c';
-import { riddle } from './riddles.js?v=1842ccfbcb';
+import { flutter } from './butterfly.js?v=7842b3fc67';
+import { riddle } from './riddles.js?v=a60b618830';
 import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=3ea3a75f3c';
 import * as remind from './remind.js?v=69467e0eff';
 
@@ -116,6 +116,7 @@ const FUN = [
   ['mouse', '🐭', en('A mouse!'), en('A few seconds into the cat’s nap, now and then, a mouse runs along the sill: the cat wakes and swats, then picks its yarn back up.')],
   ['butterfly', '🦋', en('A butterfly'), en('“Who’s playing?”: the shutters’ butterfly flutters around the page; tap it and it startles off. Near the window, Pishi watches it, and swats.')],
   ['fishu', '🐡', 'Fishu', en('“Who’s playing?”: every other visit, Fishu the puffer fish drifts by instead of the butterfly, now and then right up to Pishi, who watches it and swats. Tap it: “Fishu”; tap twice: “Fish Fishu”.')],
+  ['rainbow', '🌈', en('A rainbow'), en('“Who’s playing?”, by day: when the butterfly comes near the window, a rainbow fades in behind the mountains, and fades out again a few seconds after it has gone. (Here it’s always day, and the butterfly loves the window.)')],
 ];
 
 const FORM_NAME = { final: tr('final'), medial: tr('medial'), initial: tr('initial'), isolated: tr('isolated') };
@@ -166,6 +167,16 @@ function renderFun(p, what, extra) {
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
       flutter(box, { cat, delay: 300, fishu: 0 });
+      box.scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (name === 'rainbow') {
+      const box = $('.fun-write', app);
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase: 'day', snow: false })}<button class="mascot-btn">${CAT_SVG}</button></div></div>`;
+      const cat = $('.mascot-btn', box);
+      $('svg', cat).classList.add('idle');
+      windowCat(cat, { sleepAfter: 60000 });
+      flutter(box, { cat, delay: 300, fishu: 0, toWindow: 0.8, stay: [60000, 90000], away: [3000, 5000] });
       box.scrollIntoView({ block: 'center' });
       return;
     }

@@ -228,6 +228,15 @@ const SKIES = {
     extra: STARS.map(([x, y], i) => `<circle class="sill-star" data-n="${STAR_NOTE[i]}" cx="${x}" cy="${y}" r="${i % 3 ? 0.9 : 1.4}" fill="#fff" style="animation-delay:-${(i * 0.7).toFixed(1)}s"/>`).join('')
       + '<path class="sill-moon" d="M290 30a12 12 0 1 0 9 19 10 10 0 1 1-9-19Z" fill="#f4ecd2"/>' },
 };
+// The daytime rainbow (hidden until the butterfly comes near): soft bands,
+// red outside, a wide arc across the window that frames the cat, its feet
+// behind the hills.
+const RAINBOW = `<g class="sill-rainbow" clip-path="url(#sill-view)" fill="none" stroke-width="3.2">${
+  ['#e57373', '#f0a35e', '#ecd56a', '#8cc98a', '#7fb0e0', '#a58fd6'].map((c, i) => {
+    const r = 116 - i * 3;
+    return `<path d="M${199 - r} 152A${r} ${r} 0 0 1 ${199 + r} 152" stroke="${c}"/>`;
+  }).join('')}</g>`;
+
 // Snowflakes, falling past the window (clipped to the view).
 function flakes() {
   let out = '<g clip-path="url(#sill-view)">';
@@ -255,12 +264,17 @@ export function windowSVG({ phase, snow } = skyNow()) {
     .sill-leaves, .sill-star, .sill-moon { transform-box: fill-box; transform-origin: 50% 100%; }
     .sill-star, .sill-moon { transform-origin: center; }
     @media (prefers-reduced-motion: reduce) { .sill-flake, .sill-star { animation: none; } }
+    /* By day, while the butterfly is near the window (butterfly.js), a
+       rainbow fades in behind the mountains, and out once it's gone. */
+    .sill-rainbow { opacity: 0; transition: opacity 2.2s ease-in-out; }
+    .sill-window.rainbow .sill-rainbow { opacity: .85; }
   </style>
   <g transform="translate(68)">
     <rect x="67" y="10" width="265" height="171" rx="4" fill="#3f6b67"/>
     <rect x="71" y="12" width="256" height="161" rx="3" fill="#50817d"/>
     <rect x="77" y="18" width="244" height="149" fill="url(#sill-sky)"/>
     ${sky.extra}
+    ${phase === 'day' ? RAINBOW : ''}
     <path d="M77 135 142 81l37 33 43-28 64 38 35-22v65H77Z" fill="${sky.mount}"/>
     <g fill="${sky.cap}"><!-- snow on the peaks: Edmonton, after all -->
       <path d="M142 81 125.8 94.5 131 92l4 4 5-4 5 3.5 5-3.5 7.7 3Z"/>

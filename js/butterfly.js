@@ -49,7 +49,9 @@ const FISHU = `<svg viewBox="-35 -25 70 50"><g class="fishu-squeeze">
   <path d="M14 1.6 Q16.6 4.2 19.2 1.8" fill="none" stroke="#4a6b74" stroke-linecap="round"/>
 </g></svg>`;
 
-export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000], away = [60000, 120000], fishu = 0.5 } = {}) {
+// (toWindow: how often the butterfly flies to the window, where by day a
+// rainbow comes out.)
+export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000], away = [60000, 120000], fishu = 0.5, toWindow = 0.25 } = {}) {
   if (!host || matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
   const el = document.createElement('button');
   el.type = 'button';
@@ -67,6 +69,12 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
       const r = csvg.getBoundingClientRect(), side = Math.random() < 0.5 ? -1 : 1;
       return [r.left + r.width * (0.59 + side * 0.3), r.top + r.height * (0.2 + Math.random() * 0.15)];
     }
+    // The butterfly, now and then: across the window's sky.
+    const win = sillWindow();
+    if (!fish && !far && win && Math.random() < toWindow) {
+      const r = win.getBoundingClientRect();
+      return [r.left + r.width * (0.25 + Math.random() * 0.5), r.top + r.height * (0.12 + Math.random() * 0.35)];
+    }
     let x, y, tries = 0;
     do { x = M + Math.random() * (W() - 2 * M); y = 40 + Math.random() * Math.max(40, H() / 3 - 40); } // the upper third
     while (far && Math.abs(x - pos[0]) < W() * 0.4 && ++tries < 12);
@@ -76,6 +84,19 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
   let head = 0, target = [0, 0], speed = 70, boost = 0, restUntil = 0, last = 0, leaveAt = 0, leaving = false, facing = 1;
   let watchUntil = 0, nextWatch = 0, swatted = 0;
   const pupil = cat?.querySelector('#mc-pupil'), csvg = cat?.querySelector('svg');
+  const sillWindow = () => cat?.closest('.sill')?.querySelector('.sill-window');
+  // By day, near the window: the rainbow (cat-svg.js) fades in, and out a
+  // few seconds after the butterfly has gone.
+  let rainbowUntil = 0;
+  const rainbow = now => {
+    const win = sillWindow();
+    if (!win) return;
+    if (!fish && win.classList.contains('day')) {
+      const r = win.getBoundingClientRect();
+      if (pos[0] > r.left - 40 && pos[0] < r.right + 40 && pos[1] > r.top - 60 && pos[1] < r.bottom) rainbowUntil = now + 4000;
+    }
+    win.classList.toggle('rainbow', now < rainbowUntil);
+  };
   // The pointer comes first: for a couple of seconds after it moves, the eye is its (sill.js eyesFollow).
   let pointerAt = -1e9;
   const pointed = () => { pointerAt = performance.now(); };
@@ -120,6 +141,7 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
       const lean = restUntil ? 0 : Math.cos(head) * 16 + Math.sin(now / 520) * 5; // degrees: upright, leaning into its way
       el.style.transform = `translate(${pos[0].toFixed(1)}px, ${(pos[1] + bob).toFixed(1)}px) rotate(${lean.toFixed(1)}deg)`;
     }
+    rainbow(now);
     // Pishi watches it near the window, now and then.
     if (cat?.isConnected && pupil) {
       const r = csvg.getBoundingClientRect(), k = 200 / r.width;
@@ -169,6 +191,7 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
   const release = () => {
     if (watchUntil && pupil) { pupil.style.transition = 'transform .6s ease-in-out'; pupil.style.transform = ''; }
     watchUntil = 0;
+    rainbowUntil = 0; sillWindow()?.classList.remove('rainbow'); // (gone: the rainbow fades)
   };
   // In from a side edge, high up; only while the page it was for is still
   // showing (it may have re-rendered), and only one.
