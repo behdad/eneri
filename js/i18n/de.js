@@ -509,6 +509,13 @@ export const UI = {
   'You’ve finished all {n} lessons!': 'Du hast alle {n} Lektionen geschafft!',
   'You’ve learned every letter! Keep practicing with Review, the daily puzzles and flashcards.': 'Du hast alle Buchstaben gelernt! Übe weiter mit Wiederholen, den Tagesrätseln und Karteikarten.',
   'Your words': 'Deine Wörter',
+  // The Yalda and Nowruz things on the windowsill (sill.js)
+  'sprouted wheat': 'gekeimter Weizen',
+  'sweet wheat pudding': 'süßer Weizenpudding',
+  'dried oleaster berries': 'getrocknete Ölweidenfrüchte',
+  'sumac': 'Sumach',
+  'vinegar': 'Essig',
+  'goldfish': 'Goldfisch',
   // Our dialogs (dialog.js) and the PIN
   'Lock {name}': '{name} sperren',
   'PIN (optional)': 'PIN (freiwillig)',

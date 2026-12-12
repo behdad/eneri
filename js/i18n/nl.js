@@ -509,6 +509,13 @@ export const UI = {
   'You\'re back, {n}!': 'Je bent terug, {n}!',
   'You’ve learned every letter! Keep practicing with Review, the daily puzzles and flashcards.': 'Je hebt alle letters geleerd! Blijf oefenen met Herhalen, de dagelijkse puzzels en flitskaarten.',
   'Your words': 'Jouw woorden',
+  // The Yalda and Nowruz things on the windowsill (sill.js)
+  'sprouted wheat': 'gekiemde tarwe',
+  'sweet wheat pudding': 'zoete tarwepudding',
+  'dried oleaster berries': 'gedroogde olijfwilgbessen',
+  'sumac': 'sumak',
+  'vinegar': 'azijn',
+  'goldfish': 'goudvis',
   // Our dialogs (dialog.js) and the PIN
   'Lock {name}': '{name} vergrendelen',
   'PIN (optional)': 'Pincode (optioneel)',

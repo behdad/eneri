@@ -2,7 +2,7 @@
 // rest of Eneri, and with room for more than yes or no (type the name to
 // delete a player; a PIN pad).  Each returns a promise.
 import { esc, $, $$ } from './util.js?v=3db1fbeaec';
-import { tr } from './i18n.js?v=820c5be889';
+import { tr } from './i18n.js?v=f2ac703dfc';
 import * as store from './store.js?v=8e139019b3';
 
 let closeOpen = null; // the open dialog's "cancel", for the back button

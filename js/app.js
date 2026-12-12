@@ -1,32 +1,32 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=8e139019b3';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=93dc4c76ed';
-import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=290e641bed';
-import { wordHTML, forms, alone } from './persian.js?v=b027b24441';
-import { mountTrace } from './trace.js?v=61552aad3e';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=ab03c74e50';
-import { card as shareCard, canShare, share, shareLabel } from './share.js?v=464fc26b14';
-import { photobooth } from './photobooth.js?v=ecc8167766';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=4ce16413b5';
+import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=8f13f5b102';
+import { wordHTML, forms, alone } from './persian.js?v=ce3efb4d15';
+import { mountTrace } from './trace.js?v=d3809283a2';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=e8461449d2';
+import { card as shareCard, canShare, share, shareLabel } from './share.js?v=f0169bc236';
+import { photobooth } from './photobooth.js?v=f9272c5de9';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=a2684e83fa';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=b463865b06';
-import { renderGroups, groupsStatus } from './games/groups.js?v=8df35eb2fe';
-import { renderCards } from './cards.js?v=313a5acf42';
-import { renderRead } from './read.js?v=eb403244b6';
-import { renderStats } from './stats.js?v=bd7af6fc72';
-import { digitsExercises, DIGITS } from './digits.js?v=ff15ecefa9';
-import * as drive from './drive.js?v=f2c16b833e';
-import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=c26f26b2bd';
-import { award, BADGES } from './badges.js?v=706f7748f2';
-import { celebrate as flair, cheer, finale } from './flair.js?v=6cc9de0f2e';
+import { renderDots, dotsStatus } from './games/dots.js?v=953a70ec9e';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=54487400c8';
+import { renderGroups, groupsStatus } from './games/groups.js?v=8b82f3e8d9';
+import { renderCards } from './cards.js?v=b12cd1d9ed';
+import { renderRead } from './read.js?v=51fe7f135c';
+import { renderStats } from './stats.js?v=7f56eeb055';
+import { digitsExercises, DIGITS } from './digits.js?v=18c7eb0dee';
+import * as drive from './drive.js?v=d55f8be371';
+import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=ebf55da6dd';
+import { award, BADGES } from './badges.js?v=bec3c29a75';
+import { celebrate as flair, cheer, finale } from './flair.js?v=69c2b5bd63';
 import * as sound from './sound.js?v=451a6f59f7';
-import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=9e15c48f0c';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=c1260e4d92';
-import { flutter } from './butterfly.js?v=3dafc9b166';
-import { riddle } from './riddles.js?v=7babdd8b7c';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=820c5be889';
-import * as remind from './remind.js?v=a584cb358a';
+import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=7c67f5b234';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=39947fcc3d';
+import { flutter } from './butterfly.js?v=a6bc0d8da4';
+import { riddle } from './riddles.js?v=d94e8c9317';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=f2ac703dfc';
+import * as remind from './remind.js?v=2d6ef0e93b';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -118,6 +118,8 @@ const FUN = [
   ['fishu', '🐡', 'Fishu', en('The front page: every other visit, Fishu the puffer fish drifts by instead of the butterfly, now and then right up to Pishi, who watches it and swats. Tap it: “Fishu”; tap twice: “Fish Fishu”.')],
   ['rainbow', '🌈', en('A rainbow'), en('The front page, by day: when the butterfly comes near the window, a rainbow fades in behind the mountains, and fades out again a few seconds after it has gone. (Here it’s always day, and the butterfly loves the window.)')],
   ['finished', '🎓', en('All lessons done'), en('The last lesson’s done screen, the first time: besides the whole alphabet going round, a note asking how it went, and a button to the About page’s feedback.')],
+  ['yalda', '🍉', en('Yalda'), en('The front page on December 20 and 21, the longest night: a pomegranate and a slice of watermelon on the sill. Tap one to see what it is.')],
+  ['nowruz', '🌱', en('Nowruz'), en('The front page from March 19 to April 1: the haft-sin on the sill (sabzeh where the basil was, samanu, senjed, sumac, an apple, garlic, vinegar) and a goldfish bowl. Tap one to see what it is.')],
 ];
 
 const FORM_NAME = { final: tr('final'), medial: tr('medial'), initial: tr('initial'), isolated: tr('isolated') };
@@ -229,6 +231,16 @@ function renderFun(p, what, extra) {
       windowCat(cat, { sleepAfter: 60000 });
       box.scrollIntoView({ block: 'center' });
       setTimeout(() => $('.sill', box)._knock?.(), 600);
+      return;
+    }
+    if (name === 'yalda' || name === 'nowruz') {
+      const box = $('.fun-write', app);
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase: name === 'yalda' ? 'night' : 'day', snow: name === 'yalda', feast: name })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap the things on the sill.')}</p></div>`;
+      const cat = $('.mascot-btn', box);
+      $('svg', cat).classList.add('idle');
+      if (name === 'yalda') $('svg', cat).classList.add('glow');
+      sillToys($('.sill', box));
+      box.scrollIntoView({ block: 'center' });
       return;
     }
     if (name === 'sill-toys') {
@@ -512,6 +524,10 @@ document.addEventListener('dragstart', e => { if (e.target.closest?.('.brand-cat
 document.addEventListener('click', e => {
   if (catDragged && e.target.closest('a.home-link')) { e.preventDefault(); e.stopImmediatePropagation(); catDragged = false; }
 }, true);
+
+// The big cat is a toy, not a control: a tap doesn't leave it focused (or
+// a key pressed next, like Esc, would ring it).  Tabbing to it still does.
+document.addEventListener('pointerup', e => e.target.closest?.('.mascot-btn')?.blur());
 
 // Player menu: tap your avatar to switch player, add one, or open Settings.
 document.addEventListener('click', e => {

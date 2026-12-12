@@ -214,8 +214,39 @@ const SUN = [[8.4, 16.8], [7.7, 17.7], [7.4, 19.3], [6.6, 20.1], [5.8, 20.9], [5
 export function skyNow(d = new Date()) {
   const [rise, set] = SUN[d.getMonth()], h = d.getHours() + d.getMinutes() / 60, m = d.getMonth();
   const phase = h < rise - 0.6 || h > set + 0.8 ? 'night' : h < rise + 0.6 ? 'dawn' : h > set - 0.6 ? 'dusk' : 'day';
-  return { phase, snow: m >= 10 || m <= 3 };
+  return { phase, snow: m >= 10 || m <= 3, feast: feastNow(d) };
 }
+
+// Yalda (December 20 and 21) and Nowruz (the haft-sin, March 19 to
+// April 1): what's on the sill then.  A tap on a thing says what it is
+// (sill.js).
+export function feastNow(d = new Date()) {
+  const m = d.getMonth() + 1, day = d.getDate();
+  if (m === 12 && (day === 20 || day === 21)) return 'yalda';
+  if ((m === 3 && day >= 19) || (m === 4 && day <= 1)) return 'nowruz';
+  return null;
+}
+// Each thing: a <g class="sill-thing" data-fa="…"> standing on the sill
+// (y = 169) at x, with a see-through box to tap.
+const thing = (fa, x, w, h, art) => `<g class="sill-thing" data-fa="${fa}" transform="translate(${x} 169)"><g class="thing-art"><rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" fill="transparent"/>${art}</g></g>`;
+const bowl = top => `${top}<path d="M-5 -5A5 5 0 0 0 5 -5Z" fill="#f3efe6" stroke="#4b7aa8" stroke-width=".7"/>`;
+const FEASTS = {
+  // A pomegranate and a slice of watermelon, right of the cat.
+  yalda: thing('انار', 281, 20, 22, `<circle cy="-8.5" r="8.5" fill="#b8323f"/><path d="M-3-16.5-2.2-19.6-.8-17.2 0-20.2.8-17.2 2.2-19.6 3-16.5Z" fill="#8e2330"/><ellipse cx="-3.2" cy="-11.5" rx="2" ry="3" fill="#fff" opacity=".22"/>`)
+    + thing('هندوانه', 304, 30, 18, `<path d="M-14-14A14 14 0 0 0 14-14Z" fill="#3f8f4e"/><path d="M-12.4-14A12.4 12.4 0 0 0 12.4-14Z" fill="#eef4dc"/><path d="M-11.2-14A11.2 11.2 0 0 0 11.2-14Z" fill="#e5484d"/><g fill="#2b2430"><ellipse cx="-5" cy="-9" rx=".7" ry="1.1"/><ellipse cx="0" cy="-6" rx=".7" ry="1.1"/><ellipse cx="5" cy="-9" rx=".7" ry="1.1"/><ellipse cx="-2" cy="-11.2" rx=".7" ry="1.1"/><ellipse cx="3" cy="-11.6" rx=".7" ry="1.1"/></g>`),
+  // The haft-sin: sabzeh where the basil stands, samanu, senjed and sumac
+  // beside it; an apple, garlic, vinegar and a goldfish bowl on the right.
+  nowruz: thing('سبزه', 105, 28, 36, `<g stroke="#6aa84f" stroke-width="1.5" stroke-linecap="round" fill="none">${
+      [-10, -7.5, -5, -2.5, 0, 2.5, 5, 7.5, 10].map((x, i) => `<path d="M${x * .9} -6Q${x} -18 ${x * 1.25 + (i % 2 ? 1.5 : -1.5)} ${-28 - (i % 3) * 2.5}"/>`).join('')
+    }</g><rect x="-11" y="-15" width="22" height="3.4" rx="1" fill="#d6303c"/><path d="M8-13.3l5-3.2-.4 4.4ZM8-13.3l5 3.6-1-4.3Z" fill="#d6303c"/><path d="M-14-6h28l-3 6h-22Z" fill="#f3efe6" stroke="#4b7aa8" stroke-width=".8"/>`)
+    + thing('سمنو', 124, 11, 12, bowl('<ellipse cy="-5.2" rx="4.6" ry="1.6" fill="#7a4a22"/>'))
+    + thing('سنجد', 135, 11, 12, bowl('<g fill="#b0553a"><circle cx="-2.6" cy="-5.6" r="1.4"/><circle cy="-6.1" r="1.4"/><circle cx="2.6" cy="-5.6" r="1.4"/><circle cx="-1.3" cy="-7.6" r="1.4"/><circle cx="1.3" cy="-7.6" r="1.4"/></g>'))
+    + thing('سماق', 146, 11, 12, bowl('<path d="M-4.6-5Q0-10.5 4.6-5Z" fill="#8b1e2e"/>'))
+    + thing('سیب', 270, 12, 15, `<circle cy="-5.6" r="5.6" fill="#d23b3b"/><path d="M0-11q.4-2.2 1.6-3" stroke="#5b4030" stroke-width=".9" fill="none"/><ellipse cx="3" cy="-13.3" rx="2.2" ry="1" transform="rotate(-25 3 -13.3)" fill="#6aa84f"/><ellipse cx="-2" cy="-7.5" rx="1.3" ry="2" fill="#fff" opacity=".25"/>`)
+    + thing('سیر', 282, 12, 14, `<path d="M0-11.5C-1-9.5-6-7.5-6-3.6-6-.8-3 0 0 0S6-.8 6-3.6C6-7.5 1-9.5 0-11.5Z" fill="#f4efe4" stroke="#cdbfa6" stroke-width=".6"/><path d="M0-10.5V-.3M-3-7.6Q-4.2-3-2.6-.2M3-7.6Q4.2-3 2.6-.2" stroke="#cdbfa6" stroke-width=".5" fill="none"/>`)
+    + thing('سرکه', 292, 9, 18, `<rect x="-3.6" y="-11" width="7.2" height="11" rx="1.6" fill="#9b2f45" opacity=".9"/><rect x="-1.5" y="-15" width="3" height="4.5" fill="#9b2f45" opacity=".9"/><rect x="-1.6" y="-16.8" width="3.2" height="2.2" rx=".5" fill="#c49a6c"/><rect x="-2.6" y="-8" width="5.2" height="3.4" fill="#f3efe6" opacity=".85"/>`)
+    + thing('ماهی قرمز', 309, 20, 20, `<circle cy="-9" r="9" fill="#d9eff5" fill-opacity=".75" stroke="#9cc9d6" stroke-width=".8"/><path d="M-8-5.5Q0-3 8-5.5A9 9 0 0 1-8-5.5Z" fill="#a9d8e6" opacity=".6"/><ellipse cy="-17.4" rx="4.6" ry="1.1" fill="none" stroke="#9cc9d6" stroke-width=".8"/><g transform="translate(0 -9)"><g class="sill-fish"><path d="M-3 0Q0-2.3 3 0Q0 2.3-3 0ZM2.6 0 5.4-2.1V2.1Z" fill="#f28a2e"/><circle cx="-1.6" cy="-.5" r=".45" fill="#2b2430"/></g></g>`),
+};
 
 const STARS = [[92, 30], [118, 52], [150, 26], [176, 44], [205, 22], [232, 40], [262, 28], [290, 50], [306, 30], [135, 70], [250, 64], [100, 76]];
 // Each star's note (a tap chimes it): left to right, up a pentatonic scale.
@@ -247,7 +278,7 @@ function flakes() {
   return out + '</g>';
 }
 
-export function windowSVG({ phase, snow } = skyNow()) {
+export function windowSVG({ phase, snow, feast } = skyNow()) {
   const sky = SKIES[phase] ?? SKIES.day;
   return `<svg class="sill-window ${phase}" xmlns="http://www.w3.org/2000/svg" viewBox="100 4 334 180">
   <defs>
@@ -259,11 +290,13 @@ export function windowSVG({ phase, snow } = skyNow()) {
     @keyframes sill-fall { from { transform: translate(0, 0); } to { transform: translate(var(--dx), 165px); } }
     .sill-star { animation: sill-twinkle 3.2s ease-in-out infinite; }
     @keyframes sill-twinkle { 50% { opacity: .35; } }
-    .sill-shutter, .sill-basil { cursor: pointer; }
+    .sill-shutter, .sill-basil, .sill-thing { cursor: pointer; }
+    .sill-fish { animation: sill-swim 7s ease-in-out infinite; }
+    @keyframes sill-swim { 0%, 100% { transform: translate(-3px, .5px) scaleX(-1); } 46% { transform: translate(3px, -.8px) scaleX(-1); } 50% { transform: translate(3px, -.8px) scaleX(1); } 96% { transform: translate(-3px, .5px) scaleX(1); } }
     .sill-shutter .sh-back { display: none; } .sill-shutter.flipped .sh-back { display: inline; } /* painted on the back: a rainbow (left), a butterfly (right) */
     .sill-leaves, .sill-star, .sill-moon { transform-box: fill-box; transform-origin: 50% 100%; }
     .sill-star, .sill-moon { transform-origin: center; }
-    @media (prefers-reduced-motion: reduce) { .sill-flake, .sill-star { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .sill-flake, .sill-star, .sill-fish { animation: none; } }
     /* By day, while the butterfly is near the window (butterfly.js), a
        rainbow fades in behind the mountains, and out once it's gone. */
     .sill-rainbow { opacity: 0; transition: opacity 2.2s ease-in-out; }
@@ -285,8 +318,9 @@ export function windowSVG({ phase, snow } = skyNow()) {
     ${snow ? flakes() : ''}
     <rect x="60" y="169" width="279" height="8" rx="2" fill="#65958d"/>
     <path d="M66 177h267l-5 5H71Z" fill="#487571"/>
-    <!-- Basil pot (.sill-pot tips and falls: sill.js knock) -->
-    <g class="sill-pot"><g class="sill-basil" transform="translate(105 158) scale(.8)">
+    ${FEASTS[feast] ?? ''}
+    <!-- Basil pot (.sill-pot tips and falls: sill.js knock); at Nowruz, the sabzeh stands there instead -->
+    ${feast === 'nowruz' ? '' : `<g class="sill-pot"><g class="sill-basil" transform="translate(105 158) scale(.8)">
     <rect x="-24" y="-42" width="46" height="58" fill="transparent"/>
     <g class="sill-leaves" stroke="#57765c" stroke-width="2.2" fill="#7f9271" stroke-linecap="round">
     <path d="M1-4Q-2-23 4-37M0-10Q-10-22-18-27M0-15Q9-23 15-26" fill="none"/>
@@ -296,7 +330,7 @@ export function windowSVG({ phase, snow } = skyNow()) {
     <ellipse cx="12" cy="-25" rx="7" ry="3" transform="rotate(-26 12 -25)"/>
     </g>
     <path d="M-14-7h28l-4 21H-10Z" fill="#b57758"/><rect x="-16" y="-10" width="32" height="6" rx="1.5" fill="#cc9374"/>
-    </g></g>
+    </g></g>`}
   </g>
 </svg><svg class="sill-window sill-front" xmlns="http://www.w3.org/2000/svg" viewBox="100 4 334 180">
   <g transform="translate(68)">

@@ -589,6 +589,15 @@ listed in `CONTENT-REVIEW.md`.
   a moon; the cat's eyes glow and it dozes after 12s instead of 30s), dawn.
   Rough sunrise/sunset per month. Snow falls November to April. No weather
   lookup: no outside requests. #/fun/window steps through them.
+- Feasts on the sill (cat-svg.js FEASTS, `feastNow`): **Yalda** (December
+  20 and 21), a pomegranate and a slice of watermelon; **Nowruz** (March
+  19 to April 1), the haft-sin: sabzeh where the basil was, samanu,
+  senjed and sumac beside it, an apple, garlic, vinegar and a goldfish
+  bowl (the fish swims).  A tap on a thing (or near it: they're small on
+  a phone) hops it, the cat looks, and a bubble says what it is: the
+  Persian, its meaning, its Pinglish.  #/fun/yalda, #/fun/nowruz.
+- The big cat doesn't keep the focus after a tap (or the next key, like
+  Esc, would ring it); tabbing to it does.
 - The cat's eyes glow (and the pupil widens) in the dark theme too.
 - After a lesson, the little cat on the lesson path hops from the lesson
   just done to the next one, along the line (round the curve at a row's

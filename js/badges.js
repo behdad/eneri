@@ -1,7 +1,7 @@
 // Badges: milestones, awarded once per profile and celebrated by the cat.
 
-import { UNITS } from './data/letters.js?v=93dc4c76ed';
-import { tr, trn } from './i18n.js?v=820c5be889';
+import { UNITS } from './data/letters.js?v=4ce16413b5';
+import { tr, trn } from './i18n.js?v=f2ac703dfc';
 
 const letters = p => UNITS.slice(0, p.unitsDone).flatMap(u => u.letters).length;
 const dailyAny = (p, f) => Object.values(p.daily ?? {}).some(d => f(d));

@@ -5,7 +5,8 @@
 // tapped.  windowCat() wires all of it; the window itself is cat-svg.js.
 import { $ } from './util.js?v=3db1fbeaec';
 import * as sound from './sound.js?v=451a6f59f7';
-import { tr } from './i18n.js?v=820c5be889';
+import { tr } from './i18n.js?v=f2ac703dfc';
+import { WORD_BY_FA } from './content.js?v=8f13f5b102';
 
 // When someone last touched the page (for the mouse: sill below).
 let userAt = 0;
@@ -308,6 +309,33 @@ export function strokeable(cat) {
 // shut, the cat pushes them open again); the basil wiggles (sometimes it
 // drops a leaf), and the cat knocks it off the sill.  A tap on the cat itself, or
 // near its dot, is still the cat's.
+// The Yalda and Nowruz things on the sill (cat-svg.js FEASTS): what each
+// is, for the bubble a tap shows (its meaning from the word list when it's
+// there).
+const THINGS = () => ({
+  'انار': ['anaar'], 'هندوانه': ['hendevaane'], 'سیب': ['sib'], 'سیر': ['sir'],
+  'سبزه': ['sabze', tr('sprouted wheat')],
+  'سمنو': ['samanu', tr('sweet wheat pudding')],
+  'سنجد': ['senjed', tr('dried oleaster berries')],
+  'سماق': ['somaagh', tr('sumac')],
+  'سرکه': ['serke', tr('vinegar')],
+  'ماهی قرمز': ['maahi ghermez', tr('goldfish')],
+});
+function thingTip(el) {
+  document.querySelector('.word-tip')?.remove();
+  const fa = el.dataset.fa, [pg, en = WORD_BY_FA[fa]?.en ?? ''] = THINGS()[fa] ?? [];
+  const tip = document.createElement('div');
+  tip.className = 'word-tip';
+  tip.innerHTML = `<span class="fa" lang="fa" dir="rtl">${fa}</span> <b>${en}</b> <i>${pg ?? ''}</i>`;
+  document.body.append(tip);
+  const r = el.getBoundingClientRect();
+  const left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left + r.width / 2 - tip.offsetWidth / 2));
+  tip.style.left = `${left + scrollX}px`;
+  tip.style.top = `${r.top + scrollY - tip.offsetHeight - 8}px`;
+  tip.style.setProperty('--arrow', `${r.left + r.width / 2 - left}px`);
+  setTimeout(() => tip.remove(), 2600);
+}
+
 export function sillToys(sill) {
   if (!sill || sill._toys || !sill.animate) return;
   sill._toys = true;
@@ -590,8 +618,16 @@ export function sillToys(sill) {
     if (Math.hypot(cx - 170, cy - 70) < 30 && cat.contains(top)) return;
     const hit = sel => pts.find(el => el.closest?.(sel))?.closest(sel);
     let done = false;
-    const b = hit('.sill-basil'), sh = hit('.sill-shutter');
-    if (b) { knock(); done = true; }
+    // The Yalda and Nowruz things are small on a phone: the nearest within
+    // reach of the finger.
+    const near = [...win.querySelectorAll('.sill-thing')].map(el => [el, Math.hypot(...center(el).map((v, i) => v - [e.clientX, e.clientY][i]))]).sort((a, b) => a[1] - b[1])[0];
+    const b = hit('.sill-basil'), sh = hit('.sill-shutter'), th = hit('.sill-thing') ?? (near && near[1] < 18 ? near[0] : null);
+    if (th) {
+      wake(); look(center(th), 1400);
+      $('.thing-art', th).animate([{ transform: 'none' }, { transform: 'translateY(-4px)' }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.3, 1.6, .5, 1)' });
+      thingTip(th);
+      done = true;
+    } else if (b) { knock(); done = true; }
     else if (sh && !(sh._s === 1 && cat.contains(top))) { toggleShutter(sh); done = true; }
     else {
       // Small things: the nearest within reach of the finger.
