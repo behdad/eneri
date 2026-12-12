@@ -4,7 +4,7 @@
 // The picture is drawn here, on a canvas: nothing is uploaded anywhere.
 
 import { isPhoto } from './util.js?v=3db1fbeaec';
-import { tr } from './i18n.js?v=d6d58e2e6e';
+import { tr } from './i18n.js?v=4998b5c626';
 
 const SITE = 'https://behdad.org/eneri/';
 const TAG = '#eneri';

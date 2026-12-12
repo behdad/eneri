@@ -1018,7 +1018,7 @@ body.style-vazir .fa { line-height: 1.7; }
 .strip .fa { line-height: 1.5; }
 .strip .learned { color: var(--ink); }
 .strip .current { color: var(--accent); font-weight: 700; font-size: 1.25em; }
-.strip .upnext { color: var(--sound); opacity: .8; }
+.strip .upnext { color: var(--muted); opacity: .45; } /* (coming next: there, but quiet) */
 .strip [data-l] { cursor: pointer; border-radius: 6px; }
 .strip [data-l]:hover { background: var(--accent-surface); }
 /* Tap a strip letter: a big card with it, its name and its sound, in the

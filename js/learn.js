@@ -1,17 +1,17 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
-import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=18f6490ef2';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=780fddd9c2';
-import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=190d35de4d';
+import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=ea685025bc';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=aa42d6dbd7';
+import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=e5a444b80e';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=3db1fbeaec';
 import * as store from './store.js?v=54ce783302';
-import { PERSIAN_KEYS } from './keyboard.js?v=0986985c65';
-import { CATEGORIES } from './data/categories.js?v=599af9663d';
-import { mountTrace } from './trace.js?v=74c58fdae1';
+import { PERSIAN_KEYS } from './keyboard.js?v=b93956977d';
+import { CATEGORIES } from './data/categories.js?v=3458d5e6dc';
+import { mountTrace } from './trace.js?v=d1616466e7';
 import * as sound from './sound.js?v=447f6268b0';
-import { cheer } from './flair.js?v=1d357d782b';
-import { DIGITS, toFa } from './digits.js?v=c93d0632f0';
-import { tr, trn, fmtList } from './i18n.js?v=d6d58e2e6e';
+import { cheer } from './flair.js?v=41f9f128b7';
+import { DIGITS, toFa } from './digits.js?v=236321e5a9';
+import { tr, trn, fmtList } from './i18n.js?v=4998b5c626';
 
 // ---- What a profile can be shown -------------------------------------------
 
@@ -851,7 +851,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
             <div class="intro-forms" ${Object.keys(f).length < 1 ? 'hidden' : ''}>
               ${['final', 'medial', 'initial', 'isolated'].filter(p => f[p]).map(p => `<div><span class="fa form">${esc(alone(f[p]))}</span><small>${FORM_NAME[p]}</small></div>`).join('')}
             </div>
-            ${info.about ? `<div class="intro-about">${faRuns(info.about)}</div>` : ''}
+            ${info.about ? `<div class="intro-about" dir="ltr">${faRuns(info.about)}</div>` : ''}
             ${whereHTML(info, knownLetters(e.unit + 1))}
           </div>`;
         }).join('')}

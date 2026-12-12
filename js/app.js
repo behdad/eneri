@@ -1,31 +1,31 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=54ce783302';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=18f6490ef2';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=780fddd9c2';
-import { wordHTML, forms, alone } from './persian.js?v=190d35de4d';
-import { mountTrace } from './trace.js?v=74c58fdae1';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=ef1ed252d8';
-import { card as shareCard, canShare, share, shareLabel } from './share.js?v=9b5d8c34d3';
-import { photobooth } from './photobooth.js?v=55e52c9516';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=ea685025bc';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=aa42d6dbd7';
+import { wordHTML, forms, alone } from './persian.js?v=e5a444b80e';
+import { mountTrace } from './trace.js?v=d1616466e7';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=a42672138a';
+import { card as shareCard, canShare, share, shareLabel } from './share.js?v=4a6529549a';
+import { photobooth } from './photobooth.js?v=1ce9e7a4f4';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=8a39dcde73';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=77c5b82b2a';
-import { renderGroups, groupsStatus } from './games/groups.js?v=352e221f92';
-import { renderCards } from './cards.js?v=e1aff3cdaf';
-import { renderRead } from './read.js?v=1deaa2fc00';
-import { renderStats } from './stats.js?v=a32f7e49b6';
-import { digitsExercises, DIGITS } from './digits.js?v=c93d0632f0';
-import * as drive from './drive.js?v=7e20bd9edb';
-import { award, BADGES } from './badges.js?v=1cf975f01d';
-import { celebrate as flair, cheer, finale } from './flair.js?v=1d357d782b';
+import { renderDots, dotsStatus } from './games/dots.js?v=93a0da4256';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=aa14ac5dfe';
+import { renderGroups, groupsStatus } from './games/groups.js?v=7b11fc483d';
+import { renderCards } from './cards.js?v=b4343e1333';
+import { renderRead } from './read.js?v=6da2dc66fc';
+import { renderStats } from './stats.js?v=0ce33b56cf';
+import { digitsExercises, DIGITS } from './digits.js?v=236321e5a9';
+import * as drive from './drive.js?v=da7c0baef9';
+import { award, BADGES } from './badges.js?v=c0860311be';
+import { celebrate as flair, cheer, finale } from './flair.js?v=41f9f128b7';
 import * as sound from './sound.js?v=447f6268b0';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=9e15c48f0c';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=d488d3592a';
-import { flutter } from './butterfly.js?v=4e13ad4c58';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=0ecd0c2985';
+import { flutter } from './butterfly.js?v=f09b151d13';
 import { riddle } from './riddles.js?v=3f73b73992';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=d6d58e2e6e';
-import * as remind from './remind.js?v=8d02c52687';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=4998b5c626';
+import * as remind from './remind.js?v=cf4a85de56';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -99,7 +99,7 @@ const FUN = [
   ['unlock', '🔓', en('Lesson unlocked'), en('Home, with the next lesson popping open on the path.')],
   ['streak', '🔥', en('Streak goes up'), en('First lesson of the day: the day count flips up, the cat and your emoji hop.')],
   ['stars', '⭐', en('Stars fly home'), en('New stars from a lesson fly into its bubble on the path.')],
-  ['sleep', '😴', en('Sleepy cat'), en('Left alone 30s on “Who’s playing?”, the cat dozes off, its paw down and its yarn dropped on the sill. Tap to wake it, stroke it (drag across it) to make it purr, drag its red dot around, or pull it off its spot to carry it.')],
+  ['sleep', '😴', en('Sleepy cat'), en('Left alone 30s on the front page, the cat dozes off, its paw down and its yarn dropped on the sill. Tap to wake it, stroke it (drag across it) to make it purr, drag its red dot around, or pull it off its spot to carry it.')],
   ['goal', '🎯', en('Daily goal reached'), en('Home, with today’s goal bar filling up the moment you pass it.')],
   ['switch', '🔄', en('Switch player'), en('Your emoji spirals in, flips into the next player’s, and spirals out to the top bar. (It really switches.)')],
   ['lesson-done', '🎊', en('Lesson complete'), en('The letters you know (the new ones bigger) circle your emoji and become \u2067آفرین!\u2069')],
@@ -112,11 +112,11 @@ const FUN = [
   ['word-tile', '🔤', en('Word: tap a tile'), en('In the Word game, tap a checked letter to see which letter it is.')],
   ['knock', '🪴', en('Knock it off'), en('Tap the basil: it wiggles, the cat gives it a look, and pushes the pot off the sill.')],
   ['yarn', '🧶', en('Give it back!'), en('Drag the cat’s ball of yarn far away: it meows and meows, and reaches for it. Let go and it bats it.')],
-  ['riddle', '🤔', en('A riddle'), en('“Who’s playing?”: after a few seconds a ? pops up by the cat’s head; tap it for a cat riddle.')],
+  ['riddle', '🤔', en('A riddle'), en('The front page: after a few seconds a ? pops up by the cat’s head; tap it for a cat riddle.')],
   ['mouse', '🐭', en('A mouse!'), en('A few seconds into the cat’s nap, now and then, a mouse runs along the sill: the cat wakes and swats, then picks its yarn back up.')],
-  ['butterfly', '🦋', en('A butterfly'), en('“Who’s playing?”: the shutters’ butterfly flutters around the page; tap it and it startles off. Near the window, Pishi watches it, and swats.')],
-  ['fishu', '🐡', 'Fishu', en('“Who’s playing?”: every other visit, Fishu the puffer fish drifts by instead of the butterfly, now and then right up to Pishi, who watches it and swats. Tap it: “Fishu”; tap twice: “Fish Fishu”.')],
-  ['rainbow', '🌈', en('A rainbow'), en('“Who’s playing?”, by day: when the butterfly comes near the window, a rainbow fades in behind the mountains, and fades out again a few seconds after it has gone. (Here it’s always day, and the butterfly loves the window.)')],
+  ['butterfly', '🦋', en('A butterfly'), en('The front page: the shutters’ butterfly flutters around the page; tap it and it startles off. Near the window, Pishi watches it, and swats.')],
+  ['fishu', '🐡', 'Fishu', en('The front page: every other visit, Fishu the puffer fish drifts by instead of the butterfly, now and then right up to Pishi, who watches it and swats. Tap it: “Fishu”; tap twice: “Fish Fishu”.')],
+  ['rainbow', '🌈', en('A rainbow'), en('The front page, by day: when the butterfly comes near the window, a rainbow fades in behind the mountains, and fades out again a few seconds after it has gone. (Here it’s always day, and the butterfly loves the window.)')],
   ['finished', '🎓', en('All lessons done'), en('The last lesson’s done screen, the first time: besides the whole alphabet going round, a note asking how it went, and a button to the About page’s feedback.')],
 ];
 
@@ -1038,7 +1038,7 @@ function renderProfiles() {
     <main class="card center">
       <p class="lead tagline">${tr('Learn to read and write Persian (Farsi), one letter at a time.')}<br><span class="fa" lang="fa" dir="rtl">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
       <div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div>
-      <h1 class="title">${tr('Who’s playing?')}</h1>
+      <h1 class="title">${tr('Knock knock. Who’s there?')}</h1>
       ${installHTML()}
       <div class="profile-list">
         ${ps.map(p => `<button class="profile" data-id="${p.id}"><span class="avatar big">${avatarHTML(p.avatar)}</span><span>${esc(p.name)}</span><small>${tr('{done} / {total} lessons', { done: p.unitsDone, total: UNITS.length })}</small>${store.liveStreak(p) ? `<small class="pstreak">🔥 ${trn('{n} day', '{n} days', store.liveStreak(p))}</small>` : ''}</button>`).join('')}
@@ -1834,7 +1834,7 @@ function renderSettings(p) {
           <label class="radio"><input type="radio" name="theme" value="light" ${themeMode(p) === 'light' ? 'checked' : ''}> <span>${tr('Light <small>(the default)</small>')}</span></label>
           <label class="radio"><input type="radio" name="theme" value="dark" ${themeMode(p) === 'dark' ? 'checked' : ''}> <span>${tr('Dark')}</span></label>
           <label class="radio"><input type="radio" name="theme" value="auto" ${themeMode(p) === 'auto' ? 'checked' : ''}> <span>${tr('Automatic <small>(follows this device\'s setting)</small>')}</span></label>
-          <small class="hint">${tr('For everyone on this device. The {icon} button on “Who’s playing?” switches it too.', { icon: MOON.replace('width="20" height="20"', 'width="14" height="14" style="vertical-align:-2px"') })}</small>
+          <small class="hint">${tr('For everyone on this device. The {icon} button on the front page switches it too.', { icon: MOON.replace('width="20" height="20"', 'width="14" height="14" style="vertical-align:-2px"') })}</small>
         </fieldset>
         <fieldset><legend>${tr('Language')}</legend>
           ${LANGS.map(l => `<label class="radio"><input type="radio" name="lang" value="${l}" ${l === lang ? 'checked' : ''}> <span lang="${l}">${langName(l)}</span></label>`).join('\n          ')}

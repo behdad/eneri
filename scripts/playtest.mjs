@@ -298,7 +298,7 @@ const sweep = async (where, before = '') => {
 for (const h of ['#/', '#/settings', '#/progress', '#/letters', '#/read', '#/cards', '#/dots', '#/word', '#/groups', '#/new']) // (not /fun: English only)
   await sweep(h, `location.hash = '${h}'; await sleep(900);`);
 await sweep('a lesson', `location.hash = '#/practice'; await sleep(700); document.querySelector('main.lesson-card .stage .start')?.click(); await sleep(700);`);
-await sweep('Who’s playing?', `location.hash = '#/profiles'; await sleep(900);`);
+await sweep('the front page', `location.hash = '#/profiles'; await sleep(900);`);
 await js(`localStorage.removeItem('eneri-lang');`);
 
 console.log(failures.length ? `\n${failures.length} problem(s)` : '\nAll good');
