@@ -8,6 +8,7 @@
     "serve": "python3 -m http.server 8642",
     "bust": "node scripts/bust.mjs",
     "review": "node scripts/review.mjs",
-    "playtest": "node scripts/playtest.mjs"
+    "playtest": "node scripts/playtest.mjs",
+    "fontsweep": "node scripts/fontsweep.mjs"
   }
 }
