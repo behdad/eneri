@@ -2,12 +2,12 @@
 // Self-graded: "Again" puts the card back a few places, "Got it" retires it
 // for this session.  Both update the word's strength.
 
-import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=368ed3f27e';
-import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=001395430f';
-import { forms, wordHTML, alone } from './persian.js?v=061eca4c5f';
+import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=18f6490ef2';
+import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=7d013236bb';
+import { forms, wordHTML, alone } from './persian.js?v=190d35de4d';
 import { esc, shuffle, $, $$ } from './util.js?v=3db1fbeaec';
 import * as store from './store.js?v=54ce783302';
-import { tr } from './i18n.js?v=ea204c1b0c';
+import { tr } from './i18n.js?v=d6d58e2e6e';
 
 const SESSION = 20;
 

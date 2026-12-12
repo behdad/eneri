@@ -4,7 +4,7 @@
 //   precision = how much of the drawing stayed near the glyph
 // Both are forgiving; this is practice, not a test.
 
-import { tr } from './i18n.js?v=ea204c1b0c';
+import { tr } from './i18n.js?v=d6d58e2e6e';
 
 const FONT = '"Noto Naskh Arabic"';
 

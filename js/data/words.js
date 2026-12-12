@@ -12,7 +12,7 @@
 export const WORDS = [
   // From the book, in roughly the order it introduces them.
   ['آب', 'aab', 'water', '💧'],
-  ['بابا', 'baabaa', 'dad', '👨‍👧'],
+  ['بابا', 'baabaa', 'dad', '👨‍🍼'],
   ['نان', 'naan', 'bread', '🍞'],
   ['داد', 'daad', 'gave', null],
   ['باد', 'baad', 'wind', '🌬️'],
@@ -26,7 +26,7 @@ export const WORDS = [
   ['در', 'dar', 'door', '🚪'],
   ['ابر', 'abr', 'cloud', '☁️'],
   ['بادام', 'baadaam', 'almond', '🌰'],
-  ['مادر', 'maadar', 'mother', '👩‍👧'],
+  ['مادر', 'maadar', 'mother', '👩‍🍼'],
   ['من', 'man', 'I, me', null],
   ['مرد', 'mard', 'man', '👨'],
   ['آدم', 'aadam', 'person', '🧍'],

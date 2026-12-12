@@ -982,7 +982,7 @@ export const CATEGORIES = {
 // The letters' notes (js/data/letters.js), keyed by the English.
 export const NOTES = {
   'ا says “aa” in the middle or at the end of a word (بابا). At the start, the long “aa” is written آ, ا with a hat (aa baa kolaah). ب has one dot below.': 'ا sagt „aa“ in der Mitte oder am Ende eines Wortes (بابا). Am Anfang schreibt man das lange „aa“ آ, also ا mit Hut (aa baa kolaah). ب hat einen Punkt unten.',
-  'aa with a hat (aa baa kolaah): the long “aa” at the start of a word': 'aa mit Hut (aa baa kolaah): das lange „aa“ am Anfang eines Wortes',
+  '“aa” with a hat: the long “aa” at the start of a word': '„aa“ mit Hut: das lange „aa“ am Anfang eines Wortes',
   'ن has one dot above. At the end of a word it is a deep bowl.': 'ن hat einen Punkt oben. Am Ende eines Wortes ist es eine tiefe Schale.',
   'د never joins the letter after it, just like ا. New mark: the small stroke above a letter, ـَ, is the short vowel “a” (دَندان dandaan). Beginners’ books show these marks; later they disappear.': 'د verbindet sich nie mit dem Buchstaben danach, genau wie ا. Neues Zeichen: der kleine Strich über einem Buchstaben, ـَ, ist der kurze Vokal „a“ (دَندان dandaan). Bücher für Anfänger zeigen diese Zeichen; später fallen sie weg.',
   'ر dips below the line and never joins the letter after it. At the start of a word, a plain ا is usually the short vowel “a” (as in اَنار).': 'ر reicht unter die Linie und verbindet sich nie mit dem Buchstaben danach. Am Anfang eines Wortes ist ein einfaches ا meistens der kurze Vokal „a“ (wie in اَنار).',

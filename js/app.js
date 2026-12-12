@@ -1,31 +1,31 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=54ce783302';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=368ed3f27e';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=001395430f';
-import { wordHTML, forms, alone } from './persian.js?v=061eca4c5f';
-import { mountTrace } from './trace.js?v=8b761e1fe9';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=34136eb08a';
-import { card as shareCard, canShare, share, shareLabel } from './share.js?v=93613e154f';
-import { photobooth } from './photobooth.js?v=538751cdaf';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=18f6490ef2';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=7d013236bb';
+import { wordHTML, forms, alone } from './persian.js?v=190d35de4d';
+import { mountTrace } from './trace.js?v=74c58fdae1';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=f718d56edc';
+import { card as shareCard, canShare, share, shareLabel } from './share.js?v=9b5d8c34d3';
+import { photobooth } from './photobooth.js?v=55e52c9516';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=06eb33a70b';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=77f4a0cbd0';
-import { renderGroups, groupsStatus } from './games/groups.js?v=2e28946698';
-import { renderCards } from './cards.js?v=55e7dde9ee';
-import { renderRead } from './read.js?v=0247488bc0';
-import { renderStats } from './stats.js?v=369744c287';
-import { digitsExercises, DIGITS } from './digits.js?v=e96080919e';
-import * as drive from './drive.js?v=78de78b713';
-import { award, BADGES } from './badges.js?v=d5f2cd693d';
-import { celebrate as flair, cheer, finale } from './flair.js?v=0caf6de864';
+import { renderDots, dotsStatus } from './games/dots.js?v=334e282be3';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=00d364cad8';
+import { renderGroups, groupsStatus } from './games/groups.js?v=a7a13ec993';
+import { renderCards } from './cards.js?v=fb36b874eb';
+import { renderRead } from './read.js?v=ab50135ec9';
+import { renderStats } from './stats.js?v=9cb7115892';
+import { digitsExercises, DIGITS } from './digits.js?v=01611b7a41';
+import * as drive from './drive.js?v=7e20bd9edb';
+import { award, BADGES } from './badges.js?v=1cf975f01d';
+import { celebrate as flair, cheer, finale } from './flair.js?v=1d357d782b';
 import * as sound from './sound.js?v=447f6268b0';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=a490833f27';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=d80f7e0879';
-import { flutter } from './butterfly.js?v=9437650ce6';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=9a7720fbe8';
+import { flutter } from './butterfly.js?v=4e13ad4c58';
 import { riddle } from './riddles.js?v=a60b618830';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=ea204c1b0c';
-import * as remind from './remind.js?v=7bc154fe78';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=d6d58e2e6e';
+import * as remind from './remind.js?v=8d02c52687';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -1698,7 +1698,7 @@ function renderLetters(p, sel) {
       <p class="lead">${tr('{known} of {total} learned. In alphabet order, right to left. Tap a letter to see its shapes; in the words, tap any letter to see which it is.', { known: known.size, total: all.length })}</p>
       ${pinglishKeyHTML()}
       <div class="letter-grid" dir="rtl">
-        ${all.map(l => `<a class="letter ${known.has(l) ? 'known' : ''} ${l === sel ? 'sel' : ''}" href="#/letters/${encodeURIComponent(l)}">${fa(l)}<small>${esc(LETTERS[l].pg)}</small></a>`).join('')}
+        ${all.map(l => `<a class="letter ${known.has(l) ? 'known' : ''} ${l === sel ? 'sel' : ''}" href="#/letters/${encodeURIComponent(l)}">${fa(l)}<small>${esc(LETTERS[l].short ?? LETTERS[l].pg)}</small></a>`).join('')}
       </div>
       ${sel && LETTERS[sel] ? letterDetail(p, sel, known) : ''}
       <h2 class="digits-head">${tr('Numbers')} <span class="fa" lang="fa">عددها</span></h2>

@@ -5,14 +5,15 @@
 //       'R' = right-joining only (never connects to the following letter),
 //       'U' = non-joining.
 
-import { meaning } from '../i18n.js?v=ea204c1b0c';
+import { meaning } from '../i18n.js?v=d6d58e2e6e';
 
 export const LETTERS = {
   // آ only starts a word (or follows a non-joining letter), so it is only
   // ever seen in its isolated form.
-  'آ': { name: 'آ', pg: 'aa', sound: 'aa', join: 'R', isolatedOnly: true,
-    // (What children call it: آ با کلاه, "aa with a hat".)
-    about: 'aa with a hat (aa baa kolaah): the long “aa” at the start of a word' },
+  // (Its name is what children call it, "aa with a hat"; `short`, the
+  // Letters page's label, where the whole name doesn't fit.)
+  'آ': { name: 'آ با کُلاه', pg: 'aa baa kolaah', short: 'aa', sound: 'aa', join: 'R', isolatedOnly: true,
+    about: '“aa” with a hat: the long “aa” at the start of a word' },
   'ا': { name: 'اَلِف', pg: 'alef', sound: 'aa', join: 'R',
     where: {
       start: ['carries a short vowel: a, e or o', [['اَنار', 'anaar'], ['اِمروز', 'emrooz'], ['اُردک', 'ordak']]],

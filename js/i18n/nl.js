@@ -964,7 +964,7 @@ export const CATEGORIES = {
 // The letters' notes (js/data/letters.js), keyed by the English.
 export const NOTES = {
   'ا says “aa” in the middle or at the end of a word (بابا). At the start, the long “aa” is written آ, ا with a hat (aa baa kolaah). ب has one dot below.': 'ا klinkt als “aa” in het midden of aan het einde van een woord (بابا). Aan het begin schrijf je de lange “aa” als آ, ا met een hoedje (aa baa kolaah). ب heeft één punt eronder.',
-  'aa with a hat (aa baa kolaah): the long “aa” at the start of a word': 'aa met een hoedje (aa baa kolaah): de lange “aa” vooraan in een woord',
+  '“aa” with a hat: the long “aa” at the start of a word': '“aa” met een hoedje: de lange “aa” vooraan in een woord',
   'ن has one dot above. At the end of a word it is a deep bowl.': 'ن heeft één punt erboven. Aan het einde van een woord is het een diepe kom.',
   'د never joins the letter after it, just like ا. New mark: the small stroke above a letter, ـَ, is the short vowel “a” (دَندان dandaan). Beginners’ books show these marks; later they disappear.': 'د zit nooit vast aan de letter erna, net als ا. Nieuw teken: het kleine streepje boven een letter, ـَ, is de korte klinker “a” (دَندان dandaan). In boeken voor beginners zie je deze tekens; later verdwijnen ze.',
   'ر dips below the line and never joins the letter after it. At the start of a word, a plain ا is usually the short vowel “a” (as in اَنار).': 'ر steekt onder de lijn uit en zit nooit vast aan de letter erna. Aan het begin van een woord is een gewone ا meestal de korte klinker “a” (zoals in اَنار).',
