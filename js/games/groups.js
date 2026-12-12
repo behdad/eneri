@@ -3,7 +3,7 @@
 
 import { CATEGORIES } from '../data/categories.js?v=599af9663d';
 import { LETTERS } from '../data/letters.js?v=18f6490ef2';
-import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=7d013236bb';
+import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=780fddd9c2';
 import { esc, rng, shuffle, $, $$, toast, howtoAttrs } from '../util.js?v=3db1fbeaec';
 import * as store from '../store.js?v=54ce783302';
 import { celebrate as flair } from '../flair.js?v=1d357d782b';

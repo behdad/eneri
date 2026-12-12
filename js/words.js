@@ -2,7 +2,7 @@
 // It's the end of the Progress page (stats.js).
 
 import { CATEGORIES } from './data/categories.js?v=599af9663d';
-import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=7d013236bb';
+import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=780fddd9c2';
 import { normalize, wordHTML } from './persian.js?v=190d35de4d';
 import { LETTERS } from './data/letters.js?v=18f6490ef2';
 import { mountTrace } from './trace.js?v=74c58fdae1';

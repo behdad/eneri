@@ -2,7 +2,7 @@
 // at which all of its letters are known.
 
 import { LETTERS, UNITS } from './data/letters.js?v=18f6490ef2';
-import { WORDS } from './data/words.js?v=7e06052830';
+import { WORDS } from './data/words.js?v=3884098b77';
 import { STORIES } from './data/stories.js?v=2d02445647';
 import { meaning } from './i18n.js?v=d6d58e2e6e';
 import { SENTENCES } from './data/sentences.js?v=bc47e424b3';

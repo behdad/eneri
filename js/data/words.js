@@ -222,7 +222,7 @@ export const WORDS = [
   ['ژله', 'zhele', 'jelly', null],
   ['ضرب', 'zarb', 'multiplication', '✖️'],
   ['قاضی', 'ghaazi', 'judge', '🧑‍⚖️'],
-  ['سؤال', "so'aal", 'question', '❓'],
+  ['سؤال', "so'aal", 'question', '🙋'],
   ['رئیس', "ra'is", 'boss', null],
   ['جزء', "joz'", 'part', null],
   ['تأسف', "ta'assof", 'regret', null],
