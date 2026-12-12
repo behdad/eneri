@@ -10,10 +10,12 @@
   <link rel="icon" href="icons/icon.svg?v=fc28de7654" type="image/svg+xml">
   <link rel="canonical" href="https://behdad.org/eneri/about.html">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Noto+Naskh+Arabic:wght@400;700&amp;family=PT+Sans:wght@400;700&amp;display=block">
-  <link rel="stylesheet" href="css/app.css?v=bb28f553d9">
+  <link rel="stylesheet" href="css/app.css?v=8e78af40cb">
   <style>
     .policy { line-height: 1.65; } /* (the box as wide as the home page's; the text in a readable column) */
     main.policy > * { max-width: 720px; margin-inline: auto; }
+    /* #feedback's glow reaches .8rem past the text (app.css .jump-target), so the text still lines up. */
+    main.policy > .jump-target { max-width: none; margin-inline: max(-.8rem, calc((100% - 720px) / 2 - .8rem)); }
     .policy h2 { margin-top: 1.6rem; }
     .policy li { margin: .3rem 0; }
     .policy li .fa, .policy .nowrap { white-space: nowrap; }
@@ -29,7 +31,7 @@
       <p class="lead">Eneri is a free website for learning to read and write Persian, one letter at a time. It’s made for children who speak Persian (or hear it) at home, and works just as well for grown-ups.</p>
       <p><b>Learning the language too?</b> Eneri works for that as well: most words come with a picture, and every word can show its English meaning and how it sounds, so you pick up words as you learn to read them. It teaches reading and writing rather than speaking, so it goes well alongside talking with Persian speakers, a class or other lessons.</p>
 
-      <h2>How it teaches</h2>
+      <h2 id="how-it-teaches"><a href="#how-it-teaches" class="anchor">∞</a>How it teaches</h2>
       <ul>
         <li>The letters come in the order of the Iranian first-grade reader, <span class="fa" lang="fa" dir="rtl">فارسی اول دبستان</span>, starting with <span class="fa" lang="fa" dir="rtl">آ ب ا ن د</span>, in 32 short lessons.</li>
         <li>Each new letter comes with its name, its sound and its shapes at the start, middle and end of a word. Then you read it in words, put words together from letters, and write it with a finger.</li>
@@ -39,18 +41,18 @@
         <li>English meanings and pinglish spellings (how a word sounds, in Latin letters) can be turned on for someone new to Persian, or off for someone who already speaks it.</li>
       </ul>
 
-      <h2>Free and private</h2>
+      <h2 id="free-and-private"><a href="#free-and-private" class="anchor">∞</a>Free and private</h2>
       <ul>
         <li>No accounts, no ads and no tracking. Several players can share one device.</li>
         <li>Progress stays on your device. If you want, Google Drive can keep it in sync across your devices; see <a href="privacy.html">Privacy</a>.</li>
         <li>It works offline, and can be installed on a phone, tablet or computer like an app. Installed on Android, it can remind you in the evening of a day nobody has played (if you turn it on).</li>
       </ul>
 
-      <h2>Who made it</h2>
+      <h2 id="who-made-it"><a href="#who-made-it" class="anchor">∞</a>Who made it</h2>
       <p>Eneri is made by <a href="https://behdad.org/">Behdad Esfahbod</a> for Irene, his niece, on the occasion of her 10th birthday (Eneri is Irene, backwards), and for <a href="https://marketajakesova.ca/">Markéta</a>, Behdad’s fiancée, who recently started learning to write Persian. And for family and friends, and anyone else who wants to read Persian.</p>
       <p>It’s open source, under the <a href="https://github.com/behdad/eneri/blob/main/LICENSE">MIT license</a>: the code is at <a href="https://github.com/behdad/eneri">github.com/behdad/eneri</a>.</p>
 
-      <h2>How it was made</h2>
+      <h2 id="how-it-was-made"><a href="#how-it-was-made" class="anchor">∞</a>How it was made</h2>
       <p>Eneri was built in December 2026 with <a href="https://claude.com/claude-code">Claude Code</a>, Anthropic’s AI coding agent (running Claude Opus 5.5, at high effort), working from two editions of the Iranian first-grade reader, <span class="fa nowrap" lang="fa" dir="rtl">فارسی اول دبستان</span>, from different decades:</p>
       <ul>
         <li>The classic edition of 1362 (1983), the <span class="fa nowrap" lang="fa" dir="rtl">آب، بابا، نان، داد</span> book many Iranians learned to read from. It gives Eneri its order of letters, and many of its first words and sentences.</li>
@@ -60,7 +62,7 @@
       <p>The cat is Pishi, <span lang="fa" dir="rtl">پیشی</span>: what Persian-speaking kids call a kitty. You can read the name yourself after lesson 14.</p>
 
       <section id="feedback" class="jump-target">
-      <h2>Feedback</h2>
+      <h2><a href="#feedback" class="anchor">∞</a>Feedback</h2>
       <p>Found a word that’s wrong, something that doesn’t work, or have an idea? Please tell us.</p>
       <p>Finished all the lessons? Congrats! We’d love to hear how it went: who learned (a child, and how old, or a grown-up), what helped, what was hard, and what you’d like next.</p>
       <p>To report a problem or suggest something, <a href="https://github.com/behdad/eneri/issues">open an issue on GitHub</a>. For anything else, like how it went, write to <a href="mailto:eneri@behdad.org">eneri@behdad.org</a>.</p>
@@ -70,5 +72,11 @@
       <p><a class="btn primary" href="./">← Back to Eneri</a></p>
     </main>
   </div>
+  <script>
+    // A heading's ∞ (as on behdad.org): goes to the section and copies its link.
+    for (const a of document.querySelectorAll('a.anchor')) a.addEventListener('click', () => {
+      navigator.clipboard?.writeText(a.href).then(() => { a.classList.add('is-copied'); setTimeout(() => a.classList.remove('is-copied'), 1500); }, () => {});
+    });
+  </script>
 </body>
 </html>

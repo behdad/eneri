@@ -9,7 +9,7 @@
   <link rel="icon" href="icons/icon.svg?v=fc28de7654" type="image/svg+xml">
   <link rel="canonical" href="https://behdad.org/eneri/terms.html">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Noto+Naskh+Arabic:wght@400;700&amp;family=PT+Sans:wght@400;700&amp;display=block">
-  <link rel="stylesheet" href="css/app.css?v=bb28f553d9">
+  <link rel="stylesheet" href="css/app.css?v=8e78af40cb">
   <style>
     .policy { line-height: 1.65; } /* (the box as wide as the home page's; the text in a readable column) */
     main.policy > * { max-width: 720px; margin-inline: auto; }
@@ -24,31 +24,37 @@
       <h1 class="title">Terms of Service</h1>
       <p>Eneri (<a href="https://behdad.org/eneri/">behdad.org/eneri</a>) is a free website for learning to read and write Persian, made by <a href="https://behdad.org/">Behdad Esfahbod</a>.</p>
 
-      <h2>Using Eneri</h2>
+      <h2 id="using"><a href="#using" class="anchor">∞</a>Using Eneri</h2>
       <ul>
         <li>Eneri is free to use for personal learning. No account is needed.</li>
         <li>It is provided “as is”, without warranties of any kind. It may change, or stop being available, at any time.</li>
         <li>Learning content (words, spellings, Pinglish and translations) is written with care but may contain mistakes.</li>
       </ul>
 
-      <h2>Your data</h2>
+      <h2 id="your-data"><a href="#your-data" class="anchor">∞</a>Your data</h2>
       <ul>
         <li>Your progress is yours. It is stored on your device and, if you choose, in your own Google Drive. See the <a href="privacy.html">Privacy policy</a>.</li>
         <li>Please keep a backup (Settings → Backup, or Google Drive sync) if your progress matters to you; browsers can clear website data.</li>
         <li>You can disconnect Google Drive and remove Eneri’s access at any time.</li>
       </ul>
 
-      <h2>Children</h2>
+      <h2 id="children"><a href="#children" class="anchor">∞</a>Children</h2>
       <p>Eneri is suitable for children. It has no ads, chat or contact with other users. If a child uses Google Drive sync, a parent or guardian should connect it with their own Google account.</p>
 
-      <h2>Liability</h2>
+      <h2 id="liability"><a href="#liability" class="anchor">∞</a>Liability</h2>
       <p>To the extent permitted by law, the author is not liable for any loss arising from the use of Eneri, including loss of learning progress.</p>
 
-      <h2>Contact</h2>
+      <h2 id="contact"><a href="#contact" class="anchor">∞</a>Contact</h2>
       <p>Questions: <a href="mailto:eneri@behdad.org">eneri@behdad.org</a>. See also <a href="about.html">About Eneri</a>.</p>
       <p class="hint">Last updated 11 December 2026.</p>
       <p><a class="btn primary" href="./">← Back to Eneri</a></p>
     </main>
   </div>
+  <script>
+    // A heading's ∞ (as on behdad.org): goes to the section and copies its link.
+    for (const a of document.querySelectorAll('a.anchor')) a.addEventListener('click', () => {
+      navigator.clipboard?.writeText(a.href).then(() => { a.classList.add('is-copied'); setTimeout(() => a.classList.remove('is-copied'), 1500); }, () => {});
+    });
+  </script>
 </body>
 </html>
