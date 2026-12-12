@@ -96,7 +96,7 @@ const FUN = [
   ['card', '🔎', en('Letter card'), en('Tap a letter at the top of a lesson: its card grows to the middle and writes itself.')],
   ['cheer', '😘', en('5 in a row'), en('Your emoji dances and gets kisses; the cat in the feedback bar flips.')],
   ['celebrate', '🎉', en('Celebration'), en('The cat jumps, “\u2067آفرین!\u2069”, and dots burst out (end of a game or practice).')],
-  ['unlock', '🔓', en('Lesson unlocked'), en('Home, with the next lesson popping open on the path.')],
+  ['unlock', '🔓', en('Lesson unlocked'), en('Home, after a lesson: the line draws on to the next one, the little cat walks it, and the lesson pops open.')],
   ['streak', '🔥', en('Streak goes up'), en('First lesson of the day: the day count flips up, the cat and your emoji hop.')],
   ['stars', '⭐', en('Stars fly home'), en('New stars from a lesson fly into its bubble on the path.')],
   ['sleep', '😴', en('Sleepy cat'), en('Left alone 30s on the front page, the cat dozes off, its paw down and its yarn dropped on the sill. Tap to wake it, stroke it (drag across it) to make it purr, drag its red dot around, or pull it off its spot to carry it.')],
@@ -106,7 +106,6 @@ const FUN = [
   ['finale', '🏆', en('Every letter learned'), en('The last lesson: the same, longer, with the whole alphabet.')],
   ['window', '🌙', en('The window'), en('The view behind the cat follows the clock and the season: day, dusk, night (the cat’s eyes glow, and it dozes sooner), dawn; snow from November to April. Tap to step through them.')],
   ['word-win', '🟩', en('Word: a win'), en('The winning row hops, right to left, with a ding.')],
-  ['walk', '🐾', en('The cat walks the path'), en('Home, after a lesson: the little cat trots from it to the next one, and sits there.')],
   ['sill-toys', '❄️', en('Windowsill toys'), en('At night, with snow: tap a snowflake (the cat swats at it), the stars (each its own note), the moon, a shutter (close both!), the basil.')],
   ['path-cat', '🐈‍⬛', en('Tap the path cat'), en('Home: the little cat by the next lesson stretches, yawns and points at it.')],
   ['word-tile', '🔤', en('Word: tap a tile'), en('In the Word game, tap a checked letter to see which letter it is.')],
@@ -291,19 +290,6 @@ function renderFun(p, what, extra) {
       };
       play();
       box.scrollIntoView({ block: 'center' });
-      return;
-    }
-    if (name === 'walk') {
-      if (!p || p.unitsDone < 1 || p.unitsDone >= UNITS.length) return toast(en('Needs a player who has done a lesson'));
-      pendingUnlock = p.unitsDone;
-      go('#/');
-      let tries = 0;
-      const find = () => {
-        const n = $('.path .node[data-unlock="unlocking"]', app);
-        if (!n && ++tries < 40) return requestAnimationFrame(find);
-        n?.scrollIntoView({ block: 'center' });
-      };
-      requestAnimationFrame(find);
       return;
     }
     if (name === 'sleep') {
@@ -1325,13 +1311,64 @@ function canReadHTML(unit, vowels) {
   </section>`;
 }
 
+// The lessons snake: each row of the grid runs back the way the one
+// above came, so the next lesson is always beside the last, and a line
+// joins them in order.  The grid itself picks how many fit in a row
+// (auto-fill, cells of --cell); this puts each lesson in its cell, and
+// does it again when the width changes.
+function layPath() {
+  const ol = $('.path', app), svg = $('.path-line', app);
+  if (!ol || !svg) return;
+  const cs = getComputedStyle(ol), gap = parseFloat(cs.columnGap) || 0;
+  const n = Math.max(1, Math.floor((ol.clientWidth + gap) / (parseFloat(cs.getPropertyValue('--cell')) + gap)));
+  if (Number(ol.dataset.cols) !== n) {
+    ol.dataset.cols = n;
+    [...ol.children].forEach((li, i) => {
+      const r = Math.floor(i / n), c = i % n;
+      li.style.gridArea = `${r + 1} / ${r % 2 ? n - c : c + 1}`;
+    });
+  }
+  drawPath(ol, svg, n);
+}
+addEventListener('resize', layPath);
+document.fonts?.ready.then(layPath);
+
+// The line from each lesson to the next: from rim to rim along a row, and
+// around the end of a row as a curve out to the side.  Walked, it is
+// solid; ahead, dotted.  The step the cat is about to take (a lesson just
+// unlocked) stays undrawn till walkCat draws it.
+function drawPath(ol, svg, cols) {
+  const gap = 5, out = 28;
+  const pts = [...ol.children].map(li => {
+    const b = $('.bubble', li), r = b.offsetWidth / 2;
+    return { x: li.offsetLeft + b.offsetLeft + r, y: li.offsetTop + b.offsetTop + r, r, li };
+  });
+  svg.innerHTML = pts.slice(1).map((b, k) => {
+    const a = pts[k], dx = b.x - a.x, dy = b.y - a.y;
+    let d;
+    if (cols > 1 && Math.abs(dx) < 1) {
+      const s = a.x > ol.clientWidth / 2 ? 1 : -1, x = a.x + s * (a.r + gap), c = a.x + s * (a.r + out);
+      d = `M${x} ${a.y}C${c} ${a.y} ${c} ${b.y} ${x} ${b.y}`;
+    } else {
+      const len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+      d = `M${a.x + ux * (a.r + gap)} ${a.y + uy * (a.r + gap)}L${b.x - ux * (b.r + gap)} ${b.y - uy * (b.r + gap)}`;
+    }
+    const li = b.li, walked = !li.classList.contains('locked');
+    const hold = li.dataset.unlock === 'unlocking' && !li.dataset.walked;
+    return `<path data-to="${k + 1}" class="${walked ? 'walked' : ''}${hold ? ' hold' : ''}" d="${d}"/>`;
+  }).join('');
+}
+
 // The little cat on the path trots from the lesson just done to the one
-// it unlocked, in a few hops, and sits on it.
+// it unlocked, in a few hops along the line, drawing it as it goes, and
+// sits on it.
 function walkCat() {
-  const from = $('.path .node[data-unlock="just-done"] .bubble', app), to = $('.path .node.next .bubble', app);
+  const from = $('.path .node[data-unlock="just-done"] .bubble', app), to = $('.path .node.next', app);
   const sit = $('.path .node.next .path-cat', app);
   if (!sit) return;
-  if (!from || !to || !sit.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return sit.classList.remove('away');
+  const seg = to && $(`.path-line path[data-to="${[...to.parentElement.children].indexOf(to)}"]`, app);
+  const done = () => { if (to) to.dataset.walked = 1; seg?.classList.remove('hold'); sit.classList.remove('away'); };
+  if (!from || !seg || !sit.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
   const a = from.getBoundingClientRect(), b = sit.getBoundingClientRect(), size = b.width;
   const x0 = a.left + a.width / 2 - size / 2 + scrollX, y0 = a.top - size * 0.8 + scrollY;
   const x1 = b.left + scrollX, y1 = b.top + scrollY;
@@ -1339,14 +1376,34 @@ function walkCat() {
   cat.src = sit.src; cat.alt = ''; cat.className = 'path-cat walking';
   cat.style.cssText = `left:${x0}px;top:${y0}px;width:${size}px;height:${size}px`;
   document.body.append(cat);
-  const hops = 4, face = x1 >= x0 ? 1 : -1, frames = [];
+  // Where the cat is at t.  Along a row: straight across, above the
+  // bubbles.  Round the end of one: down onto the line, along the curve,
+  // and up onto the next bubble.
+  const L = seg.getTotalLength(), p0 = seg.getPointAtLength(0), p1 = seg.getPointAtLength(L);
+  const turn = Math.abs(p1.y - p0.y) > 1;
+  const o = seg.ownerSVGElement.getBoundingClientRect(), ox = o.left + scrollX - size / 2, oy = o.top + scrollY - size * 0.85;
+  const at = turn
+    ? t => {
+      const q = seg.getPointAtLength(L * t), on = Math.max(0, 1 - t / 0.2), off = Math.max(0, (t - 0.8) / 0.2);
+      return [q.x + ox + (x0 - p0.x - ox) * on + (x1 - p1.x - ox) * off, q.y + oy + (y0 - p0.y - oy) * on + (y1 - p1.y - oy) * off];
+    }
+    : t => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t];
+  const hops = turn ? 6 : 4, frames = [];
+  let face = x1 >= x0 ? 1 : -1, last = at(0);
   for (let k = 0; k <= hops * 2; k++) {
-    const t = k / (hops * 2), up = k % 2 ? -18 : 0;
-    frames.push({ transform: `translate(${(x1 - x0) * t}px, ${(y1 - y0) * t + up}px) scaleX(${face})`, offset: t });
+    const t = k / (hops * 2), [x, y] = at(t), up = k % 2 ? -18 : 0;
+    if (Math.abs(x - last[0]) > 2) face = x > last[0] ? 1 : -1;
+    last = [x, y];
+    frames.push({ transform: `translate(${x - x0}px, ${y - y0 + up}px) scaleX(${face})`, offset: t });
   }
-  cat.animate(frames, { duration: 1300, delay: 350, easing: 'ease-in-out', fill: 'both' }).finished.then(() => {
+  const ms = turn ? 1900 : 1300;
+  seg.style.strokeDasharray = seg.style.strokeDashoffset = L;
+  seg.classList.remove('hold');
+  seg.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: ms, delay: 350, easing: 'ease-in-out', fill: 'both' })
+    .finished.then(() => { seg.style.strokeDasharray = seg.style.strokeDashoffset = ''; });
+  cat.animate(frames, { duration: ms, delay: 350, easing: 'ease-in-out', fill: 'both' }).finished.then(() => {
     cat.remove();
-    sit.classList.remove('away');
+    done();
     sit.animate([{ transform: 'scale(1.2, .8)' }, { transform: 'none' }], { duration: 250, easing: 'ease-out' });
     sound.meow({ pitch: 1.3 });
   });
@@ -1496,24 +1553,24 @@ function renderHome(p) {
           <h2>${tr('Lessons')}</h2>
           <span class="section-meta">${tr('{done} of {total} done', { done: Math.min(p.unitsDone, UNITS.length), total: UNITS.length })}</span>
         </div>
-        <ol class="path">
+        <div class="path-wrap"><svg class="path-line"></svg><ol class="path">
           ${UNITS.map((u, i) => {
             const state = i < next ? 'done' : i === next ? 'next' : 'locked';
             const label = u.letters.length > 3 ? u.letters.slice(0, 2).join(' ') + ' …' : u.letters.join(' ');
             const unlock = pendingUnlock == null ? '' : i === pendingUnlock && state === 'next' ? 'unlocking' : i === pendingUnlock - 1 && state === 'done' ? 'just-done' : '';
             return `<li class="node ${state}" style="--i:${i}"${unlock ? ` data-unlock="${unlock}"` : ''}>
               ${state === 'locked'
-                ? `<button class="bubble jump" data-unit="${i}">${fa(label)}</button>`
-                : `<a class="bubble" href="#/lesson/${i}">${fa(label)}</a>`}
+                ? `<button class="bubble jump" data-unit="${i}">${fa(label)}<span class="num">${i + 1}</span></button>`
+                : `<a class="bubble" href="#/lesson/${i}">${fa(label)}<span class="num">${i + 1}</span></a>`}
               ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i}">${i === 0 ? tr('Start here') : tr('Next')}</a><img class="path-cat${unlock ? ' away' : ''}" src="icons/cat.svg?v=799ddd03e9" alt="" width="40" height="40">` : ''}
               ${starsHTML(p, i)}
-              <span class="num">${i + 1}</span>
             </li>`;
           }).join('')}
-        </ol>
+        </ol></div>
       </section>
     </main>`;
   wireJumps(p);
+  layPath();
   animateUnlock();
   const pc = $('.path .path-cat', app);
   if (pc) pc.onclick = () => nudgeCat(pc);
