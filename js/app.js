@@ -1,31 +1,31 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=54ce783302';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=335f069a6b';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=680cf63e9b';
-import { wordHTML, forms, alone } from './persian.js?v=008fa051b4';
-import { mountTrace } from './trace.js?v=300a1593d3';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=cf0ee54999';
-import { card as shareCard, canShare, share, shareLabel } from './share.js?v=0a0b80e5b3';
-import { photobooth } from './photobooth.js?v=096b0b09c4';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=368ed3f27e';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=001395430f';
+import { wordHTML, forms, alone } from './persian.js?v=061eca4c5f';
+import { mountTrace } from './trace.js?v=8b761e1fe9';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=34136eb08a';
+import { card as shareCard, canShare, share, shareLabel } from './share.js?v=93613e154f';
+import { photobooth } from './photobooth.js?v=538751cdaf';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=455de9bc0a';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=a16453ec3c';
-import { renderGroups, groupsStatus } from './games/groups.js?v=f71d606d5a';
-import { renderCards } from './cards.js?v=7343e4f053';
-import { renderRead } from './read.js?v=43d1f0597a';
-import { renderStats } from './stats.js?v=470ca7ddd8';
-import { digitsExercises, DIGITS } from './digits.js?v=b143dcbc65';
-import * as drive from './drive.js?v=efb9248434';
-import { award, BADGES } from './badges.js?v=2b5ed393a0';
-import { celebrate as flair, cheer, finale } from './flair.js?v=cf3b4a2012';
+import { renderDots, dotsStatus } from './games/dots.js?v=06eb33a70b';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=77f4a0cbd0';
+import { renderGroups, groupsStatus } from './games/groups.js?v=2e28946698';
+import { renderCards } from './cards.js?v=55e7dde9ee';
+import { renderRead } from './read.js?v=0247488bc0';
+import { renderStats } from './stats.js?v=369744c287';
+import { digitsExercises, DIGITS } from './digits.js?v=e96080919e';
+import * as drive from './drive.js?v=78de78b713';
+import { award, BADGES } from './badges.js?v=d5f2cd693d';
+import { celebrate as flair, cheer, finale } from './flair.js?v=0caf6de864';
 import * as sound from './sound.js?v=447f6268b0';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=a490833f27';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=a460b22c0a';
-import { flutter } from './butterfly.js?v=7842b3fc67';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=d80f7e0879';
+import { flutter } from './butterfly.js?v=9437650ce6';
 import { riddle } from './riddles.js?v=a60b618830';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=3ea3a75f3c';
-import * as remind from './remind.js?v=69467e0eff';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=ea204c1b0c';
+import * as remind from './remind.js?v=7bc154fe78';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -117,6 +117,7 @@ const FUN = [
   ['butterfly', '🦋', en('A butterfly'), en('“Who’s playing?”: the shutters’ butterfly flutters around the page; tap it and it startles off. Near the window, Pishi watches it, and swats.')],
   ['fishu', '🐡', 'Fishu', en('“Who’s playing?”: every other visit, Fishu the puffer fish drifts by instead of the butterfly, now and then right up to Pishi, who watches it and swats. Tap it: “Fishu”; tap twice: “Fish Fishu”.')],
   ['rainbow', '🌈', en('A rainbow'), en('“Who’s playing?”, by day: when the butterfly comes near the window, a rainbow fades in behind the mountains, and fades out again a few seconds after it has gone. (Here it’s always day, and the butterfly loves the window.)')],
+  ['finished', '🎓', en('All lessons done'), en('The last lesson’s done screen, the first time: besides the whole alphabet going round, a note asking how it went, and a button to the About page’s feedback.')],
 ];
 
 const FORM_NAME = { final: tr('final'), medial: tr('medial'), initial: tr('initial'), isolated: tr('isolated') };
@@ -339,6 +340,13 @@ function renderFun(p, what, extra) {
       return;
     }
     if (name === 'finale') return finale(p?.avatar, ALPHABET, { long: true });
+    if (name === 'finished') {
+      const box = $('.fun-write', app);
+      box.innerHTML = `<div class="done-screen"><div class="done-pair"><img class="mascot" src="icons/cat.svg?v=799ddd03e9" alt="" width="140" height="140">${p?.avatar ? `<span class="done-avatar">${avatarHTML(p.avatar)}</span>` : ''}</div>
+        <h1 class="title">${tr('Lesson complete!')}</h1>${finishedNoteHTML()}</div>`;
+      box.scrollIntoView({ block: 'center' });
+      return finale(p?.avatar, ALPHABET, { long: true });
+    }
     if (name === 'card') {
       const a = $('.fun-letter.on', app);
       a.scrollIntoView({ block: 'center' });
@@ -598,6 +606,11 @@ function reportURL(kind, p) {
     ? `https://github.com/behdad/eneri/issues/new?body=${encodeURIComponent(body)}`
     : `mailto:eneri@behdad.org?subject=${encodeURIComponent('Eneri feedback')}&body=${encodeURIComponent(body)}`;
 }
+// All the lessons done: tell us how it went (the About page's feedback).
+const finishedHTML = (cls = 'btn') => `<a class="${cls}" href="about.html#feedback">${tr('✉️ Tell us how it went')}</a>`;
+// On the last lesson's done screen, the first time (and on #/fun/finished).
+const finishedNoteHTML = () => `<div class="finished-note"><p class="lead">🎉 ${tr('You’ve finished all {n} lessons!', { n: UNITS.length })}<br>${tr('We’d love to hear how it went: what helped, what was hard, and what you’d like next.')}</p>
+  <div class="row center">${finishedHTML('btn primary')}</div></div>`;
 
 // Theme: Light (the default: white, like paper), Dark, or Automatic (follows
 // the device).  It belongs to the device, not the player, so it can be set
@@ -1384,7 +1397,7 @@ function renderHome(p) {
         <span class="cc-letter">${fa(UNITS[next].letters.slice(0, 2).join(' '))}</span>
         <span class="cc-text"><small>${next === 0 ? tr('Start here') : tr('Continue')}</small><b>${trn('Lesson {num}: new letter {letters}', 'Lesson {num}: new letters {letters}', UNITS[next].letters.length, { num: next + 1, letters: UNITS[next].letters.map(l => fa(l)).join(' ') })}</b></span>
         <span class="cc-go"></span>
-      </a>` : `<p class="lead center">🎉 ${tr('You’ve learned every letter! Keep practicing with Review, the daily puzzles and flashcards.')}</p>`}
+      </a>` : `<p class="lead center">🎉 ${tr('You’ve learned every letter! Keep practicing with Review, the daily puzzles and flashcards.')}<br>${finishedHTML('')}</p>`}
       </div>
       <section class="today">
         <h2>${tr('Today’s puzzles')}</h2>
@@ -1597,6 +1610,7 @@ function renderLesson(p, unit) {
             <a class="btn" href="#/">${tr('Home')}</a>
             ${typeof unit === 'number' && unit + 1 < UNITS.length ? `<a class="btn primary" href="#/lesson/${unit + 1}">${tr('Next lesson')}</a>` : ''}
           </div>
+          ${last(unlocked) ? finishedNoteHTML() : ''}
           ${typeof unit === 'number' && canShare() ? `<div class="row center"><button class="btn share-btn">${shareLabel()}</button></div>` : ''}
           ${words.length ? `<h2>${tr('Words in this lesson')}</h2>
           ${missed.length && buildFocused(p, missed).length ? `<p class="hint">${tr('Words you missed are marked in red.')}</p>

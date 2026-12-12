@@ -41,8 +41,8 @@ function pick() {
 
 export const lang = pick();
 const LOAD = {
-  de: () => import('./i18n/de.js?v=2c244526f7'),
-  nl: () => import('./i18n/nl.js?v=8a0822e40c'),
+  de: () => import('./i18n/de.js?v=0a41cab65a'),
+  nl: () => import('./i18n/nl.js?v=ce7e321a8a'),
 };
 let dict = {};
 if (LOAD[lang]) {
