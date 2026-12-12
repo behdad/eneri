@@ -9,7 +9,7 @@ import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn
 import { card as shareCard, canShare, share, shareLabel } from './share.js?v=7351f24c26';
 import { photobooth } from './photobooth.js?v=949143d917';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=8de776bd56';
+import { renderDots, dotsStatus } from './games/dots.js?v=00bb049281';
 import { renderWordle, wordleStatus } from './games/wordle.js?v=d6e94b8a86';
 import { renderGroups, groupsStatus } from './games/groups.js?v=054fff474b';
 import { renderCards } from './cards.js?v=30d504f6f7';

@@ -755,8 +755,12 @@ body.style-vazir .fa { line-height: 1.7; }
 .dots-word .l.bad { color: var(--bad); }
 .dots-word .l.shown { color: var(--sound); }
 .picker { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; min-height: 4rem; margin: .4rem 0 1rem; }
-.dots-progress { margin-top: 1rem; font-size: 1.3rem; letter-spacing: .3rem; }
+.dots-progress { margin-top: 1rem; font-size: 1.3rem; display: flex; justify-content: center; gap: .15em; }
 .dots-progress.big { font-size: 2.4rem; }
+.dots-progress .pip { font: inherit; line-height: 1.4; padding: 0 .1em; border: 0; background: none; border-radius: .3em; }
+.dots-progress button.pip { cursor: pointer; transition: transform .15s; }
+@media (hover: hover) { .dots-progress button.pip:hover { transform: translateY(-.08em); } }
+.dots-progress .pip.cur { box-shadow: 0 .12em 0 -.04em var(--accent); }
 .review { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 1rem 0; }
 
 .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem 1rem; font-size: .85rem; color: var(--muted); margin-bottom: 1rem; }
