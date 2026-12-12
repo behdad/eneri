@@ -186,7 +186,11 @@ each type that applies (`capVariety`).
 - a **toolbox** of 4 tiles: 🃏 Flashcards, 📚 Stories, 🔤 Letters (the alphabet, then the
   digits and a button to the Numbers drill) and 📊 Progress (ending with the
   searchable list of every word you can read);
-- the lesson path.
+- the lesson path: the lessons snake back and forth (each row runs back
+  the way the one above came, however many fit across), the number inside
+  each bubble, joined by a line, solid where walked and dotted ahead.
+  With every lesson done, the path cat sits at the end of the line, where
+  a 33rd lesson would be, in a mortarboard.
 
 **Navigation:**
 - the bare address (no `#`) and the title both open "Who's playing?";
@@ -563,7 +567,8 @@ listed in `CONTENT-REVIEW.md`.
   lookup: no outside requests. #/fun/window steps through them.
 - The cat's eyes glow (and the pupil widens) in the dark theme too.
 - After a lesson, the little cat on the lesson path hops from the lesson
-  just done to the next one and sits by its bubble (#/fun/walk).
+  just done to the next one, along the line (round the curve at a row's
+  end), drawing it in as it goes, and sits by its bubble (#/fun/unlock).
 - Word: the winning row hops right to left after its flip, dings, then the
   celebration (#/fun/word-win).
 - The window's toys (`sillToys` in sill.js): tap a snowflake and the cat
