@@ -456,7 +456,7 @@ export const UI = {
   'This is how it looks at the start of a word.': 'So sieht er am Anfang eines Wortes aus.',
   'This is how it looks in the middle of a word.': 'So sieht er in der Mitte eines Wortes aus.',
   'This is how it looks on its own.': 'So sieht er allein aus.',
-  'This week': 'Diese Woche',
+  '🐾 Top cats this week': '🐾 Die Top-Katzen der Woche',
   'To take a photo, allow the camera in your browser.': 'Erlaube die Kamera in deinem Browser, um ein Foto zu machen.',
   'Today: {kinds}': 'Heute: {kinds}',
   'Today’s goal': 'Tagesziel',

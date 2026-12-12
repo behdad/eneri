@@ -1,31 +1,31 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=54ce783302';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=51ff8d304d';
-import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=7d2c9f2981';
-import { wordHTML, forms, alone } from './persian.js?v=6a7a9cd68f';
-import { mountTrace } from './trace.js?v=9192ac7067';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=8028d36756';
-import { card as shareCard, canShare, share, shareLabel } from './share.js?v=ce184a4366';
-import { photobooth } from './photobooth.js?v=add9fdcfdb';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=d208bd4a81';
+import { WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=353db12a37';
+import { wordHTML, forms, alone } from './persian.js?v=8f098b9ff7';
+import { mountTrace } from './trace.js?v=2dd9b24bde';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=edb9a0778a';
+import { card as shareCard, canShare, share, shareLabel } from './share.js?v=c23a3591e5';
+import { photobooth } from './photobooth.js?v=2feb402f6d';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=244b28c5b1';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=e2edc61886';
-import { renderGroups, groupsStatus } from './games/groups.js?v=a74f934690';
-import { renderCards } from './cards.js?v=596656a956';
-import { renderRead } from './read.js?v=47d433a1e6';
-import { renderStats } from './stats.js?v=a0ae3027ee';
-import { digitsExercises, DIGITS } from './digits.js?v=90ffc76df1';
-import * as drive from './drive.js?v=238a25c6fe';
-import { award, BADGES } from './badges.js?v=947d23a316';
-import { celebrate as flair, cheer, finale } from './flair.js?v=b3e938488c';
+import { renderDots, dotsStatus } from './games/dots.js?v=69bff14561';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=a82b126e07';
+import { renderGroups, groupsStatus } from './games/groups.js?v=4a1b0820b6';
+import { renderCards } from './cards.js?v=3f17874565';
+import { renderRead } from './read.js?v=7a6cf6269a';
+import { renderStats } from './stats.js?v=35867b0e52';
+import { digitsExercises, DIGITS } from './digits.js?v=49e0fd70ff';
+import * as drive from './drive.js?v=c1a84e498c';
+import { award, BADGES } from './badges.js?v=8ff0c1cc67';
+import { celebrate as flair, cheer, finale } from './flair.js?v=a86f561fe0';
 import * as sound from './sound.js?v=447f6268b0';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=9e15c48f0c';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=de48c45a40';
-import { flutter } from './butterfly.js?v=db0d9a1caf';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=f0908478de';
+import { flutter } from './butterfly.js?v=b424b79b3c';
 import { riddle } from './riddles.js?v=3f73b73992';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=bf4b6a3dbc';
-import * as remind from './remind.js?v=ba3258a134';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=bc6df5df1b';
+import * as remind from './remind.js?v=7593604c72';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -1101,7 +1101,7 @@ function boardHTML(ps) {
     .sort((a, b) => b.week - a.week || b.streak - a.streak);
   const medal = ['🥇', '🥈', '🥉'];
   return `<section class="board">
-    <h2>${tr('This week')}</h2>
+    <h2>${tr('🐾 Top cats this week')}</h2>
     <table>
       <thead><tr><th></th><th>${tr('Player')}</th><th>✨ ${tr('XP')}</th><th>🔥 ${tr('Streak')}</th><th>${tr('Letters')}</th></tr></thead>
       <tbody>${rows.map((r, i) => `<tr>
