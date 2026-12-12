@@ -2,24 +2,37 @@
 
 **Live: https://behdad.org/eneri/**
 
-Learn to read and write Persian, one letter at a time. It combines short
-Duolingo-style lessons that follow the classic first-grade book with
-NYT-style daily puzzles (**Dots**, **Word** and **Groups**).
+A free website for learning to read and write Persian (Farsi), one letter
+at a time, for children and grown-ups.
 
-It's a static site with no build step and no server. Progress is saved in
-the browser.
+See [About](https://behdad.org/eneri/about.html) for what it is, who made
+it and how, and also [Privacy](https://behdad.org/eneri/privacy.html) and
+[Terms](https://behdad.org/eneri/terms.html).
+
+## Feedback
+
+Report problems or suggest something in
+[GitHub issues](https://github.com/behdad/eneri/issues). For anything
+else, write to eneri@behdad.org.
+
+## Development
+
+A static site: plain HTML, CSS and ES modules, with no build step, no
+dependencies and no server.
 
 ```sh
 npm run serve      # http://localhost:8642
-npm test           # content checks
+npm test           # content and translation checks
 npm run playtest   # plays through lessons, games and the windowsill in headless Chrome
 npm run bust       # refresh the ?v= cache-busting hashes after editing files
 ```
 
 To deploy: `npm run bust`, commit, push to `main`, then pull on the web host.
 
-See [DESIGN.md](DESIGN.md) for the design and how to continue, and
-[CONTENT-REVIEW.md](CONTENT-REVIEW.md) for words and spellings that need a
-native speaker to check them.
+- [DESIGN.md](DESIGN.md): the design, its decisions, and how to continue.
+- [CONTENT-REVIEW.md](CONTENT-REVIEW.md): words and spellings that need a
+  native speaker to check them.
+- [THANKS.md](THANKS.md): translators and testers, and how to add a
+  language.
 
 MIT licensed; see [LICENSE](LICENSE).
