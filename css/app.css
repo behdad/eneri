@@ -622,6 +622,9 @@ body.style-vazir .fa { line-height: 1.7; }
 
 /* Build */
 .build-out { min-height: 6.5rem; display: flex; align-items: center; justify-content: center; }
+/* Empty, it's still a full line tall (an invisible character), so the first
+   letter doesn't push everything down. */
+.build-out .fa:empty::before { content: '\200b'; }
 .build-out .caret { width: 3px; height: 3rem; background: var(--accent); margin-inline-start: 4px; animation: blink 1s steps(1) infinite; }
 .build-out.right .fa { color: var(--good); }
 .build-out.wrong .fa { color: var(--bad); }
@@ -1045,7 +1048,6 @@ body.style-vazir .fa { line-height: 1.7; }
 }
 .practice-card:hover { transform: translateY(-1px); border-color: var(--accent); }
 .practice-card .cc-text b { color: var(--ink); font-size: 1.05rem; }
-.practice-card .cc-go { font-size: 1.5rem; }
 .pc-icon { font-size: 2rem; flex: none; }
 .continue-card {
   display: flex; align-items: center; gap: 1rem;
@@ -1064,7 +1066,11 @@ body.style-vazir .fa { line-height: 1.7; }
 .cc-text small { opacity: .85; text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; font-weight: 700; }
 .cc-text b { font-size: 1.15rem; }
 .cc-text .fa { font-size: 1.3em; line-height: 1.2; }
-.cc-go { font-size: 1.8rem; }
+/* A chevron (drawn, like the one between a lesson's letter cards), in the
+   card's text color; it nudges forward on hover. */
+.cc-go { font-size: 1.5rem; width: 1.3em; height: 1.3em; display: grid; place-items: center; flex: none; transition: transform .15s; }
+.cc-go::before { content: ''; width: .8em; height: .8em; border: solid currentColor; border-width: .19em .19em 0 0; border-radius: 0 .1em 0 0; transform: translateX(-20%) rotate(45deg); }
+a:hover > .cc-go { transform: translateX(.2em); }
 .lead.center { text-align: center; }
 .recap { margin-top: 0; }
 

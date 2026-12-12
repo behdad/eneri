@@ -1372,7 +1372,7 @@ function renderHome(p) {
       <a class="continue-card" href="#/lesson/${next}">
         <span class="cc-letter">${fa(UNITS[next].letters.slice(0, 2).join(' '))}</span>
         <span class="cc-text"><small>${next === 0 ? tr('Start here') : tr('Continue')}</small><b>${trn('Lesson {num}: new letter {letters}', 'Lesson {num}: new letters {letters}', UNITS[next].letters.length, { num: next + 1, letters: UNITS[next].letters.map(l => fa(l)).join(' ') })}</b></span>
-        <span class="cc-go">→</span>
+        <span class="cc-go"></span>
       </a>` : `<p class="lead center">🎉 ${tr('You’ve learned every letter! Keep practicing with Review, the daily puzzles and flashcards.')}</p>`}
       </div>
       <section class="today">
@@ -1437,7 +1437,7 @@ function practiceCardHTML(p) {
   return `<a class="practice-card" href="#/practice">
     <span class="pc-icon">🔁</span>
     <span class="cc-text"><small>${tr('Review')}</small><b>${n ? trn('{n} word', '{n} words', n) : tr('Your words')}</b></span>
-    <span class="cc-go">→</span>
+    <span class="cc-go"></span>
   </a>`;
 }
 
