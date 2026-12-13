@@ -404,7 +404,7 @@ export const UI = {
   'Sound first': 'Le son d’abord',
   'Spell the word': 'Écris le mot',
   'Standard Persian layout <small>(ISIRI 2901, like a real keyboard)</small>': 'Disposition persane standard <small>(ISIRI 2901, comme un vrai clavier)</small>',
-  'Start': 'C’est parti',
+  'Start': 'Allez !',
   'Start / middle': 'Début / milieu',
   'Start here': 'Commence ici',
   'Start learning': 'Commencer',

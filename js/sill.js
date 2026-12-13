@@ -5,8 +5,8 @@
 // tapped.  windowCat() wires all of it; the window itself is cat-svg.js.
 import { $ } from './util.js?v=3db1fbeaec';
 import * as sound from './sound.js?v=499705eaa4';
-import { tr } from './i18n.js?v=1ed40a4900';
-import { WORD_BY_FA } from './content.js?v=f3652fd403';
+import { tr } from './i18n.js?v=9a3f7b7a1c';
+import { WORD_BY_FA } from './content.js?v=89e9c91e99';
 
 // When someone last touched the page (for the mouse: sill below).
 let userAt = 0;

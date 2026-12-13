@@ -1,12 +1,12 @@
 // Dots (نقطه): put the dots back on dotless words.  Daily, 5 words.
 
-import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=f3652fd403';
-import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=177be211d4';
-import { fitPickBox, pickLetters, promptHTML } from '../learn.js?v=e465b05ac8';
+import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=89e9c91e99';
+import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js?v=7e3ed0fb70';
+import { fitPickBox, pickLetters, promptHTML } from '../learn.js?v=d445098051';
 import { esc, rng, shuffle, $, $$, toast, howtoAttrs } from '../util.js?v=3db1fbeaec';
 import * as store from '../store.js?v=8e139019b3';
-import { celebrate as flair } from '../flair.js?v=8da0efcd04';
-import { tr } from '../i18n.js?v=1ed40a4900';
+import { celebrate as flair } from '../flair.js?v=f33693534b';
+import { tr } from '../i18n.js?v=9a3f7b7a1c';
 
 // Show the how-to box until the player has finished this game once.
 function firstTime(p, key) {

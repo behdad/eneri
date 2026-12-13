@@ -6,7 +6,7 @@
 // stops when the booth closes.
 
 import * as sound from './sound.js?v=499705eaa4';
-import { tr } from './i18n.js?v=1ed40a4900';
+import { tr } from './i18n.js?v=9a3f7b7a1c';
 
 export const hasCamera = () => !!navigator.mediaDevices?.getUserMedia;
 

@@ -188,7 +188,7 @@ each type that applies (`capVariety`).
   searchable list of every word you can read);
 - the lesson path: the lessons snake back and forth (each row runs back
   the way the one above came, however many fit across), the number inside
-  each bubble, joined by a line, solid where walked and dotted ahead.
+  each bubble, joined by a line, red where walked and thin and pale ahead.
   With every lesson done, the path cat sits at the end of the line, where
   a 33rd lesson would be, in a mortarboard.
 

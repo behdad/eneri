@@ -1,32 +1,32 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=8e139019b3';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=94dd2ec925';
-import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=f3652fd403';
-import { wordHTML, forms, alone } from './persian.js?v=177be211d4';
-import { mountTrace } from './trace.js?v=de5ed96cbf';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=e465b05ac8';
-import { card as shareCard, canShare, share, shareLabel } from './share.js?v=0b4597d61b';
-import { photobooth } from './photobooth.js?v=8cee2d5643';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=9ed0c6e88d';
+import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=89e9c91e99';
+import { wordHTML, forms, alone } from './persian.js?v=7e3ed0fb70';
+import { mountTrace } from './trace.js?v=c867f3fa8d';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=d445098051';
+import { card as shareCard, canShare, share, shareLabel } from './share.js?v=0c6affeecc';
+import { photobooth } from './photobooth.js?v=1b1b89db67';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=30b7a6671c';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=3015c5d83c';
-import { renderGroups, groupsStatus } from './games/groups.js?v=5b3f272e43';
-import { renderCards } from './cards.js?v=1b92486afa';
-import { renderRead } from './read.js?v=961faf1ad8';
-import { renderStats } from './stats.js?v=90f451d46f';
-import { digitsExercises, DIGITS } from './digits.js?v=57cb1077a7';
-import * as drive from './drive.js?v=94d9b9de8a';
-import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=0198055a96';
-import { award, BADGES } from './badges.js?v=dc71fdaf7f';
-import { celebrate as flair, cheer, finale } from './flair.js?v=8da0efcd04';
+import { renderDots, dotsStatus } from './games/dots.js?v=f212e5907a';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=6ce104e0f0';
+import { renderGroups, groupsStatus } from './games/groups.js?v=bf7a254ab4';
+import { renderCards } from './cards.js?v=e5bc76adb7';
+import { renderRead } from './read.js?v=83dac7c6ef';
+import { renderStats } from './stats.js?v=c7037149d8';
+import { digitsExercises, DIGITS } from './digits.js?v=19c92c4070';
+import * as drive from './drive.js?v=fcf98ca5ea';
+import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=5cf03e5bd1';
+import { award, BADGES } from './badges.js?v=a35c311e50';
+import { celebrate as flair, cheer, finale } from './flair.js?v=f33693534b';
 import * as sound from './sound.js?v=499705eaa4';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=2da01bd190';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=38c69e6fcf';
-import { flutter } from './butterfly.js?v=f92642b86b';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=0aaf3465a7';
+import { flutter } from './butterfly.js?v=e85bd586d7';
 import { riddle } from './riddles.js?v=cfd28d11ee';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=1ed40a4900';
-import * as remind from './remind.js?v=3359524035';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=9a3f7b7a1c';
+import * as remind from './remind.js?v=e3f7a1dc85';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -1437,7 +1437,7 @@ document.fonts?.ready.then(layPath);
 
 // The line from each lesson to the next: from rim to rim along a row, and
 // around the end of a row as a curve out to the side.  Walked, it is
-// solid; ahead, dotted.  The step the cat is about to take (a lesson just
+// solid and red; ahead, thin and pale.  The step the cat is about to take (a lesson just
 // unlocked) stays undrawn till walkCat draws it.
 function drawPath(ol, svg, cols) {
   const gap = 5, out = 28;
@@ -1669,13 +1669,13 @@ function renderHome(p) {
         <div class="path-wrap"><svg class="path-line"></svg><ol class="path">
           ${UNITS.map((u, i) => {
             const state = i < next ? 'done' : i === next ? 'next' : 'locked';
-            const label = u.letters.length > 3 ? u.letters.slice(0, 2).join(' ') + ' …' : u.letters.join(' ');
+            const label = u.letters.join(u.letters.length > 3 ? '\u2009' : ' '); // (four, the hamzas: thin spaces)
             const unlock = pendingUnlock == null ? '' : i === pendingUnlock && state === 'next' ? 'unlocking' : i === pendingUnlock - 1 && state === 'done' ? 'just-done' : '';
             return `<li class="node ${state}" style="--i:${i}"${unlock ? ` data-unlock="${unlock}"` : ''}>
               ${state === 'locked'
                 ? `<button class="bubble jump" data-unit="${i}">${fa(label)}<span class="num">${i + 1}</span></button>`
                 : `<a class="bubble" href="#/lesson/${i}">${fa(label)}<span class="num">${i + 1}</span></a>`}
-              ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i}">${i === 0 ? tr('Start here') : tr('Next')}</a><img class="path-cat${unlock ? ' away' : ''}" src="icons/cat.svg?v=799ddd03e9" alt="" width="40" height="40">` : ''}
+              ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i}">${i === 0 ? tr('Start') : tr('Next')}</a><img class="path-cat${unlock ? ' away' : ''}" src="icons/cat.svg?v=799ddd03e9" alt="" width="40" height="40">` : ''}
               ${starsHTML(p, i)}
             </li>`;
           }).join('')}
