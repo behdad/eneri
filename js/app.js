@@ -2140,7 +2140,7 @@ function renderSettings(p) {
         <fieldset><legend>${tr('Player')}</legend>
           <label>${tr('Name')} <input name="pname" maxlength="24" value="${esc(p.name)}"></label>
           ${avatarPickerHTML(p.avatar)}
-          <div class="color-pick"><span>${tr('Color:')}</span>${COLORS.map(c => `<button type="button" class="swatch${(st.color ?? '') === c ? ' on' : ''}" data-color="${c}"></button>`).join('')}</div>
+          <div class="color-pick"><span>${tr('Color:')}</span><span class="swatches">${COLORS.map(c => `<button type="button" class="swatch${(st.color ?? '') === c ? ' on' : ''}" data-color="${c}"></button>`).join('')}</span></div>
           <div class="pin-row">
             <div class="row">${store.hasPin(p)
               ? `<button type="button" class="btn small" id="pin-change">🔒 ${tr('Change PIN')}</button><button type="button" class="btn small" id="pin-off">${tr('Remove PIN')}</button>`

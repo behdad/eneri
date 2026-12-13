@@ -149,6 +149,9 @@ button, input, select { font: inherit; color: inherit; }
 }
 .top > :first-child { justify-self: start; }
 .top .brand-fa { justify-self: end; }
+/* The smallest phones (320px): with the ☁️ too, the top row has no room
+   for اِنِری (it pushed the page sideways). */
+@media (max-width: 370px) { .top:has(.cloud-btn) .brand-fa { display: none; } }
 
 .stats { display: flex; align-items: center; gap: 0; --slot: 4.4rem; --btn: 2.6rem; }
 .stat { font-weight: 700; white-space: nowrap; }
@@ -1944,6 +1947,8 @@ html.dark[data-color=blue], html.dark [data-tint=blue] { --accent: #8391e6; --ac
 html[data-color=green], [data-tint=green] { --accent: #3a7a52; --accent-link: #326a47; --accent-dark: #234f35; --accent-fill: #3a7a52; --accent-fill-hover: #234f35; --page: #f5faf6; --accent-surface: #eef5f0; --accent-border: #cfe2d5; --wash-from: #f8fcf9; --wash-to: #e5f0e8; }
 html.dark[data-color=green], html.dark [data-tint=green] { --accent: #5fae7f; --accent-link: #7cc49a; --accent-dark: #a6dbbb; --accent-fill: #3a7a52; --accent-fill-hover: #2e6342; --page: #111112; --accent-surface: #262628; --accent-border: #3d3d41; --wash-from: #222224; --wash-to: #262628; }
 .color-pick { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .4rem 0 .8rem; }
+.swatches { display: flex; gap: .6rem; } /* (together: on a narrow phone they go under the label as a row) */
+@media (max-width: 370px) { .swatches { gap: .4rem; } .swatch { width: 2rem; height: 2rem; } }
 .color-pick > span { color: var(--muted); margin-inline-end: .2rem; }
 .swatch { width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--accent-border); cursor: pointer; background: #c84e4e; }
 .swatch[data-color=pink] { background: #c2477f; }
