@@ -7,7 +7,7 @@ import { esc, toast } from './util.js?v=3db1fbeaec';
 import * as store from './store.js?v=8e139019b3';
 import * as sound from './sound.js?v=499705eaa4';
 import { canShare, card, share, shareLabel } from './share.js?v=30e9d046cc';
-import { renderWords } from './words.js?v=ef96f74db8';
+import { renderWords } from './words.js?v=5f8aeef3e3';
 import { BADGES } from './badges.js?v=23c3ebb64b';
 import { tr, fmtDate } from './i18n.js?v=439ea4a507';
 

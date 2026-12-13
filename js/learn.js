@@ -572,7 +572,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
   root.innerHTML = `
     <div class="lesson">
       <div class="lesson-top">
-        <button class="icon-btn quit"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+        <button class="icon-btn quit"></button>
         <div class="bar"><div class="fill"></div></div>
       </div>
       <div class="stage"></div>
@@ -590,8 +590,19 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
   // For the Android back button: is there unfinished work to lose?
   root._inProgress = () => done > 0 && queue.length > 0 && !$('.done-screen', root);
 
+  // Leaving: a back chevron while nothing would be lost (the intro, or no
+  // answer yet); once there is, a × (and leaving asks first).
+  const QUIT_X = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  const QUIT_BACK = '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const quitIcon = () => {
+    const b = $('.quit', root), x = done > 0 && queue.length > 0;
+    if (b && b.dataset.x !== String(x)) { b.innerHTML = x ? QUIT_X : QUIT_BACK; b.dataset.x = x; }
+  };
+  quitIcon();
+
   function progress() {
     $('.fill', root).style.width = `${Math.round(100 * done / Math.max(1, total))}%`;
+    quitIcon();
   }
 
   function next() {
