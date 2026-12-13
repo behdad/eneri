@@ -146,6 +146,15 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
   <path d="M58 176 C 46 140, 62 108, 100 104 C 138 108, 154 140, 142 176 Z" fill="url(#mc-fur)"/>
   <!-- the head's shadow on the chest -->
   <ellipse cx="98" cy="111" rx="36" ry="9" fill="#000" opacity=".3" clip-path="url(#mc-body)"/>
+  <!-- fur: little tufts of strokes, following the fur down the chest; lighter where the light falls -->
+  <g fill="none" stroke-linecap="round" stroke-width="1.2" clip-path="url(#mc-body)">
+    <path d="M86 122l-1.5 4M90 121.5v4.5M94 122l1.5 4M83 131l-1.5 4M87 130.5v4.5M91 131l1.5 4M97 130l-1 4M101 129.5v4.5M89 140l-1.2 4M93 139.5v4.5M70 142l-1.5 4.5M66 152l-1.2 4.5M73 151l-.5 4.5" stroke="#6a6064" opacity=".4"/>
+    <path d="M128 142l1.5 4.5M132 151l1.2 4.5M125 152l.8 4.5M130 162l1 4.5" stroke="#000" opacity=".45"/>
+  </g>
+    <g stroke="#0b0a0a" stroke-width="1.5" opacity=".5">
+      <path d="M128 140q3 6 2 12M134 152q2 5 1 10M122 156q2 5 1 9"/>
+    </g>
+  </g>
   <!-- back paw -->
   <ellipse cx="80" cy="176" rx="17" ry="8" fill="url(#mc-fur)"/>
   <!-- raised front paw, batting -->
@@ -160,6 +169,12 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
     <path d="M64 52 L 65 34 L 78 46 Z" fill="#e7a1a8"/>
     <path d="M128 52 L 127 34 L 114 46 Z" fill="#e7a1a8"/>
     <ellipse cx="96" cy="74" rx="44" ry="38" fill="url(#mc-fur)"/>
+    <!-- fur: cheek tufts, and a few strokes on the brow -->
+    <path d="M55 78 47 84l7 0-5 6 8-2-3 6 9-5" fill="url(#mc-fur)"/>
+    <path d="M137 78l8 6-7 0 5 6-8-2 3 6-9-5" fill="url(#mc-fur)"/>
+    <g fill="none" stroke-linecap="round" stroke-width="1.4">
+      <path d="M87 42l.6 5M92 40.5v5M97 41l-.4 5M89.5 48l.4 4M94.5 47.5l-.2 4" stroke="#6a6064" opacity=".45"/>
+    </g>
     <!-- open eye, looking at the dot -->
     <g id="mc-eye">
       <path d="M100 70 C 106 60, 122 60, 126 70 C 122 79, 106 79, 100 70 Z" fill="#f3c63c"/>
@@ -285,6 +300,8 @@ export function windowSVG({ phase, snow, feast } = skyNow()) {
   <defs>
     <linearGradient id="sill-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky.top}"/><stop offset="1" stop-color="${sky.bottom}"/></linearGradient>
     <radialGradient id="sill-moon-glow"><stop offset=".3" stop-color="#fff6d8" stop-opacity=".32"/><stop offset=".6" stop-color="#fff6d8" stop-opacity=".1"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sill-pot-body" x1="0" x2="1"><stop offset="0" stop-color="#c98a69"/><stop offset=".45" stop-color="#b57758"/><stop offset="1" stop-color="#874f3a"/></linearGradient>
+    <linearGradient id="sill-pot-rim" x1="0" x2="1"><stop offset="0" stop-color="#dca686"/><stop offset=".5" stop-color="#cc9374"/><stop offset="1" stop-color="#a26a4d"/></linearGradient>
     <clipPath id="sill-view"><rect x="77" y="18" width="244" height="149"/></clipPath>
   </defs>
   <style>
@@ -333,7 +350,7 @@ export function windowSVG({ phase, snow, feast } = skyNow()) {
     <ellipse cx="-3" cy="-23" rx="3" ry="6" transform="rotate(-35 -3 -23)"/>
     <ellipse cx="12" cy="-25" rx="7" ry="3" transform="rotate(-26 12 -25)"/>
     </g>
-    <path d="M-14-7h28l-4 21H-10Z" fill="#b57758"/><rect x="-16" y="-10" width="32" height="6" rx="1.5" fill="#cc9374"/>
+    <path d="M-14-7h28l-4 21H-10Z" fill="url(#sill-pot-body)"/><path d="M-14-4h28l-.6 2.6H-13.4Z" fill="#5a2f22" opacity=".28"/><path d="M-11.5-1.5-9 12.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".16"/><rect x="-16" y="-10" width="32" height="6" rx="1.5" fill="url(#sill-pot-rim)"/><rect x="-15" y="-9.4" width="29" height="1.3" rx=".65" fill="#fff" opacity=".28"/>
     </g></g>`}
   </g>
 </svg><svg class="sill-window sill-front" xmlns="http://www.w3.org/2000/svg" viewBox="100 4 334 180">
