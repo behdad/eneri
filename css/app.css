@@ -95,8 +95,8 @@ button, input, select { font: inherit; color: inherit; }
   min-height: 3rem;
 }
 
-.brand, .brand-fa { text-decoration: none; color: var(--brand, var(--accent)); line-height: 1; }
-.brand:hover, .brand-fa:hover { color: var(--brand-dark, var(--accent-dark)); }
+.brand, .brand-fa { text-decoration: none; color: var(--accent); line-height: 1; }
+.brand:hover, .brand-fa:hover { color: var(--accent-dark); }
 .brand { display: inline-flex; align-items: center; gap: .35rem; font-family: 'Anton', sans-serif; font-size: 2rem; letter-spacing: .02em; }
 .brand-word { display: inline-flex; }
 .brand-word > span { display: inline-block; }
@@ -1916,8 +1916,7 @@ dialog.box::backdrop { background: rgb(40 20 25 / 38%); animation: fade-in .2s; 
 
 /* Each player's color (html[data-color], app.js setColor): the accent and
    the page's tint.  Green is a deep one, apart from a right answer's; blue
-   leans indigo, apart from the sounds'.  The Eneri title stays red. */
-:root { --brand: #c84e4e; --brand-dark: #843542; }
+   leans indigo, apart from the sounds'.  The Eneri title follows it too. */
 /* The tracing pad is white in both themes, so its guides keep their light
    tints in dark mode too. */
 :root { --trace-line: #ead3d3; --trace-glyph: #f4dede; }
@@ -1925,7 +1924,6 @@ html[data-color=pink] { --trace-line: #eed2e0; --trace-glyph: #f6dfea; }
 html[data-color=purple] { --trace-line: #e2d4ee; --trace-glyph: #ece2f5; }
 html[data-color=blue] { --trace-line: #d5d9f0; --trace-glyph: #e2e5f6; }
 html[data-color=green] { --trace-line: #cfe2d5; --trace-glyph: #dcebe0; }
-html.dark { --brand: #e26a6a; --brand-dark: #f3a6a6; }
 html[data-color=pink] { --accent: #c2477f; --accent-link: #a83c6e; --accent-dark: #7d2c52; --accent-fill: #c2477f; --accent-fill-hover: #7d2c52; --page: #fef6fa; --accent-surface: #f9f0f5; --accent-border: #eed2e0; --wash-from: #fff8fb; --wash-to: #f8e6ef; }
 html.dark[data-color=pink] { --accent: #e070a2; --accent-link: #ea91b9; --accent-dark: #f2b6d1; --accent-fill: #b8437a; --accent-fill-hover: #9a3765; --page: #111112; --accent-surface: #262628; --accent-border: #3d3d41; --wash-from: #222224; --wash-to: #262628; }
 html[data-color=purple] { --accent: #8a55b0; --accent-link: #774899; --accent-dark: #563470; --accent-fill: #8a55b0; --accent-fill-hover: #563470; --page: #faf6fd; --accent-surface: #f4eef9; --accent-border: #e2d4ee; --wash-from: #fcf9fe; --wash-to: #efe5f6; }

@@ -689,7 +689,7 @@ function setThemeMode(mode) {
 }
 // Each player's color (Settings → Player): their pages in red (the
 // default), pink, purple, blue or green, so it's clear at a glance whose
-// they are.  The player-less pages stay red, as does the Eneri title.
+// they are, the Eneri title too.  The player-less pages stay red.
 const COLORS = ['', 'pink', 'purple', 'blue', 'green'];
 function setColor(c) {
   if (c) document.documentElement.dataset.color = c;
@@ -1764,7 +1764,7 @@ function renderHome(p) {
             const unlock = pendingUnlock == null ? '' : i === pendingUnlock && state === 'next' ? 'unlocking' : i === pendingUnlock - 1 && state === 'done' ? 'just-done' : '';
             return `<li class="node ${state}" style="--i:${i}"${unlock ? ` data-unlock="${unlock}"` : ''}>
               ${state === 'locked'
-                ? `<button class="bubble jump" data-unit="${i}">${fa(label)}<span class="num">${i + 1}</span></button>`
+                ? `<button class="bubble">${fa(label)}<span class="num">${i + 1}</span></button>`
                 : `<a class="bubble" href="#/lesson/${i}">${fa(label)}<span class="num">${i + 1}</span></a>`}
               ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i}">${i === 0 ? tr('Start') : tr('Next')}</a><img class="path-cat${unlock ? ' away' : ''}" src="icons/cat.svg?v=799ddd03e9" alt="" width="40" height="40">` : ''}
               ${starsHTML(p, i)}
@@ -1775,7 +1775,7 @@ function renderHome(p) {
       </section>
     </main>
     <footer class="page-foot"><p class="hint foot">${footLinks()}</p></footer>`;
-  wireJumps(p);
+  wireLocked(p);
   layPath();
   animateUnlock();
   const pc = $('.path .path-cat', app);
@@ -1787,15 +1787,10 @@ function renderHome(p) {
   $$('.tool.locked', app).forEach(b => b.onclick = () => toast(tr('Finish lesson 1 to open this')));
 }
 
-function wireJumps(p) {
-  $$('.bubble.jump', app).forEach(b => b.onclick = async () => {
-    const i = Number(b.dataset.unit);
-    const letters = fa(UNITS.slice(p.unitsDone, i).flatMap(u => u.letters).join(' '));
-    if (await confirmBox({ text: tr('Jump ahead to lesson {num}?\n\nThis unlocks {letters}. You can still go back to any earlier lesson.', { num: i + 1, letters }), ok: tr('Jump ahead') })) {
-      store.update(q => { q.unitsDone = Math.max(q.unitsDone, i); });
-      go('#/lesson/' + i);
-    }
-  });
+// A locked lesson: not yet (skipping ahead is for a grown-up, in Settings →
+// Progress, or "Where to start?" for a new player).
+function wireLocked(p) {
+  $$('.node.locked .bubble', app).forEach(b => b.onclick = () => toast(tr('Finish lesson {num} first!', { num: p.unitsDone + 1 })));
 }
 
 // Review (#/practice), before Continue: the everyday thing (a new lesson is for when

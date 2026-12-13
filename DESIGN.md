@@ -216,14 +216,14 @@ each type that applies (`capVariety`).
 
 **Each player's color** (Settings → Player, synced with them): red (the
 default), pink, purple, blue or green tints their pages: the accent, the
-buttons and the page behind the card (`html[data-color]`), so it's clear
-at a glance whose they are.  Green is a deep forest green, apart from a
-right answer's brighter one; blue leans indigo, apart from the sounds'.
-The Eneri / اِنِری title, "Who's playing?" and a new player's page stay
-red, as do the confetti and the share card.
+buttons, the Eneri / اِنِری title and the page behind the card
+(`html[data-color]`), so it's clear at a glance whose they are.  Green is a
+deep forest green, apart from a right answer's brighter one; blue leans
+indigo, apart from the sounds'.  "Who's playing?" and a new player's page
+stay red, as do the app icon, the confetti and the share card.
 
 **Dialogs** (`js/dialog.js`) are Eneri's own, never the browser's
-`confirm()`: leaving a lesson, jumping ahead, stopping Drive sync,
+`confirm()`: leaving a lesson, stopping Drive sync,
 deleting a player.  The back button closes an open one.  Deleting a
 player is GitHub-style: the button wakes only once their name is typed.
 
@@ -281,9 +281,10 @@ red. **Practice these** builds a focused drill on just those
 **Jumping ahead**, for returning players who lost their profile or anyone
 who already knows some letters:
 - the new-player form has a "Where to start?" lesson picker;
-- tapping a locked lesson on the path offers to jump there, unlocking
-  everything before it;
-- Settings → Progress can also set it directly.
+- Settings → Progress sets it directly (back, too).
+
+Not from the lesson path: a locked lesson there only says "Finish lesson N
+first!", so a child can't skip letters by tapping yes.
 
 A wrong answer is queued again once, at the end of the lesson. Each answer
 updates a per-word **strength** (0–5, which decays over days).
