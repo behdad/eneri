@@ -1446,7 +1446,8 @@ button.avatar { cursor: pointer; padding: 0; font: inherit; font-size: 1.4rem; }
 /* Drive sync indicator */
 .cloud { position: relative; text-decoration: none; font-size: 1.15rem; line-height: 1; }
 /* On "Who's playing?": a round button, like the language and theme ones. */
-.cloud-btn.icon-btn { font-size: 1.35rem; line-height: 1; }
+.cloud-btn.icon-btn { font-size: 1.35rem; line-height: 1; background: #ddeefa; } /* a bit of sky behind the cloud */
+html.dark .cloud-btn.icon-btn { background: #1d3445; }
 .cloud.cloud-btn.ok::after, .cloud.cloud-btn.warn::after { right: .3rem; bottom: .3rem; }
 .cloud.ok::after { content: '✓'; position: absolute; right: -.35rem; bottom: -.25rem; font-size: .62rem; font-weight: 700; color: #fff; background: var(--good); border-radius: 50%; width: .9rem; height: .9rem; display: grid; place-items: center; }
 .cloud.warn::after { content: '!'; position: absolute; right: -.35rem; bottom: -.25rem; font-size: .62rem; font-weight: 700; color: #fff; background: var(--warn); border-radius: 50%; width: .9rem; height: .9rem; display: grid; place-items: center; }
