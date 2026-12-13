@@ -361,9 +361,11 @@ export function sillToys(sill) {
   const L = [25, 42, 59, 76, 93, 110, 127, 143, 160], R = [31, 46, 62, 77, 92, 107, 123, 138, 153];
   const shape = (g, k) => {
     const t = (k - SHUT) / (1 - SHUT), y = (a, b) => (b + (a - b) * t).toFixed(1);
-    const [panel, slats] = g.querySelectorAll(':scope > path');
+    const [panel, slats, lights] = g.querySelectorAll(':scope > path');
     panel?.setAttribute('d', `M34 ${y(6, 12)} L71 ${y(16, 12)} V${y(168, 173)} L34 ${y(180, 173)} Z`); // shut: down to the sill
-    slats?.setAttribute('d', L.map((l, i) => `M39 ${y(l, R[i])} L66 ${R[i]}`).join(' '));
+    const d = L.map((l, i) => `M39 ${y(l, R[i])} L66 ${R[i]}`).join(' ');
+    slats?.setAttribute('d', d);
+    lights?.setAttribute('d', d); // (the light on each slat's top, just above it)
   };
   const swing = (g, to, dur = 650) => {
     const from = g._s, t0 = performance.now();

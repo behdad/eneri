@@ -4,7 +4,7 @@
 // across visits (localStorage 'eneri-riddle'), so they don't repeat soon.
 import { esc } from './util.js?v=3db1fbeaec';
 import * as sound from './sound.js?v=499705eaa4';
-import { CAT_SVG } from './cat-svg.js?v=04000ea2f8';
+import { CAT_SVG } from './cat-svg.js?v=1f228d7fc3';
 
 export const RIDDLES = [
   ['What do you call a cat with a thousand feet?', 'A caterpillar!'],

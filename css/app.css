@@ -1659,6 +1659,11 @@ html { touch-action: manipulation; }
 .sill-front { z-index: 1; pointer-events: none; }
 .sill-front .sill-shutter { pointer-events: auto; }
 .sill .mascot-btn { position: absolute; left: 30.84%; top: 7.6%; width: 52.1%; margin: 0; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+/* The cat's shadow on the sill: it goes where the cat goes, but stays flat
+   on the sill when the cat tilts, hops or flips; lifted (carried), none. */
+.sill .mascot-btn::before { content: ''; position: absolute; left: 18%; width: 64%; top: 86%; height: 5%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .3) 55%, rgb(0 0 0 / .14) 80%, transparent); pointer-events: none; transition: opacity .2s; }
+.sill .mascot-btn > svg { position: relative; } /* (above its shadow) */
+.sill .mascot-btn.carried::before { opacity: 0; }
 .sill .mascot { width: 100%; height: auto; margin: 0; }
 html.dark .sill-window { filter: brightness(.72) saturate(.85); }
 

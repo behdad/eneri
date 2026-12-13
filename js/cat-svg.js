@@ -147,6 +147,9 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
     <linearGradient id="mc-ear" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#f2bcc2"/><stop offset="1" stop-color="#c97b86"/>
     </linearGradient>
+    <linearGradient id="mc-winkc" gradientUnits="userSpaceOnUse" x1="66" y1="0" x2="88" y2="0">
+      <stop offset="0" stop-color="#d9981c"/><stop offset=".5" stop-color="#f8d24e"/><stop offset="1" stop-color="#d9981c"/>
+    </linearGradient>
     <clipPath id="mc-eyeclip"><path d="M100 70 C 106 60, 122 60, 126 70 C 122 79, 106 79, 100 70 Z"/></clipPath>
   </defs>
   <!-- tail -->
@@ -218,7 +221,7 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
       </g>
     </g>
     <!-- winking eye -->
-    <path id="mc-wink" d="M66 70 C 72 76, 82 76, 88 69" fill="none" stroke="#f3c63c" stroke-width="3.5" stroke-linecap="round"/>
+    <path id="mc-wink" d="M66 70 C 72 76, 82 76, 88 69" fill="none" stroke="url(#mc-winkc)" stroke-width="3.5" stroke-linecap="round"/>
     <!-- nose and smirk -->
     <path d="M91.6 83.3Q96 82.3 100.4 83.3Q101.3 84 100.6 84.9L97.2 88.3Q96 89.3 94.8 88.3L91.4 84.9Q90.7 84 91.6 83.3Z" fill="#e7a1a8"/>
     <ellipse cx="94.4" cy="84.3" rx="1.4" ry=".7" fill="#fff" opacity=".45"/>
@@ -278,7 +281,7 @@ export function feastNow(d = new Date()) {
 }
 // Each thing: a <g class="sill-thing" data-fa="…"> standing on the sill
 // (y = 169) at x, with a see-through box to tap.
-const thing = (fa, x, w, h, art) => `<g class="sill-thing" data-fa="${fa}" transform="translate(${x} 169)"><g class="thing-art"><rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" fill="transparent"/>${art}</g></g>`;
+const thing = (fa, x, w, h, art) => `<g class="sill-thing" data-fa="${fa}" transform="translate(${x} 169)"><g class="thing-art"><rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" fill="transparent"/><ellipse cy=".8" rx="${(w * .38).toFixed(1)}" ry="1.3" fill="#000" opacity=".16"/>${art}</g></g>`;
 const bowl = top => `${top}<path d="M-5 -5A5 5 0 0 0 5 -5Z" fill="#f3efe6" stroke="#4b7aa8" stroke-width=".7"/>`;
 const FEASTS = {
   // A pomegranate and a slice of watermelon, right of the cat.
@@ -302,7 +305,7 @@ const STARS = [[92, 30], [118, 52], [150, 26], [176, 44], [205, 22], [232, 40], 
 // Each star's note (a tap chimes it): left to right, up a pentatonic scale.
 const STAR_NOTE = STARS.map(([x]) => STARS.filter(([x2]) => x2 < x).length);
 const SKIES = {
-  day: { top: '#cde5df', bottom: '#dcede6', mount: '#c1d7ca', cap: '#f5faf8', hill: '#adc9b8', extra: '' },
+  day: { top: '#bcdbd8', bottom: '#e3f0eb', mount: '#c1d7ca', cap: '#f5faf8', hill: '#adc9b8', extra: '' },
   dawn: { top: '#f1c7bb', bottom: '#f8e7d6', mount: '#c6c3bf', cap: '#fbefea', hill: '#b0b8a6', extra: '<circle cx="110" cy="106" r="12" fill="#fbe1a6"/>' },
   dusk: { top: '#e3958f', bottom: '#f5cd9b', mount: '#b199a2', cap: '#f6dcdc', hill: '#998a93', extra: '<circle cx="110" cy="108" r="13" fill="#fcc77e"/>' },
   night: { top: '#1b2744', bottom: '#33436a', mount: '#4a5c82', cap: '#d3ddef', hill: '#2c3b58',
@@ -338,6 +341,10 @@ export function windowSVG({ phase, snow, feast } = skyNow()) {
     <linearGradient id="sill-pot-body" x1="0" x2="1"><stop offset="0" stop-color="#c98a69"/><stop offset=".45" stop-color="#b57758"/><stop offset="1" stop-color="#874f3a"/></linearGradient>
     <linearGradient id="sill-pot-rim" x1="0" x2="1"><stop offset="0" stop-color="#dca686"/><stop offset=".5" stop-color="#cc9374"/><stop offset="1" stop-color="#a26a4d"/></linearGradient>
     <clipPath id="sill-view"><rect x="77" y="18" width="244" height="149"/></clipPath>
+    <linearGradient id="sill-face1" gradientUnits="userSpaceOnUse" x1="144" y1="0" x2="176" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".09"/></linearGradient>
+    <linearGradient id="sill-face2" gradientUnits="userSpaceOnUse" x1="224" y1="0" x2="282" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".09"/></linearGradient>
+    <linearGradient id="sill-shade-t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+    <linearGradient id="sill-shade-l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
   </defs>
   <style>
     .sill-flake { animation: sill-fall 8s linear infinite; opacity: .9; }
@@ -361,10 +368,14 @@ export function windowSVG({ phase, snow, feast } = skyNow()) {
   <g transform="translate(68)">
     <rect x="67" y="10" width="265" height="171" rx="4" fill="#3f6b67"/>
     <rect x="71" y="12" width="256" height="161" rx="3" fill="#50817d"/>
+    <rect x="68" y="10.6" width="263" height="1.3" rx=".6" fill="#fff" opacity=".18"/>
+    <rect x="72" y="12.6" width="254" height="1.1" rx=".5" fill="#fff" opacity=".14"/>
     <rect x="77" y="18" width="244" height="149" fill="url(#sill-sky)"/>
     ${sky.extra}
     ${phase === 'day' ? RAINBOW : ''}
     <path d="M77 135 142 81l37 33 43-28 64 38 35-22v65H77Z" fill="${sky.mount}"/>
+    <!-- the faces away from the light: shade growing from nothing at the ridge (no edge) to the slope -->
+    <path d="M142 81 179 114 176 150H148Z" fill="url(#sill-face1)"/><path d="M222 86 286 124 280 150H228Z" fill="url(#sill-face2)"/>
     <g fill="${sky.cap}"><!-- snow on the peaks: Edmonton, after all -->
       <path class="sill-cap" d="M142 81 125.8 94.5 131 92l4 4 5-4 5 3.5 5-3.5 7.7 3Z"/>
       <path class="sill-cap" d="M222 86 203.6 98l5.4-3 5 4 6-4 6 3.5 6-3.5 10.2 3Z"/>
@@ -372,12 +383,17 @@ export function windowSVG({ phase, snow, feast } = skyNow()) {
     </g>
     <path d="M77 145q65-26 106-10t138-3v35H77Z" fill="${sky.hill}"/>
     ${snow ? flakes() : ''}
+    <!-- the frame's shadow on the view, top and left -->
+    <rect x="77" y="18" width="244" height="5" fill="url(#sill-shade-t)"/>
+    <rect x="77" y="18" width="4" height="149" fill="url(#sill-shade-l)"/>
     <rect x="60" y="169" width="279" height="8" rx="2" fill="#65958d"/>
+    <rect x="61" y="169.2" width="277" height="1.1" rx=".5" fill="#fff" opacity=".22"/>
     <path d="M66 177h267l-5 5H71Z" fill="#487571"/>
     ${FEASTS[feast] ?? ''}
     <!-- Basil pot (.sill-pot tips and falls: sill.js knock); at Nowruz, the sabzeh stands there instead -->
     ${feast === 'nowruz' ? '' : `<g class="sill-pot"><g class="sill-basil" transform="translate(105 158) scale(.8)">
     <rect x="-24" y="-42" width="46" height="58" fill="transparent"/>
+    <ellipse cx="0" cy="14.6" rx="15" ry="2.2" fill="#000" opacity=".2"/>
     <g class="sill-leaves" stroke="#57765c" stroke-width="2.2" fill="#7f9271" stroke-linecap="round">
     <path d="M1-4Q-2-23 4-37M0-10Q-10-22-18-27M0-15Q9-23 15-26" fill="none"/>
     <ellipse cx="3" cy="-33" rx="3" ry="7" transform="rotate(19 3 -33)"/>
@@ -397,16 +413,25 @@ export function windowSVG({ phase, snow, feast } = skyNow()) {
     M39 76 L66 77 M39 93 L66 92 M39 110 L66 107
     M39 127 L66 123 M39 143 L66 138 M39 160 L66 153"
     fill="none" stroke="#548580" stroke-width="3" vector-effect="non-scaling-stroke"/>
+    <path d="M39 25 L66 31 M39 42 L66 46 M39 59 L66 62
+    M39 76 L66 77 M39 93 L66 92 M39 110 L66 107
+    M39 127 L66 123 M39 143 L66 138 M39 160 L66 153"
+    transform="translate(0 -2.4)" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.2" vector-effect="non-scaling-stroke"/><!-- light on each slat's top: louvres -->
     <g class="sh-back" transform="translate(71 0) scale(-0.28902 1) translate(-71 0)"><g fill="none" stroke-width="6.4" stroke-linecap="round"><path d="M86 150 A90 90 0 0 1 176 60 H182" stroke="#e5484d"/><path d="M93 150 A83 83 0 0 1 176 67 H182" stroke="#f2994a"/><path d="M100 150 A76 76 0 0 1 176 74 H182" stroke="#f5c542"/><path d="M107 150 A69 69 0 0 1 176 81 H182" stroke="#5bb974"/><path d="M114 150 A62 62 0 0 1 176 88 H182" stroke="#4a90d9"/><path d="M121 150 A55 55 0 0 1 176 95 H182" stroke="#8e6bd1"/></g></g>
     </g>
+    <g fill="#2f4f4c"><rect x="67" y="30" width="5" height="8" rx="1"/><rect x="67" y="146" width="5" height="8" rx="1"/></g><!-- hinges, on the frame (they don't swing) -->
     <g transform="translate(398) scale(-1 1)"><g class="sill-shutter" data-side="r">
     <path d="M34 6 L71 16 V168 L34 180 Z" fill="#75a19a" stroke="#52827e" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
     <path d="M39 25 L66 31 M39 42 L66 46 M39 59 L66 62
     M39 76 L66 77 M39 93 L66 92 M39 110 L66 107
     M39 127 L66 123 M39 143 L66 138 M39 160 L66 153"
     fill="none" stroke="#548580" stroke-width="3" vector-effect="non-scaling-stroke"/>
+    <path d="M39 25 L66 31 M39 42 L66 46 M39 59 L66 62
+    M39 76 L66 77 M39 93 L66 92 M39 110 L66 107
+    M39 127 L66 123 M39 143 L66 138 M39 160 L66 153"
+    transform="translate(0 -2.4)" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="1.2" vector-effect="non-scaling-stroke"/><!-- light on each slat's top: louvres -->
     <g class="sh-back" transform="translate(71 0) scale(-0.28902 1) translate(-71 0)"><g transform="translate(398 0) scale(-1 1) translate(254 100) rotate(22) scale(.92) translate(-135 -95)"><g stroke="#2b2430" stroke-width="2.3" stroke-linejoin="round"><path d="M138 98 C157 97 177 104 177 121 C177 136 162 144 151 137 C143 132 139 118 137 102 Z" fill="#2aa6b8"/><path d="M 132 98 C 113 97 93 104 93 121 C 93 136 108 144 119 137 C 127 132 131 118 133 102 Z" fill="#2aa6b8"/><path d="M137 87 C150 69 166 54 183 54 C194 54 197 69 190 82 C183 95 162 101 138 97 Z" fill="#2f7fd1"/><path d="M 133 87 C 120 69 104 54 87 54 C 76 54 73 69 80 82 C 87 95 108 101 132 97 Z" fill="#2f7fd1"/></g><path d="M143 103 C157 104 168 110 167 121 C166 129 158 133 152 129 C147 125 144 114 143 105 Z" fill="#a6eef2"/><path d="M 127 103 C 113 104 102 110 103 121 C 104 129 112 133 118 129 C 123 125 126 114 127 105 Z" fill="#a6eef2"/><path d="M143 88 C154 75 167 64 179 64 C186 65 187 74 182 82 C175 91 160 94 144 94 Z" fill="#8fd0ff"/><path d="M 127 88 C 116 75 103 64 91 64 C 84 65 83 74 88 82 C 95 91 110 94 126 94 Z" fill="#8fd0ff"/><g fill="#fff"><circle cx="187" cy="63" r="2.3"/><circle cx="83" cy="63" r="2.3"/><circle cx="190" cy="73" r="1.9"/><circle cx="80" cy="73" r="1.9"/><circle cx="186" cy="84" r="1.6"/><circle cx="84" cy="84" r="1.6"/><circle cx="174" cy="124" r="2"/><circle cx="96" cy="124" r="2"/><circle cx="167" cy="134" r="1.7"/><circle cx="103" cy="134" r="1.7"/><circle cx="158" cy="139" r="1.4"/><circle cx="112" cy="139" r="1.4"/></g><path d="M134 77 C131 66 125 59 120 61 M136 77 C139 66 145 59 150 61" fill="none" stroke="#2b2430" stroke-width="2" stroke-linecap="round"/><g fill="#2b2430"><circle cx="119.5" cy="61.5" r="2.3"/><circle cx="150.5" cy="61.5" r="2.3"/><circle cx="135" cy="80" r="4.2"/><ellipse cx="135" cy="92" rx="3.9" ry="8.5"/><ellipse cx="135" cy="113" rx="2.8" ry="14"/></g></g></g>
-    </g></g>
+    </g><g fill="#2f4f4c"><rect x="67" y="30" width="5" height="8" rx="1"/><rect x="67" y="146" width="5" height="8" rx="1"/></g></g>
   </g>
 </svg>`;
 }
