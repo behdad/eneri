@@ -558,7 +558,8 @@ function underButton(menu, btn) {
   menu.style.translate = '0 0';
 }
 
-// Player menu: tap your avatar to switch player, add one, or open Settings.
+// Player menu: tap your avatar to switch player, go to all players, or open
+// Settings.  (Adding one: from "Who's playing?".)
 document.addEventListener('click', e => {
   const btn = e.target.closest('.player-menu-btn');
   const open = $('.player-menu');
@@ -577,8 +578,7 @@ document.addEventListener('click', e => {
   menu.innerHTML = `
     ${store.profiles().map(q => `<button class="pm-item ${q.id === cur?.id ? 'on' : ''}" data-id="${q.id}"><span class="pm-avatar">${avatarHTML(q.avatar)}</span><span>${esc(q.name)}</span>${lockMark(q, 'pm-lock-mark')}${q.id === cur?.id ? '<span class="pm-check">✓</span>' : ''}</button>`).join('')}
     <hr>
-    <a class="pm-item" href="#/new"><span class="pm-avatar">＋</span><span>${tr('New player')}</span></a>
-    ${front ? '' : `<a class="pm-item" href="./"><span class="pm-avatar"><img class="pm-cat" src="icons/cat.svg?v=799ddd03e9" alt=""></span><span>${tr('All players')}</span></a>
+    ${front ? `<a class="pm-item" href="#/new"><span class="pm-avatar">＋</span><span>${tr('New player')}</span></a>` : `<a class="pm-item" href="./"><span class="pm-avatar"><img class="pm-cat" src="icons/cat.svg?v=799ddd03e9" alt=""></span><span>${tr('All players')}</span></a>
     <hr>
     <a class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>${tr('Settings')}</span></a>`}
     ${store.hasPin(cur) ? `<button class="pm-item pm-lock"><span class="pm-avatar">🔒</span><span>${tr('Lock {name}', { name: esc(cur.name) })}</span></button>` : ''}`;

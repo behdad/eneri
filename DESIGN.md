@@ -195,8 +195,8 @@ each type that applies (`capVariety`).
 **Navigation:**
 - the bare address (no `#`) and the title both open "Who's playing?"
   (the title says so on hover);
-- tapping your avatar opens a menu to switch player, add a player, go
-  back to the big cat ("All players", with the logo cat), open
+- tapping your avatar opens a menu to switch player, go back to the
+  big cat (where players are added) ("All players", with the logo cat), open
   Settings, or (with a PIN) lock: nobody is playing on this device till
   someone picks a player again;
 - with Drive connected, a round ☁️ button in the top bar (next to the
