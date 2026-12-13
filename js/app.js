@@ -1,32 +1,32 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=8e139019b3';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=9ed0c6e88d';
-import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=89e9c91e99';
-import { wordHTML, forms, alone } from './persian.js?v=7e3ed0fb70';
-import { mountTrace } from './trace.js?v=c867f3fa8d';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=d445098051';
-import { card as shareCard, canShare, share, shareLabel } from './share.js?v=0c6affeecc';
-import { photobooth } from './photobooth.js?v=1b1b89db67';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=c9cb5319c9';
+import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=320ff68bc4';
+import { wordHTML, forms, alone } from './persian.js?v=aa2d1570a8';
+import { mountTrace } from './trace.js?v=319de4e644';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=670c136aab';
+import { card as shareCard, canShare, share, shareLabel } from './share.js?v=66c079adb0';
+import { photobooth } from './photobooth.js?v=147181ca7a';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=f212e5907a';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=6ce104e0f0';
-import { renderGroups, groupsStatus } from './games/groups.js?v=bf7a254ab4';
-import { renderCards } from './cards.js?v=e5bc76adb7';
-import { renderRead } from './read.js?v=83dac7c6ef';
-import { renderStats } from './stats.js?v=c7037149d8';
-import { digitsExercises, DIGITS } from './digits.js?v=19c92c4070';
-import * as drive from './drive.js?v=5e10e9b955';
-import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=5cf03e5bd1';
-import { award, BADGES } from './badges.js?v=a35c311e50';
-import { celebrate as flair, cheer, finale } from './flair.js?v=f33693534b';
+import { renderDots, dotsStatus } from './games/dots.js?v=03639dfadf';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=bbb0adaa77';
+import { renderGroups, groupsStatus } from './games/groups.js?v=b6469e8398';
+import { renderCards } from './cards.js?v=687130b521';
+import { renderRead } from './read.js?v=d8a712e221';
+import { renderStats } from './stats.js?v=2629c505c9';
+import { digitsExercises, DIGITS } from './digits.js?v=a0764143e5';
+import * as drive from './drive.js?v=3af3b1aad0';
+import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=156f512ba1';
+import { award, BADGES } from './badges.js?v=7a74694d2e';
+import { celebrate as flair, cheer, finale } from './flair.js?v=2fc7755783';
 import * as sound from './sound.js?v=499705eaa4';
-import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=2da01bd190';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=0aaf3465a7';
-import { flutter } from './butterfly.js?v=e85bd586d7';
-import { riddle } from './riddles.js?v=cfd28d11ee';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=9a3f7b7a1c';
-import * as remind from './remind.js?v=e3f7a1dc85';
+import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=c648b45ef7';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=dc991ae100';
+import { flutter } from './butterfly.js?v=6878af9291';
+import { riddle } from './riddles.js?v=f3ad0268a7';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=ce641a2219';
+import * as remind from './remind.js?v=9222b51888';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -1368,6 +1368,13 @@ function wireAvatarPicker(root, onPick) {
   };
 }
 
+// Another player on this device with this name (capitals and extra spaces
+// aside): two Saras on "Who's playing?" end with one playing on the
+// other's progress.  (Two devices each making one before syncing can't
+// be caught.)
+const nameKey = n => n.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+const nameTaken = (name, exceptId) => store.profiles().find(q => q.id !== exceptId && nameKey(q.name) === nameKey(name));
+
 function renderNewProfile() {
   let avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
   app._keyHandler = null;
@@ -1413,9 +1420,18 @@ function renderNewProfile() {
     });
   };
   pinHere();
+  const nameIn = $('input[name=name]', app);
+  nameIn.oninput = () => { nameIn.setCustomValidity(''); nameIn.classList.remove('taken'); };
   $('form', app).onsubmit = e => {
     e.preventDefault();
     const f = new FormData(e.target);
+    const same = nameTaken(f.get('name'));
+    if (same) {
+      nameIn.setCustomValidity(tr('There’s already a player called {name}. If that’s you, pick {name} instead; or choose another name, like {name} B.', { name: same.name }));
+      nameIn.classList.add('taken');
+      nameIn.reportValidity();
+      return;
+    }
     const prof = store.createProfile({ name: f.get('name').trim() || tr('Player'), avatar, speaks: f.get('speaks') === '1' });
     if (pin) { store.setPin(prof.id, pin); setOpen(prof.id); }
     const startAt = Number(f.get('start')) || 0;
@@ -2198,6 +2214,14 @@ function renderSettings(p) {
   $('input[name=pname]', pform).onchange = e => {
     const name = e.target.value.trim();
     if (!name) { e.target.value = store.current().name; return; }
+    const same = nameTaken(name, store.current().id);
+    if (same) {
+      e.target.setCustomValidity(tr('There’s already a player called {name}. Choose another name, like {name} B.', { name: same.name }));
+      e.target.classList.add('taken');
+      e.target.reportValidity();
+      e.target.addEventListener('input', () => { e.target.setCustomValidity(''); e.target.classList.remove('taken'); }, { once: true });
+      return;
+    }
     store.update(q => { q.name = name; });
     refreshTitle();
     toast(tr('Saved'));

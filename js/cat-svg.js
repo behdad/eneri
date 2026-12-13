@@ -157,10 +157,13 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
   </g>
   <!-- back paw -->
   <ellipse cx="80" cy="176" rx="17" ry="8" fill="url(#mc-fur)"/>
+  <!-- toes: two little splits (soft paws, no claws); on the raised paw, below the yarn's string -->
+  <path d="M74 170.5q-.8 3.2 0 6M84 170.3q.8 3.2 0 6" fill="none" stroke="#6a6064" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>
   <!-- raised front paw, batting -->
   <g id="mc-paw">
     <path d="M118 128 C 128 116, 138 104, 148 96" fill="none" stroke="url(#mc-fur)" stroke-width="15" stroke-linecap="round"/>
     <circle cx="150" cy="93" r="9.5" fill="url(#mc-fur)"/>
+    <path d="M159 94.5q-3 -.2-5 1.6M156.5 100.2q-1.8-2.4-4.4-2.8" fill="none" stroke="#6a6064" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>
   </g>
   <!-- head, tilted (the outer group moves in the intro) -->
   <g id="mc-head"><g transform="rotate(-10 96 76)">

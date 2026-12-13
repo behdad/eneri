@@ -281,6 +281,8 @@ export const UI = {
   'New photo': 'Nieuwe foto',
   'All players': 'Alle spelers',
   'New player': 'Nieuwe speler',
+  'There’s already a player called {name}. If that’s you, pick {name} instead; or choose another name, like {name} B.': 'Er is al een speler die {name} heet. Ben jij dat? Kies dan {name}; anders een andere naam, zoals {name} B.',
+  'There’s already a player called {name}. Choose another name, like {name} B.': 'Er is al een speler die {name} heet. Kies een andere naam, zoals {name} B.',
   'New week, {n}!': 'Nieuwe week, {n}!',
   'Next': 'Volgende',
   'Next lesson': 'Volgende les',
