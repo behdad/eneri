@@ -143,8 +143,13 @@ button, input, select { font: inherit; color: inherit; }
 .top > :first-child { justify-self: start; }
 .top .brand-fa { justify-self: end; }
 
-.stats { display: flex; align-items: center; gap: .9rem; }
+.stats { display: flex; align-items: center; gap: 0; --slot: 4.4rem; --btn: 2.6rem; }
 .stat { font-weight: 700; white-space: nowrap; }
+/* Four equal slots in the top bar (🔥 💎 ☁️ avatar, or EN 🌙 ☁️ 👤 on
+   "Who's playing?"), so the header looks the same from page to page and
+   doesn't shift as the numbers grow.  (A very long streak may spill.) */
+.stats > .stat { display: inline-block; min-width: var(--slot); padding-inline: .2rem; text-align: start; } /* the emoji stays put as the number grows */
+.stats > .icon-btn, .stats > .avatar { flex: none; margin-inline: calc((var(--slot) - var(--btn)) / 2); }
 .avatar {
   display: inline-grid;
   place-items: center;
@@ -896,7 +901,7 @@ html.dark .pin-lock.open, html.dark .pm-lock-mark.open { color: #6cc27c; }
   body { font-size: 1.0625rem; }
   #app { padding: .6rem .6rem 2rem; }
   .brand, .brand-fa { font-size: 1.6rem; }
-  .stats { gap: .5rem; }
+  .stats { --slot: 3.5rem; --btn: 2.3rem; }
   /* With a player's stats and the theme button there's no room for the
      cats beside the names. */
   .top:has(.player-menu-btn) .brand-cat { display: none; }

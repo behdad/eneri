@@ -997,7 +997,9 @@ function header(p, { back } = {}) {
 
 // While a player's emoji is away flying, the logo cat sits in its circle
 // (keep the circle, hide the emoji).
-function standIn(el, on = true) {
+// (pop: it springs in; not on the page just opened, where it's simply
+// there, waiting.)
+function standIn(el, on = true, { pop = true } = {}) {
   $('.avatar-cat', el)?.remove();
   el.style.fontSize = on ? '0px' : '';
   if (!on) return;
@@ -1006,7 +1008,7 @@ function standIn(el, on = true) {
   cat.src = 'icons/cat.svg?v=799ddd03e9';
   cat.alt = '';
   el.prepend(cat);
-  cat.animate?.([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'cubic-bezier(.2, .9, .3, 1.4)' });
+  if (pop) cat.animate?.([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'cubic-bezier(.2, .9, .3, 1.4)' });
 }
 
 // A player's emoji spirals in big from `from` to the middle of the screen;
@@ -1064,7 +1066,7 @@ function flyAvatar(from, { swapTo, then, face }) {
           return;
         }
         const d = dest.getBoundingClientRect(), k = parseFloat(getComputedStyle(dest).fontSize) / px;
-        standIn(dest);
+        standIn(dest, true, { pop: false });
         move(spiral(d.left + d.width / 2, d.top + d.height / 2, big, k, false), { duration: 850, delay: 60 }).then(() => {
           standIn(dest, false);
           fly.remove();
