@@ -379,7 +379,7 @@ function renderFun(p, what, extra) {
   app.innerHTML = `
     ${p ? header(p, { back: '#/' }) : ''}
     <main class="card fun">
-      <h1 class="title">${en('Fun')} <span class="fa" lang="fa" dir="rtl">بازی</span></h1>
+      <h1 class="title">${en('Fun')}</h1>
       <p class="lead">${en('Try the animations without playing for them.')}</p>
       <div class="fun-list">
         ${FUN.filter(([id]) => id !== 'riddle' || lang === 'en').map(([id, icon, name, desc]) => `<button class="tool fun-btn" data-fun="${id}"><span class="tool-icon">${icon}</span><span class="tool-text"><b>${name}</b>${desc ? `<small>${esc(desc)}</small>` : ''}</span></button>`).join('')}
