@@ -246,7 +246,7 @@ export const WORDS = [
   ['خفاش', 'khoffaash', 'bat', '🦇'],
   ['کرم', 'kerm', 'worm', '🐛'],
   ['تمساح', 'temsaah', 'crocodile', '🐊'],
-  ['کانگورو', 'kaangooroo', 'kangaroo', '🦘'],
+  ['کانگورو', 'kaangoroo', 'kangaroo', '🦘'],
   ['هلو', 'holoo', 'peach', '🍑'],
   ['گیلاس', 'gilaas', 'cherries', '🍒'],
   ['لیمو', 'limoo', 'lemon', '🍋'],

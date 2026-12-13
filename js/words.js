@@ -2,10 +2,10 @@
 // It's the end of the Progress page (stats.js).
 
 import { CATEGORIES } from './data/categories.js?v=427b13a534';
-import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=684b6834e8';
+import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=0f48755ca9';
 import { normalize, wordHTML } from './persian.js?v=691e2c048d';
 import { LETTERS } from './data/letters.js?v=90cb27ac6c';
-import { nearestLetter, fitPickBox } from './learn.js?v=519593c527';
+import { nearestLetter, fitPickBox } from './learn.js?v=d03ecfbcf2';
 import { mountTrace } from './trace.js?v=bf895952c3';
 import { esc, $, $$, toast } from './util.js?v=3db1fbeaec';
 import { tr, trn } from './i18n.js?v=9710cfae5f';

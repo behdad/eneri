@@ -6,7 +6,7 @@
 import { $ } from './util.js?v=3db1fbeaec';
 import * as sound from './sound.js?v=451a6f59f7';
 import { tr } from './i18n.js?v=9710cfae5f';
-import { WORD_BY_FA } from './content.js?v=684b6834e8';
+import { WORD_BY_FA } from './content.js?v=0f48755ca9';
 
 // When someone last touched the page (for the mouse: sill below).
 let userAt = 0;

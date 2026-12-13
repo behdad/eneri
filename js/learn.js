@@ -1,7 +1,7 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
 import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=90cb27ac6c';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=684b6834e8';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=0f48755ca9';
 import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=691e2c048d';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=3db1fbeaec';
 import * as store from './store.js?v=8e139019b3';
@@ -10,7 +10,7 @@ import { CATEGORIES } from './data/categories.js?v=427b13a534';
 import { mountTrace } from './trace.js?v=bf895952c3';
 import * as sound from './sound.js?v=451a6f59f7';
 import { cheer } from './flair.js?v=eef068267d';
-import { DIGITS, toFa } from './digits.js?v=0b6fdb9461';
+import { DIGITS, toFa } from './digits.js?v=acce9d02db';
 import { tr, trn, fmtList } from './i18n.js?v=9710cfae5f';
 import { leaveLesson } from './dialog.js?v=f13c284dc0';
 

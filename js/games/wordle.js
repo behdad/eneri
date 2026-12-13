@@ -1,10 +1,10 @@
 // Word (واژه): a daily Wordle-style game in Persian.
 // Feedback adds a fourth colour: “right sound, wrong letter”.
 
-import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=684b6834e8';
+import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js?v=0f48755ca9';
 import { SOUND_GROUPS } from '../data/letters.js?v=90cb27ac6c';
 import { wordHTML, alone } from '../persian.js?v=691e2c048d';
-import { promptHTML, letterTip } from '../learn.js?v=519593c527';
+import { promptHTML, letterTip } from '../learn.js?v=d03ecfbcf2';
 import { mountKeyboard } from '../keyboard.js?v=28422a5317';
 import { esc, rng, pick, $, toast, howtoAttrs } from '../util.js?v=3db1fbeaec';
 import * as store from '../store.js?v=8e139019b3';

@@ -646,6 +646,8 @@ html.dark .pin-lock.open, html.dark .pm-lock-mark.open { color: #6cc27c; }
   background: var(--accent-surface);
 }
 .example .fa { font-size: 1.7rem; }
+/* Persian on the right, the Latin on the left: bee zanboor 🐝 زنبور. */
+.example .en { order: 1; } .example .pg { order: 2; } .example .emoji, .example .pic { order: 3; } .example .fa { order: 4; }
 .example .emoji { font-size: 1.5rem; }
 .example .en { font-size: .95rem; }
 .example .pg { font-size: .95rem; }
