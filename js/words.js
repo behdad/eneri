@@ -1,14 +1,14 @@
 // Words: a searchable list of every word the player can read, by category.
 // It's the end of the Progress page (stats.js).
 
-import { CATEGORIES } from './data/categories.js?v=b6ba0e4fc4';
-import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=73fae48619';
-import { normalize, wordHTML } from './persian.js?v=964eb4b517';
-import { LETTERS } from './data/letters.js?v=33aa45d4dd';
-import { nearestLetter, fitPickBox } from './learn.js?v=5dfa8527f7';
-import { mountTrace } from './trace.js?v=953df13adb';
+import { CATEGORIES } from './data/categories.js?v=427b13a534';
+import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=684b6834e8';
+import { normalize, wordHTML } from './persian.js?v=691e2c048d';
+import { LETTERS } from './data/letters.js?v=90cb27ac6c';
+import { nearestLetter, fitPickBox } from './learn.js?v=519593c527';
+import { mountTrace } from './trace.js?v=bf895952c3';
 import { esc, $, $$, toast } from './util.js?v=3db1fbeaec';
-import { tr, trn } from './i18n.js?v=ef3f685bd3';
+import { tr, trn } from './i18n.js?v=9710cfae5f';
 
 export function renderWords(root, p, { embedded = false } = {}) {
   const V = vowelsOn(p);
@@ -18,7 +18,7 @@ export function renderWords(root, p, { embedded = false } = {}) {
   root.innerHTML = `
     ${embedded ? `<h2 class="words-head">${tr('📖 Words you can read')} <span class="fa" lang="fa">واژه‌ها</span></h2>` : `<h1 class="title">${tr('Words')} <span class="fa" lang="fa">واژه‌ها</span></h1>`}
     <p class="lead">${trn('{n} word you can read. Search in Persian, English or Pinglish.', '{n} words you can read. Search in Persian, English or Pinglish.', pool.length)}</p>
-    <input class="search" type="search" placeholder="${tr('Search… (e.g. cat, gorbe, گربه)')}">
+    <input class="search" type="search" placeholder="${tr('Search… (e.g. dad, baabaa, بابا)')}">
     <div class="word-groups"></div>`;
   const box = $('.word-groups', root);
 

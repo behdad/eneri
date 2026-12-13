@@ -373,7 +373,7 @@ export const UI = {
   'Save backup': 'Sicherung speichern',
   'Saved': 'Gespeichert',
   'says <b>{sound}</b>': 'klingt wie <b>{sound}</b>',
-  'Search… (e.g. cat, gorbe, گربه)': 'Suchen… (z. B. Katze, gorbe, گربه)',
+  'Search… (e.g. dad, baabaa, بابا)': 'Suchen… (z. B. Papa, baabaa, بابا)',
   'sentences read': 'Sätze gelesen',
   'Settings': 'Einstellungen',
   'Shab bekheyr, {n}! (Good evening!)': 'Shab bekheyr, {n}! (Guten Abend!)',

@@ -376,7 +376,7 @@ export const UI = {
   'Save backup': 'Enregistrer une sauvegarde',
   'Saved': 'Enregistré',
   'says <b>{sound}</b>': 'se prononce <b>{sound}</b>',
-  'Search… (e.g. cat, gorbe, گربه)': 'Rechercher… (ex. chat, gorbe, گربه)',
+  'Search… (e.g. dad, baabaa, بابا)': 'Rechercher… (ex. papa, baabaa, بابا)',
   'sentences read': 'phrases lues',
   'Settings': 'Réglages',
   'Shab bekheyr, {n}! (Good evening!)': 'Shab bekheyr, {n} ! (Bonsoir !)',
