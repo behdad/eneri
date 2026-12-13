@@ -4,7 +4,7 @@
 // things (snowflakes, stars, the moon, the shutters, the basil) can be
 // tapped.  windowCat() wires all of it; the window itself is cat-svg.js.
 import { $ } from './util.js?v=3db1fbeaec';
-import * as sound from './sound.js?v=f7cbdc810d';
+import * as sound from './sound.js?v=499705eaa4';
 import { tr } from './i18n.js?v=245914d6b4';
 import { WORD_BY_FA } from './content.js?v=7b4520edd7';
 
@@ -424,6 +424,31 @@ export function sillToys(sill) {
     m.animate([{ transform: 'scale(1)', filter: 'none' }, { transform: 'scale(1.15)', filter: 'drop-shadow(0 0 4px #fff6c8)', offset: .3 }, { transform: 'scale(1)', filter: 'none' }], { duration: 1400 });
     sound.chime(0); sound.chime(4);
   };
+  // A tap on a snowy peak: half its snow melts up the mountain, two drops
+  // run down its side (behind the hills), and a few seconds later it has
+  // snowed again.
+  const melt = cap => {
+    wake(); look(center(cap), 1600);
+    if (cap._melted) return;
+    cap._melted = true;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    cap.animate([{ transform: 'none' }, { transform: 'scale(.5)', opacity: .85 }], { duration: still ? 1 : 2200, easing: 'ease-in', fill: 'forwards' });
+    const b = cap.getBBox();
+    for (const [i, f] of [[0, .35], [1, .7]]) {
+      const d = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      d.setAttribute('d', `M${b.x + b.width * f} ${b.y + b.height - 1.6}q1.5 2.2 0 3.2q-1.5-1 0-3.2Z`);
+      d.setAttribute('fill', getComputedStyle(cap).fill);
+      cap.after(d);
+      const a = d.animate([{ transform: 'none', opacity: 0 }, { opacity: 1, offset: .15 }, { transform: 'translateY(26px)', opacity: 0 }], { duration: still ? 1 : 1600, delay: 500 + i * 650, easing: 'ease-in', fill: 'both' });
+      a.onfinish = () => d.remove();
+      sound.drip({ delay: 0.5 + i * 0.65 });
+    }
+    setTimeout(() => {
+      if (!cap.isConnected) return;
+      cap.getAnimations().forEach(x => x.cancel());
+      cap.animate([{ transform: 'scale(.5)', opacity: .85 }, { transform: 'none', opacity: 1 }], { duration: still ? 1 : 3000, easing: 'ease-out' }).onfinish = () => { cap._melted = false; };
+    }, 5000);
+  };
   // A tap on the basil: it wiggles (maybe a leaf falls), the cat gives it a long look, turns
   // around, shuffles over and pushes the pot off the sill; a crash from
   // below; a new pot pops up, and the cat pretends nothing happened.
@@ -632,13 +657,14 @@ export function sillToys(sill) {
     else {
       // Small things: the nearest within reach of the finger.
       let best = null, bd = Infinity;
-      for (const el of win.querySelectorAll('.sill-flake, .sill-star, .sill-moon')) {
-        const [x, y] = center(el), d = Math.hypot(x - e.clientX, y - e.clientY) - (el.classList.contains('sill-moon') ? 10 : 0);
+      for (const el of win.querySelectorAll('.sill-flake, .sill-star, .sill-moon, .sill-cap')) {
+        const [x, y] = center(el), d = Math.hypot(x - e.clientX, y - e.clientY) - (el.classList.contains('sill-moon') ? 10 : el.classList.contains('sill-cap') ? 6 : 0);
         if (d < bd) { bd = d; best = el; }
       }
       if (best && bd < 20) {
         if (best.classList.contains('sill-flake')) flake(best, [e.clientX, e.clientY]);
         else if (best.classList.contains('sill-star')) star(best);
+        else if (best.classList.contains('sill-cap')) melt(best);
         else moon(best);
         done = true;
       }

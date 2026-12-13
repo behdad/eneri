@@ -5,9 +5,9 @@ import { UNITS } from './data/letters.js?v=a1764455d1';
 import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=7b4520edd7';
 import { esc, toast } from './util.js?v=3db1fbeaec';
 import * as store from './store.js?v=8e139019b3';
-import * as sound from './sound.js?v=f7cbdc810d';
+import * as sound from './sound.js?v=499705eaa4';
 import { canShare, card, share, shareLabel } from './share.js?v=339a09c66f';
-import { renderWords } from './words.js?v=cf2f382870';
+import { renderWords } from './words.js?v=68324c2356';
 import { BADGES } from './badges.js?v=b0237ba4cd';
 import { tr, fmtDate } from './i18n.js?v=245914d6b4';
 

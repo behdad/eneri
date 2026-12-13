@@ -616,7 +616,9 @@ listed in `CONTENT-REVIEW.md`.
 - The window's toys (`sillToys` in sill.js): tap a snowflake and the cat
   swats at it (it catches about 3 in 5, which melt, with a surprised meow);
   a star chimes its note (left to right up a pentatonic scale, so a row of
-  taps is a tune); the moon: the cat looks up at it; a shutter swings shut
+  taps is a tune); the moon: the cat looks up at it; a snowy peak: half its
+  snow melts up the mountain, two drops run down (a plip each), and a
+  few seconds later it has snowed again; a shutter swings shut
   with a creak (both shut, the cat pushes them open); the basil: see
   below.  Taps on the cat's ink or
   near its dot stay the cat's.  #/fun/sill-toys.

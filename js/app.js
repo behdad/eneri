@@ -5,26 +5,26 @@ import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=a1764455d1';
 import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=7b4520edd7';
 import { wordHTML, forms, alone } from './persian.js?v=9044e6e647';
 import { mountTrace } from './trace.js?v=88624b445a';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=309cdad564';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=ac5b027ae6';
 import { card as shareCard, canShare, share, shareLabel } from './share.js?v=339a09c66f';
-import { photobooth } from './photobooth.js?v=b80f5d7f4a';
+import { photobooth } from './photobooth.js?v=87cf4d2912';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=0b4e75ecb5';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=6bb608a823';
-import { renderGroups, groupsStatus } from './games/groups.js?v=96f7d9939e';
+import { renderDots, dotsStatus } from './games/dots.js?v=69b9a91c18';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=8f43278379';
+import { renderGroups, groupsStatus } from './games/groups.js?v=5e3ac828ad';
 import { renderCards } from './cards.js?v=3b82ea0ad5';
 import { renderRead } from './read.js?v=96ebf3ff7a';
-import { renderStats } from './stats.js?v=c6fea0b5ed';
+import { renderStats } from './stats.js?v=20ac2ae8d7';
 import { digitsExercises, DIGITS } from './digits.js?v=bcb725c06d';
 import * as drive from './drive.js?v=fc624d2ce5';
 import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=6d8e3dd806';
 import { award, BADGES } from './badges.js?v=b0237ba4cd';
-import { celebrate as flair, cheer, finale } from './flair.js?v=7060d0d63d';
-import * as sound from './sound.js?v=f7cbdc810d';
-import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=7c67f5b234';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=da8603189a';
-import { flutter } from './butterfly.js?v=720b9b94f1';
-import { riddle } from './riddles.js?v=be30d6373d';
+import { celebrate as flair, cheer, finale } from './flair.js?v=a94151bff7';
+import * as sound from './sound.js?v=499705eaa4';
+import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=5d908033e7';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=6e5496df3a';
+import { flutter } from './butterfly.js?v=62b9b62cb3';
+import { riddle } from './riddles.js?v=367167c6c5';
 import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=245914d6b4';
 import * as remind from './remind.js?v=2d7f646295';
 
@@ -248,7 +248,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'sill-toys') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase: 'night', snow: true })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap a snowflake, a star, the moon, a shutter or the basil.')}</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase: 'night', snow: true })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap a snowflake, a star, the moon, a snowy peak, a shutter or the basil.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle', 'glow');
       sillToys($('.sill', box));
@@ -1099,11 +1099,10 @@ function renderProfiles() {
         <a class="profile add" href="#/new"><span class="avatar big">＋</span><span>${tr('New player')}</span></a>
       </div>
       ${ps.length > 1 ? boardHTML(ps) : ''}
-      <div class="foot-row">${drive.connected()
-        ? `<p class="hint drive-status">${driveStatusText(drive.getStatus())}</p>`
-        : `<p class="hint">${tr('Played on another device?')} <button class="btn small drive-connect">🔗 ${tr('Restore from Google Drive')}</button><br><small>${tr('Brings back every player saved in that Google account.')}</small></p>`}
-      <p class="hint foot">${drive.connected() ? '' : `${tr('Progress stays on this device unless you connect Google Drive.')}<br>`}<a href="about.html">${tr('About')}</a> · <a href="privacy.html">${tr('Privacy')}</a> · <a href="terms.html">${tr('Terms')}</a> · <a href="about.html#feedback">${tr('Feedback')}</a> · <a class="gh-link" href="https://github.com/behdad/eneri" target="_blank" rel="noopener" title="${tr('Eneri on GitHub')}"><svg viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></p></div>
-    </main>`;
+      ${drive.connected() ? '' : `<p class="hint">${tr('Played on another device?')} <button class="btn small drive-connect">🔗 ${tr('Restore from Google Drive')}</button><br><small>${tr('Brings back every player saved in that Google account.')}</small></p>`}
+    </main>
+    <footer class="page-foot">${drive.connected() ? `<p class="hint drive-status">${driveStatusText(drive.getStatus())}</p>` : ''}
+      <p class="hint foot">${drive.connected() ? '' : `${tr('Progress stays on this device unless you connect Google Drive.')}<br>`}<a href="about.html">${tr('About')}</a> · <a href="privacy.html">${tr('Privacy')}</a> · <a href="terms.html">${tr('Terms')}</a> · <a href="about.html#feedback">${tr('Feedback')}</a> · <a class="gh-link" href="https://github.com/behdad/eneri" target="_blank" rel="noopener" title="${tr('Eneri on GitHub')}"><svg viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></p></footer>`;
   sortable($('.profile-list', app));
   $$('.profile[data-id]', app).forEach(b => b.onclick = async () => {
     if (app._picking) return;

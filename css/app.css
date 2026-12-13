@@ -1183,6 +1183,7 @@ i.cal-mark { display: inline-block; width: .55em; height: .55em; vertical-align:
 
 /* Family board */
 .board { max-width: 480px; margin: 1.6rem auto 1.8rem; }
+.board:last-child { margin-bottom: 0; }
 .board h2 { margin: 0 0 .5rem; }
 .board table { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .board th { color: var(--muted); font-weight: 700; font-size: .85rem; padding: .3rem .4rem; border-bottom: 1px solid var(--accent-border); }
@@ -1620,12 +1621,15 @@ html { touch-action: manipulation; }
 .done-screen .share-btn { margin-top: .2rem; }
 .badge-share { position: absolute; inset: auto .4rem .4rem; padding: .25rem .4rem; border-radius: 99px; border: 0; background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; animation: pop .2s; }
 .hint.foot { text-align: center; text-wrap: balance; }
-/* On a wide screen, with Drive connected: About etc. on the left, the
-   sync line on the right, on one line. */
+/* Below the card on "Who's playing?": the sync line and About etc.
+   On a wide screen, with Drive connected, on one line: the links on the
+   left, the sync line on the right. */
+.page-foot { padding: .6rem clamp(1.1rem, 4vw, 2rem) 0; text-align: center; }
+.page-foot .hint { margin: .3rem 0; }
 @media (min-width: 44rem) {
-  .foot-row:has(.drive-status) { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: baseline; gap: 1rem; margin-top: 1rem; }
-  .foot-row:has(.drive-status) > p { margin: 0; text-align: start; }
-  .foot-row:has(.drive-status) > .drive-status { text-align: end; }
+  .page-foot:has(.drive-status) { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .page-foot:has(.drive-status) > p { text-align: start; }
+  .page-foot:has(.drive-status) > .drive-status { text-align: end; }
 }
 
 /* "Who's playing?": the big cat on its windowsill (WINDOW_SVG, from

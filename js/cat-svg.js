@@ -257,6 +257,7 @@ const SKIES = {
   dusk: { top: '#e3958f', bottom: '#f5cd9b', mount: '#b199a2', cap: '#f6dcdc', hill: '#998a93', extra: '<circle cx="110" cy="108" r="13" fill="#fcc77e"/>' },
   night: { top: '#1b2744', bottom: '#33436a', mount: '#4a5c82', cap: '#d3ddef', hill: '#2c3b58',
     extra: STARS.map(([x, y], i) => `<circle class="sill-star" data-n="${STAR_NOTE[i]}" cx="${x}" cy="${y}" r="${i % 3 ? 0.9 : 1.4}" fill="#fff" style="animation-delay:-${(i * 0.7).toFixed(1)}s"/>`).join('')
+      + '<circle cx="289" cy="42" r="30" fill="url(#sill-moon-glow)"/>' // its glow
       + '<path class="sill-moon" d="M290 30a12 12 0 1 0 9 19 10 10 0 1 1-9-19Z" fill="#f4ecd2"/>' },
 };
 // The daytime rainbow (hidden until the butterfly comes near): soft bands,
@@ -283,6 +284,7 @@ export function windowSVG({ phase, snow, feast } = skyNow()) {
   return `<svg class="sill-window ${phase}" xmlns="http://www.w3.org/2000/svg" viewBox="100 4 334 180">
   <defs>
     <linearGradient id="sill-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky.top}"/><stop offset="1" stop-color="${sky.bottom}"/></linearGradient>
+    <radialGradient id="sill-moon-glow"><stop offset=".3" stop-color="#fff6d8" stop-opacity=".32"/><stop offset=".6" stop-color="#fff6d8" stop-opacity=".1"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
     <clipPath id="sill-view"><rect x="77" y="18" width="244" height="149"/></clipPath>
   </defs>
   <style>
@@ -296,6 +298,8 @@ export function windowSVG({ phase, snow, feast } = skyNow()) {
     .sill-shutter .sh-back { display: none; } .sill-shutter.flipped .sh-back { display: inline; } /* painted on the back: a rainbow (left), a butterfly (right) */
     .sill-leaves, .sill-star, .sill-moon { transform-box: fill-box; transform-origin: 50% 100%; }
     .sill-star, .sill-moon { transform-origin: center; }
+    .sill-cap { transform-box: fill-box; transform-origin: 50% 0; cursor: pointer; }
+    .sill-moon { filter: drop-shadow(0 0 2.5px rgb(255 246 216 / .85)); }
     @media (prefers-reduced-motion: reduce) { .sill-flake, .sill-star, .sill-fish { animation: none; } }
     /* By day, while the butterfly is near the window (butterfly.js), a
        rainbow fades in behind the mountains, and out once it's gone. */
@@ -310,8 +314,8 @@ export function windowSVG({ phase, snow, feast } = skyNow()) {
     ${phase === 'day' ? RAINBOW : ''}
     <path d="M77 135 142 81l37 33 43-28 64 38 35-22v65H77Z" fill="${sky.mount}"/>
     <g fill="${sky.cap}"><!-- snow on the peaks: Edmonton, after all -->
-      <path d="M142 81 125.8 94.5 131 92l4 4 5-4 5 3.5 5-3.5 7.7 3Z"/>
-      <path d="M222 86 203.6 98l5.4-3 5 4 6-4 6 3.5 6-3.5 10.2 3Z"/>
+      <path class="sill-cap" d="M142 81 125.8 94.5 131 92l4 4 5-4 5 3.5 5-3.5 7.7 3Z"/>
+      <path class="sill-cap" d="M222 86 203.6 98l5.4-3 5 4 6-4 6 3.5 6-3.5 10.2 3Z"/>
       <path d="M321 102 306.7 111l5.3-1.5 4 2.5 5-2Z"/>
     </g>
     <path d="M77 145q65-26 106-10t138-3v35H77Z" fill="${sky.hill}"/>

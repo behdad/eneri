@@ -203,6 +203,12 @@ export function crash() {
   for (let i = 0; i < 4; i++) tone(a, { freq: 1900 + Math.random() * 1600, start: 0.06 + i * 0.07 + Math.random() * 0.04, dur: 0.07, vol: 0.04, type: 'triangle' });
 }
 
+// A drop of meltwater: a little rising plip.
+export function drip({ delay = 0 } = {}) {
+  const a = audio(); if (!a) return;
+  tone(a, { freq: 900, to: 1900, start: delay, dur: 0.07, vol: 0.07 });
+}
+
 // Knock knock: two raps on a wooden door, a thud and a click each.
 export function knock() {
   const a = audio(); if (!a) return;
