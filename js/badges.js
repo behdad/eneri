@@ -1,7 +1,7 @@
 // Badges: milestones, awarded once per profile and celebrated by the cat.
 
-import { UNITS } from './data/letters.js?v=4ce16413b5';
-import { tr, trn } from './i18n.js?v=f2ac703dfc';
+import { UNITS } from './data/letters.js?v=33aa45d4dd';
+import { tr, trn } from './i18n.js?v=ef3f685bd3';
 
 const letters = p => UNITS.slice(0, p.unitsDone).flatMap(u => u.letters).length;
 const dailyAny = (p, f) => Object.values(p.daily ?? {}).some(d => f(d));
@@ -32,7 +32,7 @@ export const BADGES = [
   { id: 'groups', icon: '🧩', name: tr('Perfect groups'), desc: tr('Solve Groups with no mistakes.'), test: p => dailyAny(p, d => d.groups?.won && d.groups.mistakes === 0) },
   { id: 'read10', icon: '📖', name: tr('Reader'), desc: tr('Read 10 sentences.'), test: p => (p.read?.length ?? 0) >= 10, left: p => more.sentence(10 - (p.read?.length ?? 0)) },
   { id: 'read50', icon: '🦉', name: tr('Bookworm'), desc: tr('Read 50 sentences.'), test: p => (p.read?.length ?? 0) >= 50, left: p => more.sentence(50 - (p.read?.length ?? 0)) },
-  { id: 'xp100', icon: '✨', name: tr('100 XP'), desc: tr('Earn 100 XP.'), test: p => (p.xp ?? 0) >= 100, left: p => tr('{n} XP to go', { n: 100 - (p.xp ?? 0) }) },
+  { id: 'xp100', icon: '💎', name: tr('100 XP'), desc: tr('Earn 100 XP.'), test: p => (p.xp ?? 0) >= 100, left: p => tr('{n} XP to go', { n: 100 - (p.xp ?? 0) }) },
   { id: 'xp1000', icon: '🌟', name: tr('1000 XP'), desc: tr('Earn 1000 XP.'), test: p => (p.xp ?? 0) >= 1000, left: p => tr('{n} XP to go', { n: 1000 - (p.xp ?? 0) }) },
   { id: 'goal', icon: '🎉', name: tr('Goal!'), desc: tr('Reach the daily goal.'), test: p => Object.values(p.xpDays ?? {}).some(x => x >= 30) },
 ];

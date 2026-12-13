@@ -7,7 +7,7 @@
 // origins configured in Google Cloud (https://behdad.org, localhost).
 
 import * as store from './store.js?v=8e139019b3';
-import { tr } from './i18n.js?v=f2ac703dfc';
+import { tr } from './i18n.js?v=ef3f685bd3';
 
 const CLIENT_ID = '700094798069-u7f7mbnt91ikjv5ibg9qmgof7s64vqbn.apps.googleusercontent.com';
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';

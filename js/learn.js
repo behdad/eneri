@@ -1,18 +1,18 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
-import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=4ce16413b5';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=8f13f5b102';
-import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=ce3efb4d15';
+import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=33aa45d4dd';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=73fae48619';
+import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=964eb4b517';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=3db1fbeaec';
 import * as store from './store.js?v=8e139019b3';
-import { PERSIAN_KEYS } from './keyboard.js?v=30a94a3397';
-import { CATEGORIES } from './data/categories.js?v=5d5b318e14';
-import { mountTrace } from './trace.js?v=7c5bb0d556';
+import { PERSIAN_KEYS } from './keyboard.js?v=a8f4ea4902';
+import { CATEGORIES } from './data/categories.js?v=b6ba0e4fc4';
+import { mountTrace } from './trace.js?v=953df13adb';
 import * as sound from './sound.js?v=451a6f59f7';
-import { cheer } from './flair.js?v=69c2b5bd63';
-import { DIGITS, toFa } from './digits.js?v=18c7eb0dee';
-import { tr, trn, fmtList } from './i18n.js?v=f2ac703dfc';
-import { leaveLesson } from './dialog.js?v=ebf55da6dd';
+import { cheer } from './flair.js?v=7eb31fea97';
+import { DIGITS, toFa } from './digits.js?v=f04fb5d3e7';
+import { tr, trn, fmtList } from './i18n.js?v=ef3f685bd3';
+import { leaveLesson } from './dialog.js?v=2e71dde12a';
 
 // ---- What a profile can be shown -------------------------------------------
 

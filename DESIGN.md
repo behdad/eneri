@@ -351,7 +351,7 @@ and letters learned.
 
 Finishing a lesson or a daily game keeps the **streak** alive. Every 7
 days earns a **freeze** (up to 2), and one missed day is then forgiven
-automatically. Saved freezes show as 🧊 next to the 🔥 in the top bar, and
+automatically. Saved freezes show as 🥶 next to the 🔥 in the top bar, and
 the done screen says so when one is earned.
 
 ## Interactions
