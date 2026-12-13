@@ -1,32 +1,32 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=8e139019b3';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=c9cb5319c9';
-import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=320ff68bc4';
-import { wordHTML, forms, alone } from './persian.js?v=aa2d1570a8';
-import { mountTrace } from './trace.js?v=319de4e644';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=670c136aab';
-import { card as shareCard, canShare, share, shareLabel } from './share.js?v=66c079adb0';
-import { photobooth } from './photobooth.js?v=147181ca7a';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=80cb994ef8';
+import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=616096e87d';
+import { wordHTML, forms, alone } from './persian.js?v=e9fe4b1e01';
+import { mountTrace } from './trace.js?v=c4e372935f';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=26671584a5';
+import { card as shareCard, canShare, share, shareLabel } from './share.js?v=30e9d046cc';
+import { photobooth } from './photobooth.js?v=b0bf2a092a';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=03639dfadf';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=bbb0adaa77';
-import { renderGroups, groupsStatus } from './games/groups.js?v=b6469e8398';
-import { renderCards } from './cards.js?v=687130b521';
-import { renderRead } from './read.js?v=d8a712e221';
-import { renderStats } from './stats.js?v=2629c505c9';
-import { digitsExercises, DIGITS } from './digits.js?v=a0764143e5';
-import * as drive from './drive.js?v=3af3b1aad0';
-import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=156f512ba1';
-import { award, BADGES } from './badges.js?v=7a74694d2e';
-import { celebrate as flair, cheer, finale } from './flair.js?v=2fc7755783';
+import { renderDots, dotsStatus } from './games/dots.js?v=ce5f6a05b7';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=2611f80999';
+import { renderGroups, groupsStatus } from './games/groups.js?v=441d15072a';
+import { renderCards } from './cards.js?v=89d98388b6';
+import { renderRead } from './read.js?v=5326fa7041';
+import { renderStats } from './stats.js?v=98192000af';
+import { digitsExercises, DIGITS } from './digits.js?v=a0a60ed161';
+import * as drive from './drive.js?v=52e3b05f95';
+import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=b2513fa79d';
+import { award, BADGES } from './badges.js?v=23c3ebb64b';
+import { celebrate as flair, cheer, finale } from './flair.js?v=6c95360896';
 import * as sound from './sound.js?v=499705eaa4';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=49fd76305d';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=09aaefacc9';
-import { flutter } from './butterfly.js?v=6878af9291';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=14ce655261';
+import { flutter } from './butterfly.js?v=792bdece84';
 import { riddle } from './riddles.js?v=80311049e4';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=ce641a2219';
-import * as remind from './remind.js?v=9222b51888';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=439ea4a507';
+import * as remind from './remind.js?v=37d94eed77';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -435,6 +435,8 @@ document.addEventListener('click', e => {
   const ex = e.target.closest('.example[data-en]');
   document.querySelector('.word-tip')?.remove();
   if (!ex) return;
+  // Found out: no more "Tap a word…" under the lesson's words.
+  if (store.current() && !store.current().tappedWord) { store.update(q => { q.tappedWord = true; }); $('.tap-hint')?.remove(); }
   // A tap on one letter of the word: that letter's card instead (the
   // nearest letter, if the tap lands on the word between glyphs).
   const exFa = $('.fa', ex);

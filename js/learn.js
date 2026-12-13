@@ -1,18 +1,18 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
-import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=c9cb5319c9';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=320ff68bc4';
-import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=aa2d1570a8';
+import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js?v=80cb994ef8';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js?v=616096e87d';
+import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js?v=e9fe4b1e01';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=3db1fbeaec';
 import * as store from './store.js?v=8e139019b3';
-import { PERSIAN_KEYS } from './keyboard.js?v=b435ed7bee';
-import { CATEGORIES } from './data/categories.js?v=0bf16f1003';
-import { mountTrace } from './trace.js?v=319de4e644';
+import { PERSIAN_KEYS } from './keyboard.js?v=899dbbda77';
+import { CATEGORIES } from './data/categories.js?v=0d488da2bb';
+import { mountTrace } from './trace.js?v=c4e372935f';
 import * as sound from './sound.js?v=499705eaa4';
-import { cheer } from './flair.js?v=2fc7755783';
-import { DIGITS, toFa } from './digits.js?v=a0764143e5';
-import { tr, trn, fmtList } from './i18n.js?v=ce641a2219';
-import { leaveLesson } from './dialog.js?v=156f512ba1';
+import { cheer } from './flair.js?v=6c95360896';
+import { DIGITS, toFa } from './digits.js?v=a0a60ed161';
+import { tr, trn, fmtList } from './i18n.js?v=439ea4a507';
+import { leaveLesson } from './dialog.js?v=b2513fa79d';
 
 // ---- What a profile can be shown -------------------------------------------
 
@@ -635,7 +635,13 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     const answerIsWord = !ok && w && [faW(w.fa), fa(w.fa), w.emoji].includes(shownAnswer);
     const answerLine = !ok && shownAnswer
       ? `<div${answerIsWord ? ' class="fb-word"' : ''}>${tr('Answer: {answer}', { answer: answerIsWord ? wordLine : shownAnswer })}</div>` : '';
-    const extra = sentenceLine + (w && !answerIsWord ? `<div class="fb-word">${wordLine}</div>` : '');
+    // Right, on an exercise about one letter: its name and sound, so they
+    // stick ("آ با کُلاه aa baa kolaah · says aa"; the letter itself is
+    // there already, marked green).
+    const L1 = e.letter ?? (e.type === 'find' ? e.target?.[0] : null) ?? (e.type === 'trace' && !e.word && [...e.text].length === 1 ? e.text : null);
+    const li = ok && L1 && LETTERS[L1];
+    const letterLine = li ? `<div class="fb-word fb-letter">${fa(li.name)} <span class="pg">${esc(li.pg)}</span> · ${tr('says <b>{sound}</b>', { sound: esc(li.sound) })}</div>` : '';
+    const extra = sentenceLine + letterLine + (w && !answerIsWord ? `<div class="fb-word">${wordLine}</div>` : '');
     // Every 5 right in a row, the cat does a flip and the praise gets bigger.
     const hot = ok && run % 5 === 0;
     if (hot) { sound.meow({ delay: 0.15, pitch: 1.1 }); cheer(profile.avatar); }
@@ -841,6 +847,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
           `<span class="fa ${k < e.unit ? 'learned' : k === e.unit ? 'current' : 'upnext'}" lang="fa" tabindex="0" data-l="${esc(l)}">${esc(alone(l))}</span>`).join(' ')).join(' ')}
       </div>
       <h2 class="q">${trn('New letter', 'New letters', u.letters.length)}</h2>
+      ${e.unit === 0 ? `<p class="note first-note">${tr('Persian is read from right to left, and most letters change shape when they join other letters. Each card shows a letter’s shapes.')}</p>` : ''}
       <div class="intro-letters">
         ${u.letters.map(l => {
           const f = forms(l);
@@ -866,6 +873,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
           ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}
         </div>`).join('')}
       </div>
+      ${profile.tappedWord ? '' : `<p class="hint tap-hint">${st.english && st.pinglish ? tr('Tap a letter in a word to see that letter.') : tr('Tap a word to see what it means, or a letter in it to see that letter.')}</p>`}
       <div class="start-bar"><button class="btn primary start">${tr('Start')}</button></div>`;
     // Tap a letter in the strip: a bubble with its name and sound.
     $$('.strip [data-l]', stage).forEach(el => {
