@@ -157,13 +157,20 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
   </g>
   <!-- back paw -->
   <ellipse cx="80" cy="176" rx="17" ry="8" fill="url(#mc-fur)"/>
-  <!-- toes: two little splits (soft paws, no claws); on the raised paw, below the yarn's string -->
+  <!-- toes: two little splits (soft paws, no claws) -->
   <path d="M74 170.5q-.8 3.2 0 6M84 170.3q.8 3.2 0 6" fill="none" stroke="#6a6064" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>
   <!-- raised front paw, batting -->
   <g id="mc-paw">
     <path d="M118 128 C 128 116, 138 104, 148 96" fill="none" stroke="url(#mc-fur)" stroke-width="15" stroke-linecap="round"/>
     <circle cx="150" cy="93" r="9.5" fill="url(#mc-fur)"/>
-    <path d="M159 94.5q-3 -.2-5 1.6M156.5 100.2q-1.8-2.4-4.4-2.8" fill="none" stroke="#6a6064" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>
+    <!-- its pads, facing us: a big one and four toe beans, toward the paw's tip -->
+    <g fill="#e7a1a8" transform="rotate(43 150 93)">
+      <path d="M145.7 96.6q1.6-3.9 4.3-3.9t4.3 3.9q.6 2.1-1.2 2.3q-1.6-.7-3.1-.7t-3.1.7q-1.8-.2-1.2-2.3z"/>
+      <ellipse cx="145.4" cy="91.3" rx="1.3" ry="1.7" transform="rotate(-25 145.4 91.3)"/>
+      <ellipse cx="148.3" cy="89" rx="1.4" ry="1.9"/>
+      <ellipse cx="151.7" cy="89" rx="1.4" ry="1.9"/>
+      <ellipse cx="154.6" cy="91.3" rx="1.3" ry="1.7" transform="rotate(25 154.6 91.3)"/>
+    </g>
   </g>
   <!-- head, tilted (the outer group moves in the intro) -->
   <g id="mc-head"><g transform="rotate(-10 96 76)">
