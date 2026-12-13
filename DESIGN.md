@@ -422,7 +422,9 @@ and contributed).  More only when someone asks.
 
 - **Per device**, like the theme: the EN / DE / NL button beside the day/night
   button on the player-less pages, and Language in Settings.  It starts from
-  the browser's language.  Switching reloads the page.
+  the browser's language.  On a new device (no players yet) the button is
+  red until someone picks a language, so a wrong guess gets noticed.
+  Switching reloads the page.
 - **gettext-style:** the key is the English itself,
   `tr('Who’s playing?')`, `tr('Hi {name}!', { name })`,
   `trn('{n} lesson', '{n} lessons', n)` (plural forms by

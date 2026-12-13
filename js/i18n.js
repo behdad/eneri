@@ -54,6 +54,9 @@ function pick() {
 }
 
 export const lang = pick();
+// Whether someone has chosen it (menu, Settings or link), or it's the browser's guess.
+export let langChosen = false;
+try { langChosen = browser && !!localStorage.getItem(KEY); } catch {}
 const LOAD = {
   de: () => import('./i18n/de.js?v=9a446f8d93'),
   nl: () => import('./i18n/nl.js?v=fb771e4301'),
@@ -110,7 +113,7 @@ export function langName(code) {
 }
 
 export function setLang(code) {
-  if (code === lang) return;
   try { localStorage.setItem(KEY, code); } catch {}
-  location.reload();
+  langChosen = true;
+  if (code !== lang) location.reload();
 }

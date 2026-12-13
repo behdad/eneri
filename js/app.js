@@ -1,32 +1,32 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=8e139019b3';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=80cb994ef8';
-import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=616096e87d';
-import { wordHTML, forms, alone } from './persian.js?v=e9fe4b1e01';
-import { mountTrace } from './trace.js?v=c4e372935f';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=b944783b0b';
-import { card as shareCard, canShare, share, shareLabel } from './share.js?v=30e9d046cc';
-import { photobooth } from './photobooth.js?v=b0bf2a092a';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=9653ee38df';
+import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=1fc50d642c';
+import { wordHTML, forms, alone } from './persian.js?v=7f881ac15f';
+import { mountTrace } from './trace.js?v=fb89ade7a2';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=64581130a7';
+import { card as shareCard, canShare, share, shareLabel } from './share.js?v=1b570d0a24';
+import { photobooth } from './photobooth.js?v=bf9f910d23';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=f9034f6629';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=d51e77cdc0';
-import { renderGroups, groupsStatus } from './games/groups.js?v=441d15072a';
-import { renderCards } from './cards.js?v=89d98388b6';
-import { renderRead } from './read.js?v=5326fa7041';
-import { renderStats } from './stats.js?v=1e10e711d3';
-import { digitsExercises, DIGITS } from './digits.js?v=a0a60ed161';
-import * as drive from './drive.js?v=52e3b05f95';
-import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=b2513fa79d';
-import { award, BADGES } from './badges.js?v=23c3ebb64b';
-import { celebrate as flair, cheer, finale } from './flair.js?v=6c95360896';
+import { renderDots, dotsStatus } from './games/dots.js?v=1e366b495c';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=85aab091c6';
+import { renderGroups, groupsStatus } from './games/groups.js?v=40c5e75ec8';
+import { renderCards } from './cards.js?v=743e1672c5';
+import { renderRead } from './read.js?v=0c10dbba69';
+import { renderStats } from './stats.js?v=c38495325b';
+import { digitsExercises, DIGITS } from './digits.js?v=92344952ca';
+import * as drive from './drive.js?v=2283ae2d65';
+import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=f21c31f8d7';
+import { award, BADGES } from './badges.js?v=65fef0a711';
+import { celebrate as flair, cheer, finale } from './flair.js?v=805949f544';
 import * as sound from './sound.js?v=499705eaa4';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=49fd76305d';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=14ce655261';
-import { flutter } from './butterfly.js?v=792bdece84';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=7905e9566c';
+import { flutter } from './butterfly.js?v=ddee75650e';
 import { riddle } from './riddles.js?v=80311049e4';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=439ea4a507';
-import * as remind from './remind.js?v=37d94eed77';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang, langChosen } from './i18n.js?v=de11d0a3d6';
+import * as remind from './remind.js?v=a17ed7adf2';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -708,8 +708,10 @@ document.addEventListener('click', e => {
 // Language (i18n.js): the device's, like the theme.  Beside the day/night
 // button, the current one's code (EN, DE); a tap opens a menu of them, each
 // named in itself.  Choosing one reloads the page in it.
-// Highlighted when it isn't English (the default), so it's easy to see and undo.
-const langButtonHTML = () => `<button class="icon-btn lang-btn${lang === 'en' ? '' : ' on'}" title="${tr('Language')}">${lang === 'xx' ? 'XX' : lang.toUpperCase()}</button>`;
+// Highlighted when it isn't English (the default), so it's easy to see and undo;
+// red on a new device (no players yet) until someone picks one, as the
+// browser's guess may be wrong.
+const langButtonHTML = () => `<button class="icon-btn lang-btn${lang === 'en' ? '' : ' on'}${!langChosen && !store.profiles().length ? ' ask' : ''}" title="${tr('Language')}">${lang === 'xx' ? 'XX' : lang.toUpperCase()}</button>`;
 document.addEventListener('click', e => {
   const btn = e.target.closest('.lang-btn'), open = $('.lang-menu');
   if (open && !e.target.closest('.lang-menu')) {
@@ -724,7 +726,7 @@ document.addEventListener('click', e => {
     + `<hr><a class="pm-item" href="about.html#feedback"><span class="pm-avatar">＋</span><span>${tr('Other?')}<small class="pm-sub">${tr('Ask for your language')}</small></span></a>`;
   btn.after(menu);
   underButton(menu, btn);
-  menu.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { menu.remove(); setLang(b.dataset.lang); });
+  menu.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { menu.remove(); btn.classList.remove('ask'); setLang(b.dataset.lang); });
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') $('.lang-menu')?.remove();
