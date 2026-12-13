@@ -246,18 +246,28 @@ playing on this device, and a Drive sync doesn't pick anyone back.  No separate 
 belongs to the device, not to a person, and a second secret would need
 its own way back.
 
-**Settings**, from top to bottom:
+**Settings**, from top to bottom: first the player's own (they sync with
+them), then **This device** (for everyone who plays here):
 - **Player:** name and avatar: any emoji, or a photo (see "Photo avatars");
   their color; and a PIN (below);
 - **Learning:** what's shown with each word, vowel marks, letter style,
   keyboard, progress;
-- **App:** sound, and the theme: **Light** (the default: white, like
-  paper), Dark (`html.dark`, a neutral near-black) or Automatic (follows
-  the device). The theme belongs to the device (localStorage
-  `eneri-theme`); the sun/moon button is only in the top bar of the
-  player-less pages ("Who's playing?", a new player);
-- then Backup (Google Drive and files) and Install; last, under **Danger
-  zone**, Delete (switching player is in the avatar menu).
+- **This device:** Sound (localStorage `eneri-sound`, on everywhere or off
+  everywhere, "Who's playing?" and #/fun included, like the phone's mute);
+  the theme: **Light** (the default: white, like paper), Dark (`html.dark`,
+  a neutral near-black) or Automatic (follows the device), localStorage
+  `eneri-theme`, with the sun/moon button also in the top bar of the
+  player-less pages ("Who's playing?", a new player); Language; then
+  Install, Reminders, Google Drive sync and Backup;
+- then Help & feedback; last, under **Danger zone**, Delete (switching
+  player is in the avatar menu).
+
+**Installing** is offered on phones and tablets only (a bar on "Who's
+playing?" and home, till dismissed; and in Settings): on iPhone and iPad it
+keeps the progress (Safari clears a site's data after 7 days unused), on
+Android it also lets the reminders work.  On a computer an app window is
+little use, so nothing there (desktop Chrome's own install button still
+works).
 
 **Phone polish:**
 - no double-tap zoom or long-press selection on tappable things;
@@ -505,8 +515,12 @@ the screen opens, so the share sheet gets it straight from the tap.
   settings, unit progress, XP, word strengths, streak and daily results.
 - `navigator.storage.persist()` is requested, because Safari clears
   storage for sites that aren't installed after 7 days without a visit.
-- **Settings → Backup** exports and imports a JSON file. It's also how to
-  move a profile to another device.
+- **Settings → Backup** exports and imports a JSON file, with every player
+  on the device. It's also how to move players to another device. Restoring
+  merges (the further-along progress wins; a player only on the device
+  stays), and brings back everyone in the file, even a player deleted since
+  (Drive sync would otherwise delete them again): it's the way to undo a
+  deletion, which Drive sync can't, as it spreads one everywhere.
 
 ## Google Drive sync (`js/drive.js`)
 

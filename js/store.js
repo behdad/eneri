@@ -335,7 +335,17 @@ export function exportJSON() {
 export function importJSON(text) {
   const s = JSON.parse(text);
   if (!s || typeof s !== 'object' || !s.profiles) throw new Error('Not an Eneri backup');
-  // Merge: the newer copy of each profile wins.
+  // Merge: the newer copy of each profile wins.  Restoring is deliberate,
+  // so everyone in the file comes back, even a player deleted since: the
+  // deletion's marker goes, and one not on this device counts as just
+  // changed, so a Drive sync keeps them too.  (One that is here keeps its
+  // newer name, picture and settings: only progress merges up.)
+  const now = Date.now();
+  for (const [id, prof] of Object.entries(s.profiles)) {
+    if (state.deleted) delete state.deleted[id];
+    if (s.deleted) delete s.deleted[id];
+    if (!state.profiles[id]) prof.updated = Math.max(prof.updated ?? 0, now);
+  }
   const cur = state.current;
   state = mergeStates(state, s);
   if (cur && state.profiles[cur]) state.current = cur;

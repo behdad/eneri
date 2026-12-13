@@ -1,22 +1,23 @@
 // Sound effects, synthesized with Web Audio (no files): a ding for right
 // answers, a soft bonk for wrong ones, a meow and a little fanfare for
-// finishing.  Off when the player turns Sounds off in Settings, except on
-// "Who's playing?", which is nobody's yet (the app's front page: the cat
-// there always meows, whoever played last), and on /fun, the toy box.
-
-import * as store from './store.js';
+// finishing.  On or off for the whole device (Settings → This device),
+// like the phone's own mute: a quiet room is quiet for everyone.
 
 let ctx = null;
-let anyone = false;
-// On a page that belongs to no player (app.js sets it per page).
-export function forAnyone(on) { anyone = on; }
+const KEY = 'eneri-sound';
+export function isOn() {
+  try { return localStorage.getItem(KEY) !== '0'; } catch { return true; }
+}
+export function setOn(on) {
+  try { localStorage.setItem(KEY, on ? '1' : '0'); } catch {}
+}
 // Not while the page is hidden or in the background (another tab or
 // window in front): the cat's visitors come and go by themselves, and
 // shouldn't meow from nowhere.  A tap always brings the page to the front.
 const away = () => document.hidden || !document.hasFocus();
 function audio() {
   if (away()) return null;
-  if (!anyone && store.current()?.settings?.sound === false) return null;
+  if (!isOn()) return null;
   try {
     ctx ??= new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === 'suspended') ctx.resume();
@@ -43,7 +44,7 @@ function tone(a, { freq, type = 'sine', start = 0, dur = 0.15, vol = 0.2, to = n
 // Say a word out loud (the browser's voice), under the same switch.
 export function say(text, { rate = 1, pitch = 1, lang = 'en-US' } = {}) {
   if (away()) return;
-  if (!anyone && store.current()?.settings?.sound === false) return;
+  if (!isOn()) return;
   try {
     const u = new SpeechSynthesisUtterance(text);
     Object.assign(u, { rate, pitch, lang });
@@ -69,7 +70,7 @@ export function ding() {
 }
 
 export function bonk() {
-  if (store.current()?.settings?.sound !== false) {
+  if (isOn()) {
     try { navigator.vibrate?.(40); } catch { /* ignore */ }
   }
   const a = audio(); if (!a) return;

@@ -10,8 +10,10 @@ import { tr } from './i18n.js';
 
 const KEY = 'eneri-remind', TAG = 'eneri-remind', NOTE = 'eneri-note';
 
+// Android only: desktop Chrome has periodicSync too, but only for an
+// installed app, and Eneri doesn't offer installing on a computer.
 export function supported() {
-  return 'serviceWorker' in navigator && 'Notification' in window
+  return /Android/i.test(navigator.userAgent) && 'serviceWorker' in navigator && 'Notification' in window
     && typeof ServiceWorkerRegistration !== 'undefined' && 'periodicSync' in ServiceWorkerRegistration.prototype;
 }
 export const isOn = () => localStorage.getItem(KEY) === '1';

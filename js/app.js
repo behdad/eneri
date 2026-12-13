@@ -45,9 +45,8 @@ function route() {
   document.body.classList.toggle('style-vazir', p?.settings.letterStyle === 'vazir');
   applyTheme(p);
   setTimeout(flushBadges, 600);
-  sound.forAnyone(false); // (renderProfiles turns it on)
   const [, view, arg] = (location.hash || '#/').split('/');
-  if (view === 'fun') { sound.forAnyone(true); return renderFun(p, arg, (location.hash.split('/')[3] ?? '')); }
+  if (view === 'fun') { return renderFun(p, arg, (location.hash.split('/')[3] ?? '')); }
   if (!p && view !== 'new') return renderProfiles();
   // A player with a PIN, not unlocked in this tab (just opened, say):
   // "Who's playing?", where picking them asks for it.
@@ -651,7 +650,8 @@ function deviceInfo(p) {
     `Language: ${navigator.language}`,
     `Theme: ${themeMode(p)}${isDark() ? ' (dark)' : ''}`,
     p ? `Lessons done: ${p.unitsDone} / ${UNITS.length}` : 'No player',
-    p ? `Settings: English ${st.english ? 'on' : 'off'}, pinglish ${st.pinglish ? 'on' : 'off'}, vowel marks ${st.vowels ?? 'auto'}, letters ${st.letterStyle ?? 'naskh'}, keyboard ${st.keyboard ?? 'alpha'}, sound ${st.sound === false ? 'off' : 'on'}` : '',
+    p ? `Settings: English ${st.english ? 'on' : 'off'}, pinglish ${st.pinglish ? 'on' : 'off'}, vowel marks ${st.vowels ?? 'auto'}, letters ${st.letterStyle ?? 'naskh'}, keyboard ${st.keyboard ?? 'alpha'}` : '',
+    `Sound: ${sound.isOn() ? 'on' : 'off'}`,
     `Google Drive: ${drive.connected() ? drive.getStatus()?.state ?? 'connected' : 'not connected'}`,
     errorsInfo(),
   ].filter(Boolean).join('\n');
@@ -746,15 +746,21 @@ document.addEventListener('keydown', e => {
 });
 
 // ---- Install as an app -------------------------------------------------------
-// Android/desktop Chrome fire beforeinstallprompt; iOS Safari needs the
-// Share → Add to Home Screen steps instead.
+// Android Chrome fires beforeinstallprompt; iOS Safari needs the Share →
+// Add to Home Screen steps instead.  Only on phones and tablets: there it
+// keeps the progress (Safari clears a site's data after 7 days unused) and
+// lets the reminders work; on a computer an app window is little use, and
+// the offer only took room above the lessons (desktop Chrome fires the
+// event too: left to the browser's own install button).
 let installEvent = null;
+const isAndroid = /Android/i.test(navigator.userAgent);
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function installDismissed() {
   try { return localStorage.getItem('eneri-install-dismissed') === '1'; } catch { return false; }
 }
 window.addEventListener('beforeinstallprompt', e => {
+  if (!isAndroid) return;
   e.preventDefault();
   installEvent = e;
   if (!location.hash || ['#/', '#/profiles', '#/settings'].includes(location.hash)) route();
@@ -890,12 +896,14 @@ drive.onStatus(st => {
   if (c) { c.classList.remove('ok', 'warn', 'later', 'syncing', 'waiting'); c.classList.add(cloudClass()); c.title = driveStatusText(st); } // (keeping .icon-btn .cloud-btn)
 });
 
+// (nothing on a computer: see "Install as an app")
 function installSettingsHTML() {
   if (standalone()) return `<p class="hint">✓ ${tr('Eneri is installed on this device.')}</p>`;
   if (installEvent) return `<p class="hint">${tr('Install Eneri so it opens like an app and keeps your progress safe.')}</p>
     <div class="row"><button class="btn primary install-go">📲 ${tr('Install app')}</button></div>`;
   if (isIOS) return `<p class="hint">${tr('On iPhone or iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>. Installed, it opens like an app and Safari won’t clear your progress.')}</p>`;
-  return `<p class="hint">${tr('Use your browser’s menu to install Eneri (in Chrome: ⋮ → <b>Install app</b> or <b>Add to Home screen</b>). Installed, it opens like an app and keeps your progress safe.')}</p>`;
+  if (isAndroid) return `<p class="hint">${tr('Use your browser’s menu to install Eneri (in Chrome: ⋮ → <b>Install app</b> or <b>Add to Home screen</b>). Installed, it opens like an app and keeps your progress safe.')}</p>`;
+  return '';
 }
 
 function wireInstall() {
@@ -1158,7 +1166,6 @@ const ALPHABET = [...ALPHABET_ORDER, ...UNITS.flatMap(u => u.letters).filter(l =
 
 function renderProfiles() {
   setColor(null);
-  sound.forAnyone(true);
   const ps = store.profiles();
   app._keyHandler = null;
   app.innerHTML = `
@@ -2175,33 +2182,40 @@ function renderSettings(p) {
           </label>
           <small class="hint">${tr('Skip ahead if you already know some letters, or go back.')}</small>
         </fieldset>
-        <h2 class="form-head">${tr('App')}</h2>
+        <h2 class="form-head">${tr('This device')}</h2>
+        <p class="hint form-sub">${tr('For everyone who plays here.')}</p>
         <fieldset><legend>${tr('Sound')}</legend>
-          <label class="check"><input type="checkbox" name="sound" ${st.sound !== false ? 'checked' : ''}> <span>${tr('Sound effects <small>(a ding for right answers, a meow when you finish)</small>')}</span></label>
+          <label class="check"><input type="checkbox" name="sound" ${sound.isOn() ? 'checked' : ''}> <span>${tr('Sound effects <small>(a ding for right answers, a meow when you finish)</small>')}</span></label>
         </fieldset>
         <fieldset><legend>${tr('Theme')}</legend>
           <label class="radio"><input type="radio" name="theme" value="light" ${themeMode(p) === 'light' ? 'checked' : ''}> <span>${tr('Light <small>(the default)</small>')}</span></label>
           <label class="radio"><input type="radio" name="theme" value="dark" ${themeMode(p) === 'dark' ? 'checked' : ''}> <span>${tr('Dark')}</span></label>
           <label class="radio"><input type="radio" name="theme" value="auto" ${themeMode(p) === 'auto' ? 'checked' : ''}> <span>${tr('Automatic <small>(follows this device\'s setting)</small>')}</span></label>
-          <small class="hint">${tr('For everyone on this device. The {icon} button on the front page switches it too.', { icon: MOON.replace('width="20" height="20"', 'width="14" height="14" style="vertical-align:-2px"') })}</small>
+          <small class="hint">${tr('The {icon} button on the front page switches it too.', { icon: MOON.replace('width="20" height="20"', 'width="14" height="14" style="vertical-align:-2px"') })}</small>
         </fieldset>
         <fieldset><legend>${tr('Language')}</legend>
           ${LANGS.map(l => `<label class="radio"><input type="radio" name="lang" value="${l}" ${l === lang ? 'checked' : ''}> <span lang="${l}">${langName(l)}</span></label>`).join('\n          ')}
-          <small class="hint">${tr('For everyone on this device: the app and the meanings of words.')}</small>
+          <small class="hint">${tr('The app and the meanings of words.')}</small>
         </fieldset>
       </form>
-      <h2>${tr('Install')}</h2>
-      ${installSettingsHTML()}
-      ${remind.supported() ? `<h2>${tr('Reminders')}</h2>
-      <label class="check"><input type="checkbox" id="remind" ${remind.isOn() ? 'checked' : ''}> <span>${tr('Remind me in the evening if nobody has played that day')}</span></label>
-      <p class="hint">${tr('On Android, with Eneri installed. Chrome decides exactly when it checks, about once a day.')} <span class="remind-status"></span></p>` : ''}
-      <h2>${tr('Google Drive sync')}</h2>
-      ${driveSettingsHTML()}
-      <h2>${tr('Backup')}</h2>
-      <p class="hint">${tr('Progress is saved in this browser only. Save a backup to keep it safe or to move it to another device. On a phone, <b>Save backup</b> opens the share sheet, so you can pick <b>Google Drive</b>; <b>Restore backup</b> can open files from Drive too.')}</p>
-      <div class="row">
-        <button class="btn" id="export">💾 ${tr('Save backup')}</button>
-        <label class="btn">📂 ${tr('Restore backup')}<input type="file" id="import" accept="application/json,.json,text/plain" hidden></label>
+      <div class="form device-more">
+        ${installSettingsHTML() ? `<fieldset><legend>${tr('Install')}</legend>
+          ${installSettingsHTML()}
+        </fieldset>` : ''}
+        ${remind.supported() ? `<fieldset><legend>${tr('Reminders')}</legend>
+          <label class="check"><input type="checkbox" id="remind" ${remind.isOn() ? 'checked' : ''}> <span>${tr('Remind me in the evening if nobody has played that day')}</span></label>
+          <p class="hint">${tr('On Android, with Eneri installed. Chrome decides exactly when it checks, about once a day.')} <span class="remind-status"></span></p>
+        </fieldset>` : ''}
+        <fieldset><legend>${tr('Google Drive sync')}</legend>
+          ${driveSettingsHTML()}
+        </fieldset>
+        <fieldset><legend>${tr('Backup')}</legend>
+          <p class="hint">${tr('Progress is saved in this browser only. Save a backup to keep it safe or to move it to another device. On a phone, <b>Save backup</b> opens the share sheet, so you can pick <b>Google Drive</b>; <b>Restore backup</b> can open files from Drive too.')}</p>
+          <div class="row">
+            <button class="btn" id="export">💾 ${tr('Save backup')}</button>
+            <label class="btn">📂 ${tr('Restore backup')}<input type="file" id="import" accept="application/json,.json,text/plain" hidden></label>
+          </div>
+        </fieldset>
       </div>
       <h2>${tr('Help &amp; feedback')}</h2>
       <p class="hint">${tr('Something not working, a word that’s wrong, or an idea? Tell us: the message starts with a few details about this device, to help find the problem.')}</p>
@@ -2255,13 +2269,13 @@ function renderSettings(p) {
     store.update(q => {
       q.settings.english = f.has('english');
       q.settings.pinglish = f.has('pinglish');
-      q.settings.sound = f.has('sound');
       q.settings.keyboard = f.get('keyboard');
       q.settings.vowels = f.get('vowels');
       q.settings.letterStyle = f.get('letterStyle');
       q.unitsDone = Number(f.get('unitsDone'));
     });
     document.body.classList.toggle('style-vazir', store.current()?.settings.letterStyle === 'vazir');
+    sound.setOn(f.has('sound'));
     setThemeMode(f.get('theme'));
     toast(tr('Saved'));
     if (f.get('lang') && f.get('lang') !== lang) setLang(f.get('lang'));
