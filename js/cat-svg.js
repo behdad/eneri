@@ -139,9 +139,23 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
       <stop offset="0" stop-color="#e5736b"/><stop offset=".55" stop-color="#c84e4e"/><stop offset="1" stop-color="#9c373b"/>
     </radialGradient>
     <clipPath id="mc-yarn"><circle cx="170" cy="70" r="11"/></clipPath>
+    <!-- the open eye: warm amber, lighter in the middle; its shape, to keep the pupil and the lid's shadow inside -->
+    <radialGradient id="mc-iris" gradientUnits="userSpaceOnUse" cx="114" cy="70" r="14">
+      <stop offset="0" stop-color="#ffe680"/><stop offset=".55" stop-color="#f3c63c"/><stop offset="1" stop-color="#d9981c"/>
+    </radialGradient>
+    <!-- inside the ears: deeper pink toward the head -->
+    <linearGradient id="mc-ear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2bcc2"/><stop offset="1" stop-color="#c97b86"/>
+    </linearGradient>
+    <clipPath id="mc-eyeclip"><path d="M100 70 C 106 60, 122 60, 126 70 C 122 79, 106 79, 100 70 Z"/></clipPath>
   </defs>
   <!-- tail -->
-  <path id="mc-tail" d="M60 170 C 22 170, 10 136, 24 112 C 32 98, 46 102, 42 114" fill="none" stroke="url(#mc-fur)" stroke-width="13" stroke-linecap="round"/>
+  <g id="mc-tail">
+    <path d="M60 170 C 22 170, 10 136, 24 112 C 32 98, 46 102, 42 114" fill="none" stroke="url(#mc-fur)" stroke-width="13" stroke-linecap="round"/>
+    <!-- light along its outer side, and a few strokes of fur, as on the chest -->
+    <path d="M21 154 C 15 142, 14 126, 20 116" fill="none" stroke="#6a6064" stroke-width="2.2" stroke-linecap="round" opacity=".38"/>
+    <path d="M38 163.5q-2-1.4-4-2.3M34.5 167q-2-1.2-4-1.8M25 149q-1.2-2-1.8-4.2M28 147q-1-1.8-1.5-4M22.2 133v-4.2M25.2 132.5v-4M30.5 106.5q2-1 4.2-.9" fill="none" stroke="#6a6064" stroke-width="1.2" stroke-linecap="round" opacity=".5"/>
+  </g>
   <!-- body -->
   <path d="M58 176 C 46 140, 62 108, 100 104 C 138 108, 154 140, 142 176 Z" fill="url(#mc-fur)"/>
   <!-- the head's shadow on the chest -->
@@ -162,6 +176,9 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
   <!-- raised front paw, batting -->
   <g id="mc-paw">
     <path d="M118 128 C 128 116, 138 104, 148 96" fill="none" stroke="url(#mc-fur)" stroke-width="15" stroke-linecap="round"/>
+    <!-- light along the arm's top, and fur running down it -->
+    <path d="M121.5 117.5 C 127.5 110.5, 133.5 103.5, 140 98.3" fill="none" stroke="#6a6064" stroke-width="2" stroke-linecap="round" opacity=".38"/>
+    <path d="M127.5 118.5l3.2-3.6M130.5 120l3-3.3M136 108.6l3-3.2M139 110l2.8-3" fill="none" stroke="#6a6064" stroke-width="1.2" stroke-linecap="round" opacity=".5"/>
     <circle cx="150" cy="93" r="9.5" fill="url(#mc-fur)"/>
     <!-- its pads, facing us: a big one and four toe beans, toward the paw's tip -->
     <g fill="#e7a1a8" transform="rotate(43 150 93)">
@@ -174,10 +191,12 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
   </g>
   <!-- head, tilted (the outer group moves in the intro) -->
   <g id="mc-head"><g transform="rotate(-10 96 76)">
-    <path d="M58 62 L 60 24 L 84 46 Z" fill="url(#mc-fur)"/>
-    <path d="M134 62 L 132 24 L 108 46 Z" fill="url(#mc-fur)"/>
-    <path d="M64 52 L 65 34 L 78 46 Z" fill="#e7a1a8"/>
-    <path d="M128 52 L 127 34 L 114 46 Z" fill="#e7a1a8"/>
+    <path d="M58 62 L 59.7 27 Q 60 23 63 25.8 L 84 46 Z" fill="url(#mc-fur)"/>
+    <path d="M134 62 L 132.3 27 Q 132 23 129 25.8 L 108 46 Z" fill="url(#mc-fur)"/>
+    <path d="M64 52 L 64.8 36.5 Q 65 34 67 35.8 L 78 46 Z" fill="url(#mc-ear)"/>
+    <path d="M128 52 L 127.2 36.5 Q 127 34 125 35.8 L 114 46 Z" fill="url(#mc-ear)"/>
+    <!-- ear fur: a few pale tufts growing out of each ear -->
+    <path d="M67 50.5q-1.2-4-.6-8.5M70.5 48.5q-.2-3.6 1-7M73.5 47.5q.6-2.6 2.2-4.6M125 50.5q1.2-4 .6-8.5M121.5 48.5q.2-3.6-1-7M118.5 47.5q-.6-2.6-2.2-4.6" fill="none" stroke="#efe6e8" stroke-width="1" stroke-linecap="round" opacity=".75"/>
     <ellipse cx="96" cy="74" rx="44" ry="38" fill="url(#mc-fur)"/>
     <!-- fur: cheek tufts, and a few strokes on the brow -->
     <path d="M55 78 47 84l7 0-5 6 8-2-3 6 9-5" fill="url(#mc-fur)"/>
@@ -187,16 +206,22 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
     </g>
     <!-- open eye, looking at the dot -->
     <g id="mc-eye">
-      <path d="M100 70 C 106 60, 122 60, 126 70 C 122 79, 106 79, 100 70 Z" fill="#f3c63c"/>
-      <g id="mc-pupil">
-        <ellipse cx="118" cy="69.5" rx="3" ry="7.5" fill="#1d1a1c"/>
-        <circle cx="121" cy="66" r="1.8" fill="#fff"/>
+      <path d="M100 70 C 106 60, 122 60, 126 70 C 122 79, 106 79, 100 70 Z" fill="url(#mc-iris)"/>
+      <g clip-path="url(#mc-eyeclip)">
+        <g id="mc-pupil">
+          <ellipse cx="118" cy="69.5" rx="3" ry="7.5" fill="#1d1a1c"/>
+          <circle cx="121" cy="66" r="1.8" fill="#fff"/>
+          <circle cx="116.4" cy="73.6" r=".8" fill="#fff" opacity=".7"/>
+        </g>
+        <!-- the upper lid's shadow -->
+        <path d="M99 69 C 106 59, 122 59, 127 69" fill="none" stroke="#8a5a10" stroke-width="3.2" opacity=".35"/>
       </g>
     </g>
     <!-- winking eye -->
     <path id="mc-wink" d="M66 70 C 72 76, 82 76, 88 69" fill="none" stroke="#f3c63c" stroke-width="3.5" stroke-linecap="round"/>
     <!-- nose and smirk -->
-    <path d="M93 84 l 6 0 l -3 4 z" fill="#e7a1a8"/>
+    <path d="M91.6 83.3Q96 82.3 100.4 83.3Q101.3 84 100.6 84.9L97.2 88.3Q96 89.3 94.8 88.3L91.4 84.9Q90.7 84 91.6 83.3Z" fill="#e7a1a8"/>
+    <ellipse cx="94.4" cy="84.3" rx="1.4" ry=".7" fill="#fff" opacity=".45"/>
     <path d="M96 88 C 96 93, 90 95, 86 92 M 96 88 C 98 94, 106 96, 112 89" fill="none" stroke="#e7a1a8" stroke-width="2.2" stroke-linecap="round"/>
     <!-- whiskers -->
     <g stroke="#8a8086" stroke-width="1.6" stroke-linecap="round">
