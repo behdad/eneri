@@ -1,32 +1,32 @@
 // App shell: hash router and screens.
 
-import * as store from './store.js?v=8e139019b3';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=fa65de86cf';
-import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=9e44ef64a1';
-import { wordHTML, forms, alone } from './persian.js?v=7bb353de48';
-import { mountTrace } from './trace.js?v=85a614d735';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=22b6dfad52';
-import { card as shareCard, canShare, share, shareLabel } from './share.js?v=60e3530b53';
-import { photobooth } from './photobooth.js?v=a1a05baae5';
-import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=b7b1aae5d5';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=6d6302a84a';
-import { renderGroups, groupsStatus } from './games/groups.js?v=1465c9cf86';
-import { renderCards } from './cards.js?v=de964f98dd';
-import { renderRead } from './read.js?v=bee3223901';
-import { renderStats } from './stats.js?v=544b914fc2';
-import { digitsExercises, DIGITS } from './digits.js?v=698f53dc6c';
-import * as drive from './drive.js?v=ade1c6863e';
-import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=6c9d57cac1';
-import { award, BADGES } from './badges.js?v=44778ce67a';
-import { celebrate as flair, cheer, finale } from './flair.js?v=a0b156dc65';
-import * as sound from './sound.js?v=499705eaa4';
-import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=49fd76305d';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=3eb67097de';
-import { flutter } from './butterfly.js?v=085541b730';
-import { riddle } from './riddles.js?v=80311049e4';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang, langChosen } from './i18n.js?v=9b7745a90c';
-import * as remind from './remind.js?v=5fe2d44495';
+import * as store from './store.js';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js';
+import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js';
+import { wordHTML, forms, alone } from './persian.js';
+import { mountTrace } from './trace.js';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js';
+import { card as shareCard, canShare, share, shareLabel } from './share.js';
+import { photobooth } from './photobooth.js';
+import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js';
+import { renderDots, dotsStatus } from './games/dots.js';
+import { renderWordle, wordleStatus } from './games/wordle.js';
+import { renderGroups, groupsStatus } from './games/groups.js';
+import { renderCards } from './cards.js';
+import { renderRead } from './read.js';
+import { renderStats } from './stats.js';
+import { digitsExercises, DIGITS } from './digits.js';
+import * as drive from './drive.js';
+import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js';
+import { award, BADGES } from './badges.js';
+import { celebrate as flair, cheer, finale } from './flair.js';
+import * as sound from './sound.js';
+import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js';
+import { windowCat, sillToys, riddleHint } from './sill.js';
+import { flutter } from './butterfly.js';
+import { riddle } from './riddles.js';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang, langChosen } from './i18n.js';
+import * as remind from './remind.js';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -639,9 +639,11 @@ function errorsInfo() {
 
 function deviceInfo(p) {
   const st = p?.settings ?? {};
+  // The deploy (UTC; scripts/bust.mjs) and app.js's hash.
   const v = new URL(import.meta.url).searchParams.get('v') ?? 'dev';
+  const built = document.querySelector('meta[name=eneri-built]')?.content;
   return [
-    `Eneri: ${v}`,
+    `Eneri: ${built ? `${built} (${v})` : v}`,
     `Browser: ${navigator.userAgent}`,
     `Screen: ${innerWidth}×${innerHeight} @${devicePixelRatio}x, ${matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse'}${standalone() ? ', installed' : ''}`,
     `Language: ${navigator.language}`,

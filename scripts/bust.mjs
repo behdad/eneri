@@ -1,7 +1,16 @@
-// Cache-busting: rewrite every relative include and import to carry
-// ?v=<hash of the target>.  Hashes cascade: a module's hash covers the
-// (rewritten) hashes of what it imports, so changing persian.js also
-// changes the URL of every module that imports it.
+// Cache-busting.  Every app URL carries ?v=<hash of the file>, so a deploy
+// is picked up at once and offline copies stay consistent (sw.js).
+//
+// Modules import each other by plain path ('./persian.js'); index.html's
+// import map, generated here, sends each to its versioned URL.  So a
+// change to one module changes that file and one line of the map, not every
+// module that imports it.  (A browser without import maps, Safari before
+// 16.4, loads the plain paths; sw.js revalidates every fetch anyway.)
+//
+// Assets named inside JS (src="icons/cat.svg"), the stylesheet and the
+// manifest's icons carry their own hash directly: they change only when the
+// asset does.  index.html also gets the build's date (UTC), for bug
+// reports (app.js deviceInfo).
 //
 // Run before committing a deploy:  npm run bust
 
@@ -11,88 +20,79 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const memo = new Map();
-
 const hash = s => createHash('sha256').update(s).digest('hex').slice(0, 10);
+const assetHash = path => hash(readFileSync(join(ROOT, path)));
+const rewrite = (file, fn) => {
+  const t = readFileSync(file, 'utf8'), t2 = fn(t);
+  if (t2 !== t) writeFileSync(file, t2);
+  return t2;
+};
 
 // import x from './a.js'  /  import('./a.js')  /  export … from './a.js'
 const JS_SPEC = /((?:\bfrom\s*|\bimport\s*\(?\s*)['"])(\.{1,2}\/[^'"?]+?\.js)(?:\?v=[0-9a-f]+)?(['"])/g;
-
-function versionOf(file) {
-  if (memo.has(file)) return memo.get(file);
-  memo.set(file, null); // cycle guard
-  let text = readFileSync(file, 'utf8');
-  const out = text.replace(JS_SPEC, (m, pre, spec, post) => {
-    const target = resolve(dirname(file), spec);
-    const v = versionOf(target);
-    return `${pre}${spec}?v=${v}${post}`;
-  });
-  // Page-relative asset paths inside JS strings (e.g. src="icons/cat.svg").
-  const out2 = out.replace(/(["'])((?:icons|css|pics)\/[^"'?]+\.(?:svg|png|css))(?:\?v=[0-9a-f]+)?\1/g,
-    (m, q, path) => `${q}${path}?v=${hash(readFileSync(join(ROOT, path)))}${q}`);
-  if (out2 !== text) writeFileSync(file, out2);
-  const v = hash(out2);
-  memo.set(file, v);
-  return v;
-}
+const STATIC = /(?:\bfrom\s*|^\s*import\s*)['"](\.{1,2}\/[^'"?]+?\.js)['"]/gm;
 
 // The service worker is registered from app.js but resolved against the page.
-const SW = join(ROOT, 'sw.js');
-const swVersion = versionOf(SW);
 const appJs = join(ROOT, 'js/app.js');
-let app = readFileSync(appJs, 'utf8');
-const app2 = app.replace(/register\('sw\.js(?:\?v=[0-9a-f]+)?'\)/, `register('sw.js?v=${swVersion}')`);
-if (app2 !== app) writeFileSync(appJs, app2);
-memo.delete(appJs);
+const swVersion = assetHash('sw.js');
+rewrite(appJs, t => t.replace(/register\('sw\.js(?:\?v=[0-9a-f]+)?'\)/, `register('sw.js?v=${swVersion}')`));
+
+// Every module reachable from app.js (static and dynamic imports): plain
+// import paths, versioned asset paths, and its own hash.
+const version = new Map(), statics = new Set();
+const visit = file => {
+  if (version.has(file)) return;
+  version.set(file, null);
+  const text = rewrite(file, t => t
+    .replace(JS_SPEC, (m, pre, spec, post) => `${pre}${spec}${post}`)
+    .replace(/(["'])((?:icons|css|pics)\/[^"'?]+\.(?:svg|png|css))(?:\?v=[0-9a-f]+)?\1/g,
+      (m, q, path) => `${q}${path}?v=${assetHash(path)}${q}`));
+  version.set(file, hash(text));
+  for (const m of text.matchAll(JS_SPEC)) visit(resolve(dirname(file), m[2]));
+};
+visit(appJs);
+const walk = f => {
+  for (const m of readFileSync(f, 'utf8').matchAll(STATIC)) {
+    const t = resolve(dirname(f), m[1]);
+    if (!statics.has(t)) { statics.add(t); walk(t); }
+  }
+};
+walk(appJs);
+const rel = f => relative(ROOT, f);
+const modules = [...version.keys()].filter(f => f !== appJs).sort((a, b) => rel(a) < rel(b) ? -1 : 1);
 
 // The manifest's icons: versioned too, so an installed app (and the HTTP
 // caches in between, which keep icons for 30 days) picks up a new icon.
 // Before index.html, whose manifest link hashes the result.
-const manFile = join(ROOT, 'manifest.webmanifest');
-const man = readFileSync(manFile, 'utf8');
-const man2 = man.replace(/("src":\s*")(icons\/[^"?]+\.(?:svg|png))(?:\?v=[0-9a-f]+)?(")/g,
-  (m, pre, path, post) => `${pre}${path}?v=${hash(readFileSync(join(ROOT, path)))}${post}`);
-if (man2 !== man) writeFileSync(manFile, man2);
+rewrite(join(ROOT, 'manifest.webmanifest'), t => t.replace(/("src":\s*")(icons\/[^"?]+\.(?:svg|png))(?:\?v=[0-9a-f]+)?(")/g,
+  (m, pre, path, post) => `${pre}${path}?v=${assetHash(path)}${post}`));
 
-// index.html: src= and href= for local files.
-const indexFile = join(ROOT, 'index.html');
-const html = readFileSync(indexFile, 'utf8');
-const html2 = html.replace(/((?:src|href)=")((?!https?:|#|\/\/)[^"?]+\.(?:js|css|webmanifest|svg|png))(?:\?v=[0-9a-f]+)?(")/g,
-  (m, pre, path, post) => {
-    const file = join(ROOT, path);
-    const v = path.endsWith('.js') ? versionOf(file) : hash(readFileSync(file));
-    return `${pre}${path}?v=${v}${post}`;
-  });
-// Social cards: absolute og/twitter image URLs.
-const html3 = html2.replace(/(content="https:\/\/[^"]*\/)(og-card\.png)(?:\?v=[0-9a-f]+)?(")/g,
-  (m, pre, path, post) => `${pre}${path}?v=${hash(readFileSync(join(ROOT, path)))}${post}`);
-// Module preloads: every module app.js statically imports, all at once,
-// so a first visit takes one round trip for them instead of one per level
-// of imports (7 deep).  Dynamic import()s stay lazy.  Regenerated each time
-// between the markers, with the same ?v= the imports use.
-const STATIC = /(?:\bfrom\s*|^\s*import\s*)['"](\.{1,2}\/[^'"?]+?\.js)(?:\?v=[0-9a-f]+)?['"]/gm;
-const graph = new Set();
-const walk = f => {
-  for (const m of readFileSync(f, 'utf8').matchAll(STATIC)) {
-    const t = resolve(dirname(f), m[1]);
-    if (!graph.has(t)) { graph.add(t); walk(t); }
-  }
-};
-walk(appJs);
-graph.delete(appJs);
-const preloads = [...graph].map(f => relative(ROOT, f)).sort()
-  .map(path => `  <link rel="modulepreload" href="${path}?v=${versionOf(join(ROOT, path))}">`).join('\n');
-const START = '  <!-- modulepreload: generated by scripts/bust.mjs -->\n', END = '  <!-- /modulepreload -->\n';
-let html4 = html3.replace(new RegExp(`${START}[\\s\\S]*?${END}`), '');
-html4 = html4.replace(/(  <script type="module" src="js\/app\.js)/, `${START}${preloads}\n${END}$1`);
-if (html4 !== html) writeFileSync(indexFile, html4);
+// index.html: src= and href= for local files; the social card; the build
+// date; and, between the markers, the import map and module preloads (every
+// module app.js statically imports, all at once, so a first visit takes one
+// round trip for them instead of one per level of imports; dynamic
+// import()s stay lazy).
+const built = new Date().toISOString().slice(0, 16).replace('T', ' ') + 'Z';
+const START = '  <!-- modules: generated by scripts/bust.mjs -->\n', END = '  <!-- /modules -->\n';
+const map = { imports: Object.fromEntries(modules.map(f => [`./${rel(f)}`, `./${rel(f)}?v=${version.get(f)}`])) };
+const block = START
+  + `  <script type="importmap">\n${JSON.stringify(map, null, 2).replace(/^/gm, '  ')}\n  </script>\n`
+  + modules.filter(f => statics.has(f)).map(f => `  <link rel="modulepreload" href="${rel(f)}?v=${version.get(f)}">\n`).join('')
+  + END;
+rewrite(join(ROOT, 'index.html'), t => t
+  .replace(/((?:src|href)=")((?!https?:|#|\/\/)[^"?]+\.(?:js|css|webmanifest|svg|png))(?:\?v=[0-9a-f]+)?(")/g,
+    (m, pre, path, post) => `${pre}${path}?v=${path.endsWith('.js') ? version.get(join(ROOT, path)) : assetHash(path)}${post}`)
+  .replace(/(content="https:\/\/[^"]*\/)(og-card\.png)(?:\?v=[0-9a-f]+)?(")/g,
+    (m, pre, path, post) => `${pre}${path}?v=${assetHash(path)}${post}`)
+  .replace(/<meta name="eneri-built" content="[^"]*">/, `<meta name="eneri-built" content="${built}">`)
+  .replace(/  <!-- modulepreload: generated by scripts\/bust\.mjs -->\n[\s\S]*?  <!-- \/modulepreload -->\n/, '')
+  .replace(new RegExp(`${START}[\\s\\S]*?${END}`), '')
+  .replace(/(  <script type="module" src="js\/app\.js)/, `${block}$1`));
 
 // The static pages (about, privacy, terms): their stylesheet and icons.
 for (const name of ['about.html', 'privacy.html', 'terms.html']) {
-  const f = join(ROOT, name), t = readFileSync(f, 'utf8');
-  const t2 = t.replace(/((?:src|href)=")((?!https?:|#|\/\/)[^"?#]+\.(?:css|webmanifest|svg|png))(?:\?v=[0-9a-f]+)?(")/g,
-    (m, pre, path, post) => `${pre}${path}?v=${hash(readFileSync(join(ROOT, path)))}${post}`);
-  if (t2 !== t) writeFileSync(f, t2);
+  rewrite(join(ROOT, name), t => t.replace(/((?:src|href)=")((?!https?:|#|\/\/)[^"?#]+\.(?:css|webmanifest|svg|png))(?:\?v=[0-9a-f]+)?(")/g,
+    (m, pre, path, post) => `${pre}${path}?v=${assetHash(path)}${post}`));
 }
 
-console.log(`busted: ${[...memo.keys()].map(f => relative(ROOT, f)).join(' ')}`);
+console.log(`busted ${modules.length + 1} modules, built ${built}`);

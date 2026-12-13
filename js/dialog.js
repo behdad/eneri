@@ -1,9 +1,9 @@
 // Our own dialogs, in place of the browser's confirm(): styled like the
 // rest of Eneri, and with room for more than yes or no (type the name to
 // delete a player; a PIN pad).  Each returns a promise.
-import { esc, $, $$ } from './util.js?v=3db1fbeaec';
-import { tr } from './i18n.js?v=9b7745a90c';
-import * as store from './store.js?v=8e139019b3';
+import { esc, $, $$ } from './util.js';
+import { tr } from './i18n.js';
+import * as store from './store.js';
 
 let closeOpen = null; // the open dialog's "cancel", for the back button
 

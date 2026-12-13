@@ -2,9 +2,9 @@
 // after its stretch, it asks one.  Tap for the answer; "Another one!"
 // for the next.  They come round in a shuffled order that carries on
 // across visits (localStorage 'eneri-riddle'), so they don't repeat soon.
-import { esc } from './util.js?v=3db1fbeaec';
-import * as sound from './sound.js?v=499705eaa4';
-import { CAT_SVG } from './cat-svg.js?v=49fd76305d';
+import { esc } from './util.js';
+import * as sound from './sound.js';
+import { CAT_SVG } from './cat-svg.js';
 
 export const RIDDLES = [
   ['What do you call a cat with a thousand feet?', 'A caterpillar!'],

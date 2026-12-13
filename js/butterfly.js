@@ -13,8 +13,8 @@
 // it squeezes and says "Fishu"; tap twice quickly: "Fish Fishu" (as on
 // behdad.org).
 
-import { tr } from './i18n.js?v=9b7745a90c';
-import * as sound from './sound.js?v=499705eaa4';
+import { tr } from './i18n.js';
+import * as sound from './sound.js';
 
 const SVG = `<svg viewBox="-20 -20 40 40">
   <g class="bw bw-l">

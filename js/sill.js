@@ -3,10 +3,10 @@
 // and slid along the sill, its eye follows the pointer, and the window's
 // things (snowflakes, stars, the moon, the shutters, the basil) can be
 // tapped.  windowCat() wires all of it; the window itself is cat-svg.js.
-import { $ } from './util.js?v=3db1fbeaec';
-import * as sound from './sound.js?v=499705eaa4';
-import { tr } from './i18n.js?v=9b7745a90c';
-import { WORD_BY_FA } from './content.js?v=9e44ef64a1';
+import { $ } from './util.js';
+import * as sound from './sound.js';
+import { tr } from './i18n.js';
+import { WORD_BY_FA } from './content.js';
 
 // When someone last touched the page (for the mouse: sill below).
 let userAt = 0;
