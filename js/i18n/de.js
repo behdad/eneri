@@ -76,7 +76,6 @@ export const UI = {
   'A whole month': 'Ein ganzer Monat',
   'A whole week': 'Eine ganze Woche',
   'About': 'Über',
-  'About Eneri': 'Über Eneri',
   'Add Eneri to your Home Screen: tap <b>Share</b> then <b>Add to Home Screen</b>. It opens like an app and keeps your progress safe.': 'Leg Eneri auf deinen Home-Bildschirm: Tippe auf <b>Teilen</b> und dann auf <b>Zum Home-Bildschirm</b>. Es öffnet sich wie eine App und dein Fortschritt bleibt sicher.',
   'after lesson {n}': 'nach Lektion {n}',
   'after lesson 1': 'nach Lektion 1',

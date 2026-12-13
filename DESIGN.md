@@ -87,7 +87,7 @@ English and Pinglish by default.
 
 ```
 index.html            app shell, fonts, manifest
-about.html, privacy.html, terms.html   static pages (footer of "Who's playing?" and of home)
+about.html, privacy.html, terms.html   static pages (footer of "Who's playing?", home and Settings)
 css/app.css           all styles
 js/app.js             router (location.hash) and screens: profiles, home,
                       letters, settings, lesson wrapper, #/fun; most of the
