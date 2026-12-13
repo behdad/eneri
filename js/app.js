@@ -1225,7 +1225,7 @@ function sortable(list) {
   list.addEventListener('click', e => { if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
 }
 
-// Family board: this week's XP, streaks and letters, side by side.
+// Family board: this week's XP, streaks and lessons done, side by side.
 function boardHTML(ps) {
   const rows = ps.map(p => ({ p, week: store.xpWeek(p), streak: store.liveStreak(p) }))
     .sort((a, b) => b.week - a.week || b.streak - a.streak);
@@ -1233,13 +1233,13 @@ function boardHTML(ps) {
   return `<section class="board">
     <h2>${tr('🐾 Top cats this week')}</h2>
     <table>
-      <thead><tr><th></th><th>${tr('Player')}</th><th>💎 ${tr('XP')}</th><th>🔥 ${tr('Streak')}</th><th>${tr('Letters')}</th></tr></thead>
+      <thead><tr><th></th><th>${tr('Player')}</th><th>💎 ${tr('XP')}</th><th>🔥 ${tr('Streak')}</th><th>${tr('Lessons')}</th></tr></thead>
       <tbody>${rows.map((r, i) => `<tr>
         <td>${r.week ? medal[i] ?? '' : ''}</td>
         <td class="who">${avatarHTML(r.p.avatar)} ${esc(r.p.name)}</td>
         <td>${r.week}</td>
         <td>${r.streak}</td>
-        <td>${UNITS.slice(0, r.p.unitsDone).flatMap(u => u.letters).length}</td>
+        <td>${r.p.unitsDone}</td>
       </tr>`).join('')}</tbody>
     </table>
   </section>`;

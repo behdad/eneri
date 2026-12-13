@@ -347,7 +347,7 @@ get different puzzles.
 **Daily goal:** 30 XP, shown as a bar at the top of home.
 
 **Family board:** "Who's playing?" lists each player's XP this week, streak
-and letters learned.
+and lessons done.
 
 Finishing a lesson or a daily game keeps the **streak** alive. Every 7
 days earns a **freeze** (up to 2), and one missed day is then forgiven
