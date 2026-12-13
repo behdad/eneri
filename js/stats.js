@@ -1,15 +1,15 @@
 // Progress: letters, words, sentences, streaks and the last two weeks, and
 // at the end every word you can read (words.js).
 
-import { UNITS } from './data/letters.js?v=9653ee38df';
-import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=1fc50d642c';
+import { UNITS } from './data/letters.js?v=5e021c3359';
+import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js?v=1763e0b9fb';
 import { esc, toast } from './util.js?v=3db1fbeaec';
 import * as store from './store.js?v=8e139019b3';
 import * as sound from './sound.js?v=499705eaa4';
-import { canShare, card, share, shareLabel } from './share.js?v=1b570d0a24';
-import { renderWords } from './words.js?v=0bd8c42cea';
-import { BADGES } from './badges.js?v=65fef0a711';
-import { tr, fmtDate } from './i18n.js?v=de11d0a3d6';
+import { canShare, card, share, shareLabel } from './share.js?v=d0345393dc';
+import { renderWords } from './words.js?v=f7f891f8a9';
+import { BADGES } from './badges.js?v=d46c9f6307';
+import { tr, fmtDate } from './i18n.js?v=7c12a01055';
 
 // A daily puzzle counts as solved when it was won (Dots: a word's dots
 // found, not only shown); one given up on or lost was played, not solved.

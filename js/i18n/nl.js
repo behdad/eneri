@@ -272,6 +272,7 @@ export const UI = {
   'You’ve finished all {n} lessons!': 'Je hebt alle {n} lessen afgerond!',
   'We’d love to hear how it went: what helped, what was hard, and what you’d like next.': 'We horen graag hoe het ging: wat hielp, wat moeilijk was en wat je hierna zou willen.',
   'Name': 'Naam',
+  'Color:': 'Kleur:',
   'name: {name}': 'naam: {name}',
   'Never': 'Nooit',
   'Never joins the letter after it.': 'Zit nooit vast aan de letter erna.',

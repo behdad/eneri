@@ -4,7 +4,7 @@
 //   precision = how much of the drawing stayed near the glyph
 // Both are forgiving; this is practice, not a test.
 
-import { tr } from './i18n.js?v=de11d0a3d6';
+import { tr } from './i18n.js?v=7c12a01055';
 
 const FONT = '"Noto Naskh Arabic"';
 
@@ -135,13 +135,15 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
 
   function paint(feedback) {
     ctx.clearRect(0, 0, W, H);
+    // The guides in the player's color (css --trace-line, --trace-glyph).
+    const cs = getComputedStyle(canvas), v = (n, d) => cs.getPropertyValue(n).trim() || d;
     // Baseline guide.
-    ctx.strokeStyle = '#ead3d3';
+    ctx.strokeStyle = v('--trace-line', '#ead3d3');
     ctx.lineWidth = Math.max(1, dpr);
     ctx.setLineDash([6 * dpr, 6 * dpr]);
     ctx.beginPath(); ctx.moveTo(W * 0.04, y); ctx.lineTo(W * 0.96, y); ctx.stroke();
     ctx.setLineDash([]);
-    if (guide || feedback) drawGlyph(ctx, '#f4dede');
+    if (guide || feedback) drawGlyph(ctx, v('--trace-glyph', '#f4dede'));
     // No start dot: where the pen starts depends on the letter (ف from its
     // head, ج from the left end of its top stroke, ...), and a rule of thumb
     // got some wrong.  Better none than a wrong one.

@@ -269,6 +269,7 @@ export const UI = {
   'Middle / end': 'Mitte / Ende',
   'Modern': 'Modern',
   'Name': 'Name',
+  'Color:': 'Farbe:',
   'name: {name}': 'Name: {name}',
   'Never': 'Nie',
   'Never joins the letter after it.': 'Verbindet sich nie mit dem nächsten Buchstaben.',

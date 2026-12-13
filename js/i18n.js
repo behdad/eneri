@@ -58,9 +58,9 @@ export const lang = pick();
 export let langChosen = false;
 try { langChosen = browser && !!localStorage.getItem(KEY); } catch {}
 const LOAD = {
-  de: () => import('./i18n/de.js?v=9a446f8d93'),
-  nl: () => import('./i18n/nl.js?v=fb771e4301'),
-  fr: () => import('./i18n/fr.js?v=711df627f9'),
+  de: () => import('./i18n/de.js?v=a84ba59f5b'),
+  nl: () => import('./i18n/nl.js?v=9438eef497'),
+  fr: () => import('./i18n/fr.js?v=7990e1294e'),
 };
 let dict = {};
 if (LOAD[lang]) {

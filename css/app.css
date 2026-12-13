@@ -95,8 +95,8 @@ button, input, select { font: inherit; color: inherit; }
   min-height: 3rem;
 }
 
-.brand, .brand-fa { text-decoration: none; color: var(--accent); line-height: 1; }
-.brand:hover, .brand-fa:hover { color: var(--accent-dark); }
+.brand, .brand-fa { text-decoration: none; color: var(--brand, var(--accent)); line-height: 1; }
+.brand:hover, .brand-fa:hover { color: var(--brand-dark, var(--accent-dark)); }
 .brand { display: inline-flex; align-items: center; gap: .35rem; font-family: 'Anton', sans-serif; font-size: 2rem; letter-spacing: .02em; }
 .brand-word { display: inline-flex; }
 .brand-word > span { display: inline-block; }
@@ -262,7 +262,7 @@ body.style-vazir .fa { line-height: 1.7; }
 .btn.small { min-height: 2.2rem; padding: .3rem .9rem; font-size: .9rem; }
 .btn:disabled { opacity: .5; cursor: default; }
 .btn:focus-visible, .choice:focus-visible, .tile:focus-visible, .k:focus-visible, .l[tabindex]:focus-visible {
-  outline: 3px solid rgb(200 78 78 / 35%);
+  outline: 3px solid color-mix(in srgb, var(--accent) 35%, transparent);
   outline-offset: 2px;
 }
 
@@ -440,7 +440,7 @@ html.dark .pin-lock.open, html.dark .pm-lock-mark.open { color: #6cc27c; }
   background: var(--surface);
   border-color: var(--accent);
   color: var(--accent);
-  box-shadow: 0 0 0 6px rgb(200 78 78 / 12%);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 12%, transparent);
   animation: pulse 2s infinite;
 }
 .node.locked .bubble { opacity: .7; cursor: pointer; font: inherit; font-size: 1.6rem; padding: 0; }
@@ -480,8 +480,8 @@ html.dark .pin-lock.open, html.dark .pm-lock-mark.open { color: #6cc27c; }
   white-space: nowrap;
 }
 @keyframes pulse {
-  0%, 100% { box-shadow: 0 0 0 6px rgb(200 78 78 / 12%); }
-  50% { box-shadow: 0 0 0 11px rgb(200 78 78 / 4%); }
+  0%, 100% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 12%, transparent); }
+  50% { box-shadow: 0 0 0 11px color-mix(in srgb, var(--accent) 4%, transparent); }
 }
 
 /* ---- Lesson ---- */
@@ -1111,7 +1111,7 @@ html.dark .pin-lock.open, html.dark .pm-lock-mark.open { color: #6cc27c; }
   background: var(--accent-fill);
   color: #fff;
   text-decoration: none;
-  box-shadow: 0 6px 18px rgb(200 78 78 / 25%);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 25%, transparent);
   transition: transform .1s;
 }
 .continue-card:hover { color: #fff; transform: translateY(-1px); background: var(--accent-fill-hover); }
@@ -1537,7 +1537,7 @@ html { touch-action: manipulation; }
 .start-bar { align-self: stretch; text-align: center; }
 /* Start stays in view at the bottom of the screen, whatever the screen. */
 .stage > .start-bar { position: sticky; bottom: 0; z-index: 2; padding: .7rem 1rem max(.8rem, env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent, var(--surface) .6rem); }
-.start-bar .btn.start { box-shadow: 0 6px 18px rgb(200 78 78 / 35%); }
+.start-bar .btn.start { box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent); }
 @media (max-width: 520px) {
   .stage > .start-bar { margin: 0 -1rem; }
 }
@@ -1912,3 +1912,32 @@ dialog.box::backdrop { background: rgb(40 20 25 / 38%); animation: fade-in .2s; 
 .nowrap { white-space: nowrap; }
 .knocker { cursor: pointer; -webkit-user-select: none; user-select: none; }
 .pm-cat { width: 1.35em; height: 1.35em; }
+
+/* Each player's color (html[data-color], app.js setColor): the accent and
+   the page's tint.  Green is a deep one, apart from a right answer's; blue
+   leans indigo, apart from the sounds'.  The Eneri title stays red. */
+:root { --brand: #c84e4e; --brand-dark: #843542; }
+/* The tracing pad is white in both themes, so its guides keep their light
+   tints in dark mode too. */
+:root { --trace-line: #ead3d3; --trace-glyph: #f4dede; }
+html[data-color=pink] { --trace-line: #eed2e0; --trace-glyph: #f6dfea; }
+html[data-color=purple] { --trace-line: #e2d4ee; --trace-glyph: #ece2f5; }
+html[data-color=blue] { --trace-line: #d5d9f0; --trace-glyph: #e2e5f6; }
+html[data-color=green] { --trace-line: #cfe2d5; --trace-glyph: #dcebe0; }
+html.dark { --brand: #e26a6a; --brand-dark: #f3a6a6; }
+html[data-color=pink] { --accent: #c2477f; --accent-link: #a83c6e; --accent-dark: #7d2c52; --accent-fill: #c2477f; --accent-fill-hover: #7d2c52; --page: #fef6fa; --accent-surface: #f9f0f5; --accent-border: #eed2e0; --wash-from: #fff8fb; --wash-to: #f8e6ef; }
+html.dark[data-color=pink] { --accent: #e070a2; --accent-link: #ea91b9; --accent-dark: #f2b6d1; --accent-fill: #b8437a; --accent-fill-hover: #9a3765; --page: #111112; --accent-surface: #262628; --accent-border: #3d3d41; --wash-from: #222224; --wash-to: #262628; }
+html[data-color=purple] { --accent: #8a55b0; --accent-link: #774899; --accent-dark: #563470; --accent-fill: #8a55b0; --accent-fill-hover: #563470; --page: #faf6fd; --accent-surface: #f4eef9; --accent-border: #e2d4ee; --wash-from: #fcf9fe; --wash-to: #efe5f6; }
+html.dark[data-color=purple] { --accent: #b585d8; --accent-link: #c7a0e3; --accent-dark: #dcc3ee; --accent-fill: #8a55b0; --accent-fill-hover: #734596; --page: #111112; --accent-surface: #262628; --accent-border: #3d3d41; --wash-from: #222224; --wash-to: #262628; }
+html[data-color=blue] { --accent: #4a5bb5; --accent-link: #3f4e9c; --accent-dark: #2e3a78; --accent-fill: #4a5bb5; --accent-fill-hover: #2e3a78; --page: #f6f7fd; --accent-surface: #eff1fa; --accent-border: #d5d9f0; --wash-from: #f9faff; --wash-to: #e7eaf8; }
+html.dark[data-color=blue] { --accent: #8391e6; --accent-link: #a1acee; --accent-dark: #c3caf5; --accent-fill: #4a5bb5; --accent-fill-hover: #3c4a99; --page: #111112; --accent-surface: #262628; --accent-border: #3d3d41; --wash-from: #222224; --wash-to: #262628; }
+html[data-color=green] { --accent: #3a7a52; --accent-link: #326a47; --accent-dark: #234f35; --accent-fill: #3a7a52; --accent-fill-hover: #234f35; --page: #f5faf6; --accent-surface: #eef5f0; --accent-border: #cfe2d5; --wash-from: #f8fcf9; --wash-to: #e5f0e8; }
+html.dark[data-color=green] { --accent: #5fae7f; --accent-link: #7cc49a; --accent-dark: #a6dbbb; --accent-fill: #3a7a52; --accent-fill-hover: #2e6342; --page: #111112; --accent-surface: #262628; --accent-border: #3d3d41; --wash-from: #222224; --wash-to: #262628; }
+.color-pick { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .4rem 0 .8rem; }
+.color-pick > span { color: var(--muted); margin-inline-end: .2rem; }
+.swatch { width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--accent-border); cursor: pointer; background: #c84e4e; }
+.swatch[data-color=pink] { background: #c2477f; }
+.swatch[data-color=purple] { background: #8a55b0; }
+.swatch[data-color=blue] { background: #4a5bb5; }
+.swatch[data-color=green] { background: #3a7a52; }
+.swatch.on { box-shadow: 0 0 0 2px var(--ink); }

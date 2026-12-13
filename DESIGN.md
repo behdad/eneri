@@ -209,6 +209,14 @@ each type that applies (`capVariety`).
   the players and New player;
 - leaving a lesson half-way (✕, or the Android back gesture) asks first.
 
+**Each player's color** (Settings → Player, synced with them): red (the
+default), pink, purple, blue or green tints their pages: the accent, the
+buttons and the page behind the card (`html[data-color]`), so it's clear
+at a glance whose they are.  Green is a deep forest green, apart from a
+right answer's brighter one; blue leans indigo, apart from the sounds'.
+The Eneri / اِنِری title, "Who's playing?" and a new player's page stay
+red, as do the confetti and the share card.
+
 **Dialogs** (`js/dialog.js`) are Eneri's own, never the browser's
 `confirm()`: leaving a lesson, jumping ahead, stopping Drive sync,
 deleting a player.  The back button closes an open one.  Deleting a
@@ -233,7 +241,7 @@ its own way back.
 
 **Settings**, from top to bottom:
 - **Player:** name and avatar: any emoji, or a photo (see "Photo avatars");
-  and a PIN (below);
+  their color; and a PIN (below);
 - **Learning:** what's shown with each word, vowel marks, letter style,
   keyboard, progress;
 - **App:** sound, and the theme: **Light** (the default: white, like

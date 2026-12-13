@@ -1,32 +1,32 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=8e139019b3';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=9653ee38df';
-import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=1fc50d642c';
-import { wordHTML, forms, alone } from './persian.js?v=7f881ac15f';
-import { mountTrace } from './trace.js?v=fb89ade7a2';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=64581130a7';
-import { card as shareCard, canShare, share, shareLabel } from './share.js?v=1b570d0a24';
-import { photobooth } from './photobooth.js?v=bf9f910d23';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=5e021c3359';
+import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=1763e0b9fb';
+import { wordHTML, forms, alone } from './persian.js?v=e03e63d8c7';
+import { mountTrace } from './trace.js?v=8c2a8cf508';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=a1d73c3479';
+import { card as shareCard, canShare, share, shareLabel } from './share.js?v=d0345393dc';
+import { photobooth } from './photobooth.js?v=0d0437402e';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=1e366b495c';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=85aab091c6';
-import { renderGroups, groupsStatus } from './games/groups.js?v=40c5e75ec8';
-import { renderCards } from './cards.js?v=743e1672c5';
-import { renderRead } from './read.js?v=0c10dbba69';
-import { renderStats } from './stats.js?v=c38495325b';
-import { digitsExercises, DIGITS } from './digits.js?v=92344952ca';
-import * as drive from './drive.js?v=2283ae2d65';
-import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=f21c31f8d7';
-import { award, BADGES } from './badges.js?v=65fef0a711';
-import { celebrate as flair, cheer, finale } from './flair.js?v=805949f544';
+import { renderDots, dotsStatus } from './games/dots.js?v=c0ffe0bbf3';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=a5271dca5a';
+import { renderGroups, groupsStatus } from './games/groups.js?v=3150a0176a';
+import { renderCards } from './cards.js?v=504d72d5ef';
+import { renderRead } from './read.js?v=d967c8a5df';
+import { renderStats } from './stats.js?v=97adeb81a2';
+import { digitsExercises, DIGITS } from './digits.js?v=53eac782e2';
+import * as drive from './drive.js?v=8317f3564d';
+import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=23d49a975c';
+import { award, BADGES } from './badges.js?v=d46c9f6307';
+import { celebrate as flair, cheer, finale } from './flair.js?v=470b73c35b';
 import * as sound from './sound.js?v=499705eaa4';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=49fd76305d';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=7905e9566c';
-import { flutter } from './butterfly.js?v=ddee75650e';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=27e60d8d54';
+import { flutter } from './butterfly.js?v=cbd6c06100';
 import { riddle } from './riddles.js?v=80311049e4';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang, langChosen } from './i18n.js?v=de11d0a3d6';
-import * as remind from './remind.js?v=a17ed7adf2';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang, langChosen } from './i18n.js?v=7c12a01055';
+import * as remind from './remind.js?v=29e9cbd838';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -685,12 +685,21 @@ function setThemeMode(mode) {
   try { localStorage.setItem(THEME_KEY, mode); } catch {}
   applyTheme(store.current());
 }
+// Each player's color (Settings → Player): their pages in red (the
+// default), pink, purple, blue or green, so it's clear at a glance whose
+// they are.  The player-less pages stay red, as does the Eneri title.
+const COLORS = ['', 'pink', 'purple', 'blue', 'green'];
+function setColor(c) {
+  if (c) document.documentElement.dataset.color = c;
+  else delete document.documentElement.dataset.color;
+}
 const isDark = () => document.documentElement.classList.contains('dark');
 function applyTheme(p) {
   const mode = themeMode(p);
   const dark = mode === 'dark' || (mode === 'auto' && darkQuery.matches);
   document.documentElement.classList.toggle('dark', dark);
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#111112' : '#c84e4e');
+  setColor(p?.settings?.color);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#111112' : getComputedStyle(document.documentElement).getPropertyValue('--accent-fill').trim());
   $$('.theme-btn').forEach(b => { b.innerHTML = themeIcon(); b.title = themeLabel(); });
   $$('input[name=theme]').forEach(r => { r.checked = r.value === mode; });
 }
@@ -1141,6 +1150,7 @@ const ALPHABET = [...ALPHABET_ORDER, ...UNITS.flatMap(u => u.letters).filter(l =
 // ---- Profiles ------------------------------------------------------------------
 
 function renderProfiles() {
+  setColor(null);
   sound.forAnyone(true);
   const ps = store.profiles();
   app._keyHandler = null;
@@ -1380,6 +1390,7 @@ const nameKey = n => n.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowe
 const nameTaken = (name, exceptId) => store.profiles().find(q => q.id !== exceptId && nameKey(q.name) === nameKey(name));
 
 function renderNewProfile() {
+  setColor(null);
   let avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
   app._keyHandler = null;
   app.innerHTML = `
@@ -2129,6 +2140,7 @@ function renderSettings(p) {
         <fieldset><legend>${tr('Player')}</legend>
           <label>${tr('Name')} <input name="pname" maxlength="24" value="${esc(p.name)}"></label>
           ${avatarPickerHTML(p.avatar)}
+          <div class="color-pick"><span>${tr('Color:')}</span>${COLORS.map(c => `<button type="button" class="swatch${(st.color ?? '') === c ? ' on' : ''}" data-color="${c}"></button>`).join('')}</div>
           <div class="pin-row">
             <div class="row">${store.hasPin(p)
               ? `<button type="button" class="btn small" id="pin-change">🔒 ${tr('Change PIN')}</button><button type="button" class="btn small" id="pin-off">${tr('Remove PIN')}</button>`
@@ -2232,6 +2244,11 @@ function renderSettings(p) {
   };
   wireAvatarPicker(pform, a => { store.update(q => { q.avatar = a; }); refreshTitle(); });
   pform.onsubmit = e => e.preventDefault();
+  pform.querySelectorAll('.swatch').forEach(b => b.onclick = () => {
+    store.update(q => { q.settings.color = b.dataset.color || undefined; });
+    pform.querySelectorAll('.swatch').forEach(x => x.classList.toggle('on', x === b));
+    applyTheme(store.current());
+  });
   const form = $('form.settings', app);
   form.onchange = () => {
     const f = new FormData(form);
