@@ -582,7 +582,7 @@ document.addEventListener('click', e => {
     ${front ? `<a class="pm-item" href="#/new"><span class="pm-avatar">＋</span><span>${tr('New player')}</span></a>` : `<a class="pm-item" href="./"><span class="pm-avatar"><img class="pm-cat" src="icons/cat.svg?v=799ddd03e9" alt=""></span><span>${tr('All players')}</span></a>
     <hr>
     ${(location.hash.split('/')[1] ?? '') === 'settings' // (on Settings, the way back instead)
-      ? `<a class="pm-item" href="#/"><span class="pm-avatar">📚</span><span>${tr('Lessons')}</span></a>`
+      ? `<a class="pm-item" href="#/"><span class="pm-avatar">📖</span><span>${tr('Learn')}</span></a>`
       : `<a class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>${tr('Settings')}</span></a>`}`}
     ${store.hasPin(cur) ? `<button class="pm-item pm-lock"><span class="pm-avatar">🔒</span><span>${tr('Lock {name}', { name: esc(cur.name) })}</span></button>` : ''}`;
   btn.after(menu);

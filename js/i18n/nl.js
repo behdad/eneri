@@ -242,6 +242,7 @@ export const UI = {
   'Lesson {num} complete!': 'Les {num} afgerond!',
   'Lesson {num}: new letter {letters}': { one: 'Les {num}: nieuwe letter {letters}', other: 'Les {num}: nieuwe letters {letters}' },
   'Lesson complete!': 'Les afgerond!',
+  'Learn': 'Leren',
   'Lessons': 'Lessen',
   'Let\'s practice, {n}!': 'Laten we oefenen, {n}!',
   'Let\'s read, {n}!': 'Laten we lezen, {n}!',

@@ -243,6 +243,7 @@ export const UI = {
   'Lesson {num} complete!': 'Lektion {num} geschafft!',
   'Lesson {num}: new letter {letters}': { one: 'Lektion {num}: neuer Buchstabe {letters}', other: 'Lektion {num}: neue Buchstaben {letters}' },
   'Lesson complete!': 'Lektion geschafft!',
+  'Learn': 'Lernen',
   'Lessons': 'Lektionen',
   'Let\'s practice, {n}!': 'Lass uns üben, {n}!',
   'Let\'s read, {n}!': 'Lass uns lesen, {n}!',

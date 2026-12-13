@@ -202,7 +202,7 @@ each type that applies (`capVariety`).
   (the title says so on hover);
 - tapping your avatar opens a menu to switch player, go back to the
   big cat (where players are added) ("All players", with the logo cat), open
-  Settings (on Settings itself, "Lessons" instead, back home), or (with a
+  Settings (on Settings itself, "Learn" instead, back home), or (with a
   PIN) lock: nobody is playing on this device till
   someone picks a player again;
 - with Drive connected, a round ☁️ button in the top bar (next to the
