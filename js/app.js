@@ -1646,7 +1646,7 @@ function renderHome(p) {
       ${practiceCardHTML(p)}
       ${next < UNITS.length ? `
       <a class="continue-card" href="#/lesson/${next}">
-        <span class="cc-letter">${fa(UNITS[next].letters.slice(0, 2).join(' '))}</span>
+        <span class="cc-letter${UNITS[next].letters.length > 2 ? ' many' : ''}">${fa(UNITS[next].letters.join(UNITS[next].letters.length > 3 ? '\u2009' : ' '))}</span>
         <span class="cc-text"><small>${next === 0 ? tr('Start here') : tr('Continue')}</small><b>${trn('Lesson {num}: new letter {letters}', 'Lesson {num}: new letters {letters}', UNITS[next].letters.length, { num: next + 1, letters: UNITS[next].letters.map(l => fa(l)).join(' ') })}</b></span>
         <span class="cc-go"></span>
       </a>` : `<p class="lead center">🎉 ${tr('You’ve learned every letter! Keep practicing with Review, the daily puzzles and flashcards.')}<br>${finishedHTML('')}</p>`}
@@ -1712,7 +1712,7 @@ function practiceCardHTML(p) {
   if (!p.unitsDone) return '';
   const n = reviewCount(p);
   return `<a class="practice-card" href="#/practice">
-    <span class="pc-icon">🔁</span>
+    <span class="pc-icon"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18.5 2.8v4h-4M5.5 21.2v-4h4"/></svg></span>
     <span class="cc-text"><small>${tr('Review')}</small><b>${n ? trn('{n} word to review', '{n} words to review', n) : tr('Your words')}</b></span>
     <span class="cc-go"></span>
   </a>`;

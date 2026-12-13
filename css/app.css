@@ -1088,7 +1088,8 @@ html.dark .pin-lock.open, html.dark .pm-lock-mark.open { color: #6cc27c; }
 }
 .practice-card:hover { transform: translateY(-1px); border-color: var(--accent); }
 .practice-card .cc-text b { color: var(--ink); font-size: 1.05rem; }
-.pc-icon { font-size: 2rem; flex: none; }
+/* Review: round arrows in a white circle, like Continue's letters. */
+.pc-icon { display: grid; place-items: center; width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--surface); color: var(--accent); font-size: 1.7rem; flex: none; }
 .continue-card {
   display: flex; align-items: center; gap: 1rem;
   padding: .9rem 1.2rem;
@@ -1102,6 +1103,7 @@ html.dark .pin-lock.open, html.dark .pm-lock-mark.open { color: #6cc27c; }
 .continue-card:hover { color: #fff; transform: translateY(-1px); background: var(--accent-fill-hover); }
 .cc-letter { display: grid; place-items: center; width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--surface); color: var(--accent); font-size: 1.7rem; flex: none; }
 .cc-letter .fa { line-height: 1; }
+.cc-letter.many { font-size: 1.25rem; }
 .cc-text { display: flex; flex-direction: column; flex: 1; }
 .cc-text small { opacity: .85; text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; font-weight: 700; }
 .cc-text b { font-size: 1.15rem; text-wrap: balance; } /* (no letter alone on a second line) */
@@ -1254,7 +1256,7 @@ img.pic { height: 1em; width: auto; vertical-align: -.12em; display: inline-bloc
 @media (min-width: 900px) { .toolbox { gap: .8rem; } .tool { padding: .9rem .4rem .8rem; } }
 .tool { position: relative; display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .6rem .2rem .5rem; text-align: center; line-height: 1.2; border-radius: var(--radius); background: var(--accent-surface); border: 1px solid var(--accent-border); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 1rem; }
 .tool:hover { border-color: var(--accent); color: var(--accent-dark); }
-.tool-icon { font-size: 1.7rem; line-height: 1.2; }
+.tool-icon { font-size: 2.4rem; line-height: 1.15; }
 .tool .badge { position: absolute; top: .3rem; right: .3rem; }
 
 .icon-btn svg { display: block; }
@@ -1336,7 +1338,7 @@ img.pic { height: 1em; width: auto; vertical-align: -.12em; display: inline-bloc
   .toolbox { grid-template-columns: 1fr; gap: .35rem; }
   .tool { flex-direction: row; gap: .8rem; padding: .55rem .9rem; text-align: start; font-size: 1.05rem; }
   .tool-text { gap: .05rem; }
-  .tool-icon { font-size: 1.8rem; }
+  .tool-icon { font-size: 2.1rem; }
   .tool small { font-size: .9rem; }
 }
 
