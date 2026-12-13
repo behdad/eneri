@@ -1620,6 +1620,13 @@ html { touch-action: manipulation; }
 .done-screen .share-btn { margin-top: .2rem; }
 .badge-share { position: absolute; inset: auto .4rem .4rem; padding: .25rem .4rem; border-radius: 99px; border: 0; background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; animation: pop .2s; }
 .hint.foot { text-align: center; text-wrap: balance; }
+/* On a wide screen, with Drive connected: About etc. on the left, the
+   sync line on the right, on one line. */
+@media (min-width: 44rem) {
+  .foot-row:has(.drive-status) { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: baseline; gap: 1rem; margin-top: 1rem; }
+  .foot-row:has(.drive-status) > p { margin: 0; text-align: start; }
+  .foot-row:has(.drive-status) > .drive-status { text-align: end; }
+}
 
 /* "Who's playing?": the big cat on its windowsill (WINDOW_SVG, from
    behdad.org/games).  The cat sits where it does in that picture. */
