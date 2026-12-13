@@ -93,8 +93,8 @@
     <path d="M96 88 C 96 93, 90 95, 86 92 M 96 88 C 98 94, 106 96, 112 89" fill="none" stroke="#e7a1a8" stroke-width="2.2" stroke-linecap="round"/>
     <!-- whiskers -->
     <g stroke="#8a8086" stroke-width="1.6" stroke-linecap="round">
-      <path d="M78 86 L 50 82 M 78 90 L 52 94"/>
-      <path d="M114 86 L 142 80 M 114 90 L 142 92"/>
+      <path d="M78 86 Q 62 79 50 84.5 M 78 90 Q 63 88.5 52 97" fill="none"/>
+      <path d="M114 86 Q 130 77.5 142 82.5 M 114 90 Q 130 87.5 142 95.5" fill="none"/>
     </g>
   </g>
 </g>
@@ -106,8 +106,7 @@
   <text x="110" y="140" fill="#8e3a4a" font-family="PT Sans, Noto Sans, sans-serif" font-size="28" font-weight="700">Learn to read &amp; write Persian (Farsi)</text>
   <text x="106" y="330" fill="#c84e4e" font-family="Anton, sans-serif" font-size="128">Eneri</text>
   <text x="596" y="310" fill="#c84e4e" font-family="Lalezar, sans-serif" font-size="140" text-anchor="start" direction="rtl">اِنِری</text>
-  <text x="110" y="407" fill="#333" font-family="PT Sans, Noto Sans, sans-serif" font-size="30" font-weight="700">One letter at a time</text>
-  <text x="596" y="452" fill="#c84e4e" font-family="Noto Naskh Arabic, serif" font-size="30" text-anchor="start" direction="rtl">خواندن و نوشتن فارسی، حرف به حرف.</text>
+  <text x="596" y="410" fill="#333" font-family="Noto Naskh Arabic, serif" font-size="34" font-weight="700" text-anchor="start" direction="rtl">خواندن و نوشتن فارسی، حرف به حرف</text>
   <line x1="110" y1="493" x2="596" y2="493" stroke="#eddede" stroke-width="2"/>
   <text x="110" y="536" fill="#8e3a4a" font-family="PT Sans, Noto Sans, sans-serif" font-size="25">behdad.org/eneri</text>
 </svg>
