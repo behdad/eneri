@@ -16,7 +16,7 @@ import { renderCards } from './cards.js?v=e5bc76adb7';
 import { renderRead } from './read.js?v=83dac7c6ef';
 import { renderStats } from './stats.js?v=c7037149d8';
 import { digitsExercises, DIGITS } from './digits.js?v=19c92c4070';
-import * as drive from './drive.js?v=fcf98ca5ea';
+import * as drive from './drive.js?v=5e10e9b955';
 import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=5cf03e5bd1';
 import { award, BADGES } from './badges.js?v=a35c311e50';
 import { celebrate as flair, cheer, finale } from './flair.js?v=f33693534b';
@@ -807,7 +807,7 @@ function wireDrive() {
   if (sy) sy.onclick = async () => {
     if (drive.refreshOnGesture({ force: true })) return; // it syncs once Google answers
     const changed = await drive.sync();
-    if (changed) route(); else refreshDriveStatus();
+    if (changed && store.current()) route(); else refreshDriveStatus(); // (no player: onMerged did)
   };
   const off = $('.drive-off', app);
   if (off) off.onclick = async () => {
@@ -818,8 +818,7 @@ function wireDrive() {
 // The ☁️ in the top bar is a button: a tap syncs now, and says how it went.
 async function cloudTap() {
   if (drive.refreshOnGesture({ force: true })) return; // it syncs once Google answers
-  const changed = await drive.sync();
-  if (changed) route();
+  await drive.sync(); // (the page redraws itself if it changed: onMerged)
   cloudPop(`${driveStatusText(drive.getStatus())}`);
 }
 // The message in a bubble just under the ☁️, where the eye is.
@@ -844,6 +843,17 @@ function refreshDriveStatus() {
   const el = $('.drive-status', app);
   if (el) el.textContent = driveStatusText(drive.getStatus());
 }
+// A sync brought changes: show them now where it's calm ("Who's playing?",
+// home, progress), or if this player is gone; elsewhere (mid-lesson,
+// typing in Settings) the next page shows them.  Same scroll place.
+drive.onMerged(() => {
+  const view = (location.hash || '#/').split('/')[1] ?? '';
+  if (app._picking) return;
+  if (store.current() && !['', 'profiles', 'progress'].includes(view)) return;
+  const y = scrollY;
+  route();
+  scrollTo(0, y);
+});
 drive.onStatus(st => {
   refreshDriveStatus();
   const c = $('.top .cloud', app);
@@ -2283,14 +2293,14 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/^(localho
 route();
 if (drive.connected()) {
   drive.preload();
-  drive.sync().then(changed => { if (changed) route(); });
+  drive.sync();
 }
 // Back online after being offline: get Google's script if it couldn't load,
 // and sync.
 addEventListener('online', () => {
   if (!drive.connected()) return;
   drive.preload();
-  drive.sync().then(changed => { if (changed) route(); });
+  drive.sync();
 });
 // Badges: check after every change and celebrate new ones.
 let awarding = false;

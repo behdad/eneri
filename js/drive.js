@@ -25,6 +25,10 @@ function setStatus(s) {
   for (const fn of listeners) fn(status);
 }
 export function onStatus(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+// After a sync that changed this device's data (a player added, deleted or
+// further along elsewhere), whichever started it: the app shows it.
+const mergedListeners = new Set();
+export function onMerged(fn) { mergedListeners.add(fn); }
 export function getStatus() { return status; }
 
 function loadSaved() {
@@ -206,6 +210,7 @@ export function sync() {
         await upload({ ...merged, current: null });
       }
       setStatus({ state: 'ok', at: Date.now() });
+      if (changedLocal) for (const fn of mergedListeners) fn();
       rememberEmail();
       return changedLocal;
     } catch (e) {
