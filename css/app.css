@@ -1456,9 +1456,10 @@ button.avatar { cursor: pointer; padding: 0; font: inherit; font-size: 1.4rem; }
 /* On "Who's playing?": a round button, like the language and theme ones. */
 .cloud-btn.icon-btn { font-size: 1.35rem; line-height: 1; background: #ddeefa; } /* a bit of sky behind the cloud */
 html.dark .cloud-btn.icon-btn { background: #1d3445; }
-.cloud.cloud-btn.ok::after, .cloud.cloud-btn.warn::after { right: .3rem; bottom: .3rem; }
+.cloud.cloud-btn.ok::after, .cloud.cloud-btn.warn::after, .cloud.cloud-btn.later::after { right: .3rem; bottom: .3rem; }
 .cloud.ok::after { content: '✓'; position: absolute; right: -.35rem; bottom: -.25rem; font-size: .62rem; font-weight: 700; color: #fff; background: var(--good); border-radius: 50%; width: .9rem; height: .9rem; display: grid; place-items: center; }
 .cloud.warn::after { content: '!'; position: absolute; right: -.35rem; bottom: -.25rem; font-size: .62rem; font-weight: 700; color: #fff; background: var(--warn); border-radius: 50%; width: .9rem; height: .9rem; display: grid; place-items: center; }
+.cloud.later::after { content: ''; position: absolute; right: -.35rem; bottom: -.25rem; width: .9rem; height: .9rem; border-radius: 50%; background: var(--muted) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 3.6V8l2.8 1.8' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat; }
 .cloud.syncing { animation: cloud-pulse 1s ease-in-out infinite; }
 @keyframes cloud-pulse { 50% { opacity: .4; } }
 .pm-item > span:nth-child(2) { display: flex; flex-direction: column; }

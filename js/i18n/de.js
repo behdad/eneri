@@ -188,7 +188,6 @@ export const UI = {
   'Good evening, {n}! 🌙': 'Guten Abend, {n}! 🌙',
   'Good morning, {n}! ☀️': 'Guten Morgen, {n}! ☀️',
   'Google Drive sync': 'Google-Drive-Synchronisierung',
-  'Google Drive sync is paused.': 'Die Synchronisierung mit Google Drive ist pausiert.',
   'Got it': 'Verstanden',
   'Got it!': 'Geschafft!',
   'Great!': 'Toll!',

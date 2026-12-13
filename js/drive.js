@@ -7,7 +7,7 @@
 // origins configured in Google Cloud (https://behdad.org, localhost).
 
 import * as store from './store.js?v=8e139019b3';
-import { tr } from './i18n.js?v=7c12a01055';
+import { tr } from './i18n.js?v=9b7745a90c';
 
 const CLIENT_ID = '700094798069-u7f7mbnt91ikjv5ibg9qmgof7s64vqbn.apps.googleusercontent.com';
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
@@ -30,6 +30,10 @@ export function onStatus(fn) { listeners.add(fn); return () => listeners.delete(
 const mergedListeners = new Set();
 export function onMerged(fn) { mergedListeners.add(fn); }
 export function getStatus() { return status; }
+// When this device last synced, kept across reloads: a sync paused for a
+// while (a refused or closed Google window) retries by itself; one stuck
+// for a day needs a grown-up.
+export function lastSynced() { return loadSaved()?.okAt ?? 0; }
 
 function loadSaved() {
   try { return JSON.parse(localStorage.getItem(LS) ?? 'null'); } catch { return null; }
@@ -83,10 +87,10 @@ export async function connect() {
 // Google's access tokens last about an hour, and with no server there's no
 // way to renew one in the background: getting a new one may open Google's
 // popup, which browsers only allow during a click.  So: on a tap at a calm
-// moment (the app decides: not mid-lesson or mid-puzzle) in the token's
-// last 15 minutes or after, quietly ask for a new one.  Consent was given
-// already, and the account's email is passed as a hint, so Google can
-// answer without asking anything (no account chooser).
+// moment (the app decides: not mid-lesson or mid-puzzle) once it has run
+// out, and only if there's a reason (below), quietly ask for a new one.
+// Consent was given already, and the account's email is passed as a hint,
+// so Google can answer without asking anything (no account chooser).
 let tokenClient = null;
 let refreshing = false, lastAsk = 0;
 const offline = () => navigator.onLine === false;
@@ -111,14 +115,22 @@ export function preload() {
   }).catch(() => {});
 }
 
+// What this device last agreed with Drive on, to tell if there's anything
+// new to save.
+let syncedOnce = false, lastAgreed = null;
+const snapshot = st => JSON.stringify([st.profiles, st.deleted ?? {}]);
+const unsaved = () => snapshot(store.getState()) !== lastAgreed;
+
 // Returns true if it asked Google for a new token (sync follows by itself).
 export function refreshOnGesture({ force = false } = {}) {
   if (!connected() || refreshing || !tokenClient || offline()) return false; // (offline, Google's window can't load)
   if (!force && Date.now() - lastAsk < 10 * 60000) return false; // asked lately: not on every tap
   const saved = loadSaved();
   const exp = token ? expires : saved?.expires ?? 0;
-  if (!force && Date.now() < exp - 15 * 60000) return false; // still good for a while
-  if (force && Date.now() < exp) return false;
+  if (Date.now() < exp) return false; // still good
+  // Only when there's a reason: once a visit (to bring in what other
+  // devices did), then only for progress not yet saved to Drive.
+  if (!force && syncedOnce && !unsaved()) return false;
   refreshing = true;
   lastAsk = Date.now();
   tokenClient.requestAccessToken({ prompt: '', ...(saved?.email ? { login_hint: saved.email } : {}) });
@@ -200,7 +212,7 @@ export function sync() {
     try {
       const id = await findFile();
       const remote = id ? await download(id) : null;
-      const local = store.getState();
+      const local = store.getState(), before = snapshot(local); // (local changes in place)
       const merged = store.mergeStates(local, remote);
       merged.current = local.current && merged.profiles[local.current] ? local.current : null; // (locked, or gone: "Who's playing?")
       const changedLocal = JSON.stringify(merged.profiles) !== JSON.stringify(local.profiles);
@@ -209,6 +221,9 @@ export function sync() {
           JSON.stringify(merged.deleted ?? {}) !== JSON.stringify(remote?.deleted ?? {})) {
         await upload({ ...merged, current: null });
       }
+      if (loadSaved()?.connected) saveSaved({ ...loadSaved(), okAt: Date.now() });
+      syncedOnce = true;
+      lastAgreed = changedLocal ? snapshot(merged) : before; // (a change made meanwhile is still unsaved)
       setStatus({ state: 'ok', at: Date.now() });
       if (changedLocal) for (const fn of mergedListeners) fn();
       rememberEmail();

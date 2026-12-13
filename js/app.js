@@ -1,32 +1,32 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=8e139019b3';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=5e021c3359';
-import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=1763e0b9fb';
-import { wordHTML, forms, alone } from './persian.js?v=e03e63d8c7';
-import { mountTrace } from './trace.js?v=8c2a8cf508';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=a1d73c3479';
-import { card as shareCard, canShare, share, shareLabel } from './share.js?v=d0345393dc';
-import { photobooth } from './photobooth.js?v=0d0437402e';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=fa65de86cf';
+import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=9e44ef64a1';
+import { wordHTML, forms, alone } from './persian.js?v=7bb353de48';
+import { mountTrace } from './trace.js?v=85a614d735';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=22b6dfad52';
+import { card as shareCard, canShare, share, shareLabel } from './share.js?v=60e3530b53';
+import { photobooth } from './photobooth.js?v=a1a05baae5';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=c0ffe0bbf3';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=a5271dca5a';
-import { renderGroups, groupsStatus } from './games/groups.js?v=3150a0176a';
-import { renderCards } from './cards.js?v=504d72d5ef';
-import { renderRead } from './read.js?v=d967c8a5df';
-import { renderStats } from './stats.js?v=97adeb81a2';
-import { digitsExercises, DIGITS } from './digits.js?v=53eac782e2';
-import * as drive from './drive.js?v=8317f3564d';
-import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=23d49a975c';
-import { award, BADGES } from './badges.js?v=d46c9f6307';
-import { celebrate as flair, cheer, finale } from './flair.js?v=470b73c35b';
+import { renderDots, dotsStatus } from './games/dots.js?v=b7b1aae5d5';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=6d6302a84a';
+import { renderGroups, groupsStatus } from './games/groups.js?v=1465c9cf86';
+import { renderCards } from './cards.js?v=de964f98dd';
+import { renderRead } from './read.js?v=bee3223901';
+import { renderStats } from './stats.js?v=544b914fc2';
+import { digitsExercises, DIGITS } from './digits.js?v=698f53dc6c';
+import * as drive from './drive.js?v=ade1c6863e';
+import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=6c9d57cac1';
+import { award, BADGES } from './badges.js?v=44778ce67a';
+import { celebrate as flair, cheer, finale } from './flair.js?v=a0b156dc65';
 import * as sound from './sound.js?v=499705eaa4';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=49fd76305d';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=27e60d8d54';
-import { flutter } from './butterfly.js?v=cbd6c06100';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=3eb67097de';
+import { flutter } from './butterfly.js?v=085541b730';
 import { riddle } from './riddles.js?v=80311049e4';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang, langChosen } from './i18n.js?v=7c12a01055';
-import * as remind from './remind.js?v=29e9cbd838';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang, langChosen } from './i18n.js?v=9b7745a90c';
+import * as remind from './remind.js?v=5fe2d44495';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -772,9 +772,13 @@ function installHTML() {
 
 // ---- Google Drive sync UI ---------------------------------------------------
 
+// The ☁️'s badge: ✓ synced; a clock while sync is paused and will retry by
+// itself (Google refused or its window was closed: the next calm tap asks
+// again); ! only once it hasn't synced for a day, for a grown-up to look.
 function cloudClass() {
   const st = drive.getStatus().state;
-  return st === 'syncing' ? 'syncing' : st === 'expired' || st === 'error' ? 'warn' : st === 'waiting' ? 'waiting' : 'ok';
+  if (st === 'expired' || st === 'error') return Date.now() - drive.lastSynced() > 864e5 ? 'warn' : 'later';
+  return st === 'syncing' ? 'syncing' : st === 'waiting' ? 'waiting' : 'ok';
 }
 
 // short: for the player menu ("synced at 10:30", no full stop).
@@ -879,8 +883,7 @@ drive.onMerged(() => {
 drive.onStatus(st => {
   refreshDriveStatus();
   const c = $('.top .cloud', app);
-  if (c) { c.classList.remove('ok', 'warn', 'syncing', 'waiting'); c.classList.add(cloudClass()); c.title = driveStatusText(st); } // (keeping .icon-btn .cloud-btn)
-  if (st.state === 'expired' && (!location.hash || location.hash === '#/')) route();
+  if (c) { c.classList.remove('ok', 'warn', 'later', 'syncing', 'waiting'); c.classList.add(cloudClass()); c.title = driveStatusText(st); } // (keeping .icon-btn .cloud-btn)
 });
 
 function installSettingsHTML() {
@@ -1726,8 +1729,6 @@ function renderHome(p) {
     ${header(p)}
     <main class="card">
       <h1 class="hello">${helloText(p)}</h1>
-      ${drive.connected() && drive.getStatus().state === 'expired'
-        ? `<div class="install"><span>☁️ ${tr('Google Drive sync is paused.')}</span><span class="row"><button class="btn primary small drive-connect">${tr('Reconnect')}</button></span></div>` : ''}
       ${installHTML()}
       ${goalHTML(p)}
       <div class="start-row">
@@ -2404,5 +2405,7 @@ function calmMoment() {
   const view = (location.hash || '#/').split('/')[1] ?? '';
   return ['', 'profiles', 'settings', 'progress', 'letters', 'fun'].includes(view);
 }
-document.addEventListener('click', () => { if (calmMoment()) drive.refreshOnGesture(); }, true);
+// (Not on Reconnect or the ☁️: they ask Google themselves, and a second
+// window in the same tap is one the browser blocks.)
+document.addEventListener('click', e => { if (calmMoment() && !e.target.closest?.('.drive-connect, .cloud-btn')) drive.refreshOnGesture(); }, true);
 document.addEventListener('keydown', () => { if (calmMoment()) drive.refreshOnGesture(); }, true);

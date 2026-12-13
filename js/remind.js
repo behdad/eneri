@@ -6,7 +6,7 @@
 // the interface's language (i18n.js).  In the evening of a day nobody
 // has played, sw.js shows one notification.  Nothing leaves the device.
 import * as store from './store.js?v=8e139019b3';
-import { tr } from './i18n.js?v=7c12a01055';
+import { tr } from './i18n.js?v=9b7745a90c';
 
 const KEY = 'eneri-remind', TAG = 'eneri-remind', NOTE = 'eneri-note';
 

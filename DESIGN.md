@@ -528,14 +528,21 @@ Optional, and it runs entirely in the browser:
   interrupted sync or a backup restored twice can't count XP twice).  XP
   from before this counts as one device, `old`.
 - **Expiry:** tokens last about an hour (implicit flow, no server, so no
-  refresh token). From 15 minutes before expiry, the next tap at a **calm
+  refresh token). Once one has run out, and only if there's a reason (the
+  first sync of a visit, to bring in other devices' progress; after that,
+  only progress not yet on Drive), the next tap at a **calm
   moment** (home, "Who's playing?", Settings, Progress, Letters, Words,
   #/fun or a lesson's done screen; never mid-lesson or mid-puzzle) renews
   it quietly (`refreshOnGesture`), with the account's email as
   `login_hint` (read once from Drive's `about` endpoint and kept on the
   device) so Google can skip its account chooser. Until then the state is
-  `waiting` (no badge); only a refusal shows Reconnect. Settings → Sync now
-  renews first if needed.
+  `waiting` (no badge). A refusal (or a blocked or closed window) shows a
+  clock on the ☁️ (the next calm tap, 10 minutes on, asks again), a ! once
+  there's been no sync for a day, and Reconnect in Settings; no bar on the
+  home page (a child can't do anything about it). Reconnect and the ☁️ ask
+  Google themselves, so the calm-tap renewal skips them (a second window in
+  one tap is blocked). Settings → Sync now renews first if
+  needed.
 - **Client ID:** it lives in `drive.js` and is public by design. The OAuth
   client only allows the origins https://behdad.org and
   http://localhost:8642.
