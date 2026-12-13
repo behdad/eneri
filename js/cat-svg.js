@@ -190,8 +190,8 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
     <path d="M96 88 C 96 93, 90 95, 86 92 M 96 88 C 98 94, 106 96, 112 89" fill="none" stroke="#e7a1a8" stroke-width="2.2" stroke-linecap="round"/>
     <!-- whiskers -->
     <g stroke="#8a8086" stroke-width="1.6" stroke-linecap="round">
-      <path d="M78 86 L 50 82 M 78 90 L 52 94"/>
-      <path d="M114 86 L 142 80 M 114 90 L 142 92"/>
+      <path d="M78 86 Q 62 79 50 84.5 M 78 90 Q 63 88.5 52 97" fill="none"/>
+      <path d="M114 86 Q 130 77.5 142 82.5 M 114 90 Q 130 87.5 142 95.5" fill="none"/>
     </g>
   </g></g>
   <!-- the dot (last, so dragged over the head, it stays in front) -->

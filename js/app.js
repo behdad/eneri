@@ -21,10 +21,10 @@ import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDi
 import { award, BADGES } from './badges.js?v=b0237ba4cd';
 import { celebrate as flair, cheer, finale } from './flair.js?v=a94151bff7';
 import * as sound from './sound.js?v=499705eaa4';
-import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=a0d25d81c4';
+import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=2da01bd190';
 import { windowCat, sillToys, riddleHint } from './sill.js?v=6e5496df3a';
 import { flutter } from './butterfly.js?v=62b9b62cb3';
-import { riddle } from './riddles.js?v=209a1f15b2';
+import { riddle } from './riddles.js?v=cfd28d11ee';
 import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=245914d6b4';
 import * as remind from './remind.js?v=2d7f646295';
 
