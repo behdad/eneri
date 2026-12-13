@@ -489,7 +489,7 @@ export const UI = {
   'Which word doesn’t belong?': 'Quel mot est l’intrus ?',
   'Which word is this?': 'Quel mot est-ce ?',
   'Which word says this?': 'Quel mot se prononce ainsi ?',
-  'Knock knock. Who’s there?': 'Toc toc. Qui est là ?',
+  'Knock knock! Who’s there?': 'Toc toc ! Qui est là ?',
   'Word': 'Mot',
   'Word {n} of {total}': 'Mot {n} sur {total}',
   'Words': 'Mots',

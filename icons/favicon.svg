@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- The browser-tab icon: icons/icon.svg, the cat bigger and its ball of yarn bigger still, for 16px. -->
+  <rect width="200" height="200" rx="44" fill="#fef7f7"/>
+  <g transform="translate(-16 -10) scale(1.1)">
+  <!-- Shading: fur lit from the upper left; the ball of yarn, round (as in js/cat-svg.js). -->
+  <defs>
+    <radialGradient id="fur" gradientUnits="userSpaceOnUse" cx="74" cy="58" r="135">
+      <stop offset="0" stop-color="#3d3639"/><stop offset=".45" stop-color="#221e20"/><stop offset="1" stop-color="#121011"/>
+    </radialGradient>
+    <clipPath id="body"><path d="M58 176 C 46 140, 62 108, 100 104 C 138 108, 154 140, 142 176 Z"/></clipPath>
+    <radialGradient id="ball" cx=".38" cy=".34" r=".72">
+      <stop offset="0" stop-color="#ff9a8c"/><stop offset=".55" stop-color="#e8524c"/><stop offset="1" stop-color="#b8363a"/>
+    </radialGradient>
+    <clipPath id="yarn"><circle cx="170" cy="70" r="11"/></clipPath>
+  </defs>
+  <!-- tail -->
+  <path d="M60 170 C 22 170, 10 136, 24 112 C 32 98, 46 102, 42 114" fill="none" stroke="url(#fur)" stroke-width="13" stroke-linecap="round"/>
+  <!-- body -->
+  <path d="M58 176 C 46 140, 62 108, 100 104 C 138 108, 154 140, 142 176 Z" fill="url(#fur)"/>
+  <!-- the head's shadow on the chest -->
+  <ellipse cx="98" cy="111" rx="36" ry="9" fill="#000" opacity=".3" clip-path="url(#body)"/>
+  <!-- back paw -->
+  <ellipse cx="80" cy="176" rx="17" ry="8" fill="url(#fur)"/>
+  <!-- raised front paw, batting -->
+  <path d="M118 128 C 128 116, 138 104, 148 96" fill="none" stroke="url(#fur)" stroke-width="15" stroke-linecap="round"/>
+  <circle cx="150" cy="93" r="9.5" fill="url(#fur)"/>
+  <!-- the ball of yarn -->
+  <!-- a ball of yarn, its loose end trailing down to the paw -->
+  <path d="M161.5 77.5 C 157 83, 152 81, 150 86 S 146 93, 142 92" fill="none" stroke="#c84e4e" stroke-width="2.6" stroke-linecap="round"/>
+  <g transform="translate(170 70) scale(1.8) translate(-170 -70)">
+  <circle cx="170" cy="70" r="11" fill="url(#ball)"/>
+  <g clip-path="url(#yarn)" fill="none" stroke-linecap="round">
+    <g stroke="#8e2c32" stroke-width="1.1" opacity=".5">
+      <path d="M159 66 C 165 73, 175 75, 182 68"/>
+      <path d="M158.5 74 C 165 80, 175 81, 181.5 75"/>
+      <path d="M164 58.5 C 160 66, 161 76, 167 82"/>
+      <path d="M173 58.5 C 167 65, 167 75, 174 81.5"/>
+    </g>
+    <g stroke="#f4a49a" stroke-width="1.1" opacity=".7">
+      <path d="M162 61 C 168 62, 175 64, 180 70"/>
+      <path d="M160 69 C 166 75, 172 77, 178 76"/>
+    </g>
+  </g>
+  </g>
+  <!-- head, tilted -->
+  <g transform="rotate(-10 96 76)">
+    <path d="M58 62 L 60 24 L 84 46 Z" fill="url(#fur)"/>
+    <path d="M134 62 L 132 24 L 108 46 Z" fill="url(#fur)"/>
+    <path d="M64 52 L 65 34 L 78 46 Z" fill="#e7a1a8"/>
+    <path d="M128 52 L 127 34 L 114 46 Z" fill="#e7a1a8"/>
+    <ellipse cx="96" cy="74" rx="44" ry="38" fill="url(#fur)"/>
+    <!-- open eye, looking at the dot -->
+    <path d="M100 70 C 106 60, 122 60, 126 70 C 122 79, 106 79, 100 70 Z" fill="#f3c63c"/>
+    <ellipse cx="118" cy="69.5" rx="3" ry="7.5" fill="#1d1a1c"/>
+    <circle cx="121" cy="66" r="1.8" fill="#fff"/>
+    <!-- winking eye -->
+    <path d="M66 70 C 72 76, 82 76, 88 69" fill="none" stroke="#f3c63c" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- nose and smirk -->
+    <path d="M93 84 l 6 0 l -3 4 z" fill="#e7a1a8"/>
+    <path d="M96 88 C 96 93, 90 95, 86 92 M 96 88 C 98 94, 106 96, 112 89" fill="none" stroke="#e7a1a8" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- whiskers -->
+    <g stroke="#8a8086" stroke-width="1.6" stroke-linecap="round">
+      <path d="M78 86 L 50 82 M 78 90 L 52 94"/>
+      <path d="M114 86 L 142 80 M 114 90 L 142 92"/>
+    </g>
+  </g>
+</g>
+</svg>

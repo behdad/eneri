@@ -487,7 +487,7 @@ export const UI = {
   'Which word doesn’t belong?': 'Welk woord hoort er niet bij?',
   'Which word is this?': 'Welk woord is dit?',
   'Which word says this?': 'Welk woord klinkt zo?',
-  'Knock knock. Who’s there?': 'Klop, klop! Wie is daar?',
+  'Knock knock! Who’s there?': 'Klop, klop! Wie is daar?',
   'Word': 'Woord',
   'Word {n} of {total}': 'Woord {n} van {total}',
   'Words': 'Woorden',

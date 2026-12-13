@@ -203,6 +203,20 @@ export function crash() {
   for (let i = 0; i < 4; i++) tone(a, { freq: 1900 + Math.random() * 1600, start: 0.06 + i * 0.07 + Math.random() * 0.04, dur: 0.07, vol: 0.04, type: 'triangle' });
 }
 
+// Knock knock: two raps on a wooden door, a thud and a click each.
+export function knock() {
+  const a = audio(); if (!a) return;
+  for (const start of [0, 0.19]) {
+    const n = Math.floor(a.sampleRate * 0.07), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 6;
+    const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    src.buffer = buf; f.type = 'bandpass'; f.frequency.value = 650; f.Q.value = 1.4; g.gain.value = 0.9;
+    src.connect(f).connect(g).connect(a.destination);
+    src.start(a.currentTime + start);
+    tone(a, { freq: 190, to: 95, start, dur: 0.11, vol: 0.32, type: 'triangle' });
+  }
+}
+
 // A mouse's squeak: two quick, high chirps.
 export function squeak() {
   const a = audio(); if (!a) return;

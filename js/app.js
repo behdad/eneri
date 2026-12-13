@@ -1,32 +1,32 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=8e139019b3';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=90cb27ac6c';
-import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=0f48755ca9';
-import { wordHTML, forms, alone } from './persian.js?v=691e2c048d';
-import { mountTrace } from './trace.js?v=bf895952c3';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=d03ecfbcf2';
-import { card as shareCard, canShare, share, shareLabel } from './share.js?v=dca8537a11';
-import { photobooth } from './photobooth.js?v=1cd02a1c16';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=a1764455d1';
+import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=7b4520edd7';
+import { wordHTML, forms, alone } from './persian.js?v=9044e6e647';
+import { mountTrace } from './trace.js?v=88624b445a';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=309cdad564';
+import { card as shareCard, canShare, share, shareLabel } from './share.js?v=339a09c66f';
+import { photobooth } from './photobooth.js?v=b80f5d7f4a';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=f1e63e03b9';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=a24d10d8ec';
-import { renderGroups, groupsStatus } from './games/groups.js?v=73e258d0ba';
-import { renderCards } from './cards.js?v=ed9ae7b681';
-import { renderRead } from './read.js?v=3e7dd9fc93';
-import { renderStats } from './stats.js?v=d304958cd9';
-import { digitsExercises, DIGITS } from './digits.js?v=acce9d02db';
-import * as drive from './drive.js?v=d20583c92c';
-import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=f13c284dc0';
-import { award, BADGES } from './badges.js?v=838915b4de';
-import { celebrate as flair, cheer, finale } from './flair.js?v=eef068267d';
-import * as sound from './sound.js?v=451a6f59f7';
+import { renderDots, dotsStatus } from './games/dots.js?v=0b4e75ecb5';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=6bb608a823';
+import { renderGroups, groupsStatus } from './games/groups.js?v=96f7d9939e';
+import { renderCards } from './cards.js?v=3b82ea0ad5';
+import { renderRead } from './read.js?v=96ebf3ff7a';
+import { renderStats } from './stats.js?v=c6fea0b5ed';
+import { digitsExercises, DIGITS } from './digits.js?v=bcb725c06d';
+import * as drive from './drive.js?v=fc624d2ce5';
+import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=6d8e3dd806';
+import { award, BADGES } from './badges.js?v=b0237ba4cd';
+import { celebrate as flair, cheer, finale } from './flair.js?v=7060d0d63d';
+import * as sound from './sound.js?v=f7cbdc810d';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=7c67f5b234';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=d8e2e7358e';
-import { flutter } from './butterfly.js?v=58f64e404f';
-import { riddle } from './riddles.js?v=d94e8c9317';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=9710cfae5f';
-import * as remind from './remind.js?v=51dd07504c';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=da8603189a';
+import { flutter } from './butterfly.js?v=720b9b94f1';
+import { riddle } from './riddles.js?v=be30d6373d';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=245914d6b4';
+import * as remind from './remind.js?v=2d7f646295';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -1092,7 +1092,7 @@ function renderProfiles() {
     <main class="card center">
       <p class="lead tagline">${tr('Learn to read and write Persian (Farsi), one letter at a time.')}<br><span class="fa" lang="fa" dir="rtl">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
       <div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div>
-      <h1 class="title">${tr('Knock knock. Who’s there?')}</h1>
+      <h1 class="title">${tr('Knock knock! Who’s there?')}</h1>
       ${installHTML()}
       <div class="profile-list">
         ${ps.map(p => `<button class="profile" data-id="${p.id}"><span class="avatar big">${avatarHTML(p.avatar)}${lockMark(p, 'pin-lock')}</span><span>${esc(p.name)}</span><small>${tr('{done} / {total} lessons', { done: p.unitsDone, total: UNITS.length })}</small>${store.liveStreak(p) ? `<small class="pstreak">🔥 ${trn('{n} day', '{n} days', store.liveStreak(p))}</small>` : ''}</button>`).join('')}
@@ -1112,6 +1112,22 @@ function renderProfiles() {
     store.select(q.id);
     flyAvatar($('.avatar', b), { then: () => go('#/') });
   });
+  // Tap "Top cats this week": a meow, a different cat each time.
+  const topCats = $('.board h2', app);
+  if (topCats) {
+    topCats.classList.add('knocker');
+    topCats.onclick = () => {
+      sound.meow({ pitch: 0.75 + Math.random() * 0.7 });
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) topCats.animate([{ transform: 'none' }, { transform: 'translateY(-4px) scale(1.04)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
+    };
+  }
+  // Tap "Knock knock!": two knocks, and the line jolts with each.
+  const knockLine = $('h1.title', app);
+  knockLine.classList.add('knocker');
+  knockLine.onclick = () => {
+    sound.knock();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (const delay of [0, 190]) knockLine.animate([{ transform: 'none' }, { transform: 'translateX(3px) scale(1.03)' }, { transform: 'none' }], { duration: 120, delay, easing: 'ease-out' });
+  };
   // Tap the cat: it swats the dot and meows.  Three quick taps and it
   // spins all the way round instead, chasing its tail.
   const cat = $('.mascot-btn', app);
