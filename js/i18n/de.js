@@ -276,6 +276,7 @@ export const UI = {
   'New badges!': 'Neue Abzeichen!',
   'New letter': { one: 'Neuer Buchstabe', other: 'Neue Buchstaben' },
   'New photo': 'Neues Foto',
+  'All players': 'Alle Spieler',
   'New player': 'Neuer Spieler',
   'New week, {n}!': 'Neue Woche, {n}!',
   'Next': 'Weiter',

@@ -1,32 +1,32 @@
 // App shell: hash router and screens.
 
 import * as store from './store.js?v=8e139019b3';
-import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=a1764455d1';
-import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=7b4520edd7';
-import { wordHTML, forms, alone } from './persian.js?v=9044e6e647';
-import { mountTrace } from './trace.js?v=88624b445a';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=ac5b027ae6';
-import { card as shareCard, canShare, share, shareLabel } from './share.js?v=339a09c66f';
-import { photobooth } from './photobooth.js?v=87cf4d2912';
+import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=94dd2ec925';
+import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=f3652fd403';
+import { wordHTML, forms, alone } from './persian.js?v=177be211d4';
+import { mountTrace } from './trace.js?v=de5ed96cbf';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=e465b05ac8';
+import { card as shareCard, canShare, share, shareLabel } from './share.js?v=0b4597d61b';
+import { photobooth } from './photobooth.js?v=8cee2d5643';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=69b9a91c18';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=8f43278379';
-import { renderGroups, groupsStatus } from './games/groups.js?v=5e3ac828ad';
-import { renderCards } from './cards.js?v=3b82ea0ad5';
-import { renderRead } from './read.js?v=96ebf3ff7a';
-import { renderStats } from './stats.js?v=20ac2ae8d7';
-import { digitsExercises, DIGITS } from './digits.js?v=bcb725c06d';
-import * as drive from './drive.js?v=fc624d2ce5';
-import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=6d8e3dd806';
-import { award, BADGES } from './badges.js?v=b0237ba4cd';
-import { celebrate as flair, cheer, finale } from './flair.js?v=a94151bff7';
+import { renderDots, dotsStatus } from './games/dots.js?v=30b7a6671c';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=3015c5d83c';
+import { renderGroups, groupsStatus } from './games/groups.js?v=5b3f272e43';
+import { renderCards } from './cards.js?v=1b92486afa';
+import { renderRead } from './read.js?v=961faf1ad8';
+import { renderStats } from './stats.js?v=90f451d46f';
+import { digitsExercises, DIGITS } from './digits.js?v=57cb1077a7';
+import * as drive from './drive.js?v=94d9b9de8a';
+import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=0198055a96';
+import { award, BADGES } from './badges.js?v=dc71fdaf7f';
+import { celebrate as flair, cheer, finale } from './flair.js?v=8da0efcd04';
 import * as sound from './sound.js?v=499705eaa4';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js?v=2da01bd190';
-import { windowCat, sillToys, riddleHint } from './sill.js?v=6e5496df3a';
-import { flutter } from './butterfly.js?v=62b9b62cb3';
+import { windowCat, sillToys, riddleHint } from './sill.js?v=38c69e6fcf';
+import { flutter } from './butterfly.js?v=f92642b86b';
 import { riddle } from './riddles.js?v=cfd28d11ee';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=245914d6b4';
-import * as remind from './remind.js?v=2d7f646295';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang } from './i18n.js?v=1ed40a4900';
+import * as remind from './remind.js?v=3359524035';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -565,7 +565,9 @@ document.addEventListener('click', e => {
   menu.className = 'player-menu';
   menu.innerHTML = `
     ${store.profiles().map(q => `<button class="pm-item ${q.id === cur?.id ? 'on' : ''}" data-id="${q.id}"><span class="pm-avatar">${avatarHTML(q.avatar)}</span><span>${esc(q.name)}</span>${lockMark(q, 'pm-lock-mark')}${q.id === cur?.id ? '<span class="pm-check">✓</span>' : ''}</button>`).join('')}
+    <hr>
     <a class="pm-item" href="#/new"><span class="pm-avatar">＋</span><span>${tr('New player')}</span></a>
+    <a class="pm-item" href="./"><span class="pm-avatar"><img class="pm-cat" src="icons/cat.svg?v=799ddd03e9" alt=""></span><span>${tr('All players')}</span></a>
     <hr>
     <a class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>${tr('Settings')}</span></a>
     ${store.hasPin(cur) ? `<button class="pm-item pm-lock"><span class="pm-avatar">🔒</span><span>${tr('Lock {name}', { name: esc(cur.name) })}</span></button>` : ''}`;
@@ -954,14 +956,14 @@ function header(p, { back } = {}) {
   const streak = p ? store.liveStreak(p) : 0;
   return `
     <header class="top">
-      ${back ? `<a class="icon-btn" href="${back}"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : `<a class="brand home-link" href="./"><img class="brand-cat" src="icons/cat.svg?v=799ddd03e9" alt="">${brandWord()}</a>`}
+      ${back ? `<a class="icon-btn" href="${back}"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : `<a class="brand home-link" href="./" title="${tr('All players')}"><img class="brand-cat" src="icons/cat.svg?v=799ddd03e9" alt="">${brandWord()}</a>`}
       ${p ? `<div class="stats">
         <a class="stat streak-stat" href="#/progress" title="${freezeTitle(p, streak)}"><span class="flame">🔥</span> ${streak}${p.streak.freezes ? `<span class="freezes">${'🥶'.repeat(p.streak.freezes)}</span>` : ''}</a>
         <a class="stat" href="#/progress" title="${tr('Experience')}">💎 ${p.xp}</a>
         ${drive.connected() ? `<a class="cloud ${cloudClass()}" href="#/settings" title="${esc(driveStatusText(drive.getStatus()))}">☁️</a>` : ''}
         <button class="avatar player-menu-btn">${avatarHTML(p.avatar)}</button>
       </div>` : `<div class="stats">${langButtonHTML()}${themeButtonHTML()}</div>`}
-      <a class="brand-fa home-link" href="./" lang="fa" dir="rtl"><img class="brand-cat flip" src="icons/cat.svg?v=799ddd03e9" alt=""><span class="fa-word">اِنِری</span></a>
+      <a class="brand-fa home-link" href="./" lang="fa" dir="rtl" title="${tr('All players')}"><img class="brand-cat flip" src="icons/cat.svg?v=799ddd03e9" alt=""><span class="fa-word">اِنِری</span></a>
     </header>`;
 }
 

@@ -2,8 +2,8 @@
 // things, digit ↔ Western digit, and number word ↔ digit once its letters
 // are known.  Reuses the lesson runner.
 
-import { WORD_BY_FA, knownLetters } from './content.js?v=7b4520edd7';
-import { lettersOf } from './persian.js?v=9044e6e647';
+import { WORD_BY_FA, knownLetters } from './content.js?v=f3652fd403';
+import { lettersOf } from './persian.js?v=177be211d4';
 import { shuffle, pick, sample } from './util.js?v=3db1fbeaec';
 
 export const DIGITS = '۰۱۲۳۴۵۶۷۸۹';

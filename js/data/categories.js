@@ -2,7 +2,7 @@
 // one category (npm test checks), so every puzzle has a unique solution.
 // [key, English, Persian, emoji, words]
 
-import { meaning } from '../i18n.js?v=245914d6b4';
+import { meaning } from '../i18n.js?v=1ed40a4900';
 
 export const CATEGORIES = [
   ['animals', 'Animals', 'حیوانات', '🐾',

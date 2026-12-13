@@ -193,8 +193,10 @@ each type that applies (`capVariety`).
   a 33rd lesson would be, in a mortarboard.
 
 **Navigation:**
-- the bare address (no `#`) and the title both open "Who's playing?";
-- tapping your avatar opens a menu to switch player, add a player, open
+- the bare address (no `#`) and the title both open "Who's playing?"
+  (the title says so on hover);
+- tapping your avatar opens a menu to switch player, add a player, go
+  back to the big cat ("All players", with the logo cat), open
   Settings, or (with a PIN) lock: nobody is playing on this device till
   someone picks a player again;
 - a ☁️ next to the avatar shows the sync state (✓ synced, pulsing while
