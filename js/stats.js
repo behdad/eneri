@@ -11,6 +11,10 @@ import { renderWords } from './words.js?v=d9802a8fe2';
 import { BADGES } from './badges.js?v=bec3c29a75';
 import { tr, fmtDate } from './i18n.js?v=f2ac703dfc';
 
+// A daily puzzle counts as solved when it was won (Dots: a word's dots
+// found, not only shown); one given up on or lost was played, not solved.
+const solved = g => !!g?.done && (g.won || g.tries?.some(t => t > 0));
+
 export function renderStats(root, p) {
   const letters = UNITS.slice(0, p.unitsDone).flatMap(u => u.letters).length;
   const allLetters = UNITS.flatMap(u => u.letters).length;
@@ -27,8 +31,10 @@ export function renderStats(root, p) {
     days.push({
       iso,
       label: fmtDate(d, { weekday: 'short' }),
-      active: !!(p.days?.[iso]) || iso === p.streak.last,
-      games: ['dots', 'vazhe', 'groups'].filter(g => daily[g]?.done),
+      date: fmtDate(d, i === 13 || d.getDate() === 1 ? { day: 'numeric', month: 'short' } : { day: 'numeric' }), // (the month where it starts)
+      // (Days before 8 Dec 2026 weren't recorded: a finished puzzle shows it.)
+      active: !!(p.days?.[iso]) || iso === p.streak.last || Object.values(daily).some(g => g?.done),
+      games: ['dots', 'vazhe', 'groups'].filter(g => solved(daily[g])),
     });
   }
   const tile = (n, of, label) => `<div class="stat-tile"><b>${n}</b>${of !== null ? `<small>/ ${of}</small>` : ''}<span>${label}</span></div>`;
@@ -46,14 +52,14 @@ export function renderStats(root, p) {
     </div>
     <h2>${tr('Last two weeks')}</h2>
     <div class="cal">
-      ${days.map(d => `<div class="cal-day ${d.active ? 'on' : ''}" title="${esc(d.iso)}" tabindex="0" data-iso="${esc(d.iso)}">
+      ${days.map(d => `<div class="cal-day ${d.active ? 'on' : ''}${d.iso === store.today() ? ' today' : ''}" title="${esc(d.iso)}" tabindex="0" data-iso="${esc(d.iso)}">
         <small>${esc(d.label)}</small>
-        <span class="cal-dot">${d.active ? '✓' : ''}</span>
-        <span class="cal-games">${d.games.map(g => ({ dots: '•', vazhe: '▪', groups: '◆' }[g])).join('')}</span>
+        <small class="cal-date">${esc(d.date)}</small>
+        <span class="cal-mid"><span class="cal-dot">${d.active ? '✓' : ''}</span><span class="cal-games">${d.games.map(g => `<i class="${g}"></i>`).join('')}</span></span>
       </div>`).join('')}
     </div>
     <p class="cal-detail"></p>
-    <p class="hint">${tr('Tap a day to see what you did. ✓ = practiced that day. • Dots, ▪ Word, ◆ Groups solved. Every 7-day streak earns a freeze (up to 2), which saves your streak if you miss one day.')}</p>
+    <p class="hint">${tr('Tap a day to see what you did. ✓ = practiced that day. • Dots, ▪ Word, ◆ Groups solved. Every 7-day streak earns a freeze (up to 2), which saves your streak if you miss one day.').replace(/[•▪◆]/g, c => `<i class="cal-mark ${{ '•': 'dots', '▪': 'vazhe', '◆': 'groups' }[c]}"></i>`)}</p>
     <h2>${tr('Badges')}</h2>
     <div class="badges">
       ${BADGES.map(b => {
@@ -110,7 +116,7 @@ export function renderStats(root, p) {
       const d = days.find(x => x.iso === el.dataset.iso);
       const xp = p.xpDays?.[d.iso] ?? 0;
       const date = fmtDate(new Date(`${d.iso}T12:00`), { weekday: 'long', month: 'short', day: 'numeric' });
-      const games = d.games.map(g => ({ dots: tr('Dots'), vazhe: tr('Word'), groups: tr('Groups') }[g]));
+      const games = d.games.map(g => `<span class="nowrap"><i class="cal-mark ${g}"></i>${({ dots: tr('Dots'), vazhe: tr('Word'), groups: tr('Groups') }[g])}</span>`);
       detail.innerHTML = `<b>${esc(date)}</b>: ${d.active || xp
         ? [tr('{n} XP', { n: xp }), games.length ? tr('solved {games}', { games: games.join(', ') }) : ''].filter(Boolean).join(' · ')
         : tr('no practice')}`;
