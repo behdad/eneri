@@ -550,6 +550,14 @@ const lockMark = (p, cls) => store.hasPin(p) ? `<span class="${cls}${isOpen(p) ?
 // a key pressed next, like Esc, would ring it).  Tabbing to it still does.
 document.addEventListener('pointerup', e => e.target.closest?.('.mascot-btn')?.blur());
 
+// A top-bar menu, centred under its button (kept on screen).
+function underButton(menu, btn) {
+  const b = btn.getBoundingClientRect(), box = menu.parentElement.getBoundingClientRect(), w = menu.offsetWidth;
+  const left = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2));
+  menu.style.left = `${left - box.left}px`;
+  menu.style.translate = '0 0';
+}
+
 // Player menu: tap your avatar to switch player, add one, or open Settings.
 document.addEventListener('click', e => {
   const btn = e.target.closest('.player-menu-btn');
@@ -575,6 +583,7 @@ document.addEventListener('click', e => {
     <a class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>${tr('Settings')}</span></a>`}
     ${store.hasPin(cur) ? `<button class="pm-item pm-lock"><span class="pm-avatar">🔒</span><span>${tr('Lock {name}', { name: esc(cur.name) })}</span></button>` : ''}`;
   btn.after(menu);
+  underButton(menu, btn);
   // Switching player: your emoji flies to the middle, flips over into
   // theirs, and lands in their top bar.
   menu.querySelectorAll('.pm-item[data-id]').forEach(it => it.onclick = async () => {
@@ -712,7 +721,7 @@ document.addEventListener('click', e => {
     // Asking is how the next language gets chosen.
     + `<hr><a class="pm-item" href="about.html#feedback"><span class="pm-avatar">＋</span><span>${tr('Other?')}<small class="pm-sub">${tr('Ask for your language')}</small></span></a>`;
   btn.after(menu);
-  menu.style.left = `${btn.offsetLeft + btn.offsetWidth / 2}px`; // (under the button, not its row's middle)
+  underButton(menu, btn);
   menu.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { menu.remove(); setLang(b.dataset.lang); });
 });
 document.addEventListener('keydown', e => {
