@@ -145,6 +145,16 @@ function mergeDaily(x, y) {
   return out;
 }
 
+// Lessons done: the furthest, so progress on two devices is never lost;
+// but one set by hand (Settings → Progress, back too) wins over a copy that
+// hasn't changed since (unitsSet: when).
+function mergeUnits(a, b) {
+  const sa = a.unitsSet ?? 0, sb = b.unitsSet ?? 0;
+  if (sa > sb && sa >= (b.updated ?? 0)) return a.unitsDone ?? 0;
+  if (sb > sa && sb >= (a.updated ?? 0)) return b.unitsDone ?? 0;
+  return Math.max(a.unitsDone ?? 0, b.unitsDone ?? 0);
+}
+
 export function mergeProfile(a, b) {
   if (!a) return b;
   if (!b) return a;
@@ -160,8 +170,9 @@ export function mergeProfile(a, b) {
   return sumXP({
     ...newer,                                   // name, avatar, settings
     created: Math.min(a.created ?? Infinity, b.created ?? Infinity),
+    unitsSet: Math.max(a.unitsSet ?? 0, b.unitsSet ?? 0) || undefined,
     updated: Math.max(a.updated ?? 0, b.updated ?? 0),
-    unitsDone: Math.max(a.unitsDone ?? 0, b.unitsDone ?? 0),
+    unitsDone: mergeUnits(a, b),
     xpBy: mergeXP(a, b),                        // (xp and xpDays: their sums)
     words,
     streak,

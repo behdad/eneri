@@ -1524,6 +1524,7 @@ function layPath() {
       const r = Math.floor(i / n), c = i % n;
       li.style.gridArea = `${r + 1} / ${r % 2 ? n - c : c + 1}`;
       if (li.classList.contains('grad')) li.classList.toggle('flip', r % 2 === 0); // the cat faces on, the way its row runs (rows 1, 3, … run leftwards)
+      li.classList.toggle('ltr-row', r % 2 === 1); // (the little cat sits on the side it came from: the left, there)
     });
   }
   drawPath(ol, svg, n);
@@ -1624,13 +1625,16 @@ function nudgeCat(c) {
   if (!c.animate || c._busy) return;
   c._busy = true;
   const node = c.closest('.node'), bubble = $('.bubble', node.classList.contains('grad') ? node.previousElementSibling : node);
+  // The lean towards the lesson, drawn as the cat is (the little one is
+  // drawn facing it either side; the big one at the end leans left).
+  const lean = node.classList.contains('grad') ? 'translate(-6px, 6px) rotate(-28deg)' : 'translate(6px, 6px) rotate(28deg)';
   c.animate([
     { transform: 'none' },
     { transform: 'translateY(4px) scale(1.3, .72)', offset: .22 },
     { transform: 'translateY(-3px) scale(.92, 1.15)', offset: .42 },
     { transform: 'none', offset: .52 },
-    { transform: 'translate(-6px, 6px) rotate(-28deg)', offset: .64 },
-    { transform: 'translate(-6px, 6px) rotate(-28deg)', offset: .9 },
+    { transform: lean, offset: .64 },
+    { transform: lean, offset: .9 },
     { transform: 'none' },
   ], { duration: 1800, easing: 'ease-in-out' }).finished.then(() => { c._busy = false; });
   sound.meow({ pitch: 0.7 });
@@ -2177,8 +2181,8 @@ function renderSettings(p) {
           <label class="radio"><input type="radio" name="keyboard" value="isiri" ${st.keyboard === 'isiri' ? 'checked' : ''}><span>${tr('Standard Persian layout <small>(ISIRI 2901, like a real keyboard)</small>')}</span></label>
         </fieldset>
         <fieldset><legend>${tr('Progress')}</legend>
-          <label>${tr('Letters unlocked')}
-            <select name="unitsDone">${UNITS.map((u, i) => `<option value="${i}" ${p.unitsDone === i ? 'selected' : ''}>${trn('{n} lesson', '{n} lessons', i)}</option>`).join('')}<option value="${UNITS.length}" ${p.unitsDone === UNITS.length ? 'selected' : ''}>${tr('All {n} lessons', { n: UNITS.length })}</option></select>
+          <label>${tr('Next lesson')}
+            <select name="unitsDone">${UNITS.map((u, i) => `<option value="${i}" ${p.unitsDone === i ? 'selected' : ''}>\u200e${i + 1}: \u2067${u.letters.join(' ')}\u2069</option>`).join('')}<option value="${UNITS.length}" ${p.unitsDone >= UNITS.length ? 'selected' : ''}>${tr('All done')}</option></select>
           </label>
           <small class="hint">${tr('Skip ahead if you already know some letters, or go back.')}</small>
         </fieldset>
@@ -2272,7 +2276,8 @@ function renderSettings(p) {
       q.settings.keyboard = f.get('keyboard');
       q.settings.vowels = f.get('vowels');
       q.settings.letterStyle = f.get('letterStyle');
-      q.unitsDone = Number(f.get('unitsDone'));
+      const units = Number(f.get('unitsDone'));
+      if (units !== q.unitsDone) { q.unitsDone = units; q.unitsSet = Date.now(); } // (wins in a sync: store.js mergeUnits)
     });
     document.body.classList.toggle('style-vazir', store.current()?.settings.letterStyle === 'vazir');
     sound.setOn(f.has('sound'));

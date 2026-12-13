@@ -48,6 +48,10 @@ html:not(.dark), html:not(.dark) [data-tint] {
 * { box-sizing: border-box; }
 /* Checkboxes, radio buttons, sliders: in the player's color. */
 input, progress { accent-color: var(--accent); }
+/* Focus rings in the player's color, not the browser's blue: a text box or
+   menu while typing in it; anything else when reached by keyboard. */
+:focus-visible { outline: 2px solid color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 2px; }
+input:not([type=checkbox]):not([type=radio]):focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 0; border-color: var(--accent); }
 [hidden] { display: none !important; }
 
 html {
@@ -1693,6 +1697,11 @@ html.dark .sill-window { filter: brightness(.72) saturate(.85); }
 .node { position: relative; }
 .path-cat { position: absolute; top: -30px; right: -14px; width: 40px; height: 40px; z-index: 2; cursor: pointer; transform-origin: 50% 90%; }
 .path-cat.away { visibility: hidden; }
+/* The little cat faces its lesson, paw and yarn towards it: mirrored on the
+   right; on a row running rightwards it sits on the left (the side it came
+   from), as drawn.  (Not while walking: that faces the way it goes.) */
+.node:not(.grad) .path-cat:not(.walking) { scale: -1 1; }
+.node.ltr-row:not(.grad) .path-cat:not(.walking) { right: auto; left: -14px; scale: none; }
 .node.grad .path-cat { position: relative; top: auto; right: auto; width: 76px; height: 76px; margin-top: -3px; }
 .path-cat.grad > * { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .node.grad.flip .path-cat > * { transform: scaleX(-1); }

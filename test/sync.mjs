@@ -28,6 +28,14 @@ check(r.streak.count === 5 && r.streak.best === 5, 'keeps the later streak');
 check(r.daily['2026-12-02'].dots.done, 'keeps finished daily games');
 check(r.badges.first && r.badges.l5 && r.read.includes('x'), 'unions badges and reads');
 check(r.name === 'S', 'name and settings from the more recently updated copy');
+// Lessons set back by hand (Settings) win over a copy that hasn't changed
+// since, but not over one that has.
+let u = mergeProfile({ ...P('u', 100, 1), unitsDone: 7, unitsSet: 100 }, { ...P('u', 50, 1), unitsDone: 10 });
+check(u.unitsDone === 7, 'lessons set back in Settings win over an older copy');
+u = mergeProfile({ ...P('u', 100, 1), unitsDone: 7, unitsSet: 100 }, { ...P('u', 150, 1), unitsDone: 11 });
+check(u.unitsDone === 11, 'progress made after the setting still counts');
+u = mergeProfile(u, { ...P('u', 100, 1), unitsDone: 7, unitsSet: 100 });
+check(u.unitsDone === 11 && u.unitsSet === 100, 'merging again changes nothing');
 // The players' order: the one set last.
 m = mergeStates({ profiles: { a: P('a', 1, 1) }, order: { ids: ['a', 'b'], t: 5 } }, { profiles: { b: P('b', 1, 1) }, order: { ids: ['b', 'a'], t: 9 } });
 check(m.order.ids[0] === 'b', 'the later order wins');

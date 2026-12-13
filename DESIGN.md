@@ -539,7 +539,12 @@ Optional, and it runs entirely in the browser:
 - **When it syncs:** on start, about 4 seconds after any local change, and
   from Settings → Sync now.
 - **Merging** (`store.mergeStates`):
-  - the more recently `updated` copy of each profile wins;
+  - the more recently `updated` copy of each profile wins for its name,
+    picture and settings; progress merges up (word histories, stars,
+    badges, the furthest lesson);
+  - lessons set by hand in Settings → Progress (back, too) carry a time,
+    `unitsSet`, and win over a copy that hasn't changed since; otherwise
+    the furthest lesson would put a step back right back;
   - deletions are kept as tombstones;
   - restoring a backup file uses the same merge.
 - **XP on two devices:** each device keeps its own XP count (`xpBy`,
