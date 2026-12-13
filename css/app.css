@@ -948,6 +948,9 @@ html.dark .pin-lock.open, html.dark .pm-lock-mark.open { color: #6cc27c; }
 @keyframes cat-stretch { 0%, 100% { transform: none; } 30% { transform: scale(1.14, .84); } 62% { transform: scale(.94, 1.1); } }
 /* Picking a player: their emoji flies up big and fades (renderProfiles). */
 .avatar-cat { width: 72%; pointer-events: none; }
+.front-cat { cursor: pointer; padding: 0; font: inherit; color: var(--muted); display: inline-grid; place-items: center; }
+.front-cat svg { display: block; }
+.front-cat:has(.avatar-cat) svg { display: none; } /* (its player flying off) */
 .avatar-fly { position: fixed; z-index: 40; line-height: 1; pointer-events: none; transform: translate(-50%, -50%); }
 /* Three quick taps: the cat hops and spins all the way round. */
 .mascot-svg.spin { transform-origin: 50% 60%; animation: cat-spin 1.1s cubic-bezier(.45, 0, .3, 1); }
@@ -1090,6 +1093,10 @@ html.dark .pin-lock.open, html.dark .pm-lock-mark.open { color: #6cc27c; }
 .practice-card .cc-text b { color: var(--ink); font-size: 1.05rem; }
 /* Review: round arrows in a white circle, like Continue's letters. */
 .pc-icon { display: grid; place-items: center; width: 3.6rem; height: 3.6rem; border-radius: 50%; background: var(--surface); color: var(--accent); font-size: 1.7rem; flex: none; }
+/* Hover: the arrows go half round (they look the same turned 180°). */
+.pc-icon svg { transition: transform .5s cubic-bezier(.4, 0, .2, 1); }
+.practice-card:hover .pc-icon svg { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .pc-icon svg { transition: none; } .practice-card:hover .pc-icon svg { transform: none; } }
 .continue-card {
   display: flex; align-items: center; gap: 1rem;
   padding: .9rem 1.2rem;
@@ -1438,6 +1445,9 @@ button.avatar { cursor: pointer; padding: 0; font: inherit; font-size: 1.4rem; }
 
 /* Drive sync indicator */
 .cloud { position: relative; text-decoration: none; font-size: 1.15rem; line-height: 1; }
+/* On "Who's playing?": a round button, like the language and theme ones. */
+.cloud-btn.icon-btn { font-size: 1.35rem; line-height: 1; }
+.cloud.cloud-btn.ok::after, .cloud.cloud-btn.warn::after { right: .3rem; bottom: .3rem; }
 .cloud.ok::after { content: '✓'; position: absolute; right: -.35rem; bottom: -.25rem; font-size: .62rem; font-weight: 700; color: #fff; background: var(--good); border-radius: 50%; width: .9rem; height: .9rem; display: grid; place-items: center; }
 .cloud.warn::after { content: '!'; position: absolute; right: -.35rem; bottom: -.25rem; font-size: .62rem; font-weight: 700; color: #fff; background: var(--warn); border-radius: 50%; width: .9rem; height: .9rem; display: grid; place-items: center; }
 .cloud.syncing { animation: cloud-pulse 1s ease-in-out infinite; }
@@ -1538,6 +1548,9 @@ html { touch-action: manipulation; }
 /* Tap an example word: what it means (app.js). */
 .word-tip { position: absolute; z-index: 35; padding: .35rem .75rem; border-radius: 10px; background: var(--toast-bg); color: var(--toast-ink); font-size: .95rem; white-space: nowrap; pointer-events: none; animation: pop .15s; }
 .word-tip i { opacity: .8; margin-inline-start: .3rem; }
+/* The sync status, in a bubble under the ☁️ (app.js cloudPop). */
+.cloud-pop { position: fixed; z-index: 60; max-width: min(18rem, calc(100vw - 16px)); padding: .4rem .75rem; border-radius: 10px; background: var(--toast-bg); color: var(--toast-ink); font-size: .9rem; line-height: 1.3; pointer-events: none; animation: pop .15s; }
+.cloud-pop::before { content: ''; position: absolute; bottom: 100%; left: var(--arrow, 50%); margin-left: -6px; border: 6px solid transparent; border-bottom-color: var(--toast-bg); }
 .word-tip::after { content: ''; position: absolute; top: 100%; left: var(--arrow, 50%); margin-left: -6px; border: 6px solid transparent; border-top-color: var(--toast-bg); }
 .example[data-en] { cursor: pointer; }
 
@@ -1623,16 +1636,9 @@ html { touch-action: manipulation; }
 .done-screen .share-btn { margin-top: .2rem; }
 .badge-share { position: absolute; inset: auto .4rem .4rem; padding: .25rem .4rem; border-radius: 99px; border: 0; background: var(--accent-fill); color: var(--on-accent); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; animation: pop .2s; }
 .hint.foot { text-align: center; text-wrap: balance; }
-/* Below the card on "Who's playing?": the sync line and About etc.
-   On a wide screen, with Drive connected, on one line: the links on the
-   left, the sync line on the right. */
+/* Below the card on "Who's playing?" and home: About etc. */
 .page-foot { padding: .6rem clamp(1.1rem, 4vw, 2rem) 0; text-align: center; }
 .page-foot .hint { margin: .3rem 0; }
-@media (min-width: 44rem) {
-  .page-foot:has(.drive-status) { display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: baseline; gap: 1rem; }
-  .page-foot:has(.drive-status) > p { text-align: start; }
-  .page-foot:has(.drive-status) > .drive-status { text-align: end; }
-}
 
 /* "Who's playing?": the big cat on its windowsill (WINDOW_SVG, from
    behdad.org/games).  The cat sits where it does in that picture. */

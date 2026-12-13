@@ -560,16 +560,19 @@ document.addEventListener('click', e => {
     return;
   }
   if (!btn) return;
-  const cur = store.current();
+  // On "Who's playing?" the button is a plain head and shoulders (nobody's playing):
+  // the players and New player only.
+  const front = btn.classList.contains('front-cat');
+  const cur = front ? null : store.current();
   const menu = document.createElement('div');
   menu.className = 'player-menu';
   menu.innerHTML = `
     ${store.profiles().map(q => `<button class="pm-item ${q.id === cur?.id ? 'on' : ''}" data-id="${q.id}"><span class="pm-avatar">${avatarHTML(q.avatar)}</span><span>${esc(q.name)}</span>${lockMark(q, 'pm-lock-mark')}${q.id === cur?.id ? '<span class="pm-check">✓</span>' : ''}</button>`).join('')}
     <hr>
     <a class="pm-item" href="#/new"><span class="pm-avatar">＋</span><span>${tr('New player')}</span></a>
-    <a class="pm-item" href="./"><span class="pm-avatar"><img class="pm-cat" src="icons/cat.svg?v=799ddd03e9" alt=""></span><span>${tr('All players')}</span></a>
+    ${front ? '' : `<a class="pm-item" href="./"><span class="pm-avatar"><img class="pm-cat" src="icons/cat.svg?v=799ddd03e9" alt=""></span><span>${tr('All players')}</span></a>
     <hr>
-    <a class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>${tr('Settings')}</span></a>
+    <a class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>${tr('Settings')}</span></a>`}
     ${store.hasPin(cur) ? `<button class="pm-item pm-lock"><span class="pm-avatar">🔒</span><span>${tr('Lock {name}', { name: esc(cur.name) })}</span></button>` : ''}`;
   btn.after(menu);
   // Switching player: your emoji flies to the middle, flips over into
@@ -581,7 +584,7 @@ document.addEventListener('click', e => {
     const q = store.profiles().find(x => x.id === it.dataset.id);
     if (!q || !await unlock(q)) return;
     store.select(q.id);
-    flyAvatar(btn, { swapTo: store.current().avatar, then: () => go('#/') });
+    flyAvatar(btn, front ? { face: avatarHTML(q.avatar), then: () => go('#/') } : { swapTo: store.current().avatar, then: () => go('#/') });
   });
   menu.querySelectorAll('a.pm-item').forEach(a => a.addEventListener('click', () => menu.remove()));
   // Lock: nobody is playing on this device till someone picks a player
@@ -812,6 +815,31 @@ function wireDrive() {
   };
 }
 
+// The ☁️ in the top bar is a button: a tap syncs now, and says how it went.
+async function cloudTap() {
+  if (drive.refreshOnGesture({ force: true })) return; // it syncs once Google answers
+  const changed = await drive.sync();
+  if (changed) route();
+  cloudPop(`${driveStatusText(drive.getStatus())}`);
+}
+// The message in a bubble just under the ☁️, where the eye is.
+function cloudPop(text) {
+  const b = $('.top .cloud-btn');
+  document.querySelector('.cloud-pop')?.remove();
+  if (!b) return toast(text);
+  const r = b.getBoundingClientRect(), pop = document.createElement('div');
+  pop.className = 'cloud-pop';
+  pop.textContent = text;
+  document.body.append(pop);
+  const w = pop.offsetWidth, cx = r.left + r.width / 2;
+  const left = Math.max(8, Math.min(innerWidth - w - 8, cx - w / 2));
+  pop.style.left = `${left}px`;
+  pop.style.top = `${r.bottom + 10}px`;
+  pop.style.setProperty('--arrow', `${cx - left}px`);
+  setTimeout(() => pop.remove(), 3000);
+}
+document.addEventListener('click', e => { if (e.target.closest?.('.cloud-btn')) cloudTap(); });
+
 function refreshDriveStatus() {
   const el = $('.drive-status', app);
   if (el) el.textContent = driveStatusText(drive.getStatus());
@@ -819,7 +847,7 @@ function refreshDriveStatus() {
 drive.onStatus(st => {
   refreshDriveStatus();
   const c = $('.top .cloud', app);
-  if (c) { c.className = `cloud ${cloudClass()}`; c.title = driveStatusText(st); }
+  if (c) { c.classList.remove('ok', 'warn', 'syncing', 'waiting'); c.classList.add(cloudClass()); c.title = driveStatusText(st); } // (keeping .icon-btn .cloud-btn)
   if (st.state === 'expired' && (!location.hash || location.hash === '#/')) route();
 });
 
@@ -960,9 +988,9 @@ function header(p, { back } = {}) {
       ${p ? `<div class="stats">
         <a class="stat streak-stat" href="#/progress" title="${freezeTitle(p, streak)}"><span class="flame">🔥</span> ${streak}${p.streak.freezes ? `<span class="freezes">${'🥶'.repeat(p.streak.freezes)}</span>` : ''}</a>
         <a class="stat" href="#/progress" title="${tr('Experience')}">💎 ${p.xp}</a>
-        ${drive.connected() ? `<a class="cloud ${cloudClass()}" href="#/settings" title="${esc(driveStatusText(drive.getStatus()))}">☁️</a>` : ''}
+        ${drive.connected() ? `<button class="icon-btn cloud cloud-btn ${cloudClass()}" title="${esc(driveStatusText(drive.getStatus()))}">☁️</button>` : ''}
         <button class="avatar player-menu-btn">${avatarHTML(p.avatar)}</button>
-      </div>` : `<div class="stats">${langButtonHTML()}${themeButtonHTML()}</div>`}
+      </div>` : `<div class="stats">${langButtonHTML()}${themeButtonHTML()}${drive.connected() ? `<button class="icon-btn cloud cloud-btn ${cloudClass()}" title="${esc(driveStatusText(drive.getStatus()))}">☁️</button>` : ''}<button class="avatar player-menu-btn front-cat"><svg viewBox="0 0 24 24" width="27" height="27"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0z" fill="currentColor"/></svg></button></div>`}
       <a class="brand-fa home-link" href="./" lang="fa" dir="rtl" title="${tr('All players')}"><img class="brand-cat flip" src="icons/cat.svg?v=799ddd03e9" alt=""><span class="fa-word">اِنِری</span></a>
     </header>`;
 }
@@ -985,14 +1013,16 @@ function standIn(el, on = true) {
 // there it can flip over into another emoji (`swapTo`: switching player);
 // then `then` opens their page underneath it, and it spirals out, shrinking,
 // into its place in the new page's top bar.
-function flyAvatar(from, { swapTo, then }) {
+// face: what flies, if not what's in from (the grey head on "Who's
+// playing?" sends off the player picked).
+function flyAvatar(from, { swapTo, then, face }) {
   if (app._picking) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !from.animate) return then();
   const r = from.getBoundingClientRect(), px = parseFloat(getComputedStyle(from).fontSize);
   const x0 = r.left + r.width / 2, y0 = r.top + r.height / 2;
   const fly = document.createElement('span');
   fly.className = 'avatar-fly';
-  fly.innerHTML = from.innerHTML;
+  fly.innerHTML = face ?? from.innerHTML;
   $('.pin-lock', fly)?.remove();
   // Drawn at its biggest and scaled down (not up), so it's sharp in the middle.
   const xc = innerWidth / 2, yc = innerHeight * 0.42, big = Math.min(innerWidth * 0.62, innerHeight * 0.4, 280) / px;
@@ -1025,7 +1055,7 @@ function flyAvatar(from, { swapTo, then }) {
       // top-bar avatar (a few frames at most), then land on it.
       let tries = 0;
       const land = () => {
-        const dest = $('.top .avatar');
+        const dest = $('.top .avatar:not(.front-cat)');
         if ((!dest || dest === from) && ++tries < 20) return requestAnimationFrame(land);
         if (!dest || dest === from) {
           standIn(from, false);
@@ -1103,8 +1133,8 @@ function renderProfiles() {
       ${ps.length > 1 ? boardHTML(ps) : ''}
       ${drive.connected() ? '' : `<p class="hint">${tr('Played on another device?')} <button class="btn small drive-connect">🔗 ${tr('Restore from Google Drive')}</button><br><small>${tr('Brings back every player saved in that Google account.')}</small></p>`}
     </main>
-    <footer class="page-foot">${drive.connected() ? `<p class="hint drive-status">${driveStatusText(drive.getStatus())}</p>` : ''}
-      <p class="hint foot">${drive.connected() ? '' : `${tr('Progress stays on this device unless you connect Google Drive.')}<br>`}<a href="about.html">${tr('About')}</a> · <a href="privacy.html">${tr('Privacy')}</a> · <a href="terms.html">${tr('Terms')}</a> · <a href="about.html#feedback">${tr('Feedback')}</a> · <a class="gh-link" href="https://github.com/behdad/eneri" target="_blank" rel="noopener" title="${tr('Eneri on GitHub')}"><svg viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></p></footer>`;
+    <footer class="page-foot">
+      <p class="hint foot">${drive.connected() ? '' : `${tr('Progress stays on this device unless you connect Google Drive.')}<br>`}${footLinks()}</p></footer>`;
   sortable($('.profile-list', app));
   $$('.profile[data-id]', app).forEach(b => b.onclick = async () => {
     if (app._picking) return;
@@ -1630,6 +1660,12 @@ function helloText(p, d = new Date()) {
     .replace('{l}', `<span class="fa hello-letter" lang="fa" dir="rtl">${esc(next)}</span>`);
 }
 
+// About · Privacy · Terms · Feedback · GitHub: below the card on "Who's
+// playing?" and on a player's home page.
+function footLinks() {
+  return `<a href="about.html">${tr('About')}</a> · <a href="privacy.html">${tr('Privacy')}</a> · <a href="terms.html">${tr('Terms')}</a> · <a href="about.html#feedback">${tr('Feedback')}</a> · <a class="gh-link" href="https://github.com/behdad/eneri" target="_blank" rel="noopener" title="${tr('Eneri on GitHub')}"><svg viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>`;
+}
+
 function renderHome(p) {
   app._keyHandler = null;
   const next = p.unitsDone;
@@ -1682,7 +1718,8 @@ function renderHome(p) {
           ${next >= UNITS.length ? `<li class="node grad">${GRAD_CAT}</li>` : ''}
         </ol></div>
       </section>
-    </main>`;
+    </main>
+    <footer class="page-foot"><p class="hint foot">${footLinks()}</p></footer>`;
   wireJumps(p);
   layPath();
   animateUnlock();

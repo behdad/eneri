@@ -87,7 +87,7 @@ English and Pinglish by default.
 
 ```
 index.html            app shell, fonts, manifest
-about.html, privacy.html, terms.html   static pages (footer of "Who's playing?")
+about.html, privacy.html, terms.html   static pages (footer of "Who's playing?" and of home)
 css/app.css           all styles
 js/app.js             router (location.hash) and screens: profiles, home,
                       letters, settings, lesson wrapper, #/fun; most of the
@@ -199,8 +199,14 @@ each type that applies (`capVariety`).
   back to the big cat ("All players", with the logo cat), open
   Settings, or (with a PIN) lock: nobody is playing on this device till
   someone picks a player again;
-- a ☁️ next to the avatar shows the sync state (✓ synced, pulsing while
-  syncing, ! if it needs attention);
+- with Drive connected, a round ☁️ button in the top bar (next to the
+  avatar; on "Who's playing?", after the language and theme buttons)
+  shows the sync state (✓ synced, pulsing while syncing, ! if it needs
+  attention); a tap syncs now and says how it went;
+- on "Who's playing?", a plain grey head and shoulders sits where a
+  player's avatar would
+  (so the round buttons line up with a player's top bar); a tap lists
+  the players and New player;
 - leaving a lesson half-way (✕, or the Android back gesture) asks first.
 
 **Dialogs** (`js/dialog.js`) are Eneri's own, never the browser's
