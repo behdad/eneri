@@ -460,7 +460,7 @@ export function sillToys(sill) {
     const src = [...b.querySelectorAll('.sill-leaves ellipse')][Math.floor(Math.random() * 4)];
     if (!src) return;
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    g.setAttribute('stroke', '#57765c'); g.setAttribute('stroke-width', '2.2'); g.setAttribute('fill', '#7f9271');
+    g.setAttribute('stroke', '#57765c'); g.setAttribute('stroke-width', '2.2'); g.setAttribute('fill', 'url(#sill-leaf)');
     g.append(src.cloneNode());
     // Placed like the basil, but outside the pot: it stays when the pot goes.
     const at = document.createElementNS('http://www.w3.org/2000/svg', 'g');

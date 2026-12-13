@@ -341,6 +341,7 @@ export function windowSVG({ phase, snow, feast } = skyNow()) {
     <linearGradient id="sill-pot-body" x1="0" x2="1"><stop offset="0" stop-color="#c98a69"/><stop offset=".45" stop-color="#b57758"/><stop offset="1" stop-color="#874f3a"/></linearGradient>
     <linearGradient id="sill-pot-rim" x1="0" x2="1"><stop offset="0" stop-color="#dca686"/><stop offset=".5" stop-color="#cc9374"/><stop offset="1" stop-color="#a26a4d"/></linearGradient>
     <clipPath id="sill-view"><rect x="77" y="18" width="244" height="149"/></clipPath>
+    <linearGradient id="sill-leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#97ab87"/><stop offset="1" stop-color="#6f8466"/></linearGradient>
     <linearGradient id="sill-face1" gradientUnits="userSpaceOnUse" x1="144" y1="0" x2="176" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".09"/></linearGradient>
     <linearGradient id="sill-face2" gradientUnits="userSpaceOnUse" x1="224" y1="0" x2="282" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".09"/></linearGradient>
     <linearGradient id="sill-shade-t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
@@ -394,12 +395,14 @@ export function windowSVG({ phase, snow, feast } = skyNow()) {
     ${feast === 'nowruz' ? '' : `<g class="sill-pot"><g class="sill-basil" transform="translate(105 158) scale(.8)">
     <rect x="-24" y="-42" width="46" height="58" fill="transparent"/>
     <ellipse cx="0" cy="14.6" rx="15" ry="2.2" fill="#000" opacity=".2"/>
-    <g class="sill-leaves" stroke="#57765c" stroke-width="2.2" fill="#7f9271" stroke-linecap="round">
+    <g class="sill-leaves" stroke="#57765c" stroke-width="2.2" fill="url(#sill-leaf)" stroke-linecap="round">
     <path d="M1-4Q-2-23 4-37M0-10Q-10-22-18-27M0-15Q9-23 15-26" fill="none"/>
     <ellipse cx="3" cy="-33" rx="3" ry="7" transform="rotate(19 3 -33)"/>
     <ellipse cx="-10" cy="-22" rx="6" ry="3" transform="rotate(25 -10 -22)"/>
     <ellipse cx="-3" cy="-23" rx="3" ry="6" transform="rotate(-35 -3 -23)"/>
     <ellipse cx="12" cy="-25" rx="7" ry="3" transform="rotate(-26 12 -25)"/>
+    <!-- a vein down each leaf -->
+    <g fill="none" stroke-width="1" opacity=".75"><path d="M3-38.5v11" transform="rotate(19 3 -33)"/><path d="M-14.4-22h8.8" transform="rotate(25 -10 -22)"/><path d="M-3-27.5v9" transform="rotate(-35 -3 -23)"/><path d="M6.6-25h10.8" transform="rotate(-26 12 -25)"/></g>
     </g>
     <path d="M-14-7h28l-4 21H-10Z" fill="url(#sill-pot-body)"/><path d="M-14-4h28l-.6 2.6H-13.4Z" fill="#5a2f22" opacity=".28"/><path d="M-11.5-1.5-9 12.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".16"/><rect x="-16" y="-10" width="32" height="6" rx="1.5" fill="url(#sill-pot-rim)"/><rect x="-15" y="-9.4" width="29" height="1.3" rx=".65" fill="#fff" opacity=".28"/>
     </g></g>`}
