@@ -202,7 +202,8 @@ each type that applies (`capVariety`).
   (the title says so on hover);
 - tapping your avatar opens a menu to switch player, go back to the
   big cat (where players are added) ("All players", with the logo cat), open
-  Settings, or (with a PIN) lock: nobody is playing on this device till
+  Settings (on Settings itself, "Lessons" instead, back home), or (with a
+  PIN) lock: nobody is playing on this device till
   someone picks a player again;
 - with Drive connected, a round ☁️ button in the top bar (next to the
   avatar; on "Who's playing?", after the language and theme buttons)
@@ -220,7 +221,8 @@ buttons, the Eneri / اِنِری title and the page behind the card
 (`html[data-color]`), so it's clear at a glance whose they are.  Green is a
 deep forest green, apart from a right answer's brighter one; blue leans
 indigo, apart from the sounds'.  "Who's playing?" and a new player's page
-stay red, as do the app icon, the confetti and the share card.
+stay red, as do the app icon, the confetti and the share card; there, each
+player's card is in their color (`[data-tint]`; in dark mode a hint of it).
 
 **Dialogs** (`js/dialog.js`) are Eneri's own, never the browser's
 `confirm()`: leaving a lesson, stopping Drive sync,

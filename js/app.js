@@ -582,7 +582,9 @@ document.addEventListener('click', e => {
     <hr>
     ${front ? `<a class="pm-item" href="#/new"><span class="pm-avatar">＋</span><span>${tr('New player')}</span></a>` : `<a class="pm-item" href="./"><span class="pm-avatar"><img class="pm-cat" src="icons/cat.svg?v=799ddd03e9" alt=""></span><span>${tr('All players')}</span></a>
     <hr>
-    <a class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>${tr('Settings')}</span></a>`}
+    ${(location.hash.split('/')[1] ?? '') === 'settings' // (on Settings, the way back instead)
+      ? `<a class="pm-item" href="#/"><span class="pm-avatar">📚</span><span>${tr('Lessons')}</span></a>`
+      : `<a class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>${tr('Settings')}</span></a>`}`}
     ${store.hasPin(cur) ? `<button class="pm-item pm-lock"><span class="pm-avatar">🔒</span><span>${tr('Lock {name}', { name: esc(cur.name) })}</span></button>` : ''}`;
   btn.after(menu);
   underButton(menu, btn);
@@ -791,7 +793,7 @@ function driveStatusText(st) {
       case 'syncing': return tr('Syncing…');
       case 'ok':
         return t ? tr('✓ Synced with Google Drive at {time}.', { time: t }) : tr('✓ Synced with Google Drive.');
-      case 'waiting': return tr('Sync resumes by itself next time you’re on the home page.');
+      case 'waiting': return tr('Sync resumes by itself when there’s something to save.');
       case 'expired': return tr('Sync paused: Google needs you to sign in again.');
       case 'error': return tr('Couldn’t sync: {error}.', { error: st.error ?? tr('unknown error') });
       default: return drive.connected() ? tr('Connected to Google Drive.') : '';
@@ -1167,7 +1169,7 @@ function renderProfiles() {
       <h1 class="title">${tr('Knock knock! Who’s there?')}</h1>
       ${installHTML()}
       <div class="profile-list">
-        ${ps.map(p => `<button class="profile" data-id="${p.id}"><span class="avatar big">${avatarHTML(p.avatar)}${lockMark(p, 'pin-lock')}</span><span>${esc(p.name)}</span><small>${tr('{done} / {total} lessons', { done: p.unitsDone, total: UNITS.length })}</small>${store.liveStreak(p) ? `<small class="pstreak">🔥 ${trn('{n} day', '{n} days', store.liveStreak(p))}</small>` : ''}</button>`).join('')}
+        ${ps.map(p => `<button class="profile" data-id="${p.id}"${p.settings?.color ? ` data-tint="${p.settings.color}"` : ''}><span class="avatar big">${avatarHTML(p.avatar)}${lockMark(p, 'pin-lock')}</span><span>${esc(p.name)}</span><small>${tr('{done} / {total} lessons', { done: p.unitsDone, total: UNITS.length })}</small>${store.liveStreak(p) ? `<small class="pstreak">🔥 ${trn('{n} day', '{n} days', store.liveStreak(p))}</small>` : ''}</button>`).join('')}
         <a class="profile add" href="#/new"><span class="avatar big">＋</span><span>${tr('New player')}</span></a>
       </div>
       ${ps.length > 1 ? boardHTML(ps) : ''}
@@ -2171,7 +2173,7 @@ function renderSettings(p) {
           <label>${tr('Letters unlocked')}
             <select name="unitsDone">${UNITS.map((u, i) => `<option value="${i}" ${p.unitsDone === i ? 'selected' : ''}>${trn('{n} lesson', '{n} lessons', i)}</option>`).join('')}<option value="${UNITS.length}" ${p.unitsDone === UNITS.length ? 'selected' : ''}>${tr('All {n} lessons', { n: UNITS.length })}</option></select>
           </label>
-          <small class="hint">${tr('Skip ahead if you already know some letters.')}</small>
+          <small class="hint">${tr('Skip ahead if you already know some letters, or go back.')}</small>
         </fieldset>
         <h2 class="form-head">${tr('App')}</h2>
         <fieldset><legend>${tr('Sound')}</legend>
