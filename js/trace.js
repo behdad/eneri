@@ -141,14 +141,14 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
     ctx.setLineDash([6 * dpr, 6 * dpr]);
     ctx.beginPath(); ctx.moveTo(W * 0.04, y); ctx.lineTo(W * 0.96, y); ctx.stroke();
     ctx.setLineDash([]);
-    if (guide || feedback) drawGlyph(ctx, feedback === 'good' ? '#cde5d1' : '#f4dede');
+    if (guide || feedback) drawGlyph(ctx, '#f4dede');
     // No start dot: where the pen starts depends on the letter (ف from its
     // head, ج from the left end of its top stroke, ...), and a rule of thumb
     // got some wrong.  Better none than a wrong one.
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.lineWidth = strokeW;
-    ctx.strokeStyle = feedback === 'bad' ? '#c84e4e' : '#333';
+    ctx.strokeStyle = feedback === 'bad' ? '#c84e4e' : feedback === 'good' ? '#3f8f4e' : '#333'; // the writing is what's marked
     drawStrokes(ctx);
   }
 

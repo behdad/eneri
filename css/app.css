@@ -945,6 +945,7 @@ html.dark .pin-lock.open, html.dark .pm-lock-mark.open { color: #6cc27c; }
 .mascot-svg.stretch { transform-origin: 50% 90%; animation: cat-stretch 1s ease-in-out; }
 @keyframes cat-stretch { 0%, 100% { transform: none; } 30% { transform: scale(1.14, .84); } 62% { transform: scale(.94, 1.1); } }
 /* Picking a player: their emoji flies up big and fades (renderProfiles). */
+.avatar-cat { width: 72%; pointer-events: none; }
 .avatar-fly { position: fixed; z-index: 40; line-height: 1; pointer-events: none; transform: translate(-50%, -50%); }
 /* Three quick taps: the cat hops and spins all the way round. */
 .mascot-svg.spin { transform-origin: 50% 60%; animation: cat-spin 1.1s cubic-bezier(.45, 0, .3, 1); }
@@ -1269,7 +1270,11 @@ img.pic { height: 1em; width: auto; vertical-align: -.12em; display: inline-bloc
 .wd-letters { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; margin: .6rem 0 .2rem; }
 .wd-letter { display: flex; flex-direction: column; align-items: center; min-width: 3rem; padding: .1rem .4rem .3rem; border-radius: var(--radius); background: var(--accent-surface); border: 1px solid var(--accent-border); text-decoration: none; color: var(--ink); }
 .wd-letter .fa { font-size: 1.8rem; line-height: 1.5; }
+.word-detail .trace-host:not(:empty) { margin-top: 1rem; }
 .wd-letter small { color: var(--accent-dark); font-size: .8rem; }
+.wd-letter { transition: background .15s, border-color .15s; }
+.wd-letter.pick { background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.wd-letter.pick .fa { color: var(--accent); }
 
 .recap .example.missed { background: var(--bad-bg); box-shadow: inset 0 0 0 2px #f0b9b9; }
 

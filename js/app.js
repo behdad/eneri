@@ -4,17 +4,17 @@ import * as store from './store.js?v=8e139019b3';
 import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js?v=4ce16413b5';
 import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js?v=8f13f5b102';
 import { wordHTML, forms, alone } from './persian.js?v=ce3efb4d15';
-import { mountTrace } from './trace.js?v=d3809283a2';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=e8461449d2';
+import { mountTrace } from './trace.js?v=7c5bb0d556';
+import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js?v=8a6efd04e2';
 import { card as shareCard, canShare, share, shareLabel } from './share.js?v=f0169bc236';
 import { photobooth } from './photobooth.js?v=f9272c5de9';
 import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js?v=3db1fbeaec';
-import { renderDots, dotsStatus } from './games/dots.js?v=953a70ec9e';
-import { renderWordle, wordleStatus } from './games/wordle.js?v=54487400c8';
-import { renderGroups, groupsStatus } from './games/groups.js?v=8b82f3e8d9';
+import { renderDots, dotsStatus } from './games/dots.js?v=1a1de1795c';
+import { renderWordle, wordleStatus } from './games/wordle.js?v=d675adfcba';
+import { renderGroups, groupsStatus } from './games/groups.js?v=0b18f07495';
 import { renderCards } from './cards.js?v=b12cd1d9ed';
 import { renderRead } from './read.js?v=51fe7f135c';
-import { renderStats } from './stats.js?v=7f56eeb055';
+import { renderStats } from './stats.js?v=a22da6d0f6';
 import { digitsExercises, DIGITS } from './digits.js?v=18c7eb0dee';
 import * as drive from './drive.js?v=d55f8be371';
 import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js?v=ebf55da6dd';
@@ -965,6 +965,20 @@ function header(p, { back } = {}) {
     </header>`;
 }
 
+// While a player's emoji is away flying, the logo cat sits in its circle
+// (keep the circle, hide the emoji).
+function standIn(el, on = true) {
+  $('.avatar-cat', el)?.remove();
+  el.style.fontSize = on ? '0px' : '';
+  if (!on) return;
+  const cat = document.createElement('img');
+  cat.className = 'avatar-cat';
+  cat.src = 'icons/cat.svg?v=799ddd03e9';
+  cat.alt = '';
+  el.prepend(cat);
+  cat.animate?.([{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'cubic-bezier(.2, .9, .3, 1.4)' });
+}
+
 // A player's emoji spirals in big from `from` to the middle of the screen;
 // there it can flip over into another emoji (`swapTo`: switching player);
 // then `then` opens their page underneath it, and it spirals out, shrinking,
@@ -977,11 +991,12 @@ function flyAvatar(from, { swapTo, then }) {
   const fly = document.createElement('span');
   fly.className = 'avatar-fly';
   fly.innerHTML = from.innerHTML;
+  $('.pin-lock', fly)?.remove();
   // Drawn at its biggest and scaled down (not up), so it's sharp in the middle.
   const xc = innerWidth / 2, yc = innerHeight * 0.42, big = Math.min(innerWidth * 0.62, innerHeight * 0.4, 280) / px;
   fly.style.cssText = `left:${x0}px;top:${y0}px;font-size:${px * big}px`;
   document.body.append(fly);
-  from.style.fontSize = '0px'; // keep its circle, hide the emoji
+  standIn(from);
   app._picking = true;
   const at = (x, y, k, turn = 0) => `translate(calc(-50% + ${x - x0}px), calc(-50% + ${y - y0}px)) scale(${k / big}) rotateY(${turn}deg)`;
   const move = (frames, o) => fly.animate(frames.map(transform => ({ transform })), { fill: 'forwards', ...o }).finished;
@@ -1011,15 +1026,15 @@ function flyAvatar(from, { swapTo, then }) {
         const dest = $('.top .avatar');
         if ((!dest || dest === from) && ++tries < 20) return requestAnimationFrame(land);
         if (!dest || dest === from) {
-          from.style.fontSize = '';
+          standIn(from, false);
           move([at(xc, yc, big), at(xc, yc, big * 0.6)], { duration: 250 }).then(() => fly.remove());
           fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: 'forwards' });
           return;
         }
         const d = dest.getBoundingClientRect(), k = parseFloat(getComputedStyle(dest).fontSize) / px;
-        dest.style.fontSize = '0px';
+        standIn(dest);
         move(spiral(d.left + d.width / 2, d.top + d.height / 2, big, k, false), { duration: 850, delay: 60 }).then(() => {
-          dest.style.fontSize = '';
+          standIn(dest, false);
           fly.remove();
           dest.animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
         });

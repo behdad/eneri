@@ -1,11 +1,12 @@
 // Words: a searchable list of every word the player can read, by category.
 // It's the end of the Progress page (stats.js).
 
-import { CATEGORIES } from './data/categories.js?v=98ee33f992';
+import { CATEGORIES } from './data/categories.js?v=5d5b318e14';
 import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js?v=8f13f5b102';
 import { normalize, wordHTML } from './persian.js?v=ce3efb4d15';
 import { LETTERS } from './data/letters.js?v=4ce16413b5';
-import { mountTrace } from './trace.js?v=d3809283a2';
+import { nearestLetter, fitPickBox } from './learn.js?v=8a6efd04e2';
+import { mountTrace } from './trace.js?v=7c5bb0d556';
 import { esc, $, $$, toast } from './util.js?v=3db1fbeaec';
 import { tr, trn } from './i18n.js?v=f2ac703dfc';
 
@@ -65,14 +66,31 @@ export function renderWords(root, p, { embedded = false } = {}) {
     const panel = document.createElement('div');
     panel.className = 'word-detail';
     panel.innerHTML = `
-      <div class="wd-word"><span class="fa" lang="fa" dir="rtl">${wordHTML(shownLetters(w, V))}</span>${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}</div>
+      <div class="wd-word"><span class="fa" lang="fa" dir="rtl">${wordHTML(shownLetters(w, V), { attrs: i => `data-i="${i}"` })}</span>${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}</div>
       <div class="wd-meaning"><b>${esc(w.en)}</b> · <i class="pg">${esc(w.pg)}</i></div>
-      <div class="wd-letters" dir="rtl">${letters.map(l => `<a class="wd-letter" href="#/letters/${encodeURIComponent(l)}"><span class="fa" lang="fa">${esc(l)}</span><small>${esc(LETTERS[l]?.pg ?? '')}</small></a>`).join('')}</div>
+      <div class="wd-letters" dir="rtl">${letters.map((l, i) => `<a class="wd-letter" data-i="${i}" href="#/letters/${encodeURIComponent(l)}"><span class="fa" lang="fa">${esc(l)}</span><small>${esc(LETTERS[l]?.pg ?? '')}</small></a>`).join('')}</div>
       <p class="hint">${trn('{n} letter, read right to left. Tap a letter to see all its shapes.', '{n} letters, read right to left. Tap a letter to see all its shapes.', letters.length)}</p>
       <div class="row center"><button class="btn write">${tr('✍️ Write it')}</button><button class="btn close">${tr('Close')}</button></div>
       <div class="trace-host"></div>`;
     ex.after(panel);
     panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    // Point at a letter, in the word or among the tiles: both of its shapes
+    // (joined in the word, and alone) light up.
+    const faEl = $('.wd-word .fa', panel);
+    let lit = null;
+    const light = i => {
+      if (i === lit) return;
+      lit = i;
+      $$('[data-i]', panel).forEach(el => el.classList.toggle('pick', el.dataset.i === i));
+    };
+    panel.addEventListener('pointermove', ev => {
+      if (ev.pointerType !== 'mouse') return;
+      fitPickBox(faEl);
+      light(ev.target.closest('.wd-letter')?.dataset.i ?? nearestLetter(ev, faEl, '.l')?.dataset.i ?? null);
+    });
+    panel.addEventListener('pointerleave', () => light(null));
+    panel.addEventListener('focusin', ev => { const t = ev.target.closest('.wd-letter'); if (t) { fitPickBox(faEl); light(t.dataset.i); } });
+    panel.addEventListener('focusout', () => light(null));
     panel.querySelector('.close').onclick = () => panel.remove();
     panel.querySelector('.write').onclick = e2 => {
       e2.target.hidden = true;

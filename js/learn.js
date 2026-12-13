@@ -6,8 +6,8 @@ import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from '
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js?v=3db1fbeaec';
 import * as store from './store.js?v=8e139019b3';
 import { PERSIAN_KEYS } from './keyboard.js?v=30a94a3397';
-import { CATEGORIES } from './data/categories.js?v=98ee33f992';
-import { mountTrace } from './trace.js?v=d3809283a2';
+import { CATEGORIES } from './data/categories.js?v=5d5b318e14';
+import { mountTrace } from './trace.js?v=7c5bb0d556';
 import * as sound from './sound.js?v=451a6f59f7';
 import { cheer } from './flair.js?v=69c2b5bd63';
 import { DIGITS, toFa } from './digits.js?v=18c7eb0dee';
