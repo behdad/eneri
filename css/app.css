@@ -1553,7 +1553,7 @@ html { touch-action: manipulation; }
 }
 .mascot.happy { animation: cat-happy .9s cubic-bezier(.2, 1.4, .4, 1); }
 @keyframes cat-happy { 0% { transform: none; } 30% { transform: translateY(-26px) rotate(-6deg) scale(1.06); } 60% { transform: translateY(0) rotate(3deg); } 100% { transform: none; } }
-.profile .pstreak { margin-top: -.25rem; color: var(--accent-dark); font-weight: 700; }
+.profile .pstreak { margin-top: 0; color: var(--accent-dark); font-weight: 700; }
 .pgoal { display: flex; align-items: center; gap: .3rem; width: 70%; height: .9rem; margin-top: .15rem; }
 .pgoal .goal-bar { height: 7px; }
 .pgoal.met .goal-bar span { background: var(--good); }
