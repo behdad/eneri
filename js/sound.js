@@ -213,7 +213,7 @@ export function drip({ delay = 0 } = {}) {
 // Knock knock: two raps on a wooden door, a thud and a click each.
 export function knock() {
   const a = audio(); if (!a) return;
-  for (const start of [0, 0.19]) {
+  for (const start of [0, 0.34]) {
     const n = Math.floor(a.sampleRate * 0.07), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 6;
     const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();

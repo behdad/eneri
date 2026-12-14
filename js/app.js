@@ -1208,7 +1208,7 @@ function renderProfiles() {
   knockLine.classList.add('knocker');
   knockLine.onclick = () => {
     sound.knock();
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (const delay of [0, 190]) knockLine.animate([{ transform: 'none' }, { transform: 'translateX(3px) scale(1.03)' }, { transform: 'none' }], { duration: 120, delay, easing: 'ease-out' });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (const delay of [0, 340]) knockLine.animate([{ transform: 'none' }, { transform: 'translateX(3px) scale(1.03)' }, { transform: 'none' }], { duration: 150, delay, easing: 'ease-out' });
   };
   // Tap the cat: it swats the dot and meows.  Three quick taps and it
   // spins all the way round instead, chasing its tail.
