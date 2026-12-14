@@ -755,7 +755,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       case 'sound': {
         const shownPrompt = w.emoji || st.english ? promptHTML(w, { ...st, pinglish: false }) : '';
         stage.innerHTML = `
-          <h2 class="q">${tr('How does the red {letter} sound in this word?', { letter: fa(e.letter) })}</h2>
+          <h2 class="q">${tr('How does the colored {letter} sound in this word?', { letter: fa(e.letter) })}</h2>
           <div class="big-word"><span class="fa" lang="fa" dir="rtl">${wordHTML(L(w), { cls: i => i === e.index ? 'hl' : '' })}</span></div>
           ${shownPrompt}
           <div class="choices letters">${choiceButtons(e.choices, c => `<span class="pg big-pg">${esc(c)}</span>`)}</div>`;

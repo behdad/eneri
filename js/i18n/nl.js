@@ -206,7 +206,7 @@ export const UI = {
   'Hi {n}! 👋': 'Hoi {n}! 👋',
   'Hi {n}! Ready for your first letters?': 'Hoi {n}! Klaar voor je eerste letters?',
   'Home': 'Start',
-  'How does the red {letter} sound in this word?': 'Hoe klinkt de rode {letter} in dit woord?',
+  'How does the colored {letter} sound in this word?': 'Hoe klinkt de gekleurde {letter} in dit woord?',
   'How many?': 'Hoeveel?',
   'How to play': 'Zo speel je',
   'How to read Pinglish': 'Zo lees je Pinglish',
