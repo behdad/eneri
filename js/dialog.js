@@ -13,11 +13,12 @@ export const closeDialog = () => closeOpen?.();
 // A text with blank lines in it is shown as paragraphs.
 const paras = text => text.split('\n\n').map(t => `<p>${t}</p>`).join('');
 
-function show(html, wire) {
+function show(html, wire, tint) {
   closeDialog();
   return new Promise(resolve => {
     const d = document.createElement('dialog');
     d.className = 'box';
+    if (tint) d.dataset.tint = tint; // (a player's: in their color)
     d.innerHTML = `<div class="box-in">${html}</div>`;
     document.body.append(d);
     const done = v => {
@@ -121,7 +122,7 @@ export function askPin(p, who = '') {
       },
     });
     $('.pin-forgot', d).onclick = e => { e.preventDefault(); grownUp(d, head, p, done); };
-  });
+  }, p.settings?.color || 'red');
 }
 
 function grownUp(d, head, p, done) {
@@ -163,5 +164,5 @@ export function newPin(p, who = '') {
         pin.wrong();
       },
     });
-  });
+  }, p.settings?.color || 'red');
 }

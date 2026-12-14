@@ -222,7 +222,8 @@ buttons, the Eneri / اِنِری title and the page behind the card
 deep forest green, apart from a right answer's brighter one; blue leans
 indigo, apart from the sounds'.  "Who's playing?" and a new player's page
 stay red, as do the app icon, the confetti and the share card; there, each
-player's card is in their color (`[data-tint]`; in dark mode a hint of it).
+player's card is in their color (`[data-tint]`; in dark mode a hint of it),
+as is the PIN pad asking for theirs, on any page.
 The phone's status bar follows the color (`meta theme-color`); Android's
 bar of buttons at the bottom of an installed app takes the manifest's
 `theme_color` once and for all, so that is a pale neutral, not red.

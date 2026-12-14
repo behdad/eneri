@@ -1948,6 +1948,10 @@ html[data-color=pink] { --trace-line: #eed2e0; --trace-glyph: #f6dfea; }
 html[data-color=purple] { --trace-line: #e2d4ee; --trace-glyph: #ece2f5; }
 html[data-color=blue] { --trace-line: #d5d9f0; --trace-glyph: #e2e5f6; }
 html[data-color=green] { --trace-line: #cfe2d5; --trace-glyph: #dcebe0; }
+/* Red, the default, as a tint too: a dialog about a red player on another
+   player's page. */
+[data-tint=red] { --accent: #c84e4e; --accent-link: #ad4141; --accent-dark: #843542; --accent-fill: #c84e4e; --accent-fill-hover: #843542; --page: #fef7f7; --accent-surface: #f9f2f2; --accent-border: #ead3d3; --wash-from: #fff9f7; --wash-to: #f8e8e8; }
+html.dark [data-tint=red] { --accent: #e26a6a; --accent-link: #f08b8b; --accent-dark: #f3a6a6; --accent-fill: #c24a4a; --accent-fill-hover: #a63b3b; --page: #111112; --accent-surface: #262628; --accent-border: #3d3d41; --wash-from: #222224; --wash-to: #262628; }
 html[data-color=pink], [data-tint=pink] { --accent: #c2477f; --accent-link: #a83c6e; --accent-dark: #7d2c52; --accent-fill: #c2477f; --accent-fill-hover: #7d2c52; --page: #fef6fa; --accent-surface: #f9f0f5; --accent-border: #eed2e0; --wash-from: #fff8fb; --wash-to: #f8e6ef; }
 html.dark[data-color=pink], html.dark [data-tint=pink] { --accent: #e070a2; --accent-link: #ea91b9; --accent-dark: #f2b6d1; --accent-fill: #b8437a; --accent-fill-hover: #9a3765; --page: #111112; --accent-surface: #262628; --accent-border: #3d3d41; --wash-from: #222224; --wash-to: #262628; }
 html[data-color=purple], [data-tint=purple] { --accent: #8a55b0; --accent-link: #774899; --accent-dark: #563470; --accent-fill: #8a55b0; --accent-fill-hover: #563470; --page: #faf6fd; --accent-surface: #f4eef9; --accent-border: #e2d4ee; --wash-from: #fcf9fe; --wash-to: #efe5f6; }
