@@ -693,9 +693,12 @@ function setThemeMode(mode) {
 // default), pink, purple, blue or green, so it's clear at a glance whose
 // they are, the Eneri title too.  The player-less pages stay red.
 const COLORS = ['', 'pink', 'purple', 'blue', 'green'];
+// The player's color, and the phone's status bar with it (in dark mode
+// it stays dark).
 function setColor(c) {
   if (c) document.documentElement.dataset.color = c;
   else delete document.documentElement.dataset.color;
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', isDark() ? '#111112' : getComputedStyle(document.documentElement).getPropertyValue('--accent-fill').trim());
 }
 const isDark = () => document.documentElement.classList.contains('dark');
 function applyTheme(p) {
@@ -703,7 +706,6 @@ function applyTheme(p) {
   const dark = mode === 'dark' || (mode === 'auto' && darkQuery.matches);
   document.documentElement.classList.toggle('dark', dark);
   setColor(p?.settings?.color);
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#111112' : getComputedStyle(document.documentElement).getPropertyValue('--accent-fill').trim());
   $$('.theme-btn').forEach(b => { b.innerHTML = themeIcon(); b.title = themeLabel(); });
   $$('input[name=theme]').forEach(r => { r.checked = r.value === mode; });
 }
