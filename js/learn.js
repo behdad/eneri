@@ -722,7 +722,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       case 'digit-count': {
         stage.innerHTML = `
           <h2 class="q">${tr('How many?')}</h2>
-          <div class="count-things">${e.thing.repeat(e.n)}</div>
+          <div class="count-things" style="--n: ${e.n}">${e.thing.repeat(e.n)}</div>
           <div class="choices letters">${choiceButtons(e.choices, c => `<span class="fa big-digit">${toFa(c)}</span>`)}</div>`;
         wireChoices(e, e.choices, c => c === e.n, `<span class="fa">${toFa(e.n)}</span>`);
         return;
