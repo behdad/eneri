@@ -244,7 +244,7 @@ typed in this tab (sessionStorage `eneri-open`), so a reload keeps them
 in, but opening the app afresh asks again (any page, not only "Who's
 playing?"), and picking another player locks them.  A small padlock by
 each player with a PIN (on "Who's playing?" and in the avatar menu): open
-and green for the one unlocked.  Locking (the avatar menu) forgets who's
+and in their color for the one unlocked (closed ones gray).  Locking (the avatar menu) forgets who's
 playing on this device, and a Drive sync doesn't pick anyone back.  No separate admin password: the Drive connection
 belongs to the device, not to a person, and a second secret would need
 its own way back.
