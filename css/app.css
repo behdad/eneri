@@ -1209,7 +1209,7 @@ i.cal-mark { display: inline-block; width: .55em; height: .55em; vertical-align:
 .goal { display: flex; align-items: center; gap: .7rem; margin-bottom: 1rem; font-weight: 700; font-size: .95rem; }
 .goal-label { white-space: nowrap; color: var(--accent-dark); }
 .goal-bar { flex: 1; height: 12px; border-radius: 999px; background: var(--accent-surface); overflow: hidden; border: 1px solid var(--accent-border); }
-.goal-bar span { display: block; height: 100%; background: var(--warn); border-radius: 999px; transition: width .4s; }
+.goal-bar span { display: block; height: 100%; background: var(--accent); border-radius: 999px; transition: width .4s; }
 .goal.met .goal-bar span { background: var(--good); }
 .goal.met .goal-label { color: var(--good); }
 .goal-num { white-space: nowrap; color: var(--muted); font-weight: 400; }
