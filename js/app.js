@@ -444,7 +444,7 @@ document.addEventListener('click', e => {
     l.animate?.([{ color: 'var(--accent)' }, { color: 'var(--accent)', offset: .7 }, {}], { duration: 900 });
     return letterTip(l);
   }
-  $('.emoji', ex)?.animate([{ transform: 'none' }, { transform: 'translateY(-10px) scale(1.25)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3, 1.6, .5, 1)' });
+  if (!calmMotion()) $('.emoji', ex)?.animate([{ transform: 'none' }, { transform: 'translateY(-10px) scale(1.25)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3, 1.6, .5, 1)' });
   const tip = document.createElement('div');
   tip.className = 'word-tip';
   // With the vowel marks, when the word is shown without them.
@@ -695,6 +695,10 @@ function setThemeMode(mode) {
 const COLORS = ['', 'pink', 'purple', 'blue', 'green'];
 // The player's color, and the phone's status bar with it (in dark mode
 // it stays dark).
+// The phone asks for less motion: no animation, only the sound.  (CSS
+// animations stop by themselves: app.css, prefers-reduced-motion.)
+const calmMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 function setColor(c) {
   if (c) document.documentElement.dataset.color = c;
   else delete document.documentElement.dataset.color;
@@ -1625,6 +1629,7 @@ function walkCat() {
 // at the next lesson, which pulses.
 function nudgeCat(c) {
   if (!c.animate || c._busy) return;
+  if (calmMotion()) return sound.meow({ pitch: 0.7 }); // (just the meow)
   c._busy = true;
   const node = c.closest('.node'), bubble = $('.bubble', node.classList.contains('grad') ? node.previousElementSibling : node);
   // The lean towards the lesson, drawn as the cat is (the little one is
@@ -2020,7 +2025,7 @@ function renderLesson(p, unit) {
         me.style.cursor = 'pointer';
         me.onclick = () => {
           me.getAnimations().forEach(a => a.cancel());
-          me.animate(moves[k++ % moves.length], { duration: 650, easing: 'cubic-bezier(.3, 1.3, .5, 1)' });
+          if (!calmMotion()) me.animate(moves[k++ % moves.length], { duration: 650, easing: 'cubic-bezier(.3, 1.3, .5, 1)' });
           sound.ding();
         };
       }
@@ -2366,6 +2371,17 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/^(localho
     for (const u of [...PIC_URLS, 'about.html', 'privacy.html', 'terms.html']) {
       if (!(await caches.match(u))) await fetch(u).catch(() => {});
     }
+    // The fonts' Latin and Arabic files: a page first seen offline may need
+    // one this device hasn't (a weight, the Persian of a title).  (sw.js
+    // keeps them; Google's other alphabets are left out.)
+    try {
+      const css = await (await fetch($('link[rel=stylesheet][href*="fonts.googleapis"]').href)).text();
+      for (const part of css.split('/* ').slice(1)) {
+        if (!/^(latin|arabic) \*\//.test(part)) continue;
+        const u = part.match(/url\((https:[^)]+\.woff2)\)/)?.[1];
+        if (u && !(await caches.match(u))) await fetch(u, { mode: 'no-cors' }).catch(() => {});
+      }
+    } catch { /* offline, or no fonts: the page's own will do */ }
   };
   navigator.serviceWorker.register('sw.js?v=b720706432').then(() => {
     if (navigator.serviceWorker.controller) setTimeout(ahead, 4000);
