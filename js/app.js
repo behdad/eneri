@@ -1178,7 +1178,7 @@ function renderProfiles() {
       <h1 class="title">${tr('Knock knock! Who’s there?')}</h1>
       ${installHTML()}
       <div class="profile-list">
-        ${ps.map(p => `<button class="profile" data-id="${p.id}"${p.settings?.color ? ` data-tint="${p.settings.color}"` : ''}><span class="avatar big">${avatarHTML(p.avatar)}${lockMark(p, 'pin-lock')}</span><span>${esc(p.name)}</span><small>${tr('{done} / {total} lessons', { done: p.unitsDone, total: UNITS.length })}</small>${store.liveStreak(p) ? `<small class="pstreak">🔥 ${trn('{n} day', '{n} days', store.liveStreak(p))}</small>` : ''}</button>`).join('')}
+        ${ps.map(p => `<button class="profile" data-id="${p.id}"${p.settings?.color ? ` data-tint="${p.settings.color}"` : ''}><span class="avatar big">${avatarHTML(p.avatar)}${lockMark(p, 'pin-lock')}</span><span>${esc(p.name)}</span><small>${tr('{done} / {total} lessons', { done: p.unitsDone, total: UNITS.length })}</small>${store.liveStreak(p) ? `<small class="pstreak">🔥 ${trn('{n} day', '{n} days', store.liveStreak(p))}</small>` : ''}${pgoalHTML(p)}</button>`).join('')}
         <a class="profile add" href="#/new"><span class="avatar big">＋</span><span>${tr('New player')}</span></a>
       </div>
       ${ps.length > 1 ? boardHTML(ps) : ''}
@@ -1873,6 +1873,13 @@ function playGoal(fromPct) {
         { duration: 750, easing: 'cubic-bezier(.2, .7, .3, 1)' }).finished.then(() => f.remove());
     }
   });
+}
+
+// On "Who's playing?": today's goal at a glance (for a parent), a thin bar
+// in the player's color, green with a ✓ once reached.
+function pgoalHTML(p) {
+  const x = store.xpToday(p), g = store.DAILY_GOAL, met = x >= g;
+  return `<span class="pgoal${met ? ' met' : ''}" title="${tr('Today’s goal')}: ${x} / ${g} ${tr('XP')}"><span class="goal-bar"><span style="width:${Math.min(100, Math.round(100 * x / g))}%"></span></span><b>✓</b></span>`;
 }
 
 function goalHTML(p) {
