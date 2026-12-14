@@ -42,8 +42,10 @@ self.addEventListener('fetch', e => {
   e.respondWith(caches.open(CACHE).then(async cache => {
     if (isFont) {
       // Fonts never change at a given URL: cache first.
+      // (An opaque copy can't answer a CORS request, as a font's is: fetch
+      // it again.)
       const cached = await cache.match(e.request);
-      if (cached) return cached;
+      if (cached && !(cached.type === 'opaque' && e.request.mode === 'cors')) return cached;
       const res = await fetch(e.request);
       if (res.ok || res.type === 'opaque') cache.put(e.request, res.clone());
       return res;

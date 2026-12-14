@@ -2379,11 +2379,11 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/^(localho
       for (const part of css.split('/* ').slice(1)) {
         if (!/^(latin|arabic) \*\//.test(part)) continue;
         const u = part.match(/url\((https:[^)]+\.woff2)\)/)?.[1];
-        if (u && !(await caches.match(u))) await fetch(u, { mode: 'no-cors' }).catch(() => {});
+        if (u && !(await caches.match(u))) await fetch(u).catch(() => {}); // (CORS, as the page's own: an opaque copy can't serve a font)
       }
     } catch { /* offline, or no fonts: the page's own will do */ }
   };
-  navigator.serviceWorker.register('sw.js?v=b720706432').then(() => {
+  navigator.serviceWorker.register('sw.js?v=141c03708b').then(() => {
     if (navigator.serviceWorker.controller) setTimeout(ahead, 4000);
     else navigator.serviceWorker.addEventListener('controllerchange', () => setTimeout(ahead, 4000), { once: true });
   }).catch(() => {});
