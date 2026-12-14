@@ -999,6 +999,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       <p class="hint">${tr('Persian is written right to left: start on the right. Add the dots last.')}</p>
       <div class="trace-host"></div>`;
     mountTrace($('.trace-host', stage), e.text, {
+      fitScreen: true,
       guide: e.guide,
       onResult: (ok, sc) => {
         if (!fb.hidden) return;

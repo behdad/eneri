@@ -1093,7 +1093,13 @@ html.dark .profile { background: color-mix(in srgb, var(--accent) 9%, var(--surf
 .strip-tip small { margin-top: .3rem; color: var(--sound); font-size: .9rem; font-weight: 700; }
 .form-name { display: block; font-size: .8rem; color: var(--muted); }
 .big-pg { font-size: 1.8rem; font-style: normal; }
-.choices.odd3 { grid-template-columns: repeat(3, 1fr); }
+/* Three words: a row of three where they fit; on a phone two, and the
+   third centred under them (three across ran off a narrow screen). */
+.choices.odd3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 480px) {
+  .choices.odd3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .choices.odd3 .choice:nth-child(3) { grid-column: 1 / -1; justify-self: center; width: calc(50% - .35rem); }
+}
 .lname { color: var(--muted); }
 .lname .fa { font-size: 1.3em; color: var(--ink); }
 

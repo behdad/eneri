@@ -8,7 +8,7 @@ import { tr } from './i18n.js';
 
 const FONT = '"Noto Naskh Arabic"';
 
-export async function mountTrace(root, text, { guide = true, onResult } = {}) {
+export async function mountTrace(root, text, { guide = true, onResult, fitScreen = false } = {}) {
   if (text === 'ه') text = '\uFEE9'; // the round ه (see alone() in persian.js)
   root.innerHTML = `
     <div class="trace">
@@ -21,7 +21,10 @@ export async function mountTrace(root, text, { guide = true, onResult } = {}) {
   const canvas = root.querySelector('canvas');
   const wide = [...text].length > 1;
   const cssW = Math.min(root.clientWidth || 360, wide ? 460 : 320);
-  const cssH = wide ? Math.round(cssW * 0.62) : cssW;
+  // fitScreen (a lesson): no taller than leaves room for Clear and Done on screen
+  // (a small phone, with a long German hint above).
+  const room = fitScreen ? innerHeight - (root.getBoundingClientRect().top + scrollY) - 90 : Infinity;
+  const cssH = Math.max(180, Math.min(wide ? Math.round(cssW * 0.62) : cssW, room));
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   canvas.style.width = cssW + 'px';
   canvas.style.height = cssH + 'px';
