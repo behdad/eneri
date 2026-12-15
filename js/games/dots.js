@@ -217,7 +217,7 @@ export function renderDots(root, p) {
       <div class="review">
         ${state.words.map(f => {
           const w = WORD_BY_FA[f];
-          return `<div class="example"><span class="fa" lang="fa">${esc(w.fa)}</span>${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}<span class="en">${esc(w.en)}</span>${p.settings.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>`;
+          return `<div class="example"><span class="fa" lang="fa">${esc(w.fa)}</span>${w.pic ? `<span class="emoji">${w.pic}</span>` : ''}<span class="en">${esc(w.en)}</span>${p.settings.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>`;
         }).join('')}
       </div>
       <div class="row center"><a class="btn primary" href="#/">${tr('Home')}</a></div>`;

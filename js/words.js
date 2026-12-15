@@ -39,7 +39,7 @@ export function renderWords(root, p, { embedded = false } = {}) {
         <h3>${c ? `${c.emoji} ${esc(c.en)} <span class="fa" lang="fa">${esc(c.fa)}</span>` : `${tr('📚 Other words')} <span class="fa" lang="fa">باقی کلمات</span>`}</h3>
         <div class="examples">${words.map(w => `<div class="example" tabindex="0" data-fa="${esc(w.fa)}">
           <span class="fa" lang="fa">${esc(shown(w, V))}</span>
-          ${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
+          ${w.pic ? `<span class="emoji">${w.pic}</span>` : ''}
           <span class="en">${esc(w.en)}</span>
           <span class="pg">${esc(w.pg)}</span>
         </div>`).join('')}</div>
@@ -66,7 +66,7 @@ export function renderWords(root, p, { embedded = false } = {}) {
     const panel = document.createElement('div');
     panel.className = 'word-detail';
     panel.innerHTML = `
-      <div class="wd-word"><span class="fa" lang="fa" dir="rtl">${wordHTML(shownLetters(w, V), { attrs: i => `data-i="${i}"` })}</span>${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}</div>
+      <div class="wd-word"><span class="fa" lang="fa" dir="rtl">${wordHTML(shownLetters(w, V), { attrs: i => `data-i="${i}"` })}</span>${w.pic ? `<span class="emoji">${w.pic}</span>` : ''}</div>
       <div class="wd-meaning"><b>${esc(w.en)}</b> · <i class="pg">${esc(w.pg)}</i></div>
       <div class="wd-letters" dir="rtl">${letters.map((l, i) => `<a class="wd-letter" data-i="${i}" href="#/letters/${encodeURIComponent(l)}"><span class="fa" lang="fa">${esc(l)}</span><small>${esc(LETTERS[l]?.pg ?? '')}</small></a>`).join('')}</div>
       <p class="hint">${trn('{n} letter, read right to left. Tap a letter to see all its shapes.', '{n} letters, read right to left. Tap a letter to see all its shapes.', letters.length)}</p>

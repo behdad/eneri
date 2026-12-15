@@ -332,7 +332,12 @@ saved per profile).
 
 Picture exercises only use words that have an emoji. Each emoji belongs
 to exactly one word (`npm test` checks this), so a picture always has one
-right answer.
+right answer. A few words whose picture would be another word's (mom and
+mother 👩‍🍼, brother and boy 👦, salt shaker 🧂, dew 💧, sky) show one beside them
+anyway, everywhere but the exercises (`SHOWN_PICS` in words.js). A picture
+too hard to guess alone (jelly 🍮, boss 🕴️: `VAGUE_PICS`) is asked about
+only next to its word (Which picture is it?, Match the pairs), never as the
+clue (Which word is this?, Spell the word, picture-first flashcards).
 
 ## Play (the NYT side)
 

@@ -25,7 +25,7 @@ export function renderRead(root, p, tab = 'stories', openStory = null) {
           return `<div class="read-item ${read.has(s.fa) ? 'done' : ''}" data-i="${i}">
             <button class="read-sent"><span class="fa" lang="fa" dir="rtl">${esc(shownSentence(s.fa, V))}</span></button>
             <div class="read-reveal" hidden>
-              ${w?.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
+              ${w?.pic ? `<span class="emoji">${w.pic}</span>` : ''}
               <span class="en">${esc(s.en)}</span>
               <button class="btn small mark">${read.has(s.fa) ? tr('✓ Read') : tr('I read it ✓')}</button>
             </div>

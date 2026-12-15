@@ -219,11 +219,11 @@ export const WORDS = [
   ['آبان', 'aabaan', 'Aban (the 8th month)', null],
   ['ژاکت', 'zhaakat', 'jacket', '🧥'],
   ['ژاله', 'zhaale', 'dew', null],
-  ['ژله', 'zhele', 'jelly', null],
+  ['ژله', 'zhele', 'jelly', '🍮'],
   ['ضرب', 'zarb', 'multiplication', '✖️'],
   ['قاضی', 'ghaazi', 'judge', '🧑‍⚖️'],
   ['سؤال', "so'aal", 'question', '🙋'],
-  ['رئیس', "ra'is", 'boss', null],
+  ['رئیس', "ra'is", 'boss', '🕴️'],
   ['جزء', "joz'", 'part', null],
   ['تأسف', "ta'assof", 'regret', null],
   // More words (especially for the earliest lessons).
@@ -260,3 +260,16 @@ export const WORDS = [
   ['طبل', 'tabl', 'drum', '🥁'],
   ['ویولن', 'viyolon', 'violin', '🎻'],
 ];
+
+// Pictures shown beside a word (in lessons, the Words page, feedback) but
+// never asked about: each is, or looks like, another word's picture (mom
+// and mother, brother and boy), so it couldn't be the one right answer.
+export const SHOWN_PICS = {
+  'مامان': '👩‍🍼', 'پدر': '👨‍🍼', 'برادر': '👦', 'خواهر': '👧',
+  'نمکدان': '🧂', 'ژاله': '💧', 'آسمان': '🌤️',
+};
+
+// Pictures too hard to guess on their own: asked about only beside the word
+// (Which picture is it?, Match the pairs), never as the clue (Which word is
+// this?, Spell the word, flashcards picture first).
+export const VAGUE_PICS = new Set(['ژله', 'رئیس']);

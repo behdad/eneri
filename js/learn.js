@@ -17,7 +17,7 @@ import { leaveLesson } from './dialog.js';
 // ---- What a profile can be shown -------------------------------------------
 
 function canPrompt(w, st, { allowPg = true } = {}) {
-  return !!(w.emoji || (st.english && w.en) || (allowPg && st.pinglish && w.pg));
+  return !!(w.clue || (st.english && w.en) || (allowPg && st.pinglish && w.pg));
 }
 
 export function promptHTML(w, st, { hidePg = false, hideEmoji = false } = {}) {
@@ -635,12 +635,12 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     let sentenceLine = e.type === 'read' && st.english ? `<div class="fb-sentence">${esc(e.en)}</div>` : '';
     if (e.type === 'odd') {
       const cat = CATEGORIES.find(c => c.key === e.cat);
-      const words = e.choices.filter(c => c !== e.word).map(c => `${fa(c)} ${WORD_BY_FA[c].emoji ?? ''}`).join(' · ');
+      const words = e.choices.filter(c => c !== e.word).map(c => `${fa(c)} ${WORD_BY_FA[c].pic ?? ''}`).join(' · ');
       // "🫀 Body: دندان 🦷 · بدن" (a label: right for any category's name).
       sentenceLine = `<div class="fb-sentence">${cat.emoji} ${st.english ? `${esc(cat.en)}: ${words}` : words}</div>`;
     }
     if (!ok) sentenceLine += confusionHTML(e.word ?? e.letter, picked);
-    const wordLine = w ? `${faW(w.fa)} ${w.emoji ?? ''} <span class="en">${esc(w.en)}</span> ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}` : '';
+    const wordLine = w ? `${faW(w.fa)} ${w.pic ?? ''} <span class="en">${esc(w.en)}</span> ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}` : '';
     // When the answer is the word itself (or its picture), one line says both:
     // "Answer: قاضی 🧑‍⚖️ judge", not the answer and then the word again.
     const answerIsWord = !ok && w && [faW(w.fa), fa(w.fa), w.emoji].includes(shownAnswer);
@@ -878,7 +878,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       <div class="examples">
         ${examples.map(w => `<div class="example" data-en="${esc(w.en)}" data-pg="${esc(w.pg)}">
           <span class="fa" lang="fa" dir="rtl">${wordHTML(L(w), { cls: i => u.letters.includes([...w.letters[i]][0]) ? 'hl' : '', attrs: letterAttr(w) })}</span>
-          ${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
+          ${w.pic ? `<span class="emoji">${w.pic}</span>` : ''}
           ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''}
           ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}
         </div>`).join('')}

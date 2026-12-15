@@ -3,6 +3,7 @@ import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, STORY_LIST } from '../js/content.
 import { LETTERS, UNITS } from '../js/data/letters.js';
 import { lettersOf } from '../js/persian.js';
 import { CATEGORIES } from '../js/data/categories.js';
+import { SHOWN_PICS, VAGUE_PICS } from '../js/data/words.js';
 
 let failures = 0;
 const fail = (msg) => { failures++; console.error('✗ ' + msg); };
@@ -29,6 +30,13 @@ for (const w of WORD_LIST) {
     seenEmoji.set(w.emoji, w.fa);
   }
 }
+// A display-only picture: for a word in WORDS with no picture of its own.
+for (const [fa, pic] of Object.entries(SHOWN_PICS)) {
+  if (!WORD_BY_FA[fa]) fail(`SHOWN_PICS: ${fa} is not in WORDS`);
+  else if (WORD_BY_FA[fa].emoji) fail(`SHOWN_PICS: ${fa} already has a picture`);
+  else if (WORD_BY_FA[fa].pic !== pic) fail(`SHOWN_PICS: ${fa} doesn't show ${pic}`);
+}
+for (const fa of VAGUE_PICS) if (!WORD_BY_FA[fa]?.emoji || WORD_BY_FA[fa].clue) fail(`VAGUE_PICS: ${fa} is not a pictured word`);
 
 for (const s of SENTENCE_LIST) {
   if (!WORD_BY_FA[s.blank]) fail(`sentence “${s.fa}”: blank ${s.blank} is not in WORDS`);

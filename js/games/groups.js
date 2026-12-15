@@ -132,7 +132,7 @@ export function renderGroups(root, p) {
         <div class="groups-grid" dir="rtl">
           ${remaining.map(f => {
             const w = WORD_BY_FA[f];
-            return `<button class="gtile ${sel.has(f) ? 'on' : ''}" data-f="${esc(f)}"><span class="fa" lang="fa">${esc(f)}</span>${pics && w?.emoji ? `<span class="gpic">${w.emoji}</span>` : ''}${pics && !w?.emoji && st.english ? `<small class="gen">${esc(w.en)}</small>` : ''}</button>`;
+            return `<button class="gtile ${sel.has(f) ? 'on' : ''}" data-f="${esc(f)}"><span class="fa" lang="fa">${esc(f)}</span>${pics && w?.pic ? `<span class="gpic">${w.pic}</span>` : ''}${pics && !w?.pic && st.english ? `<small class="gen">${esc(w.en)}</small>` : ''}</button>`;
           }).join('')}
         </div>
       </div>
@@ -168,7 +168,7 @@ export function renderGroups(root, p) {
       <div class="solved-name">${info.emoji} <span class="fa" lang="fa">${esc(info.fa)}</span> · ${esc(info.en)}</div>
       <div class="solved-words">${g.words.map(f => {
         const w = WORD_BY_FA[f];
-        return `<span class="sw-word"><span class="fa" lang="fa">${esc(f)}</span>${w?.emoji ? ` ${w.emoji}` : ''}${w ? ` <small>${esc(w.en)}</small>` : ''}</span>`;
+        return `<span class="sw-word"><span class="fa" lang="fa">${esc(f)}</span>${w?.pic ? ` ${w.pic}` : ''}${w ? ` <small>${esc(w.en)}</small>` : ''}</span>`;
       }).join('')}</div>
     </div>`;
   }

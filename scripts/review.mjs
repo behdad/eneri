@@ -24,7 +24,7 @@ ${WORD_LIST.map(w => `| ${w.fa} | ${w.pg} | ${w.voc ?? '— (not derived)'} |`).
 
 | lesson | Persian | Pinglish | English | emoji | Groups category |
 |---|---|---|---|---|---|
-${WORD_LIST.map(w => `| ${w.unit + 1} | ${w.fa} | ${w.pg} | ${w.en} | ${w.emoji ?? '—'} | ${cat[w.fa] ?? ''} |`).join('\n')}
+${WORD_LIST.map(w => `| ${w.unit + 1} | ${w.fa} | ${w.pg} | ${w.en} | ${w.emoji ?? (w.pic ? `(${w.pic}, shown only)` : '—')} | ${cat[w.fa] ?? ''} |`).join('\n')}
 
 ## All sentences
 

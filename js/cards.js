@@ -35,7 +35,7 @@ export function renderCards(root, p) {
   function start() {
     const deck = deckFor(p, kind);
     queue = (kind === 'letters' ? shuffle(deck) : deck).slice(0, SESSION);
-    if (reverse && kind === 'words') queue = queue.filter(c => c.w.emoji || st.english);
+    if (reverse && kind === 'words') queue = queue.filter(c => c.w.clue || st.english);
     seen = 0; got = 0; flipped = false;
     render();
   }
@@ -65,7 +65,7 @@ export function renderCards(root, p) {
     const w = c.w;
     return `
       <div class="fa big" lang="fa">${wordHTML(shownLetters(w, vowelsOn(p)))}</div>
-      ${w.emoji ? `<div class="emoji big">${w.emoji}</div>` : ''}
+      ${w.pic ? `<div class="emoji big">${w.pic}</div>` : ''}
       <div class="en">${esc(w.en)}</div>
       ${st.pinglish ? `<div class="pg">${esc(w.pg)}</div>` : ''}`;
   }

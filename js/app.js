@@ -1986,7 +1986,7 @@ function renderLesson(p, unit) {
           <div class="row center"><button class="btn primary practice-missed">🔁 ${tr('Practice these {n}', { n: missed.length })}</button></div>` : ''}
           <div class="examples recap">${words.map(w => `<div class="example ${missed.includes(w.fa) ? 'missed' : ''}" data-en="${esc(w.en)}" data-pg="${esc(w.pg)}">
             <span class="fa" lang="fa" dir="rtl">${wordHTML(shownLetters(w, vowels), { attrs: letterAttr(w) })}</span>
-            ${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
+            ${w.pic ? `<span class="emoji">${w.pic}</span>` : ''}
             ${p.settings.english ? `<span class="en">${esc(w.en)}</span>` : ''}
             ${p.settings.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}
           </div>`).join('')}</div>` : ''}
@@ -2135,7 +2135,7 @@ function letterDetail(p, l, known) {
       </div>
       ${known.has(l) ? `<div class="examples">${ex.map(w => `<div class="example" data-en="${esc(w.en)}" data-pg="${esc(w.pg)}">
           <span class="fa" lang="fa" dir="rtl">${wordHTML(shownLetters(w, vowelsOn(p)), { cls: i => [...w.letters[i]][0] === l ? 'hl' : '', attrs: letterAttr(w) })}</span>
-          ${w.emoji ? `<span class="emoji">${w.emoji}</span>` : ''}
+          ${w.pic ? `<span class="emoji">${w.pic}</span>` : ''}
           ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''}
           ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}
         </div>`).join('')}</div>

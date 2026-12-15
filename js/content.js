@@ -2,7 +2,7 @@
 // at which all of its letters are known.
 
 import { LETTERS, UNITS } from './data/letters.js';
-import { WORDS } from './data/words.js';
+import { WORDS, SHOWN_PICS, VAGUE_PICS } from './data/words.js';
 import { STORIES } from './data/stories.js';
 import { meaning } from './i18n.js';
 import { SENTENCES } from './data/sentences.js';
@@ -37,11 +37,16 @@ export const WORD_LIST = WORDS.map(([fa, pg, en, emoji]) => {
   en = meaning.word(fa, en);
   fa = normalize(fa);
   if (!emoji && PICS[fa]) emoji = `<img class="pic" src="${PICS[fa]}" alt="${en}">`;
+  // (`emoji`: the picture exercises ask about, one word each; `pic`: the
+  // picture shown beside the word, which may be a display-only one; `clue`:
+  // the picture alone says which word it is.)
+  const pic = emoji || SHOWN_PICS[fa] || null;
+  const clue = !!emoji && !VAGUE_PICS.has(fa);
   const voc = vocalize(fa, pg);
   const letters = splitLetters(fa);
   const vletters = voc ? splitLetters(voc) : null;
   return {
-    fa, pg, en, emoji, letters, unit: unitOfText(fa),
+    fa, pg, en, emoji, pic, clue, letters, unit: unitOfText(fa),
     voc: vletters && vletters.length === letters.length ? voc : null,
     vletters: vletters && vletters.length === letters.length ? vletters : null,
   };
