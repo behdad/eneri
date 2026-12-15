@@ -512,12 +512,15 @@ any day) have a **Share** button. So does the end of a practice, Numbers
 or a daily puzzle when it's what reached today's goal (the XP before it
 was under the goal), with Progress's picture. It draws a 1080×1080 picture on a canvas (the
 cat and the player's avatar, "Lesson 9 complete!" with its letters, or a
-badge's name and icon, or Progress's "Daily goal reached!" 🎉 (else
-"Learning Persian!" with 🔥 or 📚), a line about what they can read, and "Eneri ·
+badge's name and icon, or Progress's main numbers in four tiles
+(letters learned, words they can read, the streak, XP) under "Daily goal
+reached!" or "Marketa is learning Persian!"), a line about what they can read, and "Eneri ·
 behdad.org/eneri · #eneri"). It opens the system share sheet, with the
-picture and a line of text; where there is none, there's no button
-(copying or saving the picture wasn't much use). The picture is drawn as
-the screen opens, so the share sheet gets it straight from the tap.
+picture and a line of text. On a computer (hover, a fine pointer, no
+touch) it's **📋 Copy picture** instead: the picture on the clipboard, to
+paste into a chat (the Mac share sheet's Copy pasted it twice). With
+neither, there's no button. The picture is drawn as the screen opens, so
+the share sheet or the clipboard gets it straight from the tap.
 
 ## Storage
 

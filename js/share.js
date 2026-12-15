@@ -1,7 +1,9 @@
 // Share a picture of what you did (a lesson, a badge), to send to family,
-// through the system's share sheet (Messages, WhatsApp…).  Where there is
-// none, no share button: copying or saving the picture wasn't much use.
-// The picture is drawn here, on a canvas: nothing is uploaded anywhere.
+// through the system's share sheet (Messages, WhatsApp…).  On a computer
+// (a mouse, no touch) the button copies the picture instead, to paste into
+// a chat: the Mac share sheet's Copy put it on the clipboard twice.
+// Where there's neither, no button.  The picture is drawn here, on a
+// canvas: nothing is uploaded anywhere.
 
 import { isPhoto } from './util.js';
 import { tr } from './i18n.js';
@@ -10,8 +12,11 @@ const SITE = 'https://behdad.org/eneri/';
 const TAG = '#eneri';
 const EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
 
-export const canShare = () => !!navigator.canShare;
-export const shareLabel = () => tr('📤 Share');
+const desktop = () => matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(any-pointer: coarse)').matches;
+const canCopy = () => !!(navigator.clipboard?.write && window.ClipboardItem);
+const copying = () => desktop() && canCopy();
+export const canShare = () => copying() || !!navigator.canShare;
+export const shareLabel = () => copying() ? tr('📋 Copy picture') : tr('📤 Share');
 
 const load = src => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
 
@@ -25,9 +30,10 @@ function fit(g, text, font, size, w) {
 }
 
 // The picture: the cat and the player's avatar, a title, something big
-// (Persian letters or an emoji), a line or two, and Eneri's address.
-// { title, big, bigFa, line, sub, avatar } → a PNG Blob.
-export async function card({ title, big, bigFa = false, line = '', sub = '', avatar }) {
+// (Persian letters or an emoji; or, with stats, up to four numbers in
+// tiles, as on Progress: [[n, of, label]…]), a line or two, and Eneri's
+// address.  { title, big, bigFa, stats, line, sub, avatar } → a PNG Blob.
+export async function card({ title, big = '', bigFa = false, stats = null, line = '', sub = '', avatar }) {
   const S = 1080, c = document.createElement('canvas');
   c.width = c.height = S;
   const g = c.getContext('2d');
@@ -75,9 +81,34 @@ export async function card({ title, big, bigFa = false, line = '', sub = '', ava
   g.font = `${ts}px Lalezar, sans-serif`;
   g.fillText(title, S / 2, 520);
 
+  // The numbers: two by two, each in a tile (the number, "/ of" smaller,
+  // and its label under it).
+  if (stats) {
+    const tw = 400, th = 120, gap = 20, x0 = S / 2 - tw - gap / 2, y0 = line ? 570 : 600; // (lower, alone)
+    stats.slice(0, 4).forEach(([n, of, label], i) => {
+      const x = x0 + (i % 2) * (tw + gap), y = y0 + Math.floor(i / 2) * (th + gap), cx = x + tw / 2;
+      g.fillStyle = '#fbeeee';
+      g.beginPath(); g.roundRect(x, y, tw, th, 26); g.fill();
+      g.font = 'bold 62px "PT Sans", sans-serif';
+      const nw = g.measureText(String(n)).width;
+      g.font = '34px "PT Sans", sans-serif';
+      const rest = of != null ? ` / ${of}` : '', rw = g.measureText(rest).width;
+      g.textAlign = 'left';
+      g.fillStyle = accent; g.font = 'bold 62px "PT Sans", sans-serif';
+      g.fillText(String(n), cx - (nw + rw) / 2, y + 66);
+      g.fillStyle = muted; g.font = '34px "PT Sans", sans-serif';
+      g.fillText(rest, cx - (nw + rw) / 2 + nw, y + 66);
+      g.textAlign = 'center';
+      g.fillStyle = ink;
+      const ls = fit(g, label, k => `${k}px "PT Sans", sans-serif`, 32, tw - 30);
+      g.font = `${ls}px "PT Sans", sans-serif`;
+      g.fillText(label, cx, y + 104);
+    });
+  }
+
   // The big thing.
   // Its ink is centred between the title and the lines, as big as fits.
-  {
+  if (big) {
     const top = 570, bottom = 810;
     const font = bigFa ? n => `${n}px "Noto Naskh Arabic", serif` : n => `${n}px ${EMOJI}`;
     if (bigFa) g.direction = 'rtl';
@@ -122,11 +153,21 @@ export async function card({ title, big, bigFa = false, line = '', sub = '', ava
   return new Promise(ok => c.toBlob(ok, 'image/png'));
 }
 
-// Share (or copy, or save) a picture made with card(); `text` goes with it
-// where the share sheet takes text.  Call it from the tap itself: the
-// share sheet and the clipboard need the tap's permission.
+// Share (or, on a computer, copy) a picture made with card(); `text` goes
+// with it where the share sheet takes text.  Call it from the tap itself:
+// the share sheet and the clipboard need the tap's permission.
 export async function share(blob, text, toast) {
   const msg = `${text} ${TAG} ${SITE}`;
+  if (copying()) {
+    try {
+      // (The picture as a promise, so Safari still counts it as the tap's.)
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': Promise.resolve(blob) })]);
+      toast?.(tr('Picture copied: paste it into a chat'));
+    } catch {
+      toast?.(tr('Couldn’t copy'));
+    }
+    return;
+  }
   try {
     const file = new File([await blob], 'eneri.png', { type: 'image/png' });
     if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file], text: msg });

@@ -9,23 +9,28 @@ import * as sound from './sound.js';
 import { canShare, card, share, shareLabel } from './share.js';
 import { renderWords } from './words.js';
 import { BADGES } from './badges.js';
-import { tr, trn, fmtDate } from './i18n.js';
+import { tr, fmtDate } from './i18n.js';
 
 // A daily puzzle counts as solved when it was won (Dots: a word's dots
 // found, not only shown); one given up on or lost was played, not solved.
 const solved = g => !!g?.done && (g.won || g.tries?.some(t => t > 0));
 
-// Sharing how it's going (a picture, as for a lesson or a badge): today's
-// goal once it's reached, else the streak.  Drawn now; → the tap handler
-// (the share sheet wants the picture right away).
+// Sharing how it's going (a picture, as for a lesson or a badge): the
+// main numbers from Progress, under "Daily goal reached!" once it is.
+// Drawn now; → the tap handler (the share sheet wants the picture right
+// away).
 function progressShare(p) {
   const readable = p.unitsDone ? wordsUpTo(p.unitsDone - 1) : [];
-  const met = store.xpToday(p) >= store.DAILY_GOAL, streak = store.liveStreak(p);
+  const met = store.xpToday(p) >= store.DAILY_GOAL;
   const pic = card({
-    title: met ? tr('Daily goal reached!') : tr('Learning Persian!'),
-    big: met ? '🎉' : streak ? '🔥' : '📚',
-    line: readable.length ? tr('{name} can now read {count} Persian words', { name: p.name, count: readable.length }) : tr('{name} is learning Persian!', { name: p.name }),
-    sub: [streak && `🔥 ${trn('{n} day streak', '{n} day streak', streak)}`, `💎 ${tr('{n} XP', { n: p.xp })}`].filter(Boolean).join('   '),
+    title: met ? tr('Daily goal reached!') : tr('{name} is learning Persian!', { name: p.name }),
+    stats: [
+      [UNITS.slice(0, p.unitsDone).flatMap(u => u.letters).length, UNITS.flatMap(u => u.letters).length, tr('letters learned')],
+      [readable.length, null, tr('words you can read')],
+      [store.liveStreak(p), null, tr('day streak 🔥')],
+      [p.xp, null, tr('XP 💎')],
+    ],
+    line: met ? tr('{name} is learning Persian!', { name: p.name }) : '',
     avatar: p.avatar,
   });
   pic.catch(() => {});
