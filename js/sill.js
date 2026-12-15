@@ -386,18 +386,58 @@ export function sillToys(sill) {
     clearTimeout(pushTimer);
     sill.classList.remove('shut');
     swing(g, g._s === 1 ? SHUT : 1);
-    // Both shut, over the cat: they rattle (a muffled meow from behind),
-    // then burst open, the cat mid-swat.
-    if (shutters.every(s => s._s === SHUT)) pushTimer = setTimeout(() => {
+    if (shutters.every(s => s._s === SHUT)) burst();
+  };
+  // Both shut, over the cat: they rattle (a muffled meow and a thump from
+  // behind: it's dressing up), then burst open, the cat mid-swat in
+  // something new (dressUp).
+  const burst = () => {
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(() => {
       $('.sill-front', sill)?.animate([{ transform: 'none' }, { transform: 'translateX(2px)' }, { transform: 'translateX(-2px)' }, { transform: 'translateX(1px)' }, { transform: 'none' }], { duration: 300, iterations: 2 });
       sound.meow({ pitch: 0.8 });
+      setTimeout(() => sound.bonk(), 450);
       pushTimer = setTimeout(() => {
         sill.classList.remove('shut');
-        wake(); paw();
-        shutters.forEach(s => swing(s, 1, 380));
+        dressUp(); wake(); paw();
         sound.meow({ pitch: 1.25, delay: 0.1 });
+        shutters.forEach(s => swing(s, 1, 380));
       }, 900);
     }, 900);
+  };
+
+  // Dress-up: what the cat has on after the shutters burst open (a new one
+  // each time), drawn on its head (#mc-head's tilted group), so it moves
+  // with it.
+  const COSTUMES = [
+    // a crown
+    '<path d="M78 43 75 21l11 10 10-15 10 15 11-10-3 22Z" fill="#f5c542" stroke="#b9862a" stroke-width="1.6" stroke-linejoin="round"/><path d="M79 38h35" stroke="#b9862a" stroke-width="1.2"/><g fill="#e5484d"><circle cx="75" cy="21" r="2.3"/><circle cx="96" cy="16" r="2.3"/><circle cx="117" cy="21" r="2.3"/></g><circle cx="96" cy="31" r="3" fill="#4a90d9"/>',
+    // a party hat, with dots and a pompom
+    '<path d="M80 44 101 3 113 41Z" fill="#8e6bd1" stroke="#5c3f99" stroke-width="1.4" stroke-linejoin="round"/><g fill="#f5c542"><circle cx="95" cy="32" r="2.4"/><circle cx="104" cy="22" r="2.2"/><circle cx="106" cy="35" r="2.2"/><circle cx="99" cy="14" r="1.8"/></g><circle cx="101" cy="4" r="4.5" fill="#f2a7c0"/>',
+    // sunglasses
+    '<g fill="#1d1a1c"><rect x="61" y="62" width="30" height="16" rx="7"/><rect x="98" y="59" width="32" height="18" rx="8"/></g><path d="M90 67q4-3 9-2M61 67l-6-2M130 65l7-3" fill="none" stroke="#1d1a1c" stroke-width="2.6" stroke-linecap="round"/><path d="M66 65l6 9M104 62l7 11M110 61l5 8" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".35"/>',
+    // a curly moustache
+    '<path d="M96 90C90 85 82 86 79 91 77 95 71 95 70 90 72 98 85 99 96 93 107 99 120 98 122 90 121 95 115 95 113 91 110 86 102 85 96 90Z" fill="#c69060" stroke="#7a4f2c" stroke-width="1.2" stroke-linejoin="round"/>',
+    // a bow tie, under the chin
+    '<path d="M96 113 79 104v18ZM96 113l17-9v18Z" fill="#e5484d" stroke="#9d2b30" stroke-width="1.4" stroke-linejoin="round"/><rect x="92" y="109" width="8" height="8" rx="2" fill="#c13a3f"/><g fill="#fff" opacity=".85"><circle cx="85" cy="110" r="1.4"/><circle cx="84" cy="117" r="1.4"/><circle cx="107" cy="110" r="1.4"/><circle cx="108" cy="117" r="1.4"/></g>',
+    // a winter hat, the ears poking through
+    '<path d="M60 50C60 18 132 18 132 50Z" fill="#4a90d9"/><path d="M74 26q-2 12 0 24M86 21v29M98 20v30M110 22q2 14 0 28M121 28q3 11 1 22" stroke="#3a75b5" stroke-width="2" fill="none"/><rect x="56" y="44" width="80" height="11" rx="5" fill="#f2f2f2" stroke="#d0d0d0" stroke-width="1"/><circle cx="96" cy="17" r="7" fill="#f2f2f2" stroke="#d0d0d0" stroke-width="1"/>',
+    // a flower behind the ear
+    '<g transform="translate(120 42)"><g fill="#f28ab2" stroke="#d0608c" stroke-width=".8">' + [0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-6" rx="4" ry="6" transform="rotate(${a})"/>`).join('') + '</g><circle r="3.4" fill="#f5c542"/></g>',
+  ];
+  let worn = -1;
+  const dressUp = (k = -1) => {
+    $('.costume', head)?.remove();
+    while (k < 0 || k === worn) k = Math.floor(Math.random() * COSTUMES.length);
+    worn = k;
+    head.firstElementChild.insertAdjacentHTML('beforeend', `<g class="costume">${COSTUMES[k]}</g>`);
+  };
+
+  // (#/fun/dress-up: both shut, and out it comes.)
+  sill._dress = () => {
+    if (shutters.some(s => s._s === SHUT)) return;
+    shutters.forEach(s => swing(s, SHUT, 500));
+    setTimeout(() => { sill.classList.add('shut'); burst(); }, 520);
   };
 
   const flake = (f, at) => {

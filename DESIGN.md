@@ -681,8 +681,8 @@ listed in `CONTENT-REVIEW.md`.
   taps is a tune); the moon: the cat looks up at it; a snowy peak: half its
   snow melts up the mountain, two drops run down (a plip each), and a
   few seconds later it has snowed again; a shutter swings shut
-  with a creak (both shut, the cat pushes them open); the basil: see
-  below.  Taps on the cat's ink or
+  with a creak (both shut, the cat pushes them open, dressed up: see
+  below); the basil: see below.  Taps on the cat's ink or
   near its dot stay the cat's.  #/fun/sill-toys.
 - The path cat: a tap and it stretches, yawns and points at the next
   lesson, which pulses (#/fun/path-cat).
@@ -750,8 +750,14 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
 - The shutters' backs are painted: a quarter-circle rainbow on the left
   one leading to a butterfly on the right, seen when you swing them shut
   (cat-svg.js .sh-back, drawn where the shut shutter lands and
-  un-flipped).  Shut, a shutter is a flat rectangle (sill.js shape()
-  eases the perspective out), and the cat is hidden behind them.
+  un-flipped), only on the louvres and under the slats' edges, so they
+  read as painted on them.  Shut, a shutter is a flat rectangle (sill.js
+  shape() eases the perspective out), and the cat is hidden behind them.
+- Dress-up: both shutters shut, they rattle (a meow, a thump), and the
+  cat bursts out wearing something new, drawn in its head group so it
+  moves with it: a crown, a party hat, sunglasses, a moustache, a bow
+  tie, a winter hat or a flower (never the same twice running; it keeps
+  it on till the next time; #/fun/dress-up).
 - A mouse: a few seconds into most of the cat's naps, one runs out from
   behind a shutter along the sill; the cat wakes with a start, drops its
   yarn (it bounces on the sill) and watches it; the mouse sniffs and

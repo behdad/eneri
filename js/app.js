@@ -122,6 +122,7 @@ const FUN = [
   ['finished', '🎓', en('All lessons done'), en('The last lesson’s done screen, the first time: besides the whole alphabet going round, a note asking how it went, and a button to the About page’s feedback.')],
   ['yalda', '🍉', en('Yalda'), en('The front page on December 20 and 21, the longest night: a pomegranate and a slice of watermelon on the sill. Tap one to see what it is.')],
   ['nowruz', '🌱', en('Nowruz'), en('The front page from March 19 to April 1: the haft-sin on the sill (sabzeh where the basil was, samanu, senjed, sumac, an apple, garlic, vinegar) and a goldfish bowl. Tap one to see what it is.')],
+  ['dress-up', '🎩', en('Dress-up'), en('Shut both shutters: they rattle, and the cat bursts out in something new (a crown, a party hat, sunglasses, a moustache, a bow tie, a winter hat, a flower).')],
 ];
 
 const FORM_NAME = { final: tr('final'), medial: tr('medial'), initial: tr('initial'), isolated: tr('isolated') };
@@ -203,6 +204,17 @@ function renderFun(p, what, extra) {
       windowCat(cat, { sleepAfter: 60000 });
       setTimeout(() => sill._mouse?.(), 700);
       $('.mouse-again', box).onclick = () => sill._mouse?.();
+      box.scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (name === 'dress-up') {
+      const box = $('.fun-write', app);
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint"><button class="btn dress-cat">🎩 ${en('Dress up')}</button></p></div>`;
+      const cat = $('.mascot-btn', box), sill = $('.sill', box);
+      $('svg', cat).classList.add('idle');
+      windowCat(cat, { sleepAfter: 60000 });
+      setTimeout(() => sill._dress?.(), 700);
+      $('.dress-cat', box).onclick = () => sill._dress?.();
       box.scrollIntoView({ block: 'center' });
       return;
     }
