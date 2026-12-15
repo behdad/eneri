@@ -1,9 +1,9 @@
 // Badges: milestones, awarded once per profile and celebrated by the cat.
 
-import { UNITS } from './data/letters.js';
+import { UNITS, lettersLearned } from './data/letters.js';
 import { tr, trn } from './i18n.js';
 
-const letters = p => UNITS.slice(0, p.unitsDone).flatMap(u => u.letters).length;
+const letters = p => lettersLearned(p.unitsDone);
 const dailyAny = (p, f) => Object.values(p.daily ?? {}).some(d => f(d));
 // What's still needed for a locked badge, when it can be counted.
 const more = {

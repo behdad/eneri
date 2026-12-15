@@ -14,7 +14,7 @@ import { renderWordle, wordleStatus } from './games/wordle.js';
 import { renderGroups, groupsStatus } from './games/groups.js';
 import { renderCards } from './cards.js';
 import { renderRead } from './read.js';
-import { renderStats, goalShare } from './stats.js';
+import { renderStats, goalShare, statTiles } from './stats.js';
 import { digitsExercises, DIGITS } from './digits.js';
 import * as drive from './drive.js';
 import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js';
@@ -2008,7 +2008,7 @@ function renderLesson(p, unit) {
         const q = store.current(), lastOne = unit === UNITS.length - 1;
         const ls = UNITS[unit].letters.map(alone).join('  ');
         const pic = shareCard(lastOne
-          ? { title: tr('Every letter learned!'), big: '🏆', line: tr('{name} learned the whole Persian alphabet!', { name: q.name }), sub: `${'⭐'.repeat(stars)}`, avatar: q.avatar }
+          ? { title: tr('Every letter learned!'), stats: statTiles(q), line: tr('{name} learned the whole Persian alphabet!', { name: q.name }), avatar: q.avatar } // (the numbers, as on Progress's)
           : { title: tr('Lesson {num} complete!', { num: unit + 1 }), big: ls, bigFa: true, line: tr('{name} can now read {count} Persian words', { name: q.name, count: wordsUpTo(q.unitsDone - 1).length }), sub: `${'⭐'.repeat(stars)}   🔥 ${trn('{n} day streak', '{n} day streak', streakNow)}`, avatar: q.avatar });
         pic.catch(() => {});
         sb.onclick = () => share(pic, lastOne

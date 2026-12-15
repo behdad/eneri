@@ -1,7 +1,7 @@
 // Progress: letters, words, sentences, streaks and the last two weeks, and
 // at the end every word you can read (words.js).
 
-import { UNITS } from './data/letters.js';
+import { ALPHABET_32, lettersLearned } from './data/letters.js';
 import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js';
 import { esc } from './util.js';
 import * as store from './store.js';
@@ -19,17 +19,19 @@ const solved = g => !!g?.done && (g.won || g.tries?.some(t => t > 0));
 // main numbers from Progress, under "Daily goal reached!" once it is.
 // Drawn now; → the tap handler (the share sheet wants the picture right
 // away).
+// The main numbers, for a share picture's tiles (share.js card).
+export const statTiles = p => [
+  [lettersLearned(p.unitsDone), ALPHABET_32.size, tr('letters learned')],
+  [p.unitsDone ? wordsUpTo(p.unitsDone - 1).length : 0, null, tr('words you can read')],
+  [store.liveStreak(p), null, tr('day streak 🔥')],
+  [p.xp, null, tr('XP 💎')],
+];
+
 function progressShare(p) {
-  const readable = p.unitsDone ? wordsUpTo(p.unitsDone - 1) : [];
   const met = store.xpToday(p) >= store.DAILY_GOAL;
   const pic = card({
     title: met ? tr('Daily goal reached!') : tr('{name} is learning Persian!', { name: p.name }),
-    stats: [
-      [UNITS.slice(0, p.unitsDone).flatMap(u => u.letters).length, UNITS.flatMap(u => u.letters).length, tr('letters learned')],
-      [readable.length, null, tr('words you can read')],
-      [store.liveStreak(p), null, tr('day streak 🔥')],
-      [p.xp, null, tr('XP 💎')],
-    ],
+    stats: statTiles(p),
     line: met ? tr('{name} is learning Persian!', { name: p.name }) : '',
     avatar: p.avatar,
   });
@@ -50,8 +52,7 @@ export function goalShare(anchor, before) {
 }
 
 export function renderStats(root, p) {
-  const letters = UNITS.slice(0, p.unitsDone).flatMap(u => u.letters).length;
-  const allLetters = UNITS.flatMap(u => u.letters).length;
+  const letters = lettersLearned(p.unitsDone), allLetters = ALPHABET_32.size; // (32: آ and the hamze's seats are forms)
   const readable = p.unitsDone ? wordsUpTo(p.unitsDone - 1) : [];
   const seen = Object.keys(p.words).length;
   const mastered = readable.filter(w => store.strength(p, w.fa) >= 4).length;
@@ -124,7 +125,7 @@ export function renderStats(root, p) {
         sound.ding();
         // And a button to share it, for a few seconds.
         if (b && canShare() && !el.querySelector('.badge-share')) {
-          const pic = card({ title: b.name, big: b.icon, line: tr('{name} earned a new badge!', { name: p.name }), sub: b.desc, avatar: p.avatar });
+          const pic = card({ title: b.name, big: b.icon, line: tr('{name} earned a new badge!', { name: p.name }), sub: readable.length ? tr('{name} can now read {count} Persian words', { name: p.name, count: readable.length }) : '', avatar: p.avatar }); // (not the badge's description: it's written to the player)
           pic.catch(() => {});
           const btn = document.createElement('button');
           btn.className = 'badge-share';

@@ -79,6 +79,11 @@ export const LETTERS = {
 
 // Units in book order.  `note` is shown on the lesson's intro card; `book`
 // is that lesson's words in the 1362 textbook (a record, not shown).
+// The alphabet's 32 letters: what "letters learned" counts (آ and the
+// hamze's seats are taught too, but as forms, not more letters).
+export const ALPHABET_32 = new Set('ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی');
+export const lettersLearned = unitsDone => UNITS.slice(0, unitsDone).flatMap(u => u.letters).filter(l => ALPHABET_32.has(l)).length;
+
 export const UNITS = [
   // (ا before آ, its long-aa form at the start of a word: the plain letter first.)
   { letters: ['ا', 'آ', 'ب'], book: 'آب · بابا', note: 'ا says “aa” in the middle or at the end of a word (بابا). At the start, the long “aa” is written آ, ا with a hat (aa baa kolaah). ب has one dot below.' },
