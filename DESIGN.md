@@ -157,7 +157,10 @@ deploy.
 
 There's one lesson per unit, and finishing it unlocks the next. A lesson
 opens with an **intro card**: the letter big, on a tile of its own, on the
-right (read first), its name and sound to its left, its 4 forms underneath;
+right (read first), its name and sound to its left, its 4 forms underneath
+(a faint baseline through the tile and under each form: which letters sit
+on it, which dip below; also on letter pages, letter flashcards, "Which
+letter is this?" and Spell the word; trace has its own, dashed);
 a card too narrow for that (lesson 32's four in a row) stacks them, by the
 card's own width (a container query). Then a note from the book and example
 words with the new letter in red. After it come about 10 silent exercises

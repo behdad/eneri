@@ -640,8 +640,24 @@ html.dark .profile { background: color-mix(in srgb, var(--accent) 9%, var(--surf
    own width, a container query. */
 .intro-card { container-type: inline-size; }
 .intro-in { display: grid; grid-template-columns: 1fr auto auto 1fr; align-content: start; align-items: center; column-gap: .8rem; text-align: center; direction: ltr; }
-.intro-card .intro-big { grid-column: 3; grid-row: 1 / span 2; justify-self: center; min-width: 4.6rem; padding: 0 .8rem; margin: .3rem 0; border-radius: var(--radius); border: 2px solid var(--accent-border); border-bottom-width: 4px; background: var(--surface); }
+.intro-big { min-width: 4.6rem; padding: 0 .8rem; text-align: center; border-radius: var(--radius); border: 2px solid var(--accent-border); border-bottom-width: 4px; background: var(--surface); }
+.intro-card .intro-big { grid-column: 3; grid-row: 1 / span 2; justify-self: center; margin: .3rem 0; }
 .intro-card .intro-big .fa { font-size: 3.6rem; line-height: 1.5; } /* (room for أ's hamza and آ's madda inside the tile) */
+/* A faint baseline under a letter, its shapes, or a word being spelled:
+   which letters sit on it and which dip below (ر و ن ی…).  An empty
+   inline-block sits on the baseline by itself: no height, a border on top,
+   negative margins so it takes no room (centered on a letter about .7em
+   wide), behind the letter (z-index, in the element's own stacking
+   context).  (Trace draws its own, dashed.) */
+.intro-big .fa, .intro-forms .form, .big-letter .fa, .choices.letters .choice .fa:not(.big-digit), .fa.on-line, .build-out .fa { isolation: isolate; --line: 3em; }
+:is(.intro-big .fa, .intro-forms .form, .big-letter .fa, .choices.letters .choice .fa:not(.big-digit), .fa.on-line, .build-out .fa)::before {
+  content: ''; display: inline-block; vertical-align: baseline; height: 0; border-top: 1px solid var(--accent-border);
+  width: var(--line); margin-inline: calc(var(--line) / -2 + .35em) calc(var(--line) / -2 - .35em); position: relative; z-index: -1;
+}
+.intro-big { overflow: hidden; } /* (the line across the whole tile) */
+.intro-big .fa { --line: 4em; }
+.intro-forms .form { --line: 1.5em; }
+.build-out { overflow-x: clip; align-self: stretch; } .build-out .fa { --line: 40em; } /* (across the whole width) */
 .intro-card .intro-name { grid-column: 2; grid-row: 1; text-align: end; align-self: end; }
 .intro-card .intro-name .fa { white-space: nowrap; }
 .intro-card .intro-sound { grid-column: 2; grid-row: 2; text-align: end; align-self: start; }
@@ -808,7 +824,8 @@ html.dark .profile { background: color-mix(in srgb, var(--accent) 9%, var(--surf
   background: var(--accent-surface);
   text-align: center;
 }
-.ld-head { display: flex; align-items: center; justify-content: center; gap: 1.5rem; text-align: start; }
+.ld-head { display: flex; flex-direction: row-reverse; align-items: center; justify-content: center; gap: 1.2rem; text-align: end; } /* (the letter's tile on the right, read first, as on the intro cards) */
+.ld-head .intro-big .fa { font-size: 4rem; line-height: 1.5; }
 
 /* ---- Games ---- */
 

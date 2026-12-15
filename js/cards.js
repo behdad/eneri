@@ -43,7 +43,7 @@ export function renderCards(root, p) {
   function front(c) {
     if (c.kind === 'letter') {
       if (reverse) return `<div class="card-hint">${tr('Which letter says…')}</div><div class="pg huge">${esc(LETTERS[c.l].sound)}</div><div class="hint">${esc(LETTERS[c.l].pg)}</div>`;
-      return `<div class="fa huge" lang="fa">${esc(alone(c.l))}</div>`;
+      return `<div class="fa huge on-line" lang="fa">${esc(alone(c.l))}</div>`;
     }
     const w = c.w;
     if (reverse) {
@@ -57,7 +57,7 @@ export function renderCards(root, p) {
       const info = LETTERS[c.l];
       const f = forms(c.l);
       return `
-        <div class="fa huge" lang="fa">${esc(alone(c.l))}</div>
+        <div class="fa huge on-line" lang="fa">${esc(alone(c.l))}</div>
         <div class="lname">${tr('name: {name}', { name: `<span class="fa" lang="fa">${esc(info.name)}</span> <i class="pg">${esc(info.pg)}</i>` })} · ${tr('says <b>{sound}</b>', { sound: esc(info.sound) })}</div>
         ${reverse && SOUND_GROUPS.some(g => g.includes(c.l)) ? `<div class="hint">${tr('Same sound: {letters}', { letters: SOUND_GROUPS.find(g => g.includes(c.l)).map(x => `<span class="fa" lang="fa">${esc(x)}</span>`).join(' ') })}</div>` : ''}
         <div class="intro-forms" ${Object.keys(f).length < 1 ? 'hidden' : ''}>${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(alone(f[x]))}</span><small>${FORM_NAME[x]}</small></div>`).join('')}</div>`;
