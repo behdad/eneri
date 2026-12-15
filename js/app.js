@@ -848,11 +848,12 @@ async function driveConnect() {
   try {
     const changed = await drive.connect();
     drive.preload();
-    toast(changed ? tr('Progress loaded from Google Drive') : tr('Connected to Google Drive'));
+    route();
+    cloudPop(changed ? tr('Progress loaded from Google Drive') : tr('Connected to Google Drive')); // (under the ☁️)
   } catch (e) {
+    route();
     toast(e.message || tr('Could not connect'));
   }
-  route();
 }
 
 function wireDrive() {
@@ -1023,7 +1024,7 @@ document.addEventListener('click', e => {
     s.animate([{ transform: 'translate(-50%, -50%) scale(.4)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(ang) * d}px), calc(-50% + ${Math.sin(ang) * d + 26}px)) scale(1)`, opacity: 0 }],
       { duration: 650, easing: 'ease-out' }).finished.then(() => s.remove());
   }
-  toast(n ? `🔥 ${trn('{n} day in a row!', '{n} days in a row!', n)}${f ? ` 🥶 ${tr('×{f} saved', { f })}` : ''}` : `🔥 ${tr('Practice today to start a streak!')}`);
+  popAt(a, n ? `🔥 ${trn('{n} day in a row!', '{n} days in a row!', n)}${f ? ` 🥶 ${tr('×{f} saved', { f })}` : ''}` : `🔥 ${tr('Practice today to start a streak!')}`);
   setTimeout(() => { if (location.hash !== '#/progress') go('#/progress'); }, 750);
 });
 
@@ -1804,13 +1805,13 @@ function renderHome(p) {
   animateGoal(p);
   wireInstall();
   wireDrive();
-  $$('.tool.locked', app).forEach(b => b.onclick = () => toast(tr('Finish lesson 1 to open this')));
+  $$('.tool.locked', app).forEach(b => b.onclick = () => popAt(b, tr('Finish lesson 1 to open this')));
 }
 
 // A locked lesson: not yet (skipping ahead is for a grown-up, in Settings →
 // Progress, or "Where to start?" for a new player).
 function wireLocked(p) {
-  $$('.node.locked .bubble', app).forEach(b => b.onclick = () => toast(tr('Finish lesson {num} first!', { num: p.unitsDone + 1 })));
+  $$('.node.locked .bubble', app).forEach(b => b.onclick = () => popAt(b, tr('Finish lesson {num} first!', { num: p.unitsDone + 1 })));
 }
 
 // Review (#/practice), before Continue: the everyday thing (a new lesson is for when
@@ -2254,11 +2255,11 @@ function renderSettings(p) {
   if (rm) rm.onchange = async () => {
     const out = $('.remind-status', app);
     out.textContent = '';
-    if (!rm.checked) { await remind.turnOff(); toast(tr('Reminders off')); return; }
+    if (!rm.checked) { await remind.turnOff(); popAt(rm.closest('label'), tr('Reminders off')); return; }
     const why = await remind.turnOn();
     if (why) { rm.checked = false; out.textContent = why; return; }
     remind.watch();
-    toast(`🔔 ${tr('Reminders on')}`);
+    popAt(rm.closest('label'), `🔔 ${tr('Reminders on')}`);
   };
   const pform = $('form.player-form', app);
   const refreshTitle = () => { const q = store.current(); $('main h1.title', app).innerHTML = `${avatarHTML(q.avatar)} ${esc(q.name)}`; $('.top .avatar', app) && ($('.top .avatar', app).innerHTML = avatarHTML(q.avatar)); };
@@ -2275,7 +2276,7 @@ function renderSettings(p) {
     }
     store.update(q => { q.name = name; });
     refreshTitle();
-    toast(tr('Saved'));
+    popAt(e.target, tr('Saved'));
   };
   wireAvatarPicker(pform, a => { store.update(q => { q.avatar = a; }); refreshTitle(); });
   pform.onsubmit = e => e.preventDefault();
@@ -2285,7 +2286,7 @@ function renderSettings(p) {
     applyTheme(store.current());
   });
   const form = $('form.settings', app);
-  form.onchange = () => {
+  form.onchange = e => {
     const f = new FormData(form);
     store.update(q => {
       q.settings.english = f.has('english');
@@ -2299,7 +2300,7 @@ function renderSettings(p) {
     document.body.classList.toggle('style-vazir', store.current()?.settings.letterStyle === 'vazir');
     sound.setOn(f.has('sound'));
     setThemeMode(f.get('theme'));
-    toast(tr('Saved'));
+    popAt(e.target, tr('Saved')); // (by the box or menu just changed)
     if (f.get('lang') && f.get('lang') !== lang) setLang(f.get('lang'));
   };
   wireInstall();
@@ -2312,7 +2313,7 @@ function renderSettings(p) {
       const file = new File([blob], name, { type: 'application/json' });
       if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], title: tr('Eneri backup') });
-        toast(tr('Backup shared'));
+        popAt($('#export', app), tr('Backup shared'));
         return;
       }
     } catch (err) {
@@ -2332,27 +2333,27 @@ function renderSettings(p) {
       toast(tr('Backup restored'));
       go('#/profiles');
     } catch (err) {
-      toast(tr('That file is not an Eneri backup'));
+      popAt(e.target.closest('label'), tr('That file is not an Eneri backup'));
     }
   };
   $('#copy-report', app).onclick = async e => {
     e.preventDefault();
     const b = e.currentTarget, was = b.innerHTML;
-    try { await navigator.clipboard.writeText(`To: eneri@behdad.org\nSubject: Eneri feedback\n\n${reportBody(p)}`); } catch { return toast(tr('Couldn’t copy')); }
+    try { await navigator.clipboard.writeText(`To: eneri@behdad.org\nSubject: Eneri feedback\n\n${reportBody(p)}`); } catch { return popAt(b, tr('Couldn’t copy')); }
     b.innerHTML = `✓ ${tr('Copied')}`;
     setTimeout(() => { b.innerHTML = was; }, 2000);
   };
   const pinNew = async () => {
     const pin = await newPin(p, avatarHTML(p.avatar));
-    if (pin) { store.setPin(p.id, pin); setOpen(p.id); toast(`🔒 ${tr('PIN set')}`); route(); }
+    if (pin) { store.setPin(p.id, pin); setOpen(p.id); route(); popAt($('#pin-change', app), `🔒 ${tr('PIN set')}`); }
   };
   $('#pin-set', app)?.addEventListener('click', pinNew);
   $('#pin-change', app)?.addEventListener('click', async () => { if (await askPin(p, avatarHTML(p.avatar))) pinNew(); });
   $('#pin-off', app)?.addEventListener('click', async () => {
     if (!await askPin(p, avatarHTML(p.avatar))) return;
     store.setPin(p.id, null);
-    toast(tr('PIN removed'));
     route();
+    popAt($('#pin-set', app), tr('PIN removed'));
   });
   $('#delete', app).onclick = async () => {
     if (!await askPin(p, avatarHTML(p.avatar))) return;

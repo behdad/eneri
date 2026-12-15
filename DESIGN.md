@@ -114,7 +114,7 @@ js/cat-svg.js         the live cat (CAT_SVG) and its window (windowSVG: sky by t
 js/sill.js            the windowsill cat's behaviour: dozing, its dot, stroking, sliding, its eye, the window's toys (windowCat)
 js/photobooth.js      take a photo for an avatar (camera, upload or paste)
 js/share.js           draw and share a picture of a lesson or a badge
-js/util.js            PRNG, shuffle, toast, avatarHTML / isPhoto
+js/util.js            PRNG, shuffle, toast, popAt, avatarHTML / isPhoto
 js/data/letters.js    LETTERS (name, Pinglish, sound, joining type), UNITS,
                       SOUND_GROUPS
 js/data/words.js      [fa, pinglish, english, emoji]
@@ -518,10 +518,19 @@ reached!" or "Marketa is learning Persian!"), a line about what they can read, a
 behdad.org/eneri · #eneri"). It opens the system share sheet, with the
 picture and a line of text. On a computer (hover, a fine pointer, no
 touch) the same button copies the picture instead ("Picture copied:
-paste it to share", in a bubble over the button: util.js popAt, as for
-the ☁️), to paste into a chat (the Mac share sheet's Copy pasted it twice). With
+paste it to share", in a bubble over the button), to paste into a chat (the Mac share sheet's Copy pasted it twice). With
 neither, there's no button. The picture is drawn as the screen opens, so
 the share sheet or the clipboard gets it straight from the tap.
+
+## Messages
+
+What a tap did shows in a bubble by what was tapped (util.js popAt; gone
+after 3 seconds or a scroll): Share (over it), the ☁️ and Google Drive's
+"Connected", the streak, a locked lesson or tool, a Settings change
+("Saved", by that box), reminders, the backup, the PIN. The toast at the
+bottom is left for what isn't about one button: the puzzles' "One away!"
+and the like, tracing, "Backup restored" (it goes to "Who's playing?"),
+"Installed!", and /fun.
 
 ## Storage
 
