@@ -15,6 +15,35 @@ import { tr, trn, fmtDate } from './i18n.js';
 // found, not only shown); one given up on or lost was played, not solved.
 const solved = g => !!g?.done && (g.won || g.tries?.some(t => t > 0));
 
+// Sharing how it's going (a picture, as for a lesson or a badge): today's
+// goal once it's reached, else the streak.  Drawn now; → the tap handler
+// (the share sheet wants the picture right away).
+function progressShare(p) {
+  const readable = p.unitsDone ? wordsUpTo(p.unitsDone - 1) : [];
+  const met = store.xpToday(p) >= store.DAILY_GOAL, streak = store.liveStreak(p);
+  const pic = card({
+    title: met ? tr('Daily goal reached!') : tr('Learning Persian!'),
+    big: met ? '🎉' : streak ? '🔥' : '📚',
+    line: readable.length ? tr('{name} can now read {count} Persian words', { name: p.name, count: readable.length }) : tr('{name} is learning Persian!', { name: p.name }),
+    sub: [streak && `🔥 ${trn('{n} day streak', '{n} day streak', streak)}`, `💎 ${tr('{n} XP', { n: p.xp })}`].filter(Boolean).join('   '),
+    avatar: p.avatar,
+  });
+  pic.catch(() => {});
+  return () => share(pic, met ? tr('{name} reached today’s goal in Eneri! 🎉', { name: p.name }) : tr('{name} is learning Persian with Eneri!', { name: p.name }), toast);
+}
+
+// Today's goal reached just now (it was at `before` XP): a Share button
+// after `anchor`, on a lesson's or a puzzle's end screen.
+export function goalShare(anchor, before) {
+  const p = store.current();
+  if (!anchor || !canShare() || !(before < store.DAILY_GOAL) || store.xpToday(p) < store.DAILY_GOAL) return;
+  const row = document.createElement('div');
+  row.className = 'row center';
+  row.innerHTML = `<button class="btn share-btn">${shareLabel()}</button>`;
+  row.firstChild.onclick = progressShare(p);
+  anchor.after(row);
+}
+
 export function renderStats(root, p) {
   const letters = UNITS.slice(0, p.unitsDone).flatMap(u => u.letters).length;
   const allLetters = UNITS.flatMap(u => u.letters).length;
@@ -72,21 +101,9 @@ export function renderStats(root, p) {
         </div>`;
       }).join('')}
     </div>`;
-  // Share how it's going, any day (a picture, as for a lesson or a badge):
-  // today's goal once it's reached, else the streak.
+  // Share how it's going, any day.
   const sb = root.querySelector('.share-btn');
-  if (sb) {
-    const met = store.xpToday(p) >= store.DAILY_GOAL, streak = store.liveStreak(p);
-    const pic = card({
-      title: met ? tr('Daily goal reached!') : tr('Learning Persian!'),
-      big: met ? '🎉' : streak ? '🔥' : '📚',
-      line: readable.length ? tr('{name} can now read {count} Persian words', { name: p.name, count: readable.length }) : tr('{name} is learning Persian!', { name: p.name }),
-      sub: [streak && `🔥 ${trn('{n} day streak', '{n} day streak', streak)}`, `💎 ${tr('{n} XP', { n: p.xp })}`].filter(Boolean).join('   '),
-      avatar: p.avatar,
-    });
-    pic.catch(() => {});
-    sb.onclick = () => share(pic, met ? tr('{name} reached today’s goal in Eneri! 🎉', { name: p.name }) : tr('{name} is learning Persian with Eneri!', { name: p.name }), toast);
-  }
+  if (sb) sb.onclick = progressShare(p);
 
   // Tap a badge: an earned one flips over and shines; a locked one shakes
   // and says what's left.
@@ -109,7 +126,9 @@ export function renderStats(root, p) {
           btn.textContent = shareLabel();
           btn.onclick = e => { e.stopPropagation(); share(pic, tr('{name} earned the “{badge}” badge in Eneri!', { name: p.name, badge: b.name }), toast); };
           el.append(btn);
-          setTimeout(() => btn.remove(), 5000);
+          // (Until a tap anywhere else.)
+          const off = e => { if (e.target !== btn) { btn.remove(); removeEventListener('pointerdown', off, true); } };
+          addEventListener('pointerdown', off, true);
         }
       } else {
         el.animate([{ transform: 'none' }, { transform: 'translateX(-6px) rotate(-3deg)' }, { transform: 'translateX(5px) rotate(2deg)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 400 });

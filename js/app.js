@@ -14,7 +14,7 @@ import { renderWordle, wordleStatus } from './games/wordle.js';
 import { renderGroups, groupsStatus } from './games/groups.js';
 import { renderCards } from './cards.js';
 import { renderRead } from './read.js';
-import { renderStats } from './stats.js';
+import { renderStats, goalShare } from './stats.js';
 import { digitsExercises, DIGITS } from './digits.js';
 import * as drive from './drive.js';
 import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js';
@@ -1937,6 +1937,7 @@ function renderLesson(p, unit) {
   const picked = only ? onlyExercises(p, only) : null;
   if (only && !picked.length) return go('#/');
   const streakBefore = store.liveStreak(p);
+  const xpBefore = store.xpToday(store.current());
   const freezesBefore = p.streak.freezes ?? 0;
   const exercises = picked ?? (focus ? buildFocused(p, focus) : unit === 'practice' ? buildPractice(p) : unit === 'numbers' ? digitsExercises(p) : buildLesson(p, unit));
   app.innerHTML = `<main class="card lesson-card"></main>`;
@@ -2013,6 +2014,8 @@ function renderLesson(p, unit) {
           ? tr('{name} learned the whole Persian alphabet with Eneri! 🏆', { name: q.name })
           : tr('{name} finished lesson {num} of Eneri and learned \u2067{letters}\u2069!', { name: q.name, num: unit + 1, letters: UNITS[unit].letters.join(' ') }), toast);
       }
+      // Practice that reached today's goal: share that.
+      if (typeof unit !== 'number') goalShare($('.done-screen > .row.center', root), xpBefore);
       // Tap your emoji: it spins, hops or wiggles (a different one each tap).
       const me = $('.done-avatar', root);
       if (me) {

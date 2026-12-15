@@ -8,6 +8,7 @@ import { esc, rng, shuffle, $, $$, toast, howtoAttrs } from '../util.js';
 import * as store from '../store.js';
 import { celebrate as flair } from '../flair.js';
 import { tr, trn } from '../i18n.js';
+import { goalShare } from '../stats.js';
 
 // Show the how-to box until the player has finished this game once.
 function firstTime(p, key) {
@@ -199,9 +200,11 @@ export function renderGroups(root, p) {
     setTimeout(render, best === 4 ? 0 : 400);
   }
 
+  let xpBefore; // (today's XP before this puzzle's, to see if it reached the goal)
   function end(won) {
     state.done = true;
     state.won = won;
+    xpBefore = store.xpToday(store.current());
     store.update(q => { store.addXP(q, won ? 10 + 2 * (MISTAKES - state.mistakes) : 3); store.markActive(q); });
     if (won) flair({ text: 'آفرین!', sub: tr('Meow! All four groups!') });
   }
@@ -211,6 +214,7 @@ export function renderGroups(root, p) {
     end.innerHTML = `
       <p class="result">${state.won ? (state.mistakes ? tr('Solved!') : tr('Perfect!')) : tr('Here are the groups.')}</p>
       <div class="row center"><a class="btn primary" href="#/">${tr('Home')}</a></div>`;
+    goalShare(end.lastElementChild, xpBefore);
   }
 
   render();

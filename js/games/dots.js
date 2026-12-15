@@ -7,6 +7,7 @@ import { esc, rng, shuffle, $, $$, toast, howtoAttrs } from '../util.js';
 import * as store from '../store.js';
 import { celebrate as flair } from '../flair.js';
 import { tr } from '../i18n.js';
+import { goalShare } from '../stats.js';
 
 // Show the how-to box until the player has finished this game once.
 function firstTime(p, key) {
@@ -200,7 +201,9 @@ export function renderDots(root, p) {
     // Words shown (Show me) don't count as found: 2 XP per word found, and
     // the cheer only when there's something to cheer.
     const found = state.tries.filter(t => t > 0).length;
+    let xpBefore; // (today's XP before this puzzle's, to see if it reached the goal)
     if (!state.done) {
+      xpBefore = store.xpToday(store.current());
       state.done = true;
       save();
       store.update(q => { store.addXP(q, 2 * found); store.markActive(q); });
@@ -218,6 +221,7 @@ export function renderDots(root, p) {
         }).join('')}
       </div>
       <div class="row center"><a class="btn primary" href="#/">${tr('Home')}</a></div>`;
+    goalShare(root.lastElementChild, xpBefore);
     wirePips();
   }
 

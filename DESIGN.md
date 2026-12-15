@@ -506,8 +506,11 @@ like the emoji; `isPhoto()` accepts only image data: URLs.
 
 ## Share pictures (`js/share.js`)
 
-The lesson done screen (numbered lessons), earned badges on Progress and
-Progress itself (under the tiles, any day) have a **Share** button. It draws a 1080×1080 picture on a canvas (the
+The lesson done screen (numbered lessons), earned badges on Progress (the
+button stays until a tap elsewhere) and Progress itself (under the tiles,
+any day) have a **Share** button. So does the end of a practice, Numbers
+or a daily puzzle when it's what reached today's goal (the XP before it
+was under the goal), with Progress's picture. It draws a 1080×1080 picture on a canvas (the
 cat and the player's avatar, "Lesson 9 complete!" with its letters, or a
 badge's name and icon, or Progress's "Daily goal reached!" 🎉 (else
 "Learning Persian!" with 🔥 or 📚), a line about what they can read, and "Eneri ·

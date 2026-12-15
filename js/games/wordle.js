@@ -11,6 +11,7 @@ import * as store from '../store.js';
 import { celebrate as flair } from '../flair.js';
 import * as sound from '../sound.js';
 import { tr, trn } from '../i18n.js';
+import { goalShare } from '../stats.js';
 
 // Show the how-to box until the player has finished this game once.
 function firstTime(p, key) {
@@ -169,6 +170,7 @@ export function renderWordle(root, p) {
     if (won || state.guesses.length >= TRIES) {
       state.done = true;
       state.won = won;
+      xpBefore = store.xpToday(store.current());
       store.update(q => {
         store.addXP(q, won ? 5 + 2 * (TRIES - state.guesses.length) : 3);
         store.recordAnswer(q, w.fa, won);
@@ -194,6 +196,7 @@ export function renderWordle(root, p) {
     }
   }
 
+  let xpBefore; // (today's XP before this puzzle's, to see if it reached the goal)
   function finish() {
     paintHint();
     const end = $('.end', root);
@@ -201,6 +204,7 @@ export function renderWordle(root, p) {
       <p class="result">${state.won ? pick(['<span lang="fa" dir="rtl">آفرین!</span>', tr('Brilliant!'), '<span lang="fa" dir="rtl">عالی!</span>', tr('Well done!')]) : tr('The word was')} <span class="fa big-inline" lang="fa">${esc(w.fa)}</span></p>
       <div class="row center"><a class="btn primary" href="#/">${tr('Home')}</a></div>`;
     $('.kb', root).innerHTML = '';
+    goalShare(end.lastElementChild, xpBefore);
   }
 
   paintBoard();
