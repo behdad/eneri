@@ -283,7 +283,6 @@ export const UI = {
   'Never joins the letter after it.': 'Zit nooit vast aan de letter erna.',
   'New badge!': 'Nieuwe badge!',
   'New badges!': 'Nieuwe badges!',
-  'New letter': { one: 'Nieuwe letter', other: 'Nieuwe letters' },
   'New photo': 'Nieuwe foto',
   'All players': 'Alle spelers',
   'New player': 'Nieuwe speler',

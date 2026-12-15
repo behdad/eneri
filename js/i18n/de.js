@@ -280,7 +280,6 @@ export const UI = {
   'Never joins the letter after it.': 'Verbindet sich nie mit dem nächsten Buchstaben.',
   'New badge!': 'Neues Abzeichen!',
   'New badges!': 'Neue Abzeichen!',
-  'New letter': { one: 'Neuer Buchstabe', other: 'Neue Buchstaben' },
   'New photo': 'Neues Foto',
   'All players': 'Alle Spieler',
   'New player': 'Neuer Spieler',

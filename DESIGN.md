@@ -280,7 +280,11 @@ works).
 - badge pop-ups wait until no question is on screen;
 - the Word game fits a 360×800 screen;
 - how-to boxes open only until a game has been finished once;
-- the Start button sticks to the bottom on long lesson intros;
+- the Start button sticks to the bottom on long lesson intros; on short,
+  wide screens (a laptop, a small tablet on its side) every intro fits
+  above it (the playtest checks): no "New letters" heading (the strip's
+  red letters say it), the cards a size down with the letter beside its
+  name and sound, and a lone card's "where" table beside the letter;
 - every exercise fits at 360×800 (checked by script).
 
 **Lesson stars:** a finished lesson earns ⭐⭐⭐ for no mistakes, ⭐⭐ for up

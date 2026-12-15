@@ -11,7 +11,7 @@ import { mountTrace } from './trace.js';
 import * as sound from './sound.js';
 import { cheer } from './flair.js';
 import { DIGITS, toFa } from './digits.js';
-import { tr, trn, fmtList } from './i18n.js';
+import { tr, fmtList } from './i18n.js';
 import { leaveLesson } from './dialog.js';
 
 // ---- What a profile can be shown -------------------------------------------
@@ -857,7 +857,6 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
         ${UNITS.slice(0, Math.min(UNITS.length, e.unit + 2)).map((uu, k) => uu.letters.map(l =>
           `<span class="fa ${k < e.unit ? 'learned' : k === e.unit ? 'current' : 'upnext'}" lang="fa" tabindex="0" data-l="${esc(l)}">${esc(alone(l))}</span>`).join(' ')).join(' ')}
       </div>
-      <h2 class="q">${trn('New letter', 'New letters', u.letters.length)}</h2>
       ${e.unit === 0 ? `<p class="note first-note">${tr('Persian is read from right to left, and most letters change shape when they join other letters. Each card shows a letter’s shapes.')}</p>` : ''}
       <div class="intro-letters">
         ${u.letters.map(l => {

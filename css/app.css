@@ -680,7 +680,7 @@ html.dark .profile { background: color-mix(in srgb, var(--accent) 9%, var(--surf
 .example .pg { font-size: .95rem; }
 
 /* Build */
-.build-out { min-height: 6.5rem; display: flex; align-items: center; justify-content: center; }
+.build-out { min-height: 6.5rem; display: flex; align-items: center; justify-content: center; direction: rtl; } /* (the caret after the word: on its left, where the next letter goes) */
 /* Empty, it's still a full line tall (an invisible character), so the first
    letter doesn't push everything down. */
 .build-out .fa:empty::before { content: '\200b'; }
@@ -1853,7 +1853,9 @@ html.dark .sill-mouse { filter: brightness(.8); }
   .choice { min-height: 5rem; }
   .choice .fa { font-size: 2.8rem; }
   .choices.letters .choice .fa { font-size: 3.4rem; }
-  .choice .emoji { font-size: 3.2rem; }
+  .choice .emoji { font-size: 4rem; }
+  /* Pictures need less room than words: tiles about as wide as tall. */
+  .choices.pics { max-width: 20rem; }
   .big-letter .fa { font-size: 7.5rem; }
   .big-letter .big-digit { font-size: 6.5rem; }
   .sentence .fa { font-size: 2.9rem; }
@@ -1885,15 +1887,30 @@ html.dark .sill-mouse { filter: brightness(.8); }
   .intro-letters:has(> :nth-child(4)):not(:has(> :nth-child(5))) .intro-name { white-space: normal; }
 }
 
-/* Short, wide screens (a small tablet on its side, ~670px tall): a lesson's
-   intro compacted so it fits above Start: the alphabet strip, the cards'
-   big letter and shapes, and the example words a size down, the gaps
-   tighter.  (Phones and tablets upright keep the roomier layout.) */
-@media (orientation: landscape) and (min-width: 700px) and (max-height: 760px) {
+/* Wide screens, a lesson's intro with one card and a "where" table (how
+   it sounds at the start, in the middle, at the end: و, ی, ه, ع…): the
+   table beside the letter instead of under it, so Start stays in view. */
+@media (min-width: 700px) {
+  .intro-letters > .intro-card:only-child:has(> .where) { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 1.8rem; max-width: 46rem; justify-self: center; }
+  .intro-letters > .intro-card:only-child:has(> .where) > :not(.where) { grid-column: 1; }
+  .intro-letters > .intro-card:only-child:has(> .where) > .where { grid-column: 2; grid-row: 1 / span 6; margin: 0; align-self: center; }
+}
+
+/* Short, wide screens (a small tablet on its side, ~670px tall; a laptop,
+   ~800): a lesson's intro compacted so it fits above Start: the alphabet
+   strip, the cards' big letter and shapes, and the example words a size
+   down, the gaps tighter.  (Phones and tablets upright keep the roomier
+   layout.) */
+@media (orientation: landscape) and (min-width: 700px) and (max-height: 860px) {
   .strip { font-size: 1.15rem; line-height: 1.6; margin: -.5rem 0 .3rem; }
   .stage > .q { margin: 0 0 .3rem; }
   .intro-letters { gap: .7rem; }
   .intro-card { padding: .4rem .9rem .7rem; }
+  /* (The letter beside its name and sound, as on a phone.) */
+  .intro-card { display: grid; grid-template-columns: 1fr auto auto 1fr; align-content: start; align-items: center; column-gap: .7rem; direction: ltr; }
+  .intro-card .intro-big { grid-column: 2; grid-row: span 2; }
+  .intro-card .intro-name, .intro-card .intro-sound { grid-column: 3; text-align: start; }
+  .intro-card .intro-forms, .intro-card .intro-about, .intro-card .where { grid-column: 1 / -1; }
   .intro-card .intro-big { margin-top: .35rem; }
   .intro-card .intro-big .fa { font-size: 3rem; }
   .intro-card .intro-forms { margin-top: .2rem; }
@@ -1904,6 +1921,9 @@ html.dark .sill-mouse { filter: brightness(.8); }
   .example { padding: .1rem .75rem; }
   .example .fa { font-size: 1.5rem; }
   .example .emoji { font-size: 1.3rem; }
+  /* Lesson 1 has the most (three cards and its first note): its note a
+     size down. */
+  .stage > .first-note { font-size: .92rem; margin-top: 0; }
 }
 /* About, Privacy, Terms: a section's link, ∞ in the margin on hover (as on
    behdad.org); clicked, it copies the link and shows ✓ for a moment. */
