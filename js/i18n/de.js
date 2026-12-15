@@ -68,6 +68,8 @@ export const UI = {
   '📚 Other words': '📚 Andere Wörter',
   '📚 Stories': '📚 Geschichten',
   '📤 Share': '📤 Teilen',
+  'Can now read {n} Persian word': { one: 'Kann jetzt {n} persisches Wort lesen', other: 'Kann jetzt {n} persische Wörter lesen' },
+  'readable words': 'lesbare Wörter',
   'learn to read Persian': 'Persisch lesen lernen',
   'Picture copied: paste it to share': 'Bild kopiert: Füge es ein, um es zu teilen',
   '🖼️ Show pictures': '🖼️ Bilder an',

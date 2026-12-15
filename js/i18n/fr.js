@@ -71,6 +71,8 @@ export const UI = {
   '📚 Other words': '📚 Autres mots',
   '📚 Stories': '📚 Histoires',
   '📤 Share': '📤 Partager',
+  'Can now read {n} Persian word': { one: 'Sait maintenant lire {n} mot persan', many: 'Sait maintenant lire {n} mots persans', other: 'Sait maintenant lire {n} mots persans' },
+  'readable words': 'mots lisibles',
   'learn to read Persian': 'apprendre à lire le persan',
   'Picture copied: paste it to share': 'Image copiée : colle-la pour la partager',
   '🖼️ Show pictures': '🖼️ Afficher les images',

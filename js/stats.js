@@ -9,7 +9,7 @@ import * as sound from './sound.js';
 import { canShare, card, share, shareLabel } from './share.js';
 import { renderWords } from './words.js';
 import { BADGES } from './badges.js';
-import { tr, fmtDate } from './i18n.js';
+import { tr, trn, fmtDate } from './i18n.js';
 
 // A daily puzzle counts as solved when it was won (Dots: a word's dots
 // found, not only shown); one given up on or lost was played, not solved.
@@ -22,7 +22,7 @@ const solved = g => !!g?.done && (g.won || g.tries?.some(t => t > 0));
 // The main numbers, for a share picture's tiles (share.js card).
 export const statTiles = p => [
   [lettersLearned(p.unitsDone), ALPHABET_32.size, tr('letters learned')],
-  [p.unitsDone ? wordsUpTo(p.unitsDone - 1).length : 0, null, tr('words you can read')],
+  [p.unitsDone ? wordsUpTo(p.unitsDone - 1).length : 0, null, tr('readable words')], // (not "you": it's for someone else)
   [store.liveStreak(p), null, tr('day streak 🔥')],
   [p.xp, null, tr('XP 💎')],
 ];
@@ -125,7 +125,7 @@ export function renderStats(root, p) {
         sound.ding();
         // And a button to share it, for a few seconds.
         if (b && canShare() && !el.querySelector('.badge-share')) {
-          const pic = card({ title: b.name, big: b.icon, line: tr('{name} earned a new badge!', { name: p.name }), sub: readable.length ? tr('{name} can now read {count} Persian words', { name: p.name, count: readable.length }) : '', avatar: p.avatar }); // (not the badge's description: it's written to the player)
+          const pic = card({ title: b.name, big: b.icon, line: tr('{name} earned a new badge!', { name: p.name }), sub: readable.length ? trn('Can now read {n} Persian word', 'Can now read {n} Persian words', readable.length) : '', avatar: p.avatar }); // (not the badge's description: it's written to the player)
           pic.catch(() => {});
           const btn = document.createElement('button');
           btn.className = 'badge-share';
