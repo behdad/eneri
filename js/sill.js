@@ -8,6 +8,10 @@ import * as sound from './sound.js';
 import { tr } from './i18n.js';
 import { WORD_BY_FA } from './content.js';
 
+// The cat's costumes still to come, and the one on (sill below: dress-up;
+// kept while the app is open, through the front page being left and come back to).
+let wardrobe = [], worn = -1;
+
 // When someone last touched the page (for the mouse: sill below).
 let userAt = 0;
 ['pointerdown', 'pointermove', 'keydown', 'scroll'].forEach(e => addEventListener(e, () => { userAt = performance.now(); }, { capture: true, passive: true }));
@@ -425,12 +429,17 @@ export function sillToys(sill) {
     // a flower behind the ear
     '<g transform="translate(120 42)"><g fill="#f28ab2" stroke="#d0608c" stroke-width=".8">' + [0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-6" rx="4" ry="6" transform="rotate(${a})"/>`).join('') + '</g><circle r="3.4" fill="#f5c542"/></g>',
   ];
-  let worn = -1;
-  const dressUp = (k = -1) => {
+  const dressUp = () => {
     $('.costume', head)?.remove();
-    while (k < 0 || k === worn) k = Math.floor(Math.random() * COSTUMES.length);
-    worn = k;
-    head.firstElementChild.insertAdjacentHTML('beforeend', `<g class="costume">${COSTUMES[k]}</g>`);
+    // All of them in a shuffled order, then shuffled again (not the same
+    // one twice running, across the shuffles).
+    if (!wardrobe.length) {
+      wardrobe = [...COSTUMES.keys()];
+      for (let i = wardrobe.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [wardrobe[i], wardrobe[j]] = [wardrobe[j], wardrobe[i]]; }
+      if (wardrobe[0] === worn) wardrobe.push(wardrobe.shift());
+    }
+    worn = wardrobe.shift();
+    head.firstElementChild.insertAdjacentHTML('beforeend', `<g class="costume">${COSTUMES[worn]}</g>`);
   };
 
   // (#/fun/dress-up: both shut, and out it comes.)
