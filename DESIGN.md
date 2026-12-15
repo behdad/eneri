@@ -156,8 +156,9 @@ deploy.
 ## Learn (the Duolingo side)
 
 There's one lesson per unit, and finishing it unlocks the next. A lesson
-opens with an **intro card** (the letter's 4 forms, name, sound, a note from
-the book, example words with the new letter in red), followed by about 10
+opens with an **intro card** (the letter big, on a tile of its own; its 4
+forms, name, sound, a note from the book, example words with the new letter
+in red), followed by about 10
 silent exercises in shuffled order:
 
 | type | what the player does |
