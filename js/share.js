@@ -10,7 +10,6 @@ import { isPhoto, popAt } from './util.js';
 import { tr } from './i18n.js';
 
 const SITE = 'https://behdad.org/eneri/';
-const TAG = '#eneri';
 const EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
 
 const desktop = () => matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(any-pointer: coarse)').matches;
@@ -80,12 +79,12 @@ export async function card({ title, big = '', bigFa = false, stats = null, line 
   g.fillStyle = accent;
   const ts = fit(g, title, n => `${n}px Lalezar, sans-serif`, 104, S - 200);
   g.font = `${ts}px Lalezar, sans-serif`;
-  g.fillText(title, S / 2, 520);
+  g.fillText(title, S / 2, 500);
 
   // The numbers: two by two, each in a tile (the number, "/ of" smaller,
   // and its label under it).
   if (stats) {
-    const tw = 400, th = 120, gap = 20, x0 = S / 2 - tw - gap / 2, y0 = line ? 570 : 600; // (lower, alone)
+    const tw = 400, th = 120, gap = 20, x0 = S / 2 - tw - gap / 2, y0 = line ? 548 : 578; // (lower, alone)
     stats.slice(0, 4).forEach(([n, of, label], i) => {
       const x = x0 + (i % 2) * (tw + gap), y = y0 + Math.floor(i / 2) * (th + gap), cx = x + tw / 2;
       g.fillStyle = '#fbeeee';
@@ -110,7 +109,7 @@ export async function card({ title, big = '', bigFa = false, stats = null, line 
   // The big thing.
   // Its ink is centred between the title and the lines, as big as fits.
   if (big) {
-    const top = 570, bottom = 810;
+    const top = 548, bottom = 772;
     const font = bigFa ? n => `${n}px "Noto Naskh Arabic", serif` : n => `${n}px ${EMOJI}`;
     if (bigFa) g.direction = 'rtl';
     let size = bigFa ? 420 : 180, m;
@@ -131,25 +130,28 @@ export async function card({ title, big = '', bigFa = false, stats = null, line 
   if (line) {
     const ls = fit(g, line, n => `bold ${n}px "PT Sans", sans-serif`, 50, S - 200);
     g.font = `bold ${ls}px "PT Sans", sans-serif`;
-    g.fillText(line, S / 2, sub ? 868 : 890);
+    g.fillText(line, S / 2, sub ? 830 : 856);
   }
   if (sub) {
     g.fillStyle = muted;
     const ss = fit(g, sub, n => `${n}px "PT Sans", sans-serif`, 40, S - 220);
     g.font = `${ss}px "PT Sans", sans-serif`;
-    g.fillText(sub, S / 2, 926);
+    g.fillText(sub, S / 2, 884);
   }
 
-  // Eneri, its address and the hashtag.
+  // What Eneri is, and where: big enough to read in a chat's thumbnail.
+  const brand = 'Eneri', what = ` · ${tr('learn to read Persian')}`;
   g.font = '50px Lalezar, sans-serif';
-  const brand = 'Eneri', rest = `   behdad.org/eneri   ${TAG}`;
   const bw = g.measureText(brand).width;
-  g.font = '34px "PT Sans", sans-serif';
-  const rw = g.measureText(rest).width;
-  const x0 = S / 2 - (bw + rw) / 2;
+  const ws = fit(g, what, n => `${n}px "PT Sans", sans-serif`, 38, S - 200 - bw);
+  g.font = `${ws}px "PT Sans", sans-serif`;
+  const x0 = S / 2 - (bw + g.measureText(what).width) / 2;
   g.textAlign = 'left';
-  g.fillStyle = accent; g.font = '50px Lalezar, sans-serif'; g.fillText(brand, x0, 1000);
-  g.fillStyle = muted; g.font = '34px "PT Sans", sans-serif'; g.fillText(rest, x0 + bw, 1000);
+  g.fillStyle = accent; g.font = '50px Lalezar, sans-serif'; g.fillText(brand, x0, 956);
+  g.fillStyle = muted; g.font = `${ws}px "PT Sans", sans-serif`; g.fillText(what, x0 + bw, 956);
+  g.textAlign = 'center';
+  g.fillStyle = ink; g.font = 'bold 44px "PT Sans", sans-serif';
+  g.fillText('behdad.org/eneri', S / 2, 1006);
 
   return new Promise(ok => c.toBlob(ok, 'image/png'));
 }
@@ -159,7 +161,7 @@ export async function card({ title, big = '', bigFa = false, stats = null, line 
 // the button tapped.  Call it from the tap itself: the share sheet and the
 // clipboard need the tap's permission.
 export async function share(blob, text, btn) {
-  const msg = `${text} ${TAG} ${SITE}`;
+  const msg = `${text} ${SITE}`;
   if (copying()) {
     try {
       // (The picture as a promise, so Safari still counts it as the tap's.)

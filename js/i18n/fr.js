@@ -71,6 +71,7 @@ export const UI = {
   '📚 Other words': '📚 Autres mots',
   '📚 Stories': '📚 Histoires',
   '📤 Share': '📤 Partager',
+  'learn to read Persian': 'apprendre à lire le persan',
   'Picture copied: paste it to share': 'Image copiée : colle-la pour la partager',
   '🖼️ Show pictures': '🖼️ Afficher les images',
   '🖼️ Upload': '🖼️ Importer',

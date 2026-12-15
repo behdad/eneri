@@ -514,9 +514,11 @@ was under the goal), with Progress's picture. It draws a 1080×1080 picture on a
 cat and the player's avatar, "Lesson 9 complete!" with its letters, or a
 badge's name and icon, or Progress's main numbers in four tiles
 (letters learned, words they can read, the streak, XP) under "Daily goal
-reached!" or "Marketa is learning Persian!"), a line about what they can read, and "Eneri ·
-behdad.org/eneri · #eneri"). It opens the system share sheet, with the
-picture and a line of text. On a computer (hover, a fine pointer, no
+reached!" or "Marketa is learning Persian!"), a line about what they can read, and at the
+foot "Eneri · learn to read Persian" over the address, in bold: big
+enough to read in a chat's thumbnail). It opens the system share sheet,
+with the picture and a line of text ending with the address (no
+hashtag). On a computer (hover, a fine pointer, no
 touch) the same button copies the picture instead ("Picture copied:
 paste it to share", in a bubble over the button), to paste into a chat (the Mac share sheet's Copy pasted it twice). With
 neither, there's no button. The picture is drawn as the screen opens, so
