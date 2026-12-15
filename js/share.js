@@ -1,11 +1,12 @@
 // Share a picture of what you did (a lesson, a badge), to send to family,
 // through the system's share sheet (Messages, WhatsApp…).  On a computer
-// (a mouse, no touch) the button copies the picture instead, to paste into
-// a chat: the Mac share sheet's Copy put it on the clipboard twice.
+// (a mouse, no touch) the same Share button copies the picture instead, to
+// paste into a chat: the Mac share sheet's Copy put it on the clipboard
+// twice.
 // Where there's neither, no button.  The picture is drawn here, on a
 // canvas: nothing is uploaded anywhere.
 
-import { isPhoto } from './util.js';
+import { isPhoto, popAt } from './util.js';
 import { tr } from './i18n.js';
 
 const SITE = 'https://behdad.org/eneri/';
@@ -16,7 +17,7 @@ const desktop = () => matchMedia('(hover: hover) and (pointer: fine)').matches &
 const canCopy = () => !!(navigator.clipboard?.write && window.ClipboardItem);
 const copying = () => desktop() && canCopy();
 export const canShare = () => copying() || !!navigator.canShare;
-export const shareLabel = () => copying() ? tr('📋 Copy picture') : tr('📤 Share');
+export const shareLabel = () => tr('📤 Share');
 
 const load = src => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
 
@@ -154,17 +155,18 @@ export async function card({ title, big = '', bigFa = false, stats = null, line 
 }
 
 // Share (or, on a computer, copy) a picture made with card(); `text` goes
-// with it where the share sheet takes text.  Call it from the tap itself:
-// the share sheet and the clipboard need the tap's permission.
-export async function share(blob, text, toast) {
+// with it where the share sheet takes text; what happened shows by `btn`,
+// the button tapped.  Call it from the tap itself: the share sheet and the
+// clipboard need the tap's permission.
+export async function share(blob, text, btn) {
   const msg = `${text} ${TAG} ${SITE}`;
   if (copying()) {
     try {
       // (The picture as a promise, so Safari still counts it as the tap's.)
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': Promise.resolve(blob) })]);
-      toast?.(tr('Picture copied: paste it into a chat'));
+      popAt(btn, tr('Picture copied: paste it to share'), { above: true });
     } catch {
-      toast?.(tr('Couldn’t copy'));
+      popAt(btn, tr('Couldn’t copy'), { above: true });
     }
     return;
   }
@@ -173,6 +175,6 @@ export async function share(blob, text, toast) {
     if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file], text: msg });
     else await navigator.share({ text: msg });
   } catch (e) {
-    if (e?.name !== 'AbortError') toast?.(tr('Couldn’t share that')); // (AbortError: closed the share sheet)
+    if (e?.name !== 'AbortError') popAt(btn, tr('Couldn’t share that'), { above: true }); // (AbortError: closed the share sheet)
   }
 }

@@ -8,7 +8,7 @@ import { mountTrace } from './trace.js';
 import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js';
 import { card as shareCard, canShare, share, shareLabel } from './share.js';
 import { photobooth } from './photobooth.js';
-import { esc, $, $$, toast, avatarHTML, isPhoto } from './util.js';
+import { esc, $, $$, toast, popAt, avatarHTML, isPhoto } from './util.js';
 import { renderDots, dotsStatus } from './games/dots.js';
 import { renderWordle, wordleStatus } from './games/wordle.js';
 import { renderGroups, groupsStatus } from './games/groups.js';
@@ -877,19 +877,7 @@ async function cloudTap() {
 }
 // The message in a bubble just under the ☁️, where the eye is.
 function cloudPop(text) {
-  const b = $('.top .cloud-btn');
-  document.querySelector('.cloud-pop')?.remove();
-  if (!b) return toast(text);
-  const r = b.getBoundingClientRect(), pop = document.createElement('div');
-  pop.className = 'cloud-pop';
-  pop.textContent = text;
-  document.body.append(pop);
-  const w = pop.offsetWidth, cx = r.left + r.width / 2;
-  const left = Math.max(8, Math.min(innerWidth - w - 8, cx - w / 2));
-  pop.style.left = `${left}px`;
-  pop.style.top = `${r.bottom + 10}px`;
-  pop.style.setProperty('--arrow', `${cx - left}px`);
-  setTimeout(() => pop.remove(), 3000);
+  popAt($('.top .cloud-btn'), text);
 }
 document.addEventListener('click', e => { if (e.target.closest?.('.cloud-btn')) cloudTap(); });
 
@@ -2024,7 +2012,7 @@ function renderLesson(p, unit) {
         pic.catch(() => {});
         sb.onclick = () => share(pic, lastOne
           ? tr('{name} learned the whole Persian alphabet with Eneri! 🏆', { name: q.name })
-          : tr('{name} finished lesson {num} of Eneri and learned \u2067{letters}\u2069!', { name: q.name, num: unit + 1, letters: UNITS[unit].letters.join(' ') }), toast);
+          : tr('{name} finished lesson {num} of Eneri and learned \u2067{letters}\u2069!', { name: q.name, num: unit + 1, letters: UNITS[unit].letters.join(' ') }), sb);
       }
       // Practice that reached today's goal: share that.
       if (typeof unit !== 'number') goalShare($('.done-screen > .row.center', root), xpBefore);

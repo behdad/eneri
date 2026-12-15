@@ -3,7 +3,7 @@
 
 import { UNITS } from './data/letters.js';
 import { WORD_LIST, SENTENCE_LIST, wordsUpTo } from './content.js';
-import { esc, toast } from './util.js';
+import { esc } from './util.js';
 import * as store from './store.js';
 import * as sound from './sound.js';
 import { canShare, card, share, shareLabel } from './share.js';
@@ -34,7 +34,7 @@ function progressShare(p) {
     avatar: p.avatar,
   });
   pic.catch(() => {});
-  return () => share(pic, met ? tr('{name} reached today’s goal in Eneri! 🎉', { name: p.name }) : tr('{name} is learning Persian with Eneri!', { name: p.name }), toast);
+  return e => share(pic, met ? tr('{name} reached today’s goal in Eneri! 🎉', { name: p.name }) : tr('{name} is learning Persian with Eneri!', { name: p.name }), e.currentTarget);
 }
 
 // Today's goal reached just now (it was at `before` XP): a Share button
@@ -129,7 +129,7 @@ export function renderStats(root, p) {
           const btn = document.createElement('button');
           btn.className = 'badge-share';
           btn.textContent = shareLabel();
-          btn.onclick = e => { e.stopPropagation(); share(pic, tr('{name} earned the “{badge}” badge in Eneri!', { name: p.name, badge: b.name }), toast); };
+          btn.onclick = e => { e.stopPropagation(); share(pic, tr('{name} earned the “{badge}” badge in Eneri!', { name: p.name, badge: b.name }), btn); };
           el.append(btn);
           // (Until a tap anywhere else.)
           const off = e => { if (e.target !== btn) { btn.remove(); removeEventListener('pointerdown', off, true); } };

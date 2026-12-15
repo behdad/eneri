@@ -50,6 +50,26 @@ export function $$(sel, root = document) {
   return [...root.querySelectorAll(sel)];
 }
 
+// A message in a bubble by the button it's about (under it, or with
+// above, over it), kept on screen; gone after a few seconds or a scroll.
+// No button on the page: a toast.
+export function popAt(el, msg, { above = false, ms = 3000 } = {}) {
+  document.querySelector('.pop-tip')?.remove();
+  if (!el?.isConnected) return toast(msg);
+  const r = el.getBoundingClientRect(), pop = document.createElement('div');
+  pop.className = `pop-tip${above ? ' above' : ''}`;
+  pop.textContent = msg;
+  document.body.append(pop);
+  const w = pop.offsetWidth, cx = r.left + r.width / 2;
+  const left = Math.max(8, Math.min(innerWidth - w - 8, cx - w / 2));
+  pop.style.left = `${left}px`;
+  pop.style.top = `${above ? r.top - pop.offsetHeight - 10 : r.bottom + 10}px`;
+  pop.style.setProperty('--arrow', `${cx - left}px`);
+  const off = () => { pop.remove(); removeEventListener('scroll', off, true); };
+  addEventListener('scroll', off, { capture: true, passive: true });
+  setTimeout(off, ms);
+}
+
 export function toast(msg) {
   let t = document.getElementById('toast');
   if (!t) {

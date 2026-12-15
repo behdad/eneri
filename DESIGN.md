@@ -517,8 +517,9 @@ badge's name and icon, or Progress's main numbers in four tiles
 reached!" or "Marketa is learning Persian!"), a line about what they can read, and "Eneri ·
 behdad.org/eneri · #eneri"). It opens the system share sheet, with the
 picture and a line of text. On a computer (hover, a fine pointer, no
-touch) it's **📋 Copy picture** instead: the picture on the clipboard, to
-paste into a chat (the Mac share sheet's Copy pasted it twice). With
+touch) the same button copies the picture instead ("Picture copied:
+paste it to share", in a bubble over the button: util.js popAt, as for
+the ☁️), to paste into a chat (the Mac share sheet's Copy pasted it twice). With
 neither, there's no button. The picture is drawn as the screen opens, so
 the share sheet or the clipboard gets it straight from the tap.
 
