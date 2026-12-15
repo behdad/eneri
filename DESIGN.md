@@ -730,7 +730,7 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   for a new player, N days in a row 🔥, Back for more? after playing
   today, every letter learned), and a few for fun (What's new, Irene?,
   Let's practice, Irene!, You're back, Irene!, The cat missed you…).
-  Also Salaam / Khosh amadi / Sobh bekheyr / Shab bekheyr (in Latin
+  Also Salaam / Khosh aamadi / Sobh bekheyr / Shab bekheyr (in Latin
   letters: names are typed in English), the day of the week, "Ready for
   <next letter>?", "Long time no see" after 4+ days away, and "Almost
   there" in the last lessons.  What fits now comes up twice as often; on

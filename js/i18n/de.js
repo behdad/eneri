@@ -229,7 +229,7 @@ export const UI = {
   'It’s also removed from Google Drive and your other synced devices.': 'Es wird auch aus Google Drive und von deinen anderen synchronisierten Geräten entfernt.',
   'Its lesson': 'Seine Lektion',
   'Keep this one?': 'Dieses behalten?',
-  'Khosh amadi, {n}! (Welcome!)': 'Khosh amadi, {n}! (Willkommen!)',
+  'Khosh aamadi, {n}! (Welcome!)': 'Khosh aamadi, {n}! (Willkommen!)',
   'Language': 'Sprache',
   'Last two weeks': 'Die letzten zwei Wochen',
   'Learn 10 letters.': 'Lerne 10 Buchstaben.',

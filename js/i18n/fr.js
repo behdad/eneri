@@ -232,7 +232,7 @@ export const UI = {
   'It’s also removed from Google Drive and your other synced devices.': 'Il est aussi supprimé de Google Drive et de tes autres appareils synchronisés.',
   'Its lesson': 'Sa leçon',
   'Keep this one?': 'On garde celle-ci ?',
-  'Khosh amadi, {n}! (Welcome!)': 'Khosh amadi, {n} ! (Bienvenue !)',
+  'Khosh aamadi, {n}! (Welcome!)': 'Khosh aamadi, {n} ! (Bienvenue !)',
   'Language': 'Langue',
   'Last two weeks': 'Ces deux dernières semaines',
   'Learn 10 letters.': 'Apprends 10 lettres.',

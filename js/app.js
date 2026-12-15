@@ -1708,7 +1708,7 @@ function helloText(p, d = new Date()) {
   // ({n} stays as it is through tr(), to be filled in below.)
   const fun = [tr("What's new, {n}?"), tr("Let's practice, {n}!"), tr("You're back, {n}!"), tr('Hi {n}! 👋'), tr('Hey there, {n}!'),
     tr('Welcome back, {n}!'), tr('Ready, {n}?'), tr('Nice to see you, {n}!'), tr("Let's read, {n}!"), tr('The cat missed you, {n}! 🐈‍⬛'),
-    tr('Salaam, {n}! 👋'), tr('Khosh amadi, {n}! (Welcome!)'), tr('Look who it is: {n}!'), tr('Hello again, {n}!'), tr('Yay, {n} is here!'),
+    tr('Salaam, {n}! 👋'), tr('Khosh aamadi, {n}! (Welcome!)'), tr('Look who it is: {n}!'), tr('Hello again, {n}!'), tr('Yay, {n} is here!'),
     tr("{n}! Let's go!"), tr('Back to it, {n}!'), tr('Howdy, {n}! 🤠'), tr('Ahoy, {n}! ⛵'), tr('The cat saved you a seat, {n}.'), tr('{n}, the letters are waiting!')];
   const time = h < 5 ? [tr('Up late, {n}? 🌙')] : h < 12 ? [tr('Good morning, {n}! ☀️'), tr('Sobh bekheyr, {n}! (Good morning!)')] : h < 18 ? [tr('Good afternoon, {n}!')] : [tr('Good evening, {n}! 🌙'), tr('Shab bekheyr, {n}! (Good evening!)')];
   const day = d.getDay(), md = (d.getMonth() + 1) * 100 + d.getDate();
