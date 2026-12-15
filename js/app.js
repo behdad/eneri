@@ -377,11 +377,11 @@ function renderFun(p, what, extra) {
     if (name === 'write') {
       const box = $('.fun-write', app);
       const f = forms(letter);
-      box.innerHTML = `<div class="intro-card">
+      box.innerHTML = `<div class="intro-card"><div class="intro-in">
         <div class="intro-big">${fa(letter)}</div>
         <div class="intro-forms" ${Object.keys(f).length < 1 ? 'hidden' : ''}>
           ${['final', 'medial', 'initial', 'isolated'].filter(k => f[k]).map(k => `<div><span class="fa form">${esc(alone(f[k]))}</span><small>${FORM_NAME[k]}</small></div>`).join('')}
-        </div></div>`;
+        </div></div></div>`;
       const c = $('.intro-card', box);
       c.scrollIntoView({ block: 'center' });
       writeIn([$('.intro-big .fa', c), ...[...$$('.intro-forms:not([hidden]) .form', c)].reverse()]);

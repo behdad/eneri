@@ -862,7 +862,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
         ${u.letters.map(l => {
           const f = forms(l);
           const info = LETTERS[l];
-          return `<div class="intro-card">
+          return `<div class="intro-card"><div class="intro-in">
             <div class="intro-big">${fa(l)}</div>
             <div class="intro-name">${fa(info.name)} <span class="pg">${esc(info.pg)}</span></div>
             <div class="intro-sound">${tr('says <b>{sound}</b>', { sound: esc(info.sound) })}</div>
@@ -871,7 +871,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
             </div>
             ${info.about ? `<div class="intro-about" dir="ltr">${faRuns(info.about)}</div>` : ''}
             ${whereHTML(info, knownLetters(e.unit + 1))}
-          </div>`;
+          </div></div>`;
         }).join('')}
       </div>
       <p class="note">${faRuns(u.note)}</p>

@@ -156,10 +156,12 @@ deploy.
 ## Learn (the Duolingo side)
 
 There's one lesson per unit, and finishing it unlocks the next. A lesson
-opens with an **intro card** (the letter big, on a tile of its own; its 4
-forms, name, sound, a note from the book, example words with the new letter
-in red), followed by about 10
-silent exercises in shuffled order:
+opens with an **intro card**: the letter big, on a tile of its own, on the
+right (read first), its name and sound to its left, its 4 forms underneath;
+a card too narrow for that (lesson 32's four in a row) stacks them, by the
+card's own width (a container query). Then a note from the book and example
+words with the new letter in red. After it come about 10 silent exercises
+in shuffled order:
 
 | type | what the player does |
 |---|---|
@@ -284,8 +286,8 @@ works).
 - the Start button sticks to the bottom on long lesson intros; on short,
   wide screens (a laptop, a small tablet on its side) every intro fits
   above it (the playtest checks): no "New letters" heading (the strip's
-  red letters say it), the cards a size down with the letter beside its
-  name and sound, and a lone card's "where" table beside the letter;
+  red letters say it), the cards a size down, and a lone card's "where"
+  table to the left of the letter and its name;
 - every exercise fits at 360×800 (checked by script).
 
 **Lesson stars:** a finished lesson earns ⭐⭐⭐ for no mistakes, ⭐⭐ for up

@@ -604,10 +604,11 @@ html.dark .profile { background: color-mix(in srgb, var(--accent) 9%, var(--surf
 .find-pips i.on { background: var(--good); border-color: var(--good); animation: right-pulse .28s ease-out; }
 
 /* Intro card */
-.intro-letters { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; direction: rtl; }
+.intro-letters { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; direction: rtl; width: 100%; } /* (full width: the cards size by it, not by their contents: container queries) */
 /* Up to three letters share one row, in equal columns, tops aligned. */
 .intro-letters:not(:has(> :nth-child(4))) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: start; }
 .intro-letters:not(:has(> :nth-child(4))) > .intro-card { min-width: 0; max-width: none; }
+.intro-letters > .intro-card:only-child { width: 100%; max-width: 30rem; justify-self: center; } /* (a lone card: centered, as wide as it may be) */
 /* They read right to left, like everything Persian here: a small ‹ in each
    gap (a chevron) says so; phones stack them instead. */
 .intro-card { position: relative; }
@@ -630,31 +631,35 @@ html.dark .profile { background: color-mix(in srgb, var(--accent) 9%, var(--surf
   min-width: 13rem;
   max-width: 30rem;
 }
-/* Wide screens: the big letter, then its name, its sound and the rest, each
-   on its own line.  (Phones put the letter beside its name: below.) */
-.intro-card { text-align: center; }
+/* The letter on a tile of its own (like the letter tiles in the exercises)
+   on the right, where reading starts; its name and sound to its left; its
+   shapes and the rest underneath.  The pair is centered (flexible columns
+   either side); compact, so Start is in view.  (Rows set by hand: placed
+   automatically, the name would drop below the letter's first row.)  A card
+   too narrow for that (four in a row) stacks them instead: by the card's
+   own width, a container query. */
+.intro-card { container-type: inline-size; }
+.intro-in { display: grid; grid-template-columns: 1fr auto auto 1fr; align-content: start; align-items: center; column-gap: .8rem; text-align: center; direction: ltr; }
+.intro-card .intro-big { grid-column: 3; grid-row: 1 / span 2; justify-self: center; min-width: 4.6rem; padding: 0 .8rem; margin: .3rem 0; border-radius: var(--radius); border: 2px solid var(--accent-border); border-bottom-width: 4px; background: var(--surface); }
 .intro-card .intro-big .fa { font-size: 3.6rem; line-height: 1.5; } /* (room for أ's hamza and آ's madda inside the tile) */
-/* The letter itself on a tile of its own (like the letter tiles in the
-   exercises), so it stands apart from its name and sound beside it. */
-.intro-card .intro-big { justify-self: center; min-width: 4.6rem; padding: 0 .8rem; margin-top: .2rem; border-radius: var(--radius); border: 2px solid var(--accent-border); border-bottom-width: 4px; background: var(--surface); }
+.intro-card .intro-name { grid-column: 2; grid-row: 1; text-align: end; align-self: end; }
+.intro-card .intro-name .fa { white-space: nowrap; }
+.intro-card .intro-sound { grid-column: 2; grid-row: 2; text-align: end; align-self: start; }
+.intro-card .intro-forms, .intro-card .intro-about, .intro-card .where { grid-column: 1 / -1; }
+@container (max-width: 12.5rem) {
+  .intro-in { grid-template-columns: 1fr; }
+  .intro-card .intro-big, .intro-card .intro-name, .intro-card .intro-sound { grid-column: 1; grid-row: auto; text-align: center; align-self: auto; }
+  .intro-card .intro-big { margin-bottom: .2rem; }
+}
 .intro-card .intro-forms .form { font-size: 2rem; line-height: 1.3; }
-.intro-card .intro-name { white-space: nowrap; }
 .intro-card .where { grid-template-columns: auto 1fr; column-gap: .8rem; }
 .intro-card .where > div { display: contents; }
 @media (max-width: 520px) {
-  .intro-letters { flex-direction: column; align-items: stretch; width: 100%; }
+  .intro-letters, .intro-letters:not(:has(> :nth-child(4))) { display: grid; grid-template-columns: 1fr; grid-auto-flow: row; } /* (one per row; a grid, as a flex column would size each card's height before its width: the container query) */
   .intro-letters:not(:has(> :nth-child(4))) > .intro-card + .intro-card::after { content: none; }
-  /* The letter and its name side by side, the pair centered (flexible
-     columns either side), the forms underneath: compact, so Start is in
-     view. */
-  .intro-card { display: grid; grid-template-columns: 1fr auto auto 1fr; align-content: start; column-gap: .8rem; align-items: center; padding: .4rem .8rem .7rem; direction: ltr; }
-  .intro-card .intro-big { grid-column: 2; grid-row: span 2; }
-  .intro-card .intro-name, .intro-card .intro-sound { grid-column: 3; text-align: start; }
-  .intro-card .intro-about { grid-column: 1 / -1; text-align: center; }
+  .intro-card { padding: .4rem .8rem .7rem; }
   .intro-card .intro-big .fa { font-size: 3.8rem; line-height: 1.6; }
-  .intro-card .intro-big { margin: .3rem 0; padding: 0 .6rem; min-width: 4.4rem; }
-  .intro-card .intro-forms, .intro-card .where { grid-column: 1 / -1; }
-  .intro-letters:not(:has(> :nth-child(4))) { display: flex; align-items: stretch; }
+  .intro-card .intro-big { padding: 0 .6rem; min-width: 4.4rem; }
 }
 .intro-big .fa { font-size: 5rem; color: var(--accent); line-height: 1.6; }
 .intro-name { direction: ltr; }
@@ -1887,16 +1892,16 @@ html.dark .sill-mouse { filter: brightness(.8); }
 @media (min-width: 760px) {
   .intro-letters:has(> :nth-child(4)):not(:has(> :nth-child(5))) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
   .intro-letters:has(> :nth-child(4)):not(:has(> :nth-child(5))) > .intro-card { min-width: 0; max-width: none; padding-inline: .6rem; }
-  .intro-letters:has(> :nth-child(4)):not(:has(> :nth-child(5))) .intro-name { white-space: normal; }
 }
 
 /* Wide screens, a lesson's intro with one card and a "where" table (how
    it sounds at the start, in the middle, at the end: و, ی, ه, ع…): the
    table beside the letter instead of under it, so Start stays in view. */
 @media (min-width: 700px) {
-  .intro-letters > .intro-card:only-child:has(> .where) { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 1.8rem; max-width: 46rem; justify-self: center; }
-  .intro-letters > .intro-card:only-child:has(> .where) > :not(.where) { grid-column: 1; }
-  .intro-letters > .intro-card:only-child:has(> .where) > .where { grid-column: 2; grid-row: 1 / span 6; margin: 0; align-self: center; }
+  .intro-letters > .intro-card:only-child:has(.where) { max-width: 46rem; justify-self: center; }
+  .intro-letters > .intro-card:only-child .intro-in:has(> .where) { grid-template-columns: auto auto auto; justify-content: center; }
+  .intro-letters > .intro-card:only-child .intro-in > .where { grid-column: 1; grid-row: 1 / span 4; margin: 0 1.4rem 0 0; align-self: center; }
+  .intro-letters > .intro-card:only-child .intro-in:has(> .where) > :is(.intro-forms, .intro-about) { grid-column: 2 / 4; }
 }
 
 /* Short, wide screens (a small tablet on its side, ~670px tall; a laptop,
@@ -1908,13 +1913,8 @@ html.dark .sill-mouse { filter: brightness(.8); }
   .strip { font-size: 1.15rem; line-height: 1.6; margin: -.5rem 0 .3rem; }
   .stage > .q { margin: 0 0 .3rem; }
   .intro-letters { gap: .7rem; }
-  .intro-card { padding: .4rem .9rem .7rem; }
-  /* (The letter beside its name and sound, as on a phone.) */
-  .intro-card { display: grid; grid-template-columns: 1fr auto auto 1fr; align-content: start; align-items: center; column-gap: .7rem; direction: ltr; }
-  .intro-card .intro-big { grid-column: 2; grid-row: span 2; }
-  .intro-card .intro-name, .intro-card .intro-sound { grid-column: 3; text-align: start; }
-  .intro-card .intro-forms, .intro-card .intro-about, .intro-card .where { grid-column: 1 / -1; }
-  .intro-card .intro-big { margin-top: .2rem; }
+  .intro-card { padding: .4rem .9rem .55rem; }
+  .intro-card .intro-big { margin: .1rem 0; }
   .intro-card .intro-big .fa { font-size: 3rem; line-height: 1.4; }
   .intro-card .intro-forms { margin-top: .2rem; }
   .intro-card .intro-forms .form { font-size: 1.7rem; line-height: 1.25; }
