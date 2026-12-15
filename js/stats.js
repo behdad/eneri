@@ -9,7 +9,7 @@ import * as sound from './sound.js';
 import { canShare, card, share, shareLabel } from './share.js';
 import { renderWords } from './words.js';
 import { BADGES } from './badges.js';
-import { tr, fmtDate } from './i18n.js';
+import { tr, trn, fmtDate } from './i18n.js';
 
 // A daily puzzle counts as solved when it was won (Dots: a word's dots
 // found, not only shown); one given up on or lost was played, not solved.
@@ -50,6 +50,7 @@ export function renderStats(root, p) {
       ${tile(p.streak.freezes ?? 0, 2, tr('streak freezes 🥶'))}
       ${tile(p.xp, null, tr('XP 💎'))}
     </div>
+    ${canShare() ? `<div class="row center stats-share"><button class="btn share-btn">${shareLabel()}</button></div>` : ''}
     <h2>${tr('Last two weeks')}</h2>
     <div class="cal">
       ${days.map(d => `<div class="cal-day ${d.active ? 'on' : ''}${d.iso === store.today() ? ' today' : ''}" title="${esc(d.iso)}" tabindex="0" data-iso="${esc(d.iso)}">
@@ -71,6 +72,22 @@ export function renderStats(root, p) {
         </div>`;
       }).join('')}
     </div>`;
+  // Share how it's going, any day (a picture, as for a lesson or a badge):
+  // today's goal once it's reached, else the streak.
+  const sb = root.querySelector('.share-btn');
+  if (sb) {
+    const met = store.xpToday(p) >= store.DAILY_GOAL, streak = store.liveStreak(p);
+    const pic = card({
+      title: met ? tr('Daily goal reached!') : tr('Learning Persian!'),
+      big: met ? '🎉' : streak ? '🔥' : '📚',
+      line: readable.length ? tr('{name} can now read {count} Persian words', { name: p.name, count: readable.length }) : tr('{name} is learning Persian!', { name: p.name }),
+      sub: [streak && `🔥 ${trn('{n} day streak', '{n} day streak', streak)}`, `💎 ${tr('{n} XP', { n: p.xp })}`].filter(Boolean).join('   '),
+      avatar: p.avatar,
+    });
+    pic.catch(() => {});
+    sb.onclick = () => share(pic, met ? tr('{name} reached today’s goal in Eneri! 🎉', { name: p.name }) : tr('{name} is learning Persian with Eneri!', { name: p.name }), toast);
+  }
+
   // Tap a badge: an earned one flips over and shines; a locked one shakes
   // and says what's left.
   root.querySelectorAll('.badge-tile').forEach(el => {
