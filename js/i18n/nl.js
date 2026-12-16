@@ -528,7 +528,6 @@ export const UI = {
   'dried oleaster berries': 'gedroogde olijfwilgbessen',
   'sumac': 'sumak',
   'vinegar': 'azijn',
-  'owl': 'uil',
   'goldfish': 'goudvis',
   // Our dialogs (dialog.js) and the PIN
   'Lock {name}': '{name} vergrendelen',

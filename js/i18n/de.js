@@ -528,7 +528,6 @@ export const UI = {
   'dried oleaster berries': 'getrocknete Ölweidenfrüchte',
   'sumac': 'Sumach',
   'vinegar': 'Essig',
-  'owl': 'Eule',
   'goldfish': 'Goldfisch',
   // Our dialogs (dialog.js) and the PIN
   'Lock {name}': '{name} sperren',

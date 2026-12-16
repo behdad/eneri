@@ -722,7 +722,7 @@ listed in `CONTENT-REVIEW.md`.
   Persian, its meaning, its Pinglish.  #/fun/yalda, #/fun/nowruz.
 - **An owl at night** (cat-svg.js OWL): every other night-time visit, an owl
   sits on a branch outside, under the moon, blinking now and then; a tap
-  says what it is, like the feast things: جغد jogd.  #/fun/night-owl.
+  says what it is, like the feast things: جغد joghd.  #/fun/night-owl.
 - The big cat doesn't keep the focus after a tap (or the next key, like
   Esc, would ring it); tabbing to it does.
 - The cat's eyes glow (and the pupil widens) in the dark theme too.

@@ -324,7 +324,7 @@ const THINGS = () => ({
   'سماق': ['somaagh', tr('sumac')],
   'سرکه': ['serke', tr('vinegar')],
   'ماهی قرمز': ['maahi ghermez', tr('goldfish')],
-  'جغد': ['jogd', tr('owl')], // (some nights, on a branch outside)
+  'جغد': ['joghd'], // (some nights, on a branch outside; its meaning from the word list)
 });
 function thingTip(el) {
   document.querySelector('.word-tip')?.remove();
