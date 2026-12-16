@@ -298,7 +298,9 @@ works).
 to 2, and ⭐ otherwise. The stars are shown under the lesson on the path,
 and replaying keeps the best. A perfect lesson's done screen makes more of
 it: the three stars pop in one by one, each with a chime a step higher, the
-third in a burst of gold sparkles, then "Perfect!" (`#/fun/perfect`).
+third in a burst of gold sparkles, then "Perfect!" (`#/fun/perfect`). One done screen in 8 (lessons, Review, numbers), an owl drops in,
+perches by the cat, looks round at it and flies off: a nod to Duolingo's
+bird, but a plain 🦉, nothing like theirs (`#/fun/owl`).
 
 **Recap:** the done screen lists the lesson's words, with missed ones in
 red. **Practice these** builds a focused drill on just those

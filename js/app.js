@@ -124,6 +124,7 @@ const FUN = [
   ['nowruz', '🌱', en('Nowruz'), en('The front page from March 19 to April 1: the haft-sin on the sill (sabzeh where the basil was, samanu, senjed, sumac, an apple, garlic, vinegar) and a goldfish bowl. Tap one to see what it is.')],
   ['dress-up', '🎩', en('Dress-up'), en('Shut both shutters: they rattle, and the cat bursts out in something new (a crown, a party hat, sunglasses, a moustache, a bow tie, a winter hat, a flower).')],
   ['perfect', '🌟', en('A perfect lesson'), en('No mistakes: the three stars pop in one by one, each with a higher chime, the last in a burst of sparkles, and “Perfect!”.')],
+  ['owl', '🦉', en('An owl drops by'), en('One done screen in 8 (lesson, review or numbers): an owl flies in, perches by the cat, looks round at it, and flies off again. A nod to a certain green bird.')],
 ];
 
 const FORM_NAME = { final: tr('final'), medial: tr('medial'), initial: tr('initial'), isolated: tr('isolated') };
@@ -205,6 +206,15 @@ function renderFun(p, what, extra) {
       windowCat(cat, { sleepAfter: 60000 });
       setTimeout(() => sill._mouse?.(), 700);
       $('.mouse-again', box).onclick = () => sill._mouse?.();
+      box.scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (name === 'owl') {
+      const box = $('.fun-write', app);
+      box.innerHTML = `<div class="fun-demo done-screen"><div class="done-pair"><img class="mascot" src="icons/cat.svg?v=799ddd03e9" alt="" width="140" height="140">${p?.avatar ? `<span class="done-avatar">${avatarHTML(p.avatar)}</span>` : ''}</div><p class="hint"><button class="btn again">${en('Again')}</button></p></div>`;
+      const pair = $('.done-pair', box);
+      setTimeout(() => owlCameo(pair), 500);
+      $('.again', box).onclick = () => owlCameo(pair);
       box.scrollIntoView({ block: 'center' });
       return;
     }
@@ -1677,6 +1687,19 @@ function perfectHTML() {
   return `<div class="lesson-stars perfect"><span>⭐</span><span>⭐</span><span>⭐${sparks}</span></div>
     <p class="perfect-line">${tr('Perfect!')}</p>`;
 }
+// Now and then (one done screen in 8: lesson, review or numbers; about
+// five over the course), an owl drops in on the done screen: it
+// flies in, perches by the cat, looks round at it, and flies off.  A nod
+// to a certain other language app's bird; just an owl, though.
+function owlCameo(pair) {
+  if (!pair || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  $('.owl-cameo', pair)?.remove();
+  const o = document.createElement('span');
+  o.className = 'owl-cameo'; o.textContent = '🦉';
+  pair.append(o);
+  o.addEventListener('animationend', () => o.remove());
+}
+
 function perfectChimes() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   [[300, 2], [650, 4], [1000, 7]].forEach(([t, n]) => setTimeout(() => sound.chime(n), t));
@@ -2011,6 +2034,7 @@ function renderLesson(p, unit) {
         </div>`;
       app._keyHandler = null;
       if (stars === 3) perfectChimes();
+      if (Math.random() < 1 / 8) setTimeout(() => owlCameo($('.done-pair', root)), 1200);
       const crs = $('.can-read-sent', root);
       if (crs) crs.onclick = () => { const en = $('.en', crs); en.hidden = !en.hidden; };
       // A lesson: the letters learned so far circle the player's emoji.

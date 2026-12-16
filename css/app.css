@@ -1590,6 +1590,25 @@ html { touch-action: manipulation; }
 /* Lesson complete: the player's emoji dances beside the cat. */
 .done-pair { display: flex; justify-content: center; align-items: flex-end; gap: .4rem; }
 .done-pair .mascot { margin: 0; }
+/* The owl's visit (one done screen in 8): in from the top right, a hop onto
+   its perch by the cat's shoulder, a look round at the cat, off to the
+   top left. */
+.done-pair { position: relative; }
+.owl-cameo { position: absolute; left: calc(50% - 7.4rem); bottom: 4.2rem; font-size: 2.6rem; line-height: 1; pointer-events: none;
+  animation: owl-visit 4.4s ease-in-out both; }
+@keyframes owl-visit {
+  0% { opacity: 0; transform: translate(14rem, -9rem) rotate(18deg) scale(.6); }
+  6% { opacity: 1; }
+  20% { transform: translate(0, -.8rem) rotate(-6deg) scale(1); animation-timing-function: ease-out; }
+  25% { transform: translate(0, 0) rotate(0) scale(1.08, .9); }
+  30%, 40% { transform: translate(0, 0) rotate(0) scale(1); }
+  46%, 60% { transform: translate(0, 0) rotate(14deg) scale(1); } /* (looks round at the cat) */
+  64% { transform: translate(0, 0) rotate(0) scale(1, .92); } /* (a blink of a bob) */
+  70%, 76% { transform: translate(0, 0) rotate(0) scale(1); }
+  80% { transform: translate(0, .3rem) scale(1.06, .9); animation-timing-function: ease-in; }
+  94% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-12rem, -10rem) rotate(-20deg) scale(.6); }
+}
 .done-avatar { font-size: 4rem; line-height: 1; margin-bottom: .6rem; animation: done-dance 1.2s .3s ease-in-out 2 both; }
 @keyframes done-dance {
   0%, 100% { transform: translateY(0) rotate(0); }
