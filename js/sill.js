@@ -202,7 +202,7 @@ export function dotToy(cat) {
 // until the page reloads.  A drag across the head is a stroke (strokeable),
 // never a pick-up.
 let sillLeft = null;
-const SILL_MIN = 11, SILL_MAX = 40, SILL_HOME = 30.84; // the button's left, in % of the sill
+const SILL_MIN = 11, SILL_MAX = 40, SILL_HOME = 27; // the button's left, in % of the sill
 const HOLD = 350, STILL = 8; // ms to hold, px the finger may wander meanwhile
 export function carryable(cat) {
   if (!cat.animate) return;
@@ -324,6 +324,7 @@ const THINGS = () => ({
   'سماق': ['somaagh', tr('sumac')],
   'سرکه': ['serke', tr('vinegar')],
   'ماهی قرمز': ['maahi ghermez', tr('goldfish')],
+  'جغد': ['jogd', tr('owl')], // (some nights, on a branch outside)
 });
 function thingTip(el) {
   document.querySelector('.word-tip')?.remove();

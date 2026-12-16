@@ -720,6 +720,9 @@ listed in `CONTENT-REVIEW.md`.
   bowl (the fish swims).  A tap on a thing (or near it: they're small on
   a phone) hops it, the cat looks, and a bubble says what it is: the
   Persian, its meaning, its Pinglish.  #/fun/yalda, #/fun/nowruz.
+- **An owl at night** (cat-svg.js OWL): every other night-time visit, an owl
+  sits on a branch outside, under the moon, blinking now and then; a tap
+  says what it is, like the feast things: جغد jogd.  #/fun/night-owl.
 - The big cat doesn't keep the focus after a tap (or the next key, like
   Esc, would ring it); tabbing to it does.
 - The cat's eyes glow (and the pupil widens) in the dark theme too.

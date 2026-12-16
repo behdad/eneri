@@ -332,7 +332,21 @@ function flakes() {
   return out + '</g>';
 }
 
-export function windowSVG({ phase, snow, feast } = skyNow()) {
+// Some nights (every other visit), an owl sits on a branch reaching into
+// the view, under the moon: a dark shape with two pale eyes that blink now
+// and then.  It's a .sill-thing: a tap hops it and says what it is, جغد.
+const OWL = `<g class="sill-branch" clip-path="url(#sill-view)" fill="none" stroke="#1d2338" stroke-linecap="round"><path d="M326 63.8q-26 1.2-50 5.2" stroke-width="2.6"/><path d="M288 67.4q-6-4-8-9M300 65.6q4 4 4 8" stroke-width="1.2"/></g>
+  <g class="sill-thing sill-owl" data-fa="جغد" transform="translate(301 65)"><g class="thing-art">
+    <rect x="-8" y="-24" width="16" height="25" fill="transparent"/>
+    <path d="M-4.8-17.6-3.6-13.6H3.6L4.8-17.6 2.2-15.2Q0-15.8-2.2-15.2Z" fill="#3b3352"/>
+    <ellipse cy="-6.4" rx="5.4" ry="6.6" fill="#3b3352"/><circle cy="-12.4" r="4.6" fill="#3b3352"/>
+    <path d="M-3-6q3 2.4 6 0M-2.6-3q2.6 2 5.2 0" stroke="#4d4468" stroke-width=".7" fill="none"/>
+    <g class="sill-owl-eyes"><circle cx="-1.9" cy="-12.8" r="1.6" fill="#f3d77a"/><circle cx="1.9" cy="-12.8" r="1.6" fill="#f3d77a"/><circle cx="-1.8" cy="-12.7" r=".7" fill="#1b1b2a"/><circle cx="1.8" cy="-12.7" r=".7" fill="#1b1b2a"/></g>
+    <path d="M-.7-11.2H.7L0-9.8Z" fill="#c9a25a"/>
+    <path d="M-2.6-.2v1.2M-1.6-.2v1.2M1.6-.2v1.2M2.6-.2v1.2" stroke="#c9a25a" stroke-width=".6"/>
+  </g></g>`;
+
+export function windowSVG({ phase, snow, feast, owl = phase === 'night' && Math.random() < .5 } = skyNow()) {
   const sky = SKIES[phase] ?? SKIES.day;
   return `<svg class="sill-window ${phase}" xmlns="http://www.w3.org/2000/svg" viewBox="100 4 334 180">
   <defs>
@@ -360,7 +374,9 @@ export function windowSVG({ phase, snow, feast } = skyNow()) {
     .sill-star, .sill-moon { transform-origin: center; }
     .sill-cap { transform-box: fill-box; transform-origin: 50% 0; cursor: pointer; }
     .sill-moon { filter: drop-shadow(0 0 2.5px rgb(255 246 216 / .85)); }
-    @media (prefers-reduced-motion: reduce) { .sill-flake, .sill-star, .sill-fish { animation: none; } }
+    .sill-owl-eyes { transform-box: fill-box; transform-origin: center; animation: sill-blink 6s infinite; }
+    @keyframes sill-blink { 0%, 90%, 94%, 96%, 100% { transform: none; } 92%, 95% { transform: scaleY(.1); } }
+    @media (prefers-reduced-motion: reduce) { .sill-flake, .sill-star, .sill-fish, .sill-owl-eyes { animation: none; } }
     /* By day, while the butterfly is near the window (butterfly.js), a
        rainbow fades in behind the mountains, and out once it's gone. */
     .sill-rainbow { opacity: 0; transition: opacity 2.2s ease-in-out; }
@@ -383,6 +399,7 @@ export function windowSVG({ phase, snow, feast } = skyNow()) {
       <path d="M321 102 306.7 111l5.3-1.5 4 2.5 5-2Z"/>
     </g>
     <path d="M77 145q65-26 106-10t138-3v35H77Z" fill="${sky.hill}"/>
+    ${owl && phase === 'night' ? OWL : ''}
     ${snow ? flakes() : ''}
     <!-- the frame's shadow on the view, top and left -->
     <rect x="77" y="18" width="244" height="5" fill="url(#sill-shade-t)"/>

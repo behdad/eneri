@@ -125,6 +125,7 @@ const FUN = [
   ['dress-up', '🎩', en('Dress-up'), en('Shut both shutters: they rattle, and the cat bursts out in something new (a crown, a party hat, sunglasses, a moustache, a bow tie, a winter hat, a flower).')],
   ['perfect', '🌟', en('A perfect lesson'), en('No mistakes: the three stars pop in one by one, each with a higher chime, the last in a burst of sparkles, and “Perfect!”.')],
   ['owl', '🦉', en('An owl drops by'), en('One done screen in 8 (lesson, review or numbers): an owl flies in, perches by the cat, looks round at it, and flies off again. A nod to a certain green bird.')],
+  ['night-owl', '🌙', en('An owl at night'), en('The front page at night, every other visit: an owl sits on a branch outside, under the moon, blinking now and then. Tap it: جغد jogd, “owl”.')],
 ];
 
 const FORM_NAME = { final: tr('final'), medial: tr('medial'), initial: tr('initial'), isolated: tr('isolated') };
@@ -206,6 +207,14 @@ function renderFun(p, what, extra) {
       windowCat(cat, { sleepAfter: 60000 });
       setTimeout(() => sill._mouse?.(), 700);
       $('.mouse-again', box).onclick = () => sill._mouse?.();
+      box.scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (name === 'night-owl') {
+      const box = $('.fun-write', app);
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase: 'night', snow: false, owl: true })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap the owl.')}</p></div>`;
+      $('svg', $('.mascot-btn', box)).classList.add('idle', 'glow');
+      sillToys($('.sill', box));
       box.scrollIntoView({ block: 'center' });
       return;
     }

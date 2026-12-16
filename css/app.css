@@ -1755,7 +1755,7 @@ html { touch-action: manipulation; }
 /* The shutters are in front of the cat (they shut over it); only they take taps. */
 .sill-front { z-index: 1; pointer-events: none; }
 .sill-front .sill-shutter { pointer-events: auto; }
-.sill .mascot-btn { position: absolute; left: 30.84%; top: 7.6%; width: 52.1%; margin: 0; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.sill .mascot-btn { position: absolute; left: 27%; top: 7.6%; width: 52.1%; margin: 0; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 /* The cat's shadow on the sill: it goes where the cat goes, but stays flat
    on the sill when the cat tilts, hops or flips; lifted (carried), none. */
 .sill .mascot-btn::before { content: ''; position: absolute; left: 18%; width: 64%; top: 86%; height: 5%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .3) 55%, rgb(0 0 0 / .14) 80%, transparent); pointer-events: none; transition: opacity .2s; }
