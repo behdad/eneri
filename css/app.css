@@ -655,6 +655,7 @@ html.dark .profile { background: color-mix(in srgb, var(--accent) 9%, var(--surf
   width: var(--line); margin-inline: calc(var(--line) / -2 + .35em) calc(var(--line) / -2 - .35em); position: relative; z-index: -1;
 }
 .intro-big { overflow: hidden; } /* (the line across the whole tile) */
+.mark-card .intro-big .fa { font-size: 4.6rem; } /* (a mark, ـَـ: bigger than a letter, or it's lost) */
 .intro-big .fa { --line: 4em; }
 .intro-forms .form { --line: 1.5em; }
 .build-out { overflow-x: clip; align-self: stretch; } .build-out .fa { --line: 40em; } /* (across the whole width) */
@@ -1955,8 +1956,9 @@ html.dark .sill-mouse { filter: brightness(.8); }
   .example .fa { font-size: 1.5rem; }
   .example .emoji { font-size: 1.3rem; }
   /* Lesson 1 has the most (three cards and its first note): its note a
-     size down. */
+     size down, and the "tap a word" hint waits for lesson 2. */
   .stage > .first-note { font-size: .92rem; margin-top: 0; }
+  .stage:has(> .first-note) > .tap-hint { display: none; }
 }
 /* About, Privacy, Terms: a section's link, ∞ in the margin on hover (as on
    behdad.org); clicked, it copies the link and shows ✓ for a moment. */

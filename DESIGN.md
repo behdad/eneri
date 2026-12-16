@@ -179,6 +179,7 @@ in shuffled order:
 | `read` | reads a whole sentence and picks the picture that matches it |
 | `shape` | sees a word with one letter highlighted and picks the form it takes there (from the modern textbook's form-sorting) |
 | `sound` | picks how a highlighted و (*v / oo / o*), final ه (*e / h*) or final ی (*i / y*) sounds in this word; the answer comes from the Pinglish |
+| `vowel` | a word written with its vowel marks (whatever the setting), one letter colored with its mark: picks the short vowel after it (*a / e / o*, the marks known so far; from lesson 5, when there are two). Core in a lesson bringing a mark in. (The letter is colored, not just the mark: Chrome paints a mark in its letter's color.) |
 | `odd` | picks the odd one out of three words, two of which share a category (a mini Groups; from the textbook's "two of three" game) |
 | `spell` | picks the right spelling among same-sounding ones (صابون vs سابون), built by swapping letters within a sound group |
 | `order` | rebuilds a 3–6 word sentence from shuffled word tiles, given its English |
@@ -656,6 +657,16 @@ A second source, studied for ideas:
 - a doubled consonant becomes a shadda;
 - if the alignment isn't unique, the word gets no marks;
 - this covers 208 of 213 words (سَبَد, مُثَلَّث, تَأَسُّف…).
+
+**The short vowels are taught** like letters (`MARKS` in letters.js), though
+children call them just a, e and o: lesson 1's note says they're usually not
+written and beginners' books mark them; ـَ (lesson 3), ـِ (5), ـُ (8) and the
+tashdid ـّ (17, تَشدید) each get an intro card beside the lesson's letter: the
+mark on a tatweel on its tile (the fonts have no dotted circle), how it
+sounds, the mark on three known letters (بَ ba, نَ na, دَ da) and what it is,
+with a word that has the sound ("cat", "bed", "go": each translation its
+own). Lesson 16 says the marks are gone from here on (unless Settings keeps
+them).
 
 The marks are shown in lessons, flashcards and letter examples while the
 player is below lesson 15, then faded out. Settings → Vowel marks can make

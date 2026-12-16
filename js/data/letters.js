@@ -81,6 +81,24 @@ export const LETTERS = {
 // is that lesson's words in the 1362 textbook (a record, not shown).
 // The alphabet's 32 letters: what "letters learned" counts (آ and the
 // hamze's seats are taught too, but as forms, not more letters).
+// The short vowels' marks (and tashdid), taught like letters though they
+// aren't any: each gets a card in the lesson that brings it in (a unit's
+// `marks`).  `on`: the mark on a few letters known by then, with how each
+// sounds.  (Children call the vowels just a, e and o, not by their
+// grammarians' names; tashdid is تشدید to them too.)
+export const MARKS = {
+  'َ': { sound: 'a', vowel: true, on: [['بَ', 'ba'], ['نَ', 'na'], ['دَ', 'da']],
+    about: 'A small stroke above a letter: the letter is followed by a short “a”, as in “cat” (دَندان dandaan). Beginners’ books show these marks; later they disappear.' },
+  'ِ': { sound: 'e', vowel: true, on: [['بِ', 'be'], ['دِ', 'de'], ['مِ', 'me']],
+    about: 'A small stroke below a letter: the letter is followed by a short “e”, as in “bed” (مِداد medaad).' },
+  'ُ': { sound: 'o', vowel: true, on: [['بُ', 'bo'], ['تُ', 'to'], ['مُ', 'mo']],
+    about: 'A little و-shaped curl above a letter: the letter is followed by a short “o”, as in “go” (اُتوبوس otoboos).' },
+  'ّ': { name: 'تَشدید', pg: 'tashdid', on: [],
+    about: 'A small w-shape above a letter: the letter is said twice (بَچّه bachche).' },
+};
+// The marks known after `unitsDone` lessons.
+export const marksKnown = unitsDone => UNITS.slice(0, unitsDone).flatMap(u => u.marks ?? []);
+
 export const ALPHABET_32 = new Set('ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی');
 export const lettersLearned = unitsDone => UNITS.slice(0, unitsDone).flatMap(u => u.letters).filter(l => ALPHABET_32.has(l)).length;
 
@@ -88,12 +106,12 @@ export const UNITS = [
   // (ا before آ, its long-aa form at the start of a word: the plain letter first.)
   { letters: ['ا', 'آ', 'ب'], book: 'آب · بابا', note: 'ا says “aa” in the middle or at the end of a word (بابا). At the start, the long “aa” is written آ, ا with a hat (aa baa kolaah). ب has one dot below.' },
   { letters: ['ن'], book: 'نان', note: 'ن has one dot above. At the end of a word it is a deep bowl.' },
-  { letters: ['د'], book: 'داد', note: 'د never joins the letter after it, just like ا. New mark: the small stroke above a letter, ـَ, is the short vowel “a” (دَندان dandaan). Beginners’ books show these marks; later they disappear.' },
+  { letters: ['د'], book: 'داد', marks: ['َ'], note: 'د never joins the letter after it, just like ا.' },
   { letters: ['ر'], book: 'بار · باران · آرد', note: 'ر dips below the line and never joins the letter after it. At the start of a word, a plain ا is usually the short vowel “a” (as in اَنار).' },
-  { letters: ['م'], book: 'بادام · مادر · من', note: 'م has a small round head. New mark: the small stroke below a letter, ـِ, is the short vowel “e” (مِداد medaad).' },
+  { letters: ['م'], book: 'بادام · مادر · من', marks: ['ِ'], note: 'م has a small round head.' },
   { letters: ['س'], book: 'داس · سبد · اسب', note: 'س has three little teeth.' },
   { letters: ['ت'], book: 'دست · تاب', note: 'ت looks like ب but has two dots above.' },
-  { letters: ['و'], book: 'توت · او', note: 'و can say “v”, “oo” or “o”. It never joins the letter after it. New mark: the little و-shaped curl above a letter, ـُ, is the short vowel “o” (اُتوبوس otoboos).' },
+  { letters: ['و'], book: 'توت · او', marks: ['ُ'], note: 'و can say “v”, “oo” or “o”. It never joins the letter after it.' },
   { letters: ['ی'], book: 'سیب · سینی · این', note: 'ی says “i” or “y”. At the start or middle it has two dots below; at the end it has none.' },
   { letters: ['ز'], book: 'سوزن', note: 'ز is ر with one dot.' },
   { letters: ['ک'], book: 'نمک · اردک', note: 'ک is tall with a little stroke inside. A plain ا at the start can also be the short vowel “o” (as in اُردک).' },
@@ -102,7 +120,7 @@ export const UNITS = [
   { letters: ['ش'], book: 'آش · کشک', note: 'ش is س with three dots.' },
   { letters: ['ف'], book: 'کیف · دفتر', note: 'ف has one dot above.' },
   { letters: ['خ'], book: 'میخ · تخته', note: 'خ has one dot above.' },
-  { letters: ['چ'], book: 'پیچ · آچار', note: 'چ has three dots below. New mark: the small w-shape above a letter, ـّ (tashdid), means the letter is said twice (بَچّه bachche).' },
+  { letters: ['چ'], book: 'پیچ · آچار', marks: ['ّ'], note: 'چ has three dots below.' },
   { letters: ['ق'], book: 'قاشق · بشقاب', note: 'ق says “gh” and has two dots above. At the end its bowl dips below the line.' },
   { letters: ['گ'], book: 'سگ · گرگ', note: 'گ is ک with an extra line on top.' },
   { letters: ['ج'], book: 'برنج · جوجه', note: 'ج has one dot inside.' },
@@ -133,6 +151,7 @@ for (const L of Object.values(LETTERS)) {
   if (L.about) L.about = meaning.note(L.about);
   for (const w of Object.values(L.where ?? {})) w[0] = meaning.note(w[0]);
 }
+for (const m of Object.values(MARKS)) m.about = meaning.note(m.about);
 
 export const SOUND_GROUPS = [
   ['س', 'ص', 'ث'],

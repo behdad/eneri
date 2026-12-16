@@ -1,7 +1,7 @@
 // Lessons: Duolingo-style sequences of short, silent exercises.
 
-import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js';
-import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence } from './content.js';
+import { UNITS, LETTERS, SOUND_GROUPS, MARKS, marksKnown } from './data/letters.js';
+import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence, VOWEL_FADE_UNIT } from './content.js';
 import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js';
 import * as store from './store.js';
@@ -69,6 +69,21 @@ export function whereHTML(info, known) {
       return `<div><dt>${label}</dt><dd>${dd}</dd></div>`;
     }).join('');
   return `<dl class="where">${rows}</dl>`;
+}
+
+// A short vowel's mark (or tashdid) on a lesson's intro, a card like a
+// letter's: the mark big on its tile (on a tatweel, ـ, the stand-in for a
+// letter, as the notes write it: the fonts have no dotted circle), how it sounds, the mark on a few letters already known (بَ ba,
+// نَ na…) and what it is.
+function markCardHTML(m) {
+  const M = MARKS[m];
+  return `<div class="intro-card mark-card"><div class="intro-in">
+    <div class="intro-big">${fa('ـ' + m + 'ـ')}</div>
+    <div class="intro-name">${M.name ? `${fa(M.name)} <span class="pg">${esc(M.pg)}</span>` : tr('short vowel')}</div>
+    ${M.sound ? `<div class="intro-sound">${tr('says <b>{sound}</b>', { sound: esc(M.sound) })}</div>` : ''}
+    <div class="intro-forms" ${M.on.length ? '' : 'hidden'}>${M.on.map(([f, pg]) => `<div><span class="fa form">${esc(f)}</span><small class="pg">${esc(pg)}</small></div>`).join('')}</div>
+    <div class="intro-about" dir="ltr">${faRuns(M.about)}</div>
+  </div></div>`;
 }
 
 // Escape English text, wrapping any Persian runs so bidi stays sane.
@@ -156,6 +171,11 @@ export function buildLesson(profile, unit) {
   if (sh) ex.push({ ...sh, core: true });
   const so = soundExercise(newL, focusOrPool);
   if (so) ex.push({ ...so, core: true });
+  // The short vowels: in a lesson bringing one in, that one (core);
+  // otherwise, now and then, any.
+  const newMark = UNITS[unit].marks?.find(m => VOWEL_OF[m]);
+  const vo = vowelExercise(marksKnown(unit + 1), newMark ? pool : focusOrPool, newMark);
+  if (vo) ex.push({ ...vo, core: !!newMark });
   const od = oddExercise(pool);
   if (od) ex.push(od);
   if (unit >= 9) { const fo = fontExercise(focusOrPool.length >= 3 ? focusOrPool : pool); if (fo) ex.push(fo); }
@@ -251,7 +271,7 @@ export function buildPractice(profile) {
   if (rd) ex.push(rd);
   const or = orderExercise(unit, true);
   if (or) ex.push(or);
-  for (const e of [shapeExercise([...known], pool), soundExercise([...known], pool), oddExercise(pool), spellExercise(pool, known, null, st), unit >= 9 ? fontExercise(pool) : null]) if (e) ex.push(e);
+  for (const e of [shapeExercise([...known], pool), soundExercise([...known], pool), vowelExercise(marksKnown(profile.unitsDone), pool), oddExercise(pool), spellExercise(pool, known, null, st), unit >= 9 ? fontExercise(pool) : null]) if (e) ex.push(e);
   const tw = pick(pool.filter(w => w.letters.length >= 2 && w.letters.length <= 4));
   if (tw) ex.push({ type: 'trace', text: tw.fa, word: tw.fa, guide: true });
   return capVariety(shuffle(ex), LESSON_LENGTH);
@@ -303,6 +323,24 @@ function soundExercise(letters, pool) {
   const c = pick(cands);
   if (!c) return null;
   return { type: 'sound', word: c.w.fa, index: c.i, letter: c.l, answer: c.s, choices: SOUND_CHOICES[c.l] };
+}
+
+// "Which short vowel comes after the colored letter?": a word written with
+// its vowel marks (whatever the setting), a letter with one colored (its
+// mark too: a mark can't be colored apart from its letter); a, e or o, from the marks
+// known so far (two at least, or there'd be nothing to choose).  `only`:
+// that mark (its own lesson).
+const VOWEL_OF = { 'َ': 'a', 'ِ': 'e', 'ُ': 'o' };
+function vowelExercise(marks, pool, only = null) {
+  const vm = marks.filter(m => VOWEL_OF[m]);
+  if (vm.length < 2) return null;
+  const cands = [];
+  for (const w of pool) {
+    w.vletters?.forEach((l, i) => { for (const m of vm) if (l.includes(m) && (!only || m === only)) cands.push({ w, i, m }); });
+  }
+  const c = pick(cands);
+  if (!c) return null;
+  return { type: 'vowel', word: c.w.fa, index: c.i, mark: c.m, answer: VOWEL_OF[c.m], choices: vm.map(m => VOWEL_OF[m]) };
 }
 
 // "Which spelling is right?": swap a letter for another one with the same
@@ -762,6 +800,17 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
         wireChoices(e, e.choices, c => c === e.answer, `<span class="pg">${esc(e.answer)}</span>`);
         return;
       }
+      case 'vowel': {
+        const shownPrompt = w.emoji || st.english ? promptHTML(w, { ...st, pinglish: false }) : '';
+        const vl = w.vletters ?? L(w);
+        stage.innerHTML = `
+          <h2 class="q">${tr('Which short vowel comes after the colored letter?')}</h2>
+          <div class="big-word"><span class="fa" lang="fa" dir="rtl">${wordHTML(vl, { cls: i => i === e.index ? 'hl' : '' })}</span></div>
+          ${shownPrompt}
+          <div class="choices letters">${choiceButtons(e.choices, c => `<span class="pg big-pg">${esc(c)}</span>`)}</div>`;
+        wireChoices(e, e.choices, c => c === e.answer, `<span class="pg">${esc(e.answer)}</span>`);
+        return;
+      }
       case 'font': {
         stage.innerHTML = `
           <h2 class="q">${tr('Find the same word in a different font')}</h2>
@@ -857,7 +906,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
         ${UNITS.slice(0, Math.min(UNITS.length, e.unit + 2)).map((uu, k) => uu.letters.map(l =>
           `<span class="fa ${k < e.unit ? 'learned' : k === e.unit ? 'current' : 'upnext'}" lang="fa" tabindex="0" data-l="${esc(l)}">${esc(alone(l))}</span>`).join(' ')).join(' ')}
       </div>
-      ${e.unit === 0 ? `<p class="note first-note">${tr('Persian is read from right to left, and most letters change shape when they join other letters. Each card shows a letter’s shapes.')}</p>` : ''}
+      ${e.unit === 0 ? `<p class="note first-note">${tr('Persian is read from right to left, and most letters change shape when they join other letters. Each card shows a letter’s shapes. The short vowels a, e and o are usually not written; beginners’ books show them as small marks (from lesson 3).')}</p>` : ''}
       <div class="intro-letters">
         ${u.letters.map(l => {
           const f = forms(l);
@@ -873,7 +922,9 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
             ${whereHTML(info, knownLetters(e.unit + 1))}
           </div></div>`;
         }).join('')}
+        ${(u.marks ?? []).map(m => markCardHTML(m)).join('')}
       </div>
+      ${e.unit === VOWEL_FADE_UNIT && (st.vowels ?? 'auto') === 'auto' ? `<p class="note">${tr('From this lesson on, words are written without the vowel marks, as in everyday Persian.')}</p>` : ''}
       <p class="note">${faRuns(u.note)}</p>
       <div class="examples">
         ${examples.map(w => `<div class="example" data-en="${esc(w.en)}" data-pg="${esc(w.pg)}">

@@ -14,7 +14,7 @@ import { WORDS } from '../js/data/words.js';
 import { SENTENCES } from '../js/data/sentences.js';
 import { STORIES } from '../js/data/stories.js';
 import { CATEGORIES } from '../js/data/categories.js';
-import { LETTERS, UNITS } from '../js/data/letters.js';
+import { LETTERS, MARKS, UNITS } from '../js/data/letters.js';
 import { LANGS } from '../js/i18n.js';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -88,7 +88,7 @@ for (const code of LANGS.filter(l => l !== 'en')) {
     TITLES: STORIES.map(st => st.title),
     CATEGORIES: CATEGORIES.map(c => c.key),
     // The letters' prose (not their Pinglish sounds, like "v · oo · o").
-    NOTES: [...UNITS.map(u => u.note), ...Object.values(LETTERS).flatMap(L => [L.sound, L.about ?? '', ...Object.values(L.where ?? {}).map(w => w[0])])]
+    NOTES: [...UNITS.map(u => u.note), ...Object.values(MARKS).map(m => m.about), ...Object.values(LETTERS).flatMap(L => [L.sound, L.about ?? '', ...Object.values(L.where ?? {}).map(w => w[0])])]
       .filter(s => / /.test(s) && !s.includes('·')),
   };
   for (const [part, keys] of Object.entries(want)) {
