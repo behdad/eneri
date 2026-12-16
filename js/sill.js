@@ -7,6 +7,7 @@ import { $ } from './util.js';
 import * as sound from './sound.js';
 import { tr } from './i18n.js';
 import { WORD_BY_FA } from './content.js';
+import { say } from './speak.js';
 
 // The cat's costumes still to come, and the one on (sill below: dress-up;
 // kept while the app is open, through the front page being left and come back to).
@@ -329,6 +330,7 @@ const THINGS = () => ({
 function thingTip(el) {
   document.querySelector('.word-tip')?.remove();
   const fa = el.dataset.fa, [pg, en = WORD_BY_FA[fa]?.en ?? ''] = THINGS()[fa] ?? [];
+  say(fa); // (the ones in the word list)
   const tip = document.createElement('div');
   tip.className = 'word-tip';
   tip.innerHTML = `<span class="fa" lang="fa" dir="rtl">${fa}</span> <b>${en}</b> <i>${pg ?? ''}</i>`;

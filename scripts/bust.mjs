@@ -45,7 +45,7 @@ const visit = file => {
   version.set(file, null);
   const text = rewrite(file, t => t
     .replace(JS_SPEC, (m, pre, spec, post) => `${pre}${spec}${post}`)
-    .replace(/(["'])((?:icons|css|pics)\/[^"'?]+\.(?:svg|png|css))(?:\?v=[0-9a-f]+)?\1/g,
+    .replace(/(["'])((?:icons|css|pics|audio)\/[^"'?]+\.(?:svg|png|css|mp3))(?:\?v=[0-9a-f]+)?\1/g,
       (m, q, path) => `${q}${path}?v=${assetHash(path)}${q}`));
   version.set(file, hash(text));
   for (const m of text.matchAll(JS_SPEC)) visit(resolve(dirname(file), m[2]));

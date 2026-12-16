@@ -26,6 +26,7 @@ npm test           # content and translation checks
 npm run playtest   # plays through lessons, games and the windowsill in headless Chrome
 npm run fontsweep  # every screen in both letter styles, for clipped Persian (slow; for font or layout changes)
 npm run bust       # refresh the ?v= cache-busting hashes after editing files
+npm run tts        # record the words that have no audio yet (see DESIGN.md, “Recording words”)
 ```
 
 To deploy: `npm run bust`, commit, push to `main`, then pull on the web host.

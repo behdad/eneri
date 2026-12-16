@@ -4,6 +4,8 @@ import { LETTERS, UNITS } from '../js/data/letters.js';
 import { lettersOf } from '../js/persian.js';
 import { CATEGORIES } from '../js/data/categories.js';
 import { SHOWN_PICS, VAGUE_PICS } from '../js/data/words.js';
+import { AUDIO } from '../js/data/audio.js';
+import { existsSync } from 'node:fs';
 
 let failures = 0;
 const fail = (msg) => { failures++; console.error('✗ ' + msg); };
@@ -37,6 +39,14 @@ for (const [fa, pic] of Object.entries(SHOWN_PICS)) {
   else if (WORD_BY_FA[fa].pic !== pic) fail(`SHOWN_PICS: ${fa} doesn't show ${pic}`);
 }
 for (const fa of VAGUE_PICS) if (!WORD_BY_FA[fa]?.emoji || WORD_BY_FA[fa].clue) fail(`VAGUE_PICS: ${fa} is not a pictured word`);
+// The recordings (scripts/audio.mjs): each one a word's, named after its
+// Pinglish (a word whose Pinglish changed needs a new one), the file there.
+for (const [fa, path] of Object.entries(AUDIO)) {
+  const w = WORD_BY_FA[fa], file = path.split('?')[0];
+  if (!w) fail(`AUDIO: ${fa} is not in WORDS`);
+  else if (file !== `audio/${w.pg.replace(/'/g, '-')}.mp3`) fail(`AUDIO: ${fa} is ${w.pg} now, but its recording is ${file} (record it again, then scripts/audio.mjs)`);
+  if (!existsSync(new URL(`../${file}`, import.meta.url))) fail(`AUDIO: ${file} is missing`);
+}
 
 for (const s of SENTENCE_LIST) {
   if (!WORD_BY_FA[s.blank]) fail(`sentence “${s.fa}”: blank ${s.blank} is not in WORDS`);

@@ -21,6 +21,7 @@ import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDi
 import { award, BADGES } from './badges.js';
 import { celebrate as flair, cheer, finale } from './flair.js';
 import * as sound from './sound.js';
+import { say } from './speak.js';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js';
 import { windowCat, sillToys, riddleHint } from './sill.js';
 import { flutter } from './butterfly.js';
@@ -458,7 +459,7 @@ window.addEventListener('hashchange', async () => {
 });
 
 // Tap an example word (lesson intros, the Letters page, the lesson recap):
-// its emoji bounces and a bubble says what it means and how it sounds,
+// it's said aloud (speak.js), its emoji bounces and a bubble says what it means and how it sounds,
 // even with English or pinglish turned off.  A tap on one of its letters
 // opens that letter's card.
 // With a mouse, the letter a click would pick shows its box.
@@ -474,10 +475,13 @@ document.addEventListener('click', e => {
   const ex = e.target.closest('.example[data-en]');
   document.querySelector('.word-tip')?.remove();
   if (!ex) return;
-  // Found out: no more "Tap a word…" under the lesson's words.
-  if (store.current() && !store.current().tappedWord) { store.update(q => { q.tappedWord = true; }); $('.tap-hint')?.remove(); }
+  // Found out: no more "Tap a word…" under the lesson's words.  (heardWord, not the
+  // old tappedWord: once words were said aloud, everyone got the new hint once.)
+  if (store.current() && !store.current().heardWord) { store.update(q => { q.heardWord = true; }); $('.tap-hint')?.remove(); }
   // A tap on one letter of the word: that letter's card instead (the
-  // nearest letter, if the tap lands on the word between glyphs).
+  // nearest letter, if the tap lands on the word between glyphs).  Only on
+  // the Letters page: elsewhere a word's letters aren't tappable (data-l),
+  // a tap anywhere on it says it.
   const exFa = $('.fa', ex);
   const l = e.target.closest('.l[data-l]') ?? (exFa && nearestLetter(e, exFa, '.l[data-l]'));
   if (l && LETTERS[l.dataset.l]) {
@@ -491,8 +495,9 @@ document.addEventListener('click', e => {
   const shownFa = ($('.fa', ex)?.textContent ?? '').replace(/[\u200c\u200d]/g, (c) => (c === '\u200c' ? c : ''));
   const bare = shownFa.replace(/[\u064b-\u0652\u0670]/g, '');
   const w = WORD_BY_FA[bare];
+  const spoke = say(bare); // (and said aloud, when it has a recording)
   const voc = w?.voc && w.voc !== shownFa ? `<span class="fa tip-voc" lang="fa" dir="rtl">${esc(w.voc)}</span> ` : '';
-  tip.innerHTML = `${voc}<b>${esc(ex.dataset.en)}</b> <i>${esc(ex.dataset.pg)}</i>`;
+  tip.innerHTML = `${spoke ? '<span class="tip-say">🔊</span>' : ''}${voc}<b>${esc(ex.dataset.en)}</b> <i>${esc(ex.dataset.pg)}</i>`;
   document.body.append(tip);
   const r = ex.getBoundingClientRect();
   const left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left + r.width / 2 - tip.offsetWidth / 2));
@@ -2042,7 +2047,7 @@ function renderLesson(p, unit) {
           ${missed.length && buildFocused(p, missed).length ? `<p class="hint">${tr('Words you missed are marked in red.')}</p>
           <div class="row center"><button class="btn primary practice-missed">🔁 ${tr('Practice these {n}', { n: missed.length })}</button></div>` : ''}
           <div class="examples recap">${words.map(w => `<div class="example ${missed.includes(w.fa) ? 'missed' : ''}" data-en="${esc(w.en)}" data-pg="${esc(w.pg)}">
-            <span class="fa" lang="fa" dir="rtl">${wordHTML(shownLetters(w, vowels), { attrs: letterAttr(w) })}</span>
+            <span class="fa" lang="fa" dir="rtl">${wordHTML(shownLetters(w, vowels))}</span>
             ${w.pic ? `<span class="emoji">${w.pic}</span>` : ''}
             ${p.settings.english ? `<span class="en">${esc(w.en)}</span>` : ''}
             ${p.settings.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}

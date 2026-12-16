@@ -8,6 +8,7 @@ import { forms, wordHTML, alone } from './persian.js';
 import { esc, shuffle, $, $$ } from './util.js';
 import * as store from './store.js';
 import { tr } from './i18n.js';
+import { say, prefetch } from './speak.js';
 
 const SESSION = 20;
 
@@ -37,6 +38,7 @@ export function renderCards(root, p) {
     queue = (kind === 'letters' ? shuffle(deck) : deck).slice(0, SESSION);
     if (reverse && kind === 'words') queue = queue.filter(c => c.w.clue || st.english);
     seen = 0; got = 0; flipped = false;
+    if (kind === 'words') prefetch(queue.map(c => c.w.fa));
     render();
   }
 
@@ -119,6 +121,8 @@ export function renderCards(root, p) {
     if (g) g.hidden = !flipped;
     const h = $('.hint', root);
     if (h) h.firstChild.textContent = flipped ? HINT_BACK : HINT_FRONT;
+    // Turned over, a word says itself.
+    if (flipped && queue[0]?.w) say(queue[0].w.fa);
   }
 
   // Drag the card sideways: once it's flipped, past a little way it flies

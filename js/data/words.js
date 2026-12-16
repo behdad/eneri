@@ -235,7 +235,7 @@ export const WORDS = [
   ['تبر', 'tabar', 'axe', '🪓'],
   ['سر', 'sar', 'head', null],
   ['بادبادک', 'baadbaadak', 'kite', '🪁'],
-  ['زرافه', 'zaraafe', 'giraffe', '🦒'],
+  ['زرافه', 'zarraafe', 'giraffe', '🦒'],
   ['اختاپوس', 'okhtaapoos', 'octopus', '🐙'],
   ['پنگوئن', "pangoo'an", 'penguin', '🐧'],
   ['دلفین', 'dolfin', 'dolphin', '🐬'],

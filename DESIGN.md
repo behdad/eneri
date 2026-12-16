@@ -27,9 +27,11 @@ English and Pinglish by default.
   are none (removed 2026-12-11), so don't add them.  Keyboard play stays
   (tabbable letters and buttons, Enter), and so do `title` tooltips and
   `alt` on pictures, which sighted people see.
-- **No audio**, not even for a later version, because there's no good
-  Persian voice synthesis. Every exercise works with only pictures, Persian
-  text, English and Pinglish.
+- **Words are said aloud, on a tap only** (see "Words said aloud"): never
+  in an exercise, which all work with only pictures, Persian text, English
+  and Pinglish. An AI voice, each recording checked by ear, until a native
+  speaker's replace them (issue #6, Mahdi). No letter sounds: on its own a
+  letter's sound is where an AI voice is least reliable.
 - **Pinglish** is the casual Latin spelling Iranians type, made consistent
   (Markéta's choice):
   - long vowels: `aa` (آ / ا), `oo` (و), `i` (ی);
@@ -110,6 +112,7 @@ js/store.js           profiles, streaks, word strength, export and import
 js/drive.js           Google Drive sync
 js/badges.js          the badges, and what's left for each
 js/flair.js, sound.js celebrations (cheer, finale) and synthesized sounds
+js/speak.js           words said aloud on a tap (audio/, js/data/audio.js)
 js/cat-svg.js         the live cat (CAT_SVG) and its window (windowSVG: sky by time and season)
 js/sill.js            the windowsill cat's behaviour: dozing, its dot, stroking, sliding, its eye, the window's toys (windowCat)
 js/photobooth.js      take a photo for an avatar (camera, upload or paste)
@@ -124,6 +127,9 @@ test/*.mjs            content, sync-merge and puzzle checks (npm test)
 scripts/playtest.mjs  plays the whole app in headless Chrome (npm run playtest)
 scripts/fontsweep.mjs every screen in both letter styles, for clipped Persian
                       (npm run fontsweep: slow, before and after font or layout changes)
+scripts/tts.mjs       record words' audio with gpt-audio, and pick the takes (npm run tts)
+scripts/audio.mjs     rebuild js/data/audio.js from the files in audio/
+audio/*.mp3           a recording per word, named after its Pinglish
 ```
 
 There's no build step. ES modules load directly, but they need HTTP, not
@@ -378,6 +384,52 @@ get different puzzles.
   games' "Share results" texts were removed as not useful; sharing is now
   a picture, see "Share pictures".)
 
+**Words said aloud** (`js/speak.js`, `audio/`): only on a tap, never by
+themselves: tapping a word (its bubble shows 🔊), turning a flashcard
+over, tapping a thing on the sill. One MP3 per word (about 4 KB, 1 MB in
+all), off with the device's sound effects. The voice is AI (OpenAI's
+gpt-audio, voice coral), prompted as a Tehrani teacher with the word's
+IPA; Behdad listened to every one, and picked from three to eight takes
+where the first was wrong (Persian ق/غ as an uvular *gh*, never Arabic
+*q*; a final د voiced). Silent takes (the model sometimes returns
+silence) are redone automatically; each is trimmed, cut at its first
+long pause (one said a word twice), evened out in loudness and shrunk
+(mono, 24 kHz, 32 kbps). آناناس has none yet: a word without one is just
+quiet. The files are named after the Pinglish, so a word whose Pinglish
+changes fails the content test until it's recorded again;
+`scripts/audio.mjs` rebuilds the table. Offline: cached like any file once
+fetched, and a lesson fetches its words' recordings as it starts, so
+whatever you've met plays offline. About says the voice is AI, as
+OpenAI's terms ask. (A native speaker's recordings would replace them
+word by word.)
+
+**Recording words** (`scripts/tts.mjs`; needs ffmpeg, and an OpenAI API
+key in `~/.openai-key` or `OPENAI_API_KEY`, never in the repo):
+
+1. **A new word** (added to words.js), or **a word whose Pinglish changed**
+   (`npm test` names it: its recording is under the old name; delete that
+   file): `npm run tts` records every word with no recording, three takes
+   each. To redo particular words, name them by Pinglish:
+   `node scripts/tts.mjs ghermez zarraafe`; for more takes, `--takes 5`.
+2. It prints the path of `pick.html` (in the system's temp folder, outside
+   the repo). Open it, play each take (and "before", the current one),
+   choose the best, or "none good"; "Copy my picks".
+3. `node scripts/tts.mjs --apply "ghermez:2,zarraafe:1"` copies the picked
+   takes into `audio/` and rebuilds `js/data/audio.js`.
+4. A word whose takes keep coming out wrong: add its pronunciation to the
+   `IPA` table in the script (standard Tehrani, stress marked) and redo it
+   with more takes; the model follows IPA well. Most failures were ق/غ said
+   the Arabic way, very short words (او, سه), and a glottal stop (رئیس).
+   A word with no good take just has no recording: it's quiet, nothing
+   else changes.
+5. `npm test` (every recording must belong to a word, under its current
+   Pinglish), then `npm run bust` and deploy.
+
+A native speaker's recordings: name each file after the word's Pinglish
+(an apostrophe as "-"), mono MP3; put them in `audio/` (replacing the AI
+ones) and run `node scripts/audio.mjs`. The script's trimming and loudness
+(`shrink()`) are worth running them through too.
+
 **Sound and celebration** (`js/sound.js`, `js/flair.js`):
 - **Sounds:** synthesized with Web Audio, with no audio files:
   - a ding for right answers and a soft bonk for wrong ones;
@@ -391,8 +443,7 @@ get different puzzles.
   the whole alphabet and a 🏆. **5 right in a row** makes the avatar dance
   and get kisses (`cheer`). There's also a purr, a tick and a camera
   shutter.
-- **Settings → Sounds** turns all sounds off. (No *speech* audio still
-  holds; these are only effects.)
+- **Settings → Sounds** turns all sounds off, the words said aloud too.
 
 **Badges** (`js/badges.js`):
 - 16 milestones: lessons, letters, streaks, perfect puzzles, sentences

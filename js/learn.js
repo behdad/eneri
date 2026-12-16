@@ -13,6 +13,7 @@ import { cheer } from './flair.js';
 import { DIGITS, toFa } from './digits.js';
 import { tr, fmtList } from './i18n.js';
 import { leaveLesson } from './dialog.js';
+import { prefetch } from './speak.js';
 
 // ---- What a profile can be shown -------------------------------------------
 
@@ -902,6 +903,9 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     const u = UNITS[e.unit];
     const pool = wordsUpTo(e.unit);
     const examples = pool.filter(w => w.unit === e.unit).concat(pool.filter(w => w.unit < e.unit && hasLetter(w, u.letters))).slice(0, 4);
+    // The lesson's words' recordings, fetched now: for the recap's taps,
+    // and offline later.
+    prefetch([...examples, ...pool.filter(w => w.unit === e.unit)].map(w => w.fa));
     stage.innerHTML = `
       <div class="strip" dir="rtl">
         ${UNITS.slice(0, Math.min(UNITS.length, e.unit + 2)).map((uu, k) => uu.letters.map(l =>
@@ -929,13 +933,13 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       <p class="note">${faRuns(u.note)}</p>
       <div class="examples">
         ${examples.map(w => `<div class="example" data-en="${esc(w.en)}" data-pg="${esc(w.pg)}">
-          <span class="fa" lang="fa" dir="rtl">${wordHTML(L(w), { cls: i => u.letters.includes([...w.letters[i]][0]) ? 'hl' : '', attrs: letterAttr(w) })}</span>
+          <span class="fa" lang="fa" dir="rtl">${wordHTML(L(w), { cls: i => u.letters.includes([...w.letters[i]][0]) ? 'hl' : '' })}</span>
           ${w.pic ? `<span class="emoji">${w.pic}</span>` : ''}
           ${st.english ? `<span class="en">${esc(w.en)}</span>` : ''}
           ${st.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}
         </div>`).join('')}
       </div>
-      ${profile.tappedWord ? '' : `<p class="hint tap-hint">${st.english && st.pinglish ? tr('Tap a letter in a word to see that letter.') : tr('Tap a word to see what it means, or a letter in it to see that letter.')}</p>`}
+      ${profile.heardWord ? '' : `<p class="hint tap-hint">${tr('Tap a word to hear it and see what it means.')}</p>`}
       <div class="start-bar"><button class="btn primary start">${tr('Start')}</button></div>`;
     // Tap a letter in the strip: a bubble with its name and sound.
     $$('.strip [data-l]', stage).forEach(el => {

@@ -269,7 +269,7 @@ correcting the word's Pinglish.
 | تبر | tabar | تَبَر |
 | سر | sar | سَر |
 | بادبادک | baadbaadak | بادبادَک |
-| زرافه | zaraafe | زَرافه |
+| زرافه | zarraafe | زَرّافه |
 | اختاپوس | okhtaapoos | اُختاپوس |
 | پنگوئن | pangoo'an | پَنگوئَن |
 | دلفین | dolfin | دُلفین |
@@ -280,7 +280,7 @@ correcting the word's Pinglish.
 | خفاش | khoffaash | خُفّاش |
 | کرم | kerm | کِرم |
 | تمساح | temsaah | تِمساح |
-| کانگورو | kaangooroo | — (not derived) |
+| کانگورو | kaangoroo | — (not derived) |
 | هلو | holoo | — (not derived) |
 | گیلاس | gilaas | گیلاس |
 | لیمو | limoo | — (not derived) |
@@ -299,21 +299,21 @@ correcting the word's Pinglish.
 | lesson | Persian | Pinglish | English | emoji | Groups category |
 |---|---|---|---|---|---|
 | 1 | آب | aab | water | 💧 | food |
-| 1 | بابا | baabaa | dad | 👨‍👧 | people |
+| 1 | بابا | baabaa | dad | 👨‍🍼 | people |
 | 2 | نان | naan | bread | 🍞 | food |
 | 3 | داد | daad | gave | — |  |
 | 3 | باد | baad | wind | 🌬️ | nature |
 | 4 | بار | baar | load | — |  |
 | 4 | باران | baaraan | rain | 🌧️ | nature |
 | 4 | آرد | aard | flour | <img class="pic" src="pics/aard.svg?v=a3e726d350" alt="flour"> |  |
-| 4 | انار | anaar | pomegranate | <img class="pic" src="pics/anaar.svg?v=8587dc7e97" alt="pomegranate"> | food |
+| 4 | انار | anaar | pomegranate | <img class="pic" src="pics/anaar.svg?v=5630391354" alt="pomegranate"> | food |
 | 4 | دارد | daarad | has | — |  |
 | 4 | ندارد | nadaarad | does not have | — |  |
-| 4 | برادر | baraadar | brother | — | people |
+| 4 | برادر | baraadar | brother | (👦, shown only) | people |
 | 4 | در | dar | door | 🚪 | things |
 | 4 | ابر | abr | cloud | ☁️ | nature |
 | 5 | بادام | baadaam | almond | 🌰 | food |
-| 5 | مادر | maadar | mother | 👩‍👧 | people |
+| 5 | مادر | maadar | mother | 👩‍🍼 | people |
 | 5 | من | man | I, me | — |  |
 | 5 | مرد | mard | man | 👨 | people |
 | 5 | آدم | aadam | person | 🧍 | people |
@@ -340,11 +340,11 @@ correcting the word's Pinglish.
 | 10 | بز | boz | goat | 🐐 | animals |
 | 11 | اردک | ordak | duck | 🦆 | animals |
 | 11 | نمک | namak | salt | 🧂 | food |
-| 11 | نمکدان | namakdaan | salt shaker | — |  |
+| 11 | نمکدان | namakdaan | salt shaker | (🧂, shown only) |  |
 | 11 | کتاب | ketaab | book | 📖 | school |
 | 12 | توپ | toop | ball | ⚽ |  |
 | 12 | پا | paa | foot | 🦶 | body |
-| 12 | پدر | pedar | father | — | people |
+| 12 | پدر | pedar | father | (👨‍🍼, shown only) | people |
 | 12 | پسر | pesar | boy | 👦 | people |
 | 8 | نانوا | naanvaa | baker | 🧑‍🍳 | people |
 | 13 | سه | se | three | 3️⃣ | numbers |
@@ -446,7 +446,7 @@ correcting the word's Pinglish.
 | 10 | نوزاد | noozaad | baby | 👶 | people |
 | 21 | سلام | salaam | hello | 👋 |  |
 | 16 | خواب | khaab | sleep | 😴 |  |
-| 16 | خواهر | khaahar | sister | — | people |
+| 16 | خواهر | khaahar | sister | (👧, shown only) | people |
 | 17 | بچه | bachche | child | 🧒 | people |
 | 21 | پول | pool | money | 💰 |  |
 | 11 | کبوتر | kabootar | pigeon | 🕊️ | animals |
@@ -500,26 +500,26 @@ correcting the word's Pinglish.
 | 19 | بزرگ | bozorg | big | — |  |
 | 17 | کوچک | koochak | small | — |  |
 | 10 | زیبا | zibaa | beautiful | — |  |
-| 6 | آسمان | aasemaan | sky | — | nature |
+| 6 | آسمان | aasemaan | sky | (🌤️, shown only) | nature |
 | 2 | آبان | aabaan | Aban (the 8th month) | — |  |
 | 22 | ژاکت | zhaakat | jacket | 🧥 | clothes |
-| 22 | ژاله | zhaale | dew | — |  |
-| 22 | ژله | zhele | jelly | — |  |
+| 22 | ژاله | zhaale | dew | (💧, shown only) |  |
+| 22 | ژله | zhele | jelly | 🍮 |  |
 | 31 | ضرب | zarb | multiplication | ✖️ |  |
 | 31 | قاضی | ghaazi | judge | 🧑‍⚖️ | people |
-| 32 | سؤال | so'aal | question | ❓ |  |
-| 32 | رئیس | ra'is | boss | — | people |
+| 32 | سؤال | so'aal | question | 🙋 |  |
+| 32 | رئیس | ra'is | boss | 🕴️ | people |
 | 32 | جزء | joz' | part | — |  |
 | 32 | تأسف | ta'assof | regret | — |  |
 | 3 | بادبان | baadbaan | sail | ⛵ |  |
 | 3 | بدن | badan | body | — | body |
-| 5 | مامان | maamaan | mom | — | people |
+| 5 | مامان | maamaan | mom | (👩‍🍼, shown only) | people |
 | 5 | مربا | morabbaa | jam | 🫙 | food |
 | 6 | آناناس | aanaanaas | pineapple | 🍍 | food |
 | 7 | تبر | tabar | axe | 🪓 |  |
 | 6 | سر | sar | head | — | body |
 | 11 | بادبادک | baadbaadak | kite | 🪁 |  |
-| 15 | زرافه | zaraafe | giraffe | 🦒 | animals |
+| 15 | زرافه | zarraafe | giraffe | 🦒 | animals |
 | 16 | اختاپوس | okhtaapoos | octopus | 🐙 | animals |
 | 32 | پنگوئن | pangoo'an | penguin | 🐧 | animals |
 | 21 | دلفین | dolfin | dolphin | 🐬 | animals |
@@ -530,7 +530,7 @@ correcting the word's Pinglish.
 | 16 | خفاش | khoffaash | bat | 🦇 | animals |
 | 11 | کرم | kerm | worm | 🐛 | animals |
 | 24 | تمساح | temsaah | crocodile | 🐊 | animals |
-| 19 | کانگورو | kaangooroo | kangaroo | 🦘 | animals |
+| 19 | کانگورو | kaangoroo | kangaroo | 🦘 | animals |
 | 21 | هلو | holoo | peach | 🍑 | food |
 | 21 | گیلاس | gilaas | cherries | 🍒 | food |
 | 21 | لیمو | limoo | lemon | 🍋 | food |
