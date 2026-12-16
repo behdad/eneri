@@ -191,7 +191,7 @@ each type that applies (`capVariety`).
 - the daily-goal bar;
 - a big **Continue** card for the next lesson;
 - the three daily puzzles;
-- 🔁 **Review** (#/practice; with a count of words to review), then the Continue
+- 🔁 **Review** (#/practice; "Your words": no count, which read as unclear), then the Continue
   card (side by side from 800px): practice is the everyday thing, a new
   lesson is for when you're ready;
 - a **toolbox** of 4 tiles: 🃏 Flashcards, 📚 Stories, 🔤 Letters (the alphabet, then the

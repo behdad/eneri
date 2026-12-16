@@ -1843,10 +1843,9 @@ function wireLocked(p) {
 // you're ready; nobody's expected to do one a day).
 function practiceCardHTML(p) {
   if (!p.unitsDone) return '';
-  const n = reviewCount(p);
   return `<a class="practice-card" href="#/practice">
     <span class="pc-icon"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18.5 2.8v4h-4M5.5 21.2v-4h4"/></svg></span>
-    <span class="cc-text"><small>${tr('Review')}</small><b>${n ? trn('{n} word to review', '{n} words to review', n) : tr('Your words')}</b></span>
+    <span class="cc-text"><small>${tr('Review')}</small><b>${tr('Your words')}</b></span>
     <span class="cc-go"></span>
   </a>`;
 }
@@ -1921,12 +1920,6 @@ function goalHTML(p) {
     <span class="goal-bar"><span style="width:${pct}%"></span></span>
     <span class="goal-num">${x} / ${g} ${tr('XP')}</span>
   </div>`;
-}
-
-// Words the player has met but not yet mastered (strength below 3).
-function reviewCount(p) {
-  const known = new Set(wordsUpTo(Math.max(0, p.unitsDone - 1)).map(w => w.fa));
-  return Object.keys(p.words).filter(f => known.has(f) && store.strength(p, f) < 3).length;
 }
 
 function gameCard(href, en, faName, desc, status) {
