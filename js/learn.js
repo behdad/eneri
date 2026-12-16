@@ -79,7 +79,7 @@ export function whereHTML(info, known) {
 function markCardHTML(m) {
   const M = MARKS[m];
   return `<div class="intro-card mark-card"><div class="intro-in">
-    <div class="intro-big">${fa('ـ' + m + 'ـ')}</div>
+    <div class="intro-big">${fa('ـ' + m)}</div>
     <div class="intro-name">${M.name ? `${fa(M.name)} <span class="pg">${esc(M.pg)}</span>` : tr('short vowel')}</div>
     ${M.sound ? `<div class="intro-sound">${tr('says <b>{sound}</b>', { sound: esc(M.sound) })}</div>` : ''}
     <div class="intro-forms" ${M.on.length ? '' : 'hidden'}>${M.on.map(([f, pg]) => `<div><span class="fa form">${esc(f)}</span><small class="pg">${esc(pg)}</small></div>`).join('')}</div>
