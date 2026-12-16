@@ -17,7 +17,6 @@ function firstTime(p, key) {
 
 
 const MISTAKES = 4;
-const COLORS = ['yellow', 'green', 'blue', 'purple'];
 
 function first(w) { return [...w.letters[0]][0]; }
 function last(w) { return [...w.letters.at(-1)][0]; }
@@ -164,7 +163,10 @@ export function renderGroups(root, p) {
   function solvedRow(gi, isNew) {
     const g = puzzle[gi];
     const info = groupInfo(g.id);
-    return `<div class="solved ${COLORS[gi]}${isNew ? ' new' : ''}">
+    // Found: green (it's right, and all of it).  Shown when the mistakes
+    // ran out: grey, the answer, not a win.
+    const found = state.guesses.some(gs => gs.length === 4 && gs.every(x => x === gi));
+    return `<div class="solved ${found ? 'found' : 'shown'}${isNew ? ' new' : ''}">
       <div class="solved-name">${info.emoji} <span class="fa" lang="fa">${esc(info.fa)}</span> · ${esc(info.en)}</div>
       <div class="solved-words">${g.words.map(f => {
         const w = WORD_BY_FA[f];

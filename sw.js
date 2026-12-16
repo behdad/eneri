@@ -1,13 +1,14 @@
 // Offline support.
 //
-// App files are fetched network-first, so a new deploy shows up right away.
+// The page (index.html) is fetched network-first, so a new deploy shows up
+// right away.  Every other app URL carries ?v=<content hash>
+// (scripts/bust.mjs): a cached copy at that exact URL is that very file,
+// so it's served from the cache without asking the network (on a slow
+// connection, a picture or a recording seen before shows at once).
 // Every successful response is cached under its exact (versioned) URL, and
 // older versions of the same file are dropped, so offline loads get a
-// consistent set: the versions from the last online visit.
-//
-// Every app URL carries ?v=<content hash> (scripts/bust.mjs), so the exact
-// match is what we want; matching while ignoring the query is only a last
-// resort.
+// consistent set: the versions from the last online visit.  Matching while
+// ignoring the query is only a last resort (offline).
 
 const CACHE = 'eneri-v3';
 const CORE = ['./', 'index.html'];
@@ -49,6 +50,10 @@ self.addEventListener('fetch', e => {
       const res = await fetch(e.request);
       if (res.ok || res.type === 'opaque') cache.put(e.request, res.clone());
       return res;
+    }
+    if (url.searchParams.has('v')) {
+      const cached = await cache.match(e.request);
+      if (cached) return cached;
     }
     try {
       const res = await fetch(e.request, { cache: 'no-cache' });

@@ -144,7 +144,10 @@ its line in the map, not every module that imports it (which made every
 deploy's diff touch most of `js/`). Assets named in JS (`icons/cat.svg`)
 carry their own hash, which changes only with the asset. The service worker
 is registered as `sw.js?v=<hash>`, so a new deploy also installs a new
-worker. Bust also stamps the build's time (UTC) in `index.html`
+worker. The worker serves a versioned URL it has cached straight from the
+cache (it's that very file), and asks the network first only for the page
+itself: on a slow connection a picture or a recording seen before shows at
+once, and a deploy still shows up on the next load. Bust also stamps the build's time (UTC) in `index.html`
 (`<meta name="eneri-built">`), which bug reports quote with app.js's hash.
 
 **Deploy:** run `npm run bust`, commit, push to `main`, then pull on the web
@@ -380,7 +383,10 @@ get different puzzles.
   is in at most one category, which `npm test` checks), and usually one is
   by letters ("starts with ن", "ends with ه"). The words are picked so that
   each belongs to exactly one of the day's groups. You get 4 mistakes, and
-  "One away!" when 3 of 4 are right. It unlocks after lesson 8. (The
+  "One away!" when 3 of 4 are right. A group found is green; the ones
+  shown when the mistakes run out are grey (not Connections' four
+  difficulty colors: a yellow group read as a partial mistake). It
+  unlocks after lesson 8. (The
   games' "Share results" texts were removed as not useful; sharing is now
   a picture, see "Share pictures".)
 
@@ -523,7 +529,9 @@ and contributed).  More only when someone asks.
   screen-reader labels either (see "No ARIA" above).  Before wrapping new
   text in `tr()`, ask whether a child playing will read it.
 
-- **Per player**, in Settings → Learning (a dropdown: the list will grow),
+- **Per player**, in Settings → Learning (a dropdown: the list will grow;
+  styled like the buttons, and its open list too where the browser allows,
+  `appearance: base-select`, Chrome and Edge; elsewhere the system's),
   since it's the language of the meanings, and it travels with the player
   through Google Drive. A new player starts in the language the page was
   in; a player who never chose one follows the device's.

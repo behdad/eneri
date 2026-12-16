@@ -330,6 +330,44 @@ html.dark .profile { background: color-mix(in srgb, var(--accent) 9%, var(--surf
   border-radius: var(--radius);
   background: var(--surface);
 }
+/* Dropdowns (Language, Progress, a new player's start): pills like the
+   buttons, the browser's arrow swapped for a chevron in the player's color
+   (two gradients, so it follows --accent: tints, dark). */
+.form select {
+  -webkit-appearance: none; appearance: none;
+  min-height: 2.75rem; padding: .5rem 2.6rem .5rem 1.1rem;
+  border-radius: 999px; border-bottom-width: 3px;
+  font-weight: 700; cursor: pointer; max-width: 100%;
+  background-image: linear-gradient(45deg, transparent 50%, var(--accent) 50%), linear-gradient(135deg, var(--accent) 50%, transparent 50%);
+  background-position: calc(100% - 1.35rem) 52%, calc(100% - 1rem) 52%;
+  background-size: .36rem .36rem;
+  background-repeat: no-repeat;
+}
+.form select:hover { border-color: var(--accent); }
+.form select option { font-weight: 400; }
+.form fieldset > select { justify-self: start; }
+/* Where the browser lets the open list be styled too (Chrome, Edge:
+   appearance: base-select), a card in the page's colors, the chosen one in
+   the player's; elsewhere it's the system's (on a phone, its own picker). */
+@supports (appearance: base-select) {
+  .form select, .form select::picker(select) { appearance: base-select; }
+  .form select { background-image: none; padding-right: 1rem; gap: .6rem; }
+  .form select::picker-icon { content: '⌄'; color: var(--accent); font-weight: 700; line-height: .6; transition: rotate .2s; }
+  .form select:open::picker-icon { rotate: 180deg; translate: 0 .15em; }
+  .form select::picker(select) {
+    margin-block: .35rem;
+    padding: .35rem;
+    border: 1px solid var(--accent-border);
+    border-radius: calc(var(--radius) * 2);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 8px 24px rgb(0 0 0 / .14);
+  }
+  .form select option { padding: .55rem 1rem; border-radius: 999px; font-weight: 700; cursor: pointer; }
+  .form select option::checkmark { display: none; }
+  .form select option:hover, .form select option:focus-visible { background: var(--accent-surface); outline: none; }
+  .form select option:checked { background: var(--accent-fill); color: var(--on-accent); }
+}
 /* A name another player has (app.js nameTaken): red till it's changed. */
 .form input.taken { color: var(--bad); border-color: var(--bad); background: var(--bad-bg); }
 .form fieldset { min-width: 0; min-inline-size: 0; border: 1px solid var(--accent-border); border-radius: var(--radius); padding: .8rem 1rem 1rem; margin: 0; }
@@ -1045,10 +1083,8 @@ html.dark .profile { background: color-mix(in srgb, var(--accent) 9%, var(--surf
 .gtile.on { background: var(--ink); border-color: var(--ink); color: #fff; }
 .solved { border-radius: var(--radius); padding: .5rem .8rem; }
 .solved.new { animation: pop .25s; }
-.solved.yellow { background: #f6e3a1; }
-.solved.green { background: #bfe0b8; }
-.solved.blue { background: #bcd3ee; }
-.solved.purple { background: #d7c3e8; }
+.solved.found { background: #bfe0b8; }
+.solved.shown { background: var(--accent-surface); border: 1px dashed var(--accent-border); }
 .solved-name { font-weight: 700; }
 .solved-name .fa { font-size: 1.25rem; }
 .solved-words { display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1rem; direction: rtl; }
@@ -1467,10 +1503,7 @@ html.dark, html.dark body { background: var(--page); }
 html.dark .card { box-shadow: 0 0 0 1px #2a2a2d; }
 html.dark .feedback.good { color: #a7dcae; }
 html.dark .feedback.bad { color: #f3b0b0; }
-html.dark .solved.yellow { background: #5a4b1c; }
-html.dark .solved.green { background: #2c4a2f; }
-html.dark .solved.blue { background: #23395a; }
-html.dark .solved.purple { background: #44305a; }
+html.dark .solved.found { background: #2c4a2f; }
 html.dark .sw-word small { color: #c9c9cd; }
 html.dark .k { border-color: var(--accent-border); }
 html.dark .gtile.on { background: var(--ink); color: var(--page); border-color: var(--ink); }
