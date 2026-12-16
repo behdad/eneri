@@ -336,7 +336,7 @@ function flakes() {
 // the view, under the moon: a dark shape with two pale eyes that blink now
 // and then.  It's a .sill-thing: a tap hops it and says what it is, جغد.
 const OWL = `<g class="sill-branch" clip-path="url(#sill-view)" fill="none" stroke="#1d2338" stroke-linecap="round"><path d="M326 63.8q-26 1.2-50 5.2" stroke-width="2.6"/><path d="M288 67.4q-6-4-8-9M300 65.6q4 4 4 8" stroke-width="1.2"/></g>
-  <g class="sill-thing sill-owl" data-fa="جغد" transform="translate(301 65)"><g class="thing-art">
+  <g class="sill-thing sill-owl" data-fa="جغد" transform="translate(304 65.4) scale(1.35)"><g class="thing-art">
     <rect x="-8" y="-24" width="16" height="25" fill="transparent"/>
     <path d="M-4.8-17.6-3.6-13.6H3.6L4.8-17.6 2.2-15.2Q0-15.8-2.2-15.2Z" fill="#3b3352"/>
     <ellipse cy="-6.4" rx="5.4" ry="6.6" fill="#3b3352"/><circle cy="-12.4" r="4.6" fill="#3b3352"/>

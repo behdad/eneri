@@ -124,7 +124,7 @@ const FUN = [
   ['nowruz', '🌱', en('Nowruz'), en('The front page from March 19 to April 1: the haft-sin on the sill (sabzeh where the basil was, samanu, senjed, sumac, an apple, garlic, vinegar) and a goldfish bowl. Tap one to see what it is.')],
   ['dress-up', '🎩', en('Dress-up'), en('Shut both shutters: they rattle, and the cat bursts out in something new (a crown, a party hat, sunglasses, a moustache, a bow tie, a winter hat, a flower).')],
   ['perfect', '🌟', en('A perfect lesson'), en('No mistakes: the three stars pop in one by one, each with a higher chime, the last in a burst of sparkles, and “Perfect!”.')],
-  ['owl', '🦉', en('An owl drops by'), en('One done screen in 8 (lesson, review or numbers): an owl flies in, perches by the cat, looks round at it, and flies off again. A nod to a certain green bird.')],
+  ['owl', '🦉', en('An owl drops by'), en('One done screen in 8 (lesson, review or numbers): an owl flies in, perches on the cat’s tail, looks round at it, and flies off again. A nod to a certain green bird.')],
   ['night-owl', '🌙', en('An owl at night'), en('The front page at night, every other visit: an owl sits on a branch outside, under the moon, blinking now and then. Tap it: جغد joghd, “owl”.')],
 ];
 
@@ -171,7 +171,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'butterfly') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap the butterfly.')}</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ ...skyNow(), owl: false })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap the butterfly.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -181,7 +181,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'rainbow') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase: 'day', snow: false })}<button class="mascot-btn">${CAT_SVG}</button></div></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ owl: false, phase: 'day', snow: false })}<button class="mascot-btn">${CAT_SVG}</button></div></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -191,7 +191,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'fishu') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ ...skyNow(), owl: false })}<button class="mascot-btn">${CAT_SVG}</button></div></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -201,7 +201,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'mouse') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint"><button class="btn mouse-again">🐭 ${en('Again')}</button></p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ ...skyNow(), owl: false })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint"><button class="btn mouse-again">🐭 ${en('Again')}</button></p></div>`;
       const cat = $('.mascot-btn', box), sill = $('.sill', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -237,7 +237,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'dress-up') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint"><button class="btn dress-cat">🎩 ${en('Dress up')}</button></p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ ...skyNow(), owl: false })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint"><button class="btn dress-cat">🎩 ${en('Dress up')}</button></p></div>`;
       const cat = $('.mascot-btn', box), sill = $('.sill', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -248,7 +248,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'riddle') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap the ? beside the window.')}</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ ...skyNow(), owl: false })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap the ? beside the window.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -258,7 +258,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'yarn') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Drag the ball of yarn away from the cat, and hold it there.')}</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ ...skyNow(), owl: false })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Drag the ball of yarn away from the cat, and hold it there.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -267,7 +267,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'knock') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap the basil to see it again.')}</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ ...skyNow(), owl: false })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap the basil to see it again.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
@@ -277,7 +277,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'yalda' || name === 'nowruz') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase: name === 'yalda' ? 'night' : 'day', snow: name === 'yalda', feast: name })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap the things on the sill.')}</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ owl: false, phase: name === 'yalda' ? 'night' : 'day', snow: name === 'yalda', feast: name })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap the things on the sill.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       if (name === 'yalda') $('svg', cat).classList.add('glow');
@@ -287,7 +287,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'sill-toys') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase: 'night', snow: true })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap a snowflake, a star, the moon, a snowy peak, a shutter or the basil.')}</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ owl: false, phase: 'night', snow: true })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap a snowflake, a star, the moon, a snowy peak, a shutter or the basil.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle', 'glow');
       sillToys($('.sill', box));
@@ -321,7 +321,7 @@ function renderFun(p, what, extra) {
       let k = all.indexOf(skyNow().phase), snow = skyNow().snow;
       const show = () => {
         const phase = all[k];
-        box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase, snow })}<button class="mascot-btn">${CAT_SVG}</button></div>
+        box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ owl: false, phase, snow })}<button class="mascot-btn">${CAT_SVG}</button></div>
           <div class="row center"><button class="btn small sky-next">${en('{phase} → next', { phase: { day: en('☀️ Day'), dusk: en('🌇 Dusk'), night: en('🌙 Night'), dawn: en('🌅 Dawn') }[phase] })}</button><button class="btn small sky-snow">${snow ? en('❄️ Snow: on') : en('❄️ Snow: off')}</button></div></div>`;
         const svg = $('.mascot-btn svg', box);
         svg.classList.add('idle');
@@ -349,7 +349,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'sleep') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('It dozes off after a moment of quiet here (30s on the real page). Tap it.')}</p>`;
+      box.innerHTML = `<div class="sill">${windowSVG({ ...skyNow(), owl: false })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('It dozes off after a moment of quiet here (30s on the real page). Tap it.')}</p>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       box.scrollIntoView({ block: 'center' });
@@ -1698,7 +1698,7 @@ function perfectHTML() {
 }
 // Now and then (one done screen in 8: lesson, review or numbers; about
 // five over the course), an owl drops in on the done screen: it
-// flies in, perches by the cat, looks round at it, and flies off.  A nod
+// flies in, perches on the cat's tail, looks round at it, and flies off.  A nod
 // to a certain other language app's bird; just an owl, though.
 function owlCameo(pair) {
   if (!pair || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1706,6 +1706,13 @@ function owlCameo(pair) {
   const o = document.createElement('span');
   o.className = 'owl-cameo'; o.textContent = '🦉';
   pair.append(o);
+  // (Its perch: the top of the cat's curled tail, wherever the cat is:
+  // 17.5% across the drawing, 49% down.)
+  const m = $('.mascot', pair);
+  if (m) {
+    o.style.left = `${m.offsetLeft + m.offsetWidth * .175 - o.offsetWidth / 2}px`;
+    o.style.bottom = `${m.offsetHeight * .51 - o.offsetHeight * .08}px`;
+  }
   o.addEventListener('animationend', () => o.remove());
 }
 

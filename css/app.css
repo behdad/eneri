@@ -1591,7 +1591,7 @@ html { touch-action: manipulation; }
 .done-pair { display: flex; justify-content: center; align-items: flex-end; gap: .4rem; }
 .done-pair .mascot { margin: 0; }
 /* The owl's visit (one done screen in 8): in from the top right, a hop onto
-   its perch by the cat's shoulder, a look round at the cat, off to the
+   its perch on the cat's curled tail, a look round at the cat, off to the
    top left. */
 .done-pair { position: relative; }
 .owl-cameo { position: absolute; left: calc(50% - 7.4rem); bottom: 4.2rem; font-size: 2.6rem; line-height: 1; pointer-events: none;
