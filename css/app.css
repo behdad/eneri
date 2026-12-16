@@ -2007,6 +2007,7 @@ dialog.box::backdrop { background: rgb(20 20 25 / 38%); animation: fade-in .2s; 
 .box-in > p { margin: 0 0 .8rem; line-height: 1.45; }
 .box-in > p:first-child { font-weight: 700; font-size: 1.1rem; }
 .box-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: 1.2rem; }
+.form fieldset > select + .hint { display: block; margin-top: .4rem; } /* (a dropdown's note: under it) */
 .box-btns.stack { flex-direction: column; align-items: stretch; } /* (choiceBox: three or more) */
 .box-label { display: grid; gap: .4rem; margin-top: 1rem; font-size: .95rem; }
 .box-input { padding: .6rem .8rem; border: 1px solid var(--accent-border); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: inherit; font-size: 1.05rem; }

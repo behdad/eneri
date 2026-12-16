@@ -71,7 +71,7 @@ export function select(id) {
   save();
 }
 
-export function createProfile({ name, avatar, speaks }) {
+export function createProfile({ name, avatar, speaks, lang }) {
   const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   state.profiles[id] = {
     id, name, avatar,
@@ -82,6 +82,7 @@ export function createProfile({ name, avatar, speaks }) {
       english: !speaks,       // show English meanings
       pinglish: !speaks,      // show Pinglish spellings
       keyboard: 'alpha',      // 'alpha' | 'isiri'
+      ...(lang ? { lang } : {}), // the interface's and meanings' (i18n.js)
     },
     unitsDone: 0,
     xp: 0,

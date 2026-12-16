@@ -15,9 +15,12 @@
 // entries ({placeholders} and <tags> must match).  Values are put in as
 // given, so escape them (esc) as before.
 //
-// The language belongs to the device (like the theme): chosen next to the
-// day/night button or in Settings, defaulting to the browser's.  Switching
-// reloads the page, so this module can load the dictionary with a
+// The language belongs to the player (Settings → Learning: it's what the
+// meanings are in, and it travels with them through Google Drive), and the
+// device has one for the pages without a player and for new players
+// (chosen next to the day/night button, or by a ?lang= link; defaulting to
+// the browser's).  Switching, or picking a player in another language,
+// reloads the page (matchLang), so this module can load the dictionary with a
 // top-level await before anything that imports it runs; module-level
 // constants may call tr().
 //
@@ -53,7 +56,24 @@ function pick() {
   return 'en';
 }
 
-export const lang = pick();
+// The device's language, and the current player's (read straight from the
+// saved progress: store.js's key; this module loads before anything else).
+export const deviceLang = pick();
+function playerLang() {
+  try {
+    const s = browser && JSON.parse(localStorage.getItem('eneri-v1') ?? 'null');
+    const l = s?.profiles?.[s.current]?.settings?.lang;
+    return LANGS.includes(l) ? l : null;
+  } catch { return null; }
+}
+export const lang = (deviceLang !== 'xx' && playerLang()) || deviceLang;
+// A player's language: their own, or (never chosen) the device's.
+export const langOf = p => (LANGS.includes(p?.settings?.lang) ? p.settings.lang : deviceLang);
+// After switching players (or to none): the page again, in theirs, if it
+// isn't already.
+export function matchLang(p) {
+  if (deviceLang !== 'xx' && langOf(p) !== lang) location.reload();
+}
 // Whether someone has chosen it (menu, Settings or link), or it's the browser's guess.
 export let langChosen = false;
 try { langChosen = browser && !!localStorage.getItem(KEY); } catch {}

@@ -523,12 +523,21 @@ and contributed).  More only when someone asks.
   screen-reader labels either (see "No ARIA" above).  Before wrapping new
   text in `tr()`, ask whether a child playing will read it.
 
-- **Per device**, like the theme: the EN / DE / NL button beside the day/night
-  button on the player-less pages, and Language in Settings (a dropdown:
-  the list will grow).  It starts from
-  the browser's language.  On a new device (no players yet) the button is
-  red until someone picks a language, so a wrong guess gets noticed.
-  Switching reloads the page.
+- **Per player**, in Settings → Learning (a dropdown: the list will grow),
+  since it's the language of the meanings, and it travels with the player
+  through Google Drive. A new player starts in the language the page was
+  in; a player who never chose one follows the device's.
+- **The device's** is for the player-less pages ("Who's playing?", a new
+  player): the EN / DE / NL button beside the day/night button, or a
+  `?lang=` link. It starts from the browser's language. On a new device
+  (no players yet) the button is red until someone picks a language, so a
+  wrong guess gets noticed. Choosing a player's language sets the
+  device's too (the latest choice).
+- **Switching reloads the page** (the dictionary loads before anything
+  else, with a top-level await): so does picking a player in another
+  language (`matchLang`). At load, i18n.js reads the current player's
+  language straight from the saved progress. ("Who's playing?" stays in
+  the last player's language until someone is picked.)
 - **gettext-style:** the key is the English itself,
   `tr('Who’s playing?')`, `tr('Hi {name}!', { name })`,
   `trn('{n} lesson', '{n} lessons', n)` (plural forms by

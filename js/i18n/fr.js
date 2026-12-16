@@ -441,6 +441,7 @@ export const UI = {
   'Sync paused: Google needs you to sign in again.': 'Synchronisation en pause : Google te demande de te reconnecter.',
   'Sync resumes by itself when there’s something to save.': 'La synchronisation reprend toute seule dès qu’il y a quelque chose à enregistrer.',
   'Syncing <b>all players on this device</b>: {players}.': 'Synchronisation de <b>tous les joueurs de cet appareil</b> : {players}.',
+  'Connecting…': 'Connexion…',
   'Syncing…': 'Synchronisation…',
   'Tap <b>4 words</b> you think belong together, then press <b>Submit</b>.': 'Touche <b>4 mots</b> qui vont ensemble selon toi, puis appuie sur <b>Valider</b>.',
   'Tap a day to see what you did. ✓ = practiced that day. • Dots, ▪ Word, ◆ Groups solved. Every 7-day streak earns a freeze (up to 2), which saves your streak if you miss one day.': 'Touche un jour pour voir ce que tu as fait. ✓ = entraînement ce jour-là. • Points, ▪ Mot, ◆ Groupes résolus. Chaque série de 7 jours te fait gagner un gel (jusqu’à 2), qui sauve ta série si tu manques un jour.',

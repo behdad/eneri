@@ -440,6 +440,7 @@ export const UI = {
   'Sync paused: Google needs you to sign in again.': 'Synchronisatie gepauzeerd: Google vraagt je om opnieuw in te loggen.',
   'Sync resumes by itself when there’s something to save.': 'Het synchroniseren gaat vanzelf verder zodra er iets te bewaren is.',
   'Syncing <b>all players on this device</b>: {players}.': 'Synchroniseert <b>alle spelers op dit apparaat</b>: {players}.',
+  'Connecting…': 'Verbinden…',
   'Syncing…': 'Synchroniseren…',
   'Tap <b>4 words</b> you think belong together, then press <b>Submit</b>.': 'Tik op <b>4 woorden</b> die volgens jou bij elkaar horen en druk dan op <b>Controleren</b>.',
   'Tap a letter in a <b>dashed box</b>, then choose the right dots for it below.': 'Tik op een letter in een <b>gestippeld vakje</b> en kies hieronder de juiste puntjes.',

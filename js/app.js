@@ -26,7 +26,7 @@ import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js';
 import { windowCat, sillToys, riddleHint } from './sill.js';
 import { flutter } from './butterfly.js';
 import { riddle } from './riddles.js';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang, langChosen } from './i18n.js';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang, langChosen, langOf, matchLang } from './i18n.js';
 import * as remind from './remind.js';
 
 const app = document.getElementById('app');
@@ -363,7 +363,7 @@ function renderFun(p, what, extra) {
       if (!p || ps.length < 2) return toast(en('Needs two players'));
       const q = ps[(ps.findIndex(x => x.id === p.id) + 1) % ps.length];
       store.select(q.id);
-      return flyAvatar($('.top .avatar', app), { swapTo: q.avatar, then: () => go('#/') });
+      return flyAvatar($('.top .avatar', app), { swapTo: q.avatar, then: () => { go('#/'); matchLang(q); } });
     }
     if (name === 'lesson-done') {
       const n = Math.max(1, p?.unitsDone ?? 1);
@@ -641,13 +641,13 @@ document.addEventListener('click', e => {
     const q = store.profiles().find(x => x.id === it.dataset.id);
     if (!q || !await unlock(q)) return;
     store.select(q.id);
-    flyAvatar(btn, front ? { face: avatarHTML(q.avatar), then: () => go('#/') } : { swapTo: store.current().avatar, then: () => go('#/') });
+    flyAvatar(btn, front ? { face: avatarHTML(q.avatar), then: () => { go('#/'); matchLang(q); } } : { swapTo: store.current().avatar, then: () => { go('#/'); matchLang(q); } });
   });
   menu.querySelectorAll('a.pm-item').forEach(a => a.addEventListener('click', () => menu.remove()));
   // Lock: nobody is playing on this device till someone picks a player
   // (and for this one, types the PIN).
   const lock = $('.pm-lock', menu);
-  if (lock) lock.onclick = () => { menu.remove(); setOpen(null); store.select(null); go('#/profiles'); };
+  if (lock) lock.onclick = () => { menu.remove(); setOpen(null); store.select(null); go('#/profiles'); matchLang(null); };
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') $('.player-menu')?.remove();
@@ -877,9 +877,15 @@ function driveSettingsHTML() {
     </div>`;
 }
 
-async function driveConnect() {
+async function driveConnect(e) {
+  // On a slow connection the download takes a while after Google's window
+  // closes: the button says so (Connecting…, then Syncing…) until the page
+  // redraws with the players, so it doesn't look like nothing happened.
+  const b = e?.currentTarget;
+  if (b) { b.disabled = true; b.textContent = tr('Connecting…'); }
+  const off = b && drive.onStatus(st => { if (st.state === 'syncing') b.textContent = tr('Syncing…'); });
   try {
-    const changed = await drive.connect();
+    const changed = await drive.connect().finally(() => off?.());
     drive.preload();
     route();
     cloudPop(changed ? tr('Progress loaded from Google Drive') : tr('Connected to Google Drive')); // (under the ☁️)
@@ -1251,7 +1257,7 @@ function renderProfiles() {
     const q = store.profiles().find(x => x.id === b.dataset.id);
     if (!q || !await unlock(q)) return;
     store.select(q.id);
-    flyAvatar($('.avatar', b), { then: () => go('#/') });
+    flyAvatar($('.avatar', b), { then: () => { go('#/'); matchLang(q); } });
   });
   // Tap "Top cats this week": a meow, a different cat each time.
   const topCats = $('.board h2', app);
@@ -1522,7 +1528,7 @@ function renderNewProfile() {
       nameIn.reportValidity();
       return;
     }
-    const prof = store.createProfile({ name: f.get('name').trim() || tr('Player'), avatar, speaks: f.get('speaks') === '1' });
+    const prof = store.createProfile({ name: f.get('name').trim() || tr('Player'), avatar, speaks: f.get('speaks') === '1', lang }); // (the page's: they chose in it)
     if (pin) { store.setPin(prof.id, pin); setOpen(prof.id); }
     const startAt = Number(f.get('start')) || 0;
     if (startAt > 0) store.update(q => { q.unitsDone = startAt; });
@@ -2265,6 +2271,10 @@ function renderSettings(p) {
       </form>
       <form class="form settings">
         <h2 class="form-head">${tr('Learning')}</h2>
+        <fieldset><legend>${tr('Language')}</legend>
+          <select name="lang">${LANGS.map(l => `<option value="${l}" lang="${l}" ${l === langOf(p) ? 'selected' : ''}>${langName(l)}</option>`).join('')}</select>
+          <small class="hint">${tr('The app and the meanings of words.')}</small>
+        </fieldset>
         <fieldset><legend>${tr('Show with each word')}</legend>
           <label class="check"><input type="checkbox" name="english" ${st.english ? 'checked' : ''}><span>${tr('English meaning')}</span></label>
           <label class="check"><input type="checkbox" name="pinglish" ${st.pinglish ? 'checked' : ''}><span>${tr('Pinglish spelling')} <small>(naan, khaane…)</small></span></label>
@@ -2299,10 +2309,6 @@ function renderSettings(p) {
           <label class="radio"><input type="radio" name="theme" value="dark" ${themeMode(p) === 'dark' ? 'checked' : ''}> <span>${tr('Dark')}</span></label>
           <label class="radio"><input type="radio" name="theme" value="auto" ${themeMode(p) === 'auto' ? 'checked' : ''}> <span>${tr('Automatic <small>(follows this device\'s setting)</small>')}</span></label>
           <small class="hint">${tr('The {icon} button on the front page switches it too.', { icon: MOON.replace('width="20" height="20"', 'width="14" height="14" style="vertical-align:-2px"') })}</small>
-        </fieldset>
-        <fieldset><legend>${tr('Language')}</legend>
-          <select name="lang">${LANGS.map(l => `<option value="${l}" lang="${l}" ${l === lang ? 'selected' : ''}>${langName(l)}</option>`).join('')}</select>
-          <small class="hint">${tr('The app and the meanings of words.')}</small>
         </fieldset>
       </form>
       <div class="form device-more">
@@ -2379,6 +2385,7 @@ function renderSettings(p) {
       q.settings.keyboard = f.get('keyboard');
       q.settings.vowels = f.get('vowels');
       q.settings.letterStyle = f.get('letterStyle');
+      if (f.get('lang')) q.settings.lang = f.get('lang');
       const units = Number(f.get('unitsDone'));
       if (units !== q.unitsDone) { q.unitsDone = units; q.unitsSet = Date.now(); } // (wins in a sync: store.js mergeUnits)
     });
@@ -2386,6 +2393,8 @@ function renderSettings(p) {
     sound.setOn(f.has('sound'));
     setThemeMode(f.get('theme'));
     popAt(e.target, tr('Saved')); // (by the box or menu just changed)
+    // The player's language (and the device's: the pages without a player
+    // follow the latest choice), the page again in it.
     if (f.get('lang') && f.get('lang') !== lang) setLang(f.get('lang'));
   };
   wireInstall();
