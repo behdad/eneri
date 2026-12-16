@@ -17,7 +17,7 @@ import { renderRead } from './read.js';
 import { renderStats, goalShare, statTiles } from './stats.js';
 import { digitsExercises, DIGITS } from './digits.js';
 import * as drive from './drive.js';
-import { confirmBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js';
+import { confirmBox, choiceBox, deleteBox, askPin, newPin, leaveLesson, dialogOpen, closeDialog } from './dialog.js';
 import { award, BADGES } from './badges.js';
 import { celebrate as flair, cheer, finale } from './flair.js';
 import * as sound from './sound.js';
@@ -897,10 +897,31 @@ function wireDrive() {
     const changed = await drive.sync();
     if (changed && store.current()) route(); else refreshDriveStatus(); // (no player: onMerged did)
   };
-  const off = $('.drive-off', app);
-  if (off) off.onclick = async () => {
-    if (await confirmBox({ text: tr('Stop syncing on this device? Your progress stays here and in Google Drive, and your other devices keep syncing.'), ok: tr('Stop syncing'), danger: true })) { drive.disconnect(); route(); }
-  };
+  $$('.drive-off', app).forEach(b => b.onclick = driveDisconnect);
+}
+
+// Stop syncing on this device: keep the players here, or take them off it
+// (they stay in Google Drive), say to connect another Google account
+// without bringing these players into it.  Taking them off syncs first,
+// so nothing new is lost; if that fails, it asks again.
+async function driveDisconnect() {
+  const how = store.profiles().length
+    ? await choiceBox({
+      text: tr('Stop syncing on this device? Everything stays in Google Drive, and your other devices keep syncing.\n\nKeep the players on this device too? To connect another Google account, remove them, or they’ll be added to it.'),
+      choices: [{ label: tr('Keep'), value: 'keep', primary: true }, { label: tr('Remove'), value: 'remove', danger: true }],
+    })
+    : (await confirmBox({ text: tr('Stop syncing on this device?'), ok: tr('Stop syncing') })) && 'keep';
+  if (!how) return;
+  if (how === 'remove') {
+    await drive.sync();
+    if (drive.getStatus().state !== 'ok' && !await confirmBox({ text: tr('Couldn’t sync just now, so this device’s latest progress may not be in Google Drive yet. Remove the players anyway?'), ok: tr('Remove'), danger: true })) return;
+    drive.disconnect();
+    store.forgetAll();
+    toast(tr('Disconnected. The players are still in Google Drive.'));
+    return location.hash === '#/' || !location.hash ? route() : go('#/');
+  }
+  drive.disconnect();
+  route();
 }
 
 // The ☁️ in the top bar is a button: a tap syncs now, and says how it went.
@@ -1220,7 +1241,7 @@ function renderProfiles() {
         <a class="profile add" href="#/new"><span class="avatar big">＋</span><span>${tr('New player')}</span></a>
       </div>
       ${ps.length > 1 ? boardHTML(ps) : ''}
-      ${drive.connected() ? '' : `<p class="hint">${tr('Played on another device?')} <button class="btn small drive-connect">🔗 ${tr('Restore from Google Drive')}</button><br><small>${tr('Brings back every player saved in that Google account.')}</small></p>`}
+      ${drive.connected() ? `<p class="hint">☁️ ${tr('Syncing with Google Drive.')} <button class="btn small drive-off">${tr('Disconnect')}</button></p>` : `<p class="hint">${tr('Played on another device?')} <button class="btn small drive-connect">🔗 ${tr('Restore from Google Drive')}</button><br><small>${tr('Brings back every player saved in that Google account.')}</small></p>`}
     </main>
     <footer class="page-foot">
       <p class="hint foot">${drive.connected() ? '' : `${tr('Progress stays on this device unless you connect Google Drive.')}<br>`}${footLinks()}</p></footer>`;
@@ -2280,7 +2301,7 @@ function renderSettings(p) {
           <small class="hint">${tr('The {icon} button on the front page switches it too.', { icon: MOON.replace('width="20" height="20"', 'width="14" height="14" style="vertical-align:-2px"') })}</small>
         </fieldset>
         <fieldset><legend>${tr('Language')}</legend>
-          ${LANGS.map(l => `<label class="radio"><input type="radio" name="lang" value="${l}" ${l === lang ? 'checked' : ''}> <span lang="${l}">${langName(l)}</span></label>`).join('\n          ')}
+          <select name="lang">${LANGS.map(l => `<option value="${l}" lang="${l}" ${l === lang ? 'selected' : ''}>${langName(l)}</option>`).join('')}</select>
           <small class="hint">${tr('The app and the meanings of words.')}</small>
         </fieldset>
       </form>

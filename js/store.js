@@ -101,6 +101,16 @@ export function deleteProfile(id) {
   save();
 }
 
+// Take every player off this device, as if it had never had any: no
+// "deleted" marks (those sync: Google Drive would lose them too, the next
+// time this device connected).  For a disconnect from Google Drive that
+// leaves the players there (app.js driveDisconnect).
+export function forgetAll() {
+  state.profiles = {};
+  state.current = null;
+  save();
+}
+
 export function update(fn) {
   const p = current();
   if (!p) return;

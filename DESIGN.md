@@ -524,7 +524,8 @@ and contributed).  More only when someone asks.
   text in `tr()`, ask whether a child playing will read it.
 
 - **Per device**, like the theme: the EN / DE / NL button beside the day/night
-  button on the player-less pages, and Language in Settings.  It starts from
+  button on the player-less pages, and Language in Settings (a dropdown:
+  the list will grow).  It starts from
   the browser's language.  On a new device (no players yet) the button is
   red until someone picks a language, so a wrong guess gets noticed.
   Switching reloads the page.
@@ -674,6 +675,17 @@ Optional, and it runs entirely in the browser:
   Google themselves, so the calm-tap renewal skips them (a second window in
   one tap is blocked). Settings → Sync now renews first if
   needed.
+- **Disconnecting** (Settings, or "Who's playing?", which shows the sync
+  and a Disconnect while connected) asks whether to **keep** the players on
+  the device or **remove** them. Removing is how to switch a device to
+  another Google account (say, Markéta's on a shared laptop) without
+  merging these players into it: it syncs first, so nothing is lost (if
+  that fails, it asks again), then takes them off the device with
+  `store.forgetAll`, which leaves **no tombstones**: tombstones sync, so
+  the next connection would delete them from Drive too. Everything stays
+  in Drive. A fresh connection (the first, or after a disconnect) asks
+  Google with `prompt: 'select_account consent'`, so its account chooser
+  lets another account be picked than the browser's signed-in one.
 - **Client ID:** it lives in `drive.js` and is public by design. The OAuth
   client only allows the origins https://behdad.org and
   http://localhost:8642.

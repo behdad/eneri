@@ -48,6 +48,18 @@ export function confirmBox({ text, ok, cancel = tr('Cancel'), danger = false }) 
   });
 }
 
+// One of several: choices [{ label, value, danger, primary }], stacked
+// full width (three buttons don't fit in a row), the first one focused,
+// Cancel last; resolves to the chosen value, or false (Cancel, Esc).
+export function choiceBox({ text, choices, cancel = tr('Cancel') }) {
+  return show(`${paras(text)}
+    <div class="box-btns stack">${choices.map((c, i) => `<button class="btn ${c.danger ? 'danger' : c.primary ? 'primary' : ''}" data-i="${i}">${c.label}</button>`).join('')}<button class="btn" data-close>${cancel}</button></div>`,
+  (d, done) => {
+    $$('[data-i]', d).forEach(b => b.onclick = () => done(choices[+b.dataset.i].value));
+    $('[data-i]', d).focus();
+  });
+}
+
 // Leaving a lesson half-way (its ✕, or the back button).
 export const leaveLesson = () => confirmBox({ text: tr('Leave this lesson? Your answers so far won’t count.'), ok: tr('Leave'), cancel: tr('Keep going'), danger: true });
 

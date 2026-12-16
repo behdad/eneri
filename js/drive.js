@@ -68,7 +68,9 @@ export async function connect() {
     const client = google.accounts.oauth2.initTokenClient({
       client_id: CLIENT_ID,
       scope: SCOPE,
-      prompt: saved?.connected ? '' : 'consent',
+      // (A first connection, or after a disconnect: Google's account chooser,
+      // so another account can be picked than the browser's signed-in one.)
+      prompt: saved?.connected ? '' : 'select_account consent',
       ...(saved?.email ? { login_hint: saved.email } : {}),
       callback: r => {
         if (r.error) return reject(new Error(r.error_description || r.error));
