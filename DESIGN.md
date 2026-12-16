@@ -229,11 +229,16 @@ each type that applies (`capVariety`).
 - with Drive connected, a round ☁️ button in the top bar (next to the
   avatar; on "Who's playing?", after the language and theme buttons)
   shows the sync state (✓ synced, pulsing while syncing, ! if it needs
-  attention); a tap syncs now and says how it went;
-- on "Who's playing?", a plain grey head and shoulders sits where a
-  player's avatar would
-  (so the round buttons line up with a player's top bar); a tap lists
-  the players and New player;
+  attention); a tap syncs now and says how it went, with which Google
+  account, and where to disconnect: Settings, or ⚙️ This device without a
+  player (not on the ☁️ itself, where a child taps by chance; both show
+  the account too);
+- on "Who's playing?" (and a new player's page), a ⚙️ sits where a
+  player's avatar would, for **This device** (#/device): the players are
+  the page itself, so no menu of them; on This device, a plain grey head
+  and shoulders in its place, back to "Who's playing?" (with the ‹ too,
+  as on every page inside: the duplication is fine). Four round
+  buttons at most in either top bar;
 - leaving a lesson half-way (✕, or the Android back gesture) asks first.
 
 **Each player's color** (Settings → Player, synced with them): red (the
@@ -282,8 +287,11 @@ them), then **This device** (for everyone who plays here):
   the theme: **Light** (the default: white, like paper), Dark (`html.dark`,
   a neutral near-black) or Automatic (follows the device), localStorage
   `eneri-theme`, with the sun/moon button also in the top bar of the
-  player-less pages ("Who's playing?", a new player); Language; then
-  Install, Reminders, Google Drive sync and Backup;
+  player-less pages ("Who's playing?", a new player); then
+  Install, Reminders, Google Drive sync and Backup. The same part, the
+  same code (`deviceSettingsHTML`), is a page of its own, **#/device**,
+  the ⚙️ on "Who's playing?", with the device's language there too (for
+  the player-less pages and new players);
 - then Help & feedback; last, under **Danger zone**, Delete (switching
   player is in the avatar menu).
 
@@ -697,8 +705,7 @@ Optional, and it runs entirely in the browser:
   Google themselves, so the calm-tap renewal skips them (a second window in
   one tap is blocked). Settings → Sync now renews first if
   needed.
-- **Disconnecting** (Settings, or "Who's playing?", which shows the sync
-  and a Disconnect while connected) asks whether to **keep** the players on
+- **Disconnecting** (Settings, or This device) asks whether to **keep** the players on
   the device or **remove** them. Removing is how to switch a device to
   another Google account (say, Markéta's on a shared laptop) without
   merging these players into it: it syncs first, so nothing is lost (if

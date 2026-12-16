@@ -42,6 +42,9 @@ function saveSaved(v) {
   try { v ? localStorage.setItem(LS, JSON.stringify(v)) : localStorage.removeItem(LS); } catch { /* ignore */ }
 }
 
+// The Google account it syncs with (once it's been asked: rememberEmail).
+export const account = () => (connected() && loadSaved()?.email) || null;
+
 export function connected() {
   return !!loadSaved()?.connected;
 }

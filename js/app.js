@@ -26,7 +26,7 @@ import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js';
 import { windowCat, sillToys, riddleHint } from './sill.js';
 import { flutter } from './butterfly.js';
 import { riddle } from './riddles.js';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang, langChosen, langOf, matchLang } from './i18n.js';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang, langChosen, langOf, matchLang, deviceLang } from './i18n.js';
 import * as remind from './remind.js';
 
 const app = document.getElementById('app');
@@ -48,6 +48,7 @@ function route() {
   setTimeout(flushBadges, 600);
   const [, view, arg] = (location.hash || '#/').split('/');
   if (view === 'fun') { return renderFun(p, arg, (location.hash.split('/')[3] ?? '')); }
+  if (view === 'device') return renderDevice(p); // (with or without a player)
   if (!p && view !== 'new') return renderProfiles();
   // A player with a PIN, not unlocked in this tab (just opened, say):
   // "Who's playing?", where picking them asks for it.
@@ -615,20 +616,19 @@ document.addEventListener('click', e => {
     return;
   }
   if (!btn) return;
-  // On "Who's playing?" the button is a plain head and shoulders (nobody's playing):
-  // the players and New player only.
-  const front = btn.classList.contains('front-cat');
-  const cur = front ? null : store.current();
+  // (Without a player, "Who's playing?" is the list: no menu, a ⚙️ for
+  // This device in its place.)
+  const cur = store.current();
   const menu = document.createElement('div');
   menu.className = 'player-menu';
   menu.innerHTML = `
     ${store.profiles().map(q => `<button class="pm-item ${q.id === cur?.id ? 'on' : ''}" data-id="${q.id}"><span class="pm-avatar">${avatarHTML(q.avatar)}</span><span>${esc(q.name)}</span>${lockMark(q, 'pm-lock-mark')}${q.id === cur?.id ? '<span class="pm-check">✓</span>' : ''}</button>`).join('')}
     <hr>
-    ${front ? `<a class="pm-item" href="#/new"><span class="pm-avatar">＋</span><span>${tr('New player')}</span></a>` : `<a class="pm-item" href="./"><span class="pm-avatar"><img class="pm-cat" src="icons/cat.svg?v=799ddd03e9" alt=""></span><span>${tr('All players')}</span></a>
+    <a class="pm-item" href="./"><span class="pm-avatar"><img class="pm-cat" src="icons/cat.svg?v=799ddd03e9" alt=""></span><span>${tr('All players')}</span></a>
     <hr>
     ${(location.hash.split('/')[1] ?? '') === 'settings' // (on Settings, the way back instead)
       ? `<a class="pm-item" href="#/"><span class="pm-avatar">📖</span><span>${tr('Learn')}</span></a>`
-      : `<a class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>${tr('Settings')}</span></a>`}`}
+      : `<a class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>${tr('Settings')}</span></a>`}
     ${store.hasPin(cur) ? `<button class="pm-item pm-lock"><span class="pm-avatar">🔒</span><span>${tr('Lock {name}', { name: esc(cur.name) })}</span></button>` : ''}`;
   btn.after(menu);
   underButton(menu, btn);
@@ -641,7 +641,7 @@ document.addEventListener('click', e => {
     const q = store.profiles().find(x => x.id === it.dataset.id);
     if (!q || !await unlock(q)) return;
     store.select(q.id);
-    flyAvatar(btn, front ? { face: avatarHTML(q.avatar), then: () => { go('#/'); matchLang(q); } } : { swapTo: store.current().avatar, then: () => { go('#/'); matchLang(q); } });
+    flyAvatar(btn, { swapTo: store.current().avatar, then: () => { go('#/'); matchLang(q); } });
   });
   menu.querySelectorAll('a.pm-item').forEach(a => a.addEventListener('click', () => menu.remove()));
   // Lock: nobody is playing on this device till someone picks a player
@@ -870,7 +870,7 @@ function driveSettingsHTML() {
   }
   const st = drive.getStatus();
   return `<p class="hint">${tr('Syncing <b>all players on this device</b>: {players}.', { players: playerNames() })}</p>
-    <p class="hint drive-status">${driveStatusText(st)}</p>
+    <p class="hint drive-status">${esc(driveStatusLine())}</p>
     <div class="row">
       ${st.state === 'expired' ? `<button class="btn primary drive-connect">${tr('Reconnect')}</button>` : `<button class="btn drive-sync">⟳ ${tr('Sync now')}</button>`}
       <button class="btn drive-off">${tr('Disconnect')}</button>
@@ -930,11 +930,21 @@ async function driveDisconnect() {
   route();
 }
 
-// The ☁️ in the top bar is a button: a tap syncs now, and says how it went.
+// How the sync is going, and with which account (Settings).
+function driveStatusLine() {
+  const who = drive.account();
+  return driveStatusText(drive.getStatus()) + (who ? ` · ${who}` : '');
+}
+// The ☁️ in the top bar is a button: a tap syncs now, and says how it went,
+// with which account, and where to stop (not here: nothing a child taps by
+// chance disconnects).
 async function cloudTap() {
   if (drive.refreshOnGesture({ force: true })) return; // it syncs once Google answers
   await drive.sync(); // (the page redraws itself if it changed: onMerged)
-  cloudPop(`${driveStatusText(drive.getStatus())}`);
+  const who = drive.account();
+  // (Without a player, no Settings: This device, the ⚙️.)
+  const off = $('.drive-off', app) ? '' : $('.top .gear-btn', app) ? tr('To disconnect: ⚙️ This device.') : tr('To disconnect: Settings.');
+  popAt($('.top .cloud-btn'), [driveStatusText(drive.getStatus()), who, off].filter(Boolean).join('\n'), { ms: 4500 });
 }
 // The message in a bubble just under the ☁️, where the eye is.
 function cloudPop(text) {
@@ -944,7 +954,7 @@ document.addEventListener('click', e => { if (e.target.closest?.('.cloud-btn')) 
 
 function refreshDriveStatus() {
   const el = $('.drive-status', app);
-  if (el) el.textContent = driveStatusText(drive.getStatus());
+  if (el) el.textContent = driveStatusLine();
 }
 // A sync brought changes: show them now where it's calm ("Who's playing?",
 // home, progress), or if this player is gone; elsewhere (mid-lesson,
@@ -1104,7 +1114,9 @@ function header(p, { back } = {}) {
         <a class="stat" href="#/progress" title="${tr('Experience')}">💎 ${p.xp}</a>
         ${drive.connected() ? `<button class="icon-btn cloud cloud-btn ${cloudClass()}" title="${esc(driveStatusText(drive.getStatus()))}">☁️</button>` : ''}
         <button class="avatar player-menu-btn">${avatarHTML(p.avatar)}</button>
-      </div>` : `<div class="stats">${langButtonHTML()}${themeButtonHTML()}${drive.connected() ? `<button class="icon-btn cloud cloud-btn ${cloudClass()}" title="${esc(driveStatusText(drive.getStatus()))}">☁️</button>` : ''}<button class="avatar player-menu-btn front-cat"><svg viewBox="0 0 24 24" width="27" height="27"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0z" fill="currentColor"/></svg></button></div>`}
+      </div>` : `<div class="stats">${langButtonHTML()}${themeButtonHTML()}${drive.connected() ? `<button class="icon-btn cloud cloud-btn ${cloudClass()}" title="${esc(driveStatusText(drive.getStatus()))}">☁️</button>` : ''}${(location.hash.split('/')[1] ?? '') === 'device' // (on This device, the way back to the players instead)
+        ? `<a class="avatar front-cat" href="#/profiles" title="${tr('All players')}"><svg viewBox="0 0 24 24" width="27" height="27"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0z" fill="currentColor"/></svg></a>`
+        : `<a class="icon-btn gear-btn" href="#/device" title="${tr('This device')}">⚙️</a>`}</div>`}
       <a class="brand-fa home-link" href="./" lang="fa" dir="rtl" title="${tr('All players')}"><img class="brand-cat flip" src="icons/cat.svg?v=799ddd03e9" alt=""><span class="fa-word">اِنِری</span></a>
     </header>`;
 }
@@ -1171,7 +1183,7 @@ function flyAvatar(from, { swapTo, then, face }) {
       // top-bar avatar (a few frames at most), then land on it.
       let tries = 0;
       const land = () => {
-        const dest = $('.top .avatar:not(.front-cat)');
+        const dest = $('.top .avatar');
         if ((!dest || dest === from) && ++tries < 20) return requestAnimationFrame(land);
         if (!dest || dest === from) {
           standIn(from, false);
@@ -1247,7 +1259,7 @@ function renderProfiles() {
         <a class="profile add" href="#/new"><span class="avatar big">＋</span><span>${tr('New player')}</span></a>
       </div>
       ${ps.length > 1 ? boardHTML(ps) : ''}
-      ${drive.connected() ? `<p class="hint">☁️ ${tr('Syncing with Google Drive.')} <button class="btn small drive-off">${tr('Disconnect')}</button></p>` : `<p class="hint">${tr('Played on another device?')} <button class="btn small drive-connect">🔗 ${tr('Restore from Google Drive')}</button><br><small>${tr('Brings back every player saved in that Google account.')}</small></p>`}
+      ${drive.connected() ? '' : `<p class="hint">${tr('Played on another device?')} <button class="btn small drive-connect">🔗 ${tr('Restore from Google Drive')}</button><br><small>${tr('Brings back every player saved in that Google account.')}</small></p>`}
     </main>
     <footer class="page-foot">
       <p class="hint foot">${drive.connected() ? '' : `${tr('Progress stays on this device unless you connect Google Drive.')}<br>`}${footLinks()}</p></footer>`;
@@ -2249,6 +2261,158 @@ function mountGame(p, render) {
 
 // ---- Settings ---------------------------------------------------------------------------
 
+// The device's settings, for everyone who plays here: in a player's
+// Settings, and on their own page (#/device, the ⚙️ on "Who's playing?",
+// with the device's language too).  p: the player, if any (the report).
+function deviceSettingsHTML(p, { page = false } = {}) {
+  return `
+      <form class="form settings device-settings">
+        ${page ? '' : `<h2 class="form-head">${tr('This device')}</h2>
+        <p class="hint form-sub">${tr('For everyone who plays here.')}</p>`}
+        ${page ? `<fieldset><legend>${tr('Language')}</legend>
+          <select name="devlang">${LANGS.map(l => `<option value="${l}" lang="${l}" ${l === deviceLang ? 'selected' : ''}>${langName(l)}</option>`).join('')}</select>
+          <small class="hint">${tr('For the pages without a player, and new players. Each player has their own, in their Settings.')}</small>
+        </fieldset>` : ''}
+        <fieldset><legend>${tr('Sound')}</legend>
+          <label class="check"><input type="checkbox" name="sound" ${sound.isOn() ? 'checked' : ''}> <span>${tr('Sounds <small>(words said aloud, a ding for right answers, a meow when you finish)</small>')}</span></label>
+        </fieldset>
+        <fieldset><legend>${tr('Theme')}</legend>
+          <label class="radio"><input type="radio" name="theme" value="light" ${themeMode(p) === 'light' ? 'checked' : ''}> <span>${tr('Light <small>(the default)</small>')}</span></label>
+          <label class="radio"><input type="radio" name="theme" value="dark" ${themeMode(p) === 'dark' ? 'checked' : ''}> <span>${tr('Dark')}</span></label>
+          <label class="radio"><input type="radio" name="theme" value="auto" ${themeMode(p) === 'auto' ? 'checked' : ''}> <span>${tr('Automatic <small>(follows this device\'s setting)</small>')}</span></label>
+          <small class="hint">${tr('The {icon} button on the front page switches it too.', { icon: MOON.replace('width="20" height="20"', 'width="14" height="14" style="vertical-align:-2px"') })}</small>
+        </fieldset>
+      </form>
+      <div class="form device-more">
+        ${installSettingsHTML() ? `<fieldset><legend>${tr('Install')}</legend>
+          ${installSettingsHTML()}
+        </fieldset>` : ''}
+        ${remind.supported() ? `<fieldset><legend>${tr('Reminders')}</legend>
+          <label class="check"><input type="checkbox" id="remind" ${remind.isOn() ? 'checked' : ''}> <span>${tr('Remind me in the evening if nobody has played that day')}</span></label>
+          <p class="hint">${tr('On Android, with Eneri installed. Chrome decides exactly when it checks, about once a day.')} <span class="remind-status"></span></p>
+        </fieldset>` : ''}
+        <fieldset><legend>${tr('Google Drive sync')}</legend>
+          ${driveSettingsHTML()}
+        </fieldset>
+        <fieldset><legend>${tr('Backup')}</legend>
+          <p class="hint">${tr('Progress is saved in this browser only. Save a backup to keep it safe or to move it to another device. On a phone, <b>Save backup</b> opens the share sheet, so you can pick <b>Google Drive</b>; <b>Restore backup</b> can open files from Drive too.')}</p>
+          <div class="row">
+            <button class="btn" id="export">💾 ${tr('Save backup')}</button>
+            <label class="btn">📂 ${tr('Restore backup')}<input type="file" id="import" accept="application/json,.json,text/plain" hidden></label>
+          </div>
+        </fieldset>
+      </div>
+      <h2>${tr('Help &amp; feedback')}</h2>
+      <p class="hint">${tr('Something not working, a word that’s wrong, or an idea? Tell us: the message starts with a few details about this device, to help find the problem.')}</p>
+      <div class="row">
+        <a class="btn" href="${esc(reportURL('github', p))}" target="_blank" rel="noopener">🐞 ${tr('Report on GitHub')}</a>
+        <a class="btn" href="${esc(reportURL('email', p))}">✉️ ${tr('Email {address}', { address: 'eneri@behdad.org' })}</a>
+      </div>
+      <p class="hint">${tr('No mail app?')} <a href="${esc(reportURL('gmail', p))}" target="_blank" rel="noopener">${tr('Open in Gmail')}</a> · <a href="#" id="copy-report">${tr('Copy the message')}</a></p>
+      <details class="report-info"><summary>${tr('What the message includes')}</summary><pre translate="no">${esc(deviceInfo(p))}</pre><p class="hint">${tr('No names, photos or email addresses; you can edit it before sending.')}</p></details>
+`;
+}
+
+function wireDeviceSettings(p) {
+  const rm = $('#remind', app);
+  if (rm) rm.onchange = async () => {
+    const out = $('.remind-status', app);
+    out.textContent = '';
+    if (!rm.checked) { await remind.turnOff(); popAt(rm.closest('label'), tr('Reminders off')); return; }
+    const why = await remind.turnOn();
+    if (why) { rm.checked = false; out.textContent = why; return; }
+    remind.watch();
+    popAt(rm.closest('label'), `🔔 ${tr('Reminders on')}`);
+  };
+  const pform = $('form.player-form', app);
+  const refreshTitle = () => { const q = store.current(); $('main h1.title', app).innerHTML = `${avatarHTML(q.avatar)} ${esc(q.name)}`; $('.top .avatar', app) && ($('.top .avatar', app).innerHTML = avatarHTML(q.avatar)); };
+  $('input[name=pname]', pform).onchange = e => {
+    const name = e.target.value.trim();
+    if (!name) { e.target.value = store.current().name; return; }
+    const same = nameTaken(name, store.current().id);
+    if (same) {
+      e.target.setCustomValidity(tr('There’s already a player called {name}. Choose another name, like {name} B.', { name: same.name }));
+      e.target.classList.add('taken');
+      e.target.reportValidity();
+      e.target.addEventListener('input', () => { e.target.setCustomValidity(''); e.target.classList.remove('taken'); }, { once: true });
+      return;
+    }
+    store.update(q => { q.name = name; });
+    refreshTitle();
+    popAt(e.target, tr('Saved'));
+  };
+  wireAvatarPicker(pform, a => { store.update(q => { q.avatar = a; }); refreshTitle(); });
+  pform.onsubmit = e => e.preventDefault();
+  pform.querySelectorAll('.swatch').forEach(b => b.onclick = () => {
+    store.update(q => { q.settings.color = b.dataset.color || undefined; });
+    pform.querySelectorAll('.swatch').forEach(x => x.classList.toggle('on', x === b));
+    applyTheme(store.current());
+  });
+  const form = $('form.device-settings', app);
+  form.onchange = e => {
+    const f = new FormData(form);
+    sound.setOn(f.has('sound'));
+    setThemeMode(f.get('theme'));
+    popAt(e.target, tr('Saved'));
+    if (f.get('devlang') && f.get('devlang') !== deviceLang) setLang(f.get('devlang'));
+  };
+  wireInstall();
+  wireDrive();
+  $('#export', app).onclick = async () => {
+    const name = `eneri-backup-${store.today()}.json`;
+    const blob = new Blob([store.exportJSON()], { type: 'application/json' });
+    // Phones: share the file, so it can go to Google Drive, email, chat…
+    try {
+      const file = new File([blob], name, { type: 'application/json' });
+      if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: tr('Eneri backup') });
+        popAt($('#export', app), tr('Backup shared'));
+        return;
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $('#import', app).onchange = async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      store.importJSON(await file.text());
+      toast(tr('Backup restored'));
+      go('#/profiles');
+    } catch (err) {
+      popAt(e.target.closest('label'), tr('That file is not an Eneri backup'));
+    }
+  };
+  $('#copy-report', app).onclick = async e => {
+    e.preventDefault();
+    const b = e.currentTarget, was = b.innerHTML;
+    try { await navigator.clipboard.writeText(`To: eneri@behdad.org\nSubject: Eneri feedback\n\n${reportBody(p)}`); } catch { return popAt(b, tr('Couldn’t copy')); }
+    b.innerHTML = `✓ ${tr('Copied')}`;
+    setTimeout(() => { b.innerHTML = was; }, 2000);
+  };
+}
+
+function renderDevice(p) {
+  setColor(null);
+  app._keyHandler = null;
+  app.innerHTML = `
+    ${header(null, { back: '#/profiles' })}
+    <main class="card narrow">
+      <h1 class="title">⚙️ ${tr('This device')}</h1>
+      <p class="hint center">${tr('For everyone who plays here.')}</p>
+      ${deviceSettingsHTML(p, { page: true })}
+    </main>
+    <footer class="page-foot"><p class="hint foot">${footLinks()}</p></footer>`;
+  wireDeviceSettings(p);
+}
+
+
 function renderSettings(p) {
   app._keyHandler = null;
   const st = p.settings;
@@ -2299,83 +2463,12 @@ function renderSettings(p) {
           </label>
           <small class="hint">${tr('Skip ahead if you already know some letters, or go back.')}</small>
         </fieldset>
-        <h2 class="form-head">${tr('This device')}</h2>
-        <p class="hint form-sub">${tr('For everyone who plays here.')}</p>
-        <fieldset><legend>${tr('Sound')}</legend>
-          <label class="check"><input type="checkbox" name="sound" ${sound.isOn() ? 'checked' : ''}> <span>${tr('Sounds <small>(words said aloud, a ding for right answers, a meow when you finish)</small>')}</span></label>
-        </fieldset>
-        <fieldset><legend>${tr('Theme')}</legend>
-          <label class="radio"><input type="radio" name="theme" value="light" ${themeMode(p) === 'light' ? 'checked' : ''}> <span>${tr('Light <small>(the default)</small>')}</span></label>
-          <label class="radio"><input type="radio" name="theme" value="dark" ${themeMode(p) === 'dark' ? 'checked' : ''}> <span>${tr('Dark')}</span></label>
-          <label class="radio"><input type="radio" name="theme" value="auto" ${themeMode(p) === 'auto' ? 'checked' : ''}> <span>${tr('Automatic <small>(follows this device\'s setting)</small>')}</span></label>
-          <small class="hint">${tr('The {icon} button on the front page switches it too.', { icon: MOON.replace('width="20" height="20"', 'width="14" height="14" style="vertical-align:-2px"') })}</small>
-        </fieldset>
       </form>
-      <div class="form device-more">
-        ${installSettingsHTML() ? `<fieldset><legend>${tr('Install')}</legend>
-          ${installSettingsHTML()}
-        </fieldset>` : ''}
-        ${remind.supported() ? `<fieldset><legend>${tr('Reminders')}</legend>
-          <label class="check"><input type="checkbox" id="remind" ${remind.isOn() ? 'checked' : ''}> <span>${tr('Remind me in the evening if nobody has played that day')}</span></label>
-          <p class="hint">${tr('On Android, with Eneri installed. Chrome decides exactly when it checks, about once a day.')} <span class="remind-status"></span></p>
-        </fieldset>` : ''}
-        <fieldset><legend>${tr('Google Drive sync')}</legend>
-          ${driveSettingsHTML()}
-        </fieldset>
-        <fieldset><legend>${tr('Backup')}</legend>
-          <p class="hint">${tr('Progress is saved in this browser only. Save a backup to keep it safe or to move it to another device. On a phone, <b>Save backup</b> opens the share sheet, so you can pick <b>Google Drive</b>; <b>Restore backup</b> can open files from Drive too.')}</p>
-          <div class="row">
-            <button class="btn" id="export">💾 ${tr('Save backup')}</button>
-            <label class="btn">📂 ${tr('Restore backup')}<input type="file" id="import" accept="application/json,.json,text/plain" hidden></label>
-          </div>
-        </fieldset>
-      </div>
-      <h2>${tr('Help &amp; feedback')}</h2>
-      <p class="hint">${tr('Something not working, a word that’s wrong, or an idea? Tell us: the message starts with a few details about this device, to help find the problem.')}</p>
-      <div class="row">
-        <a class="btn" href="${esc(reportURL('github', p))}" target="_blank" rel="noopener">🐞 ${tr('Report on GitHub')}</a>
-        <a class="btn" href="${esc(reportURL('email', p))}">✉️ ${tr('Email {address}', { address: 'eneri@behdad.org' })}</a>
-      </div>
-      <p class="hint">${tr('No mail app?')} <a href="${esc(reportURL('gmail', p))}" target="_blank" rel="noopener">${tr('Open in Gmail')}</a> · <a href="#" id="copy-report">${tr('Copy the message')}</a></p>
-      <details class="report-info"><summary>${tr('What the message includes')}</summary><pre translate="no">${esc(deviceInfo(p))}</pre><p class="hint">${tr('No names, photos or email addresses; you can edit it before sending.')}</p></details>
+      ${deviceSettingsHTML(p)}
       <h2 class="danger-zone">${tr('Danger zone')}</h2>
       <div class="row"><button class="btn danger" id="delete">${tr('Delete {name}', { name: esc(p.name) })}</button></div>
     </main>
     <footer class="page-foot"><p class="hint foot">${footLinks()}</p></footer>`;
-  const rm = $('#remind', app);
-  if (rm) rm.onchange = async () => {
-    const out = $('.remind-status', app);
-    out.textContent = '';
-    if (!rm.checked) { await remind.turnOff(); popAt(rm.closest('label'), tr('Reminders off')); return; }
-    const why = await remind.turnOn();
-    if (why) { rm.checked = false; out.textContent = why; return; }
-    remind.watch();
-    popAt(rm.closest('label'), `🔔 ${tr('Reminders on')}`);
-  };
-  const pform = $('form.player-form', app);
-  const refreshTitle = () => { const q = store.current(); $('main h1.title', app).innerHTML = `${avatarHTML(q.avatar)} ${esc(q.name)}`; $('.top .avatar', app) && ($('.top .avatar', app).innerHTML = avatarHTML(q.avatar)); };
-  $('input[name=pname]', pform).onchange = e => {
-    const name = e.target.value.trim();
-    if (!name) { e.target.value = store.current().name; return; }
-    const same = nameTaken(name, store.current().id);
-    if (same) {
-      e.target.setCustomValidity(tr('There’s already a player called {name}. Choose another name, like {name} B.', { name: same.name }));
-      e.target.classList.add('taken');
-      e.target.reportValidity();
-      e.target.addEventListener('input', () => { e.target.setCustomValidity(''); e.target.classList.remove('taken'); }, { once: true });
-      return;
-    }
-    store.update(q => { q.name = name; });
-    refreshTitle();
-    popAt(e.target, tr('Saved'));
-  };
-  wireAvatarPicker(pform, a => { store.update(q => { q.avatar = a; }); refreshTitle(); });
-  pform.onsubmit = e => e.preventDefault();
-  pform.querySelectorAll('.swatch').forEach(b => b.onclick = () => {
-    store.update(q => { q.settings.color = b.dataset.color || undefined; });
-    pform.querySelectorAll('.swatch').forEach(x => x.classList.toggle('on', x === b));
-    applyTheme(store.current());
-  });
   const form = $('form.settings', app);
   form.onchange = e => {
     const f = new FormData(form);
@@ -2390,53 +2483,12 @@ function renderSettings(p) {
       if (units !== q.unitsDone) { q.unitsDone = units; q.unitsSet = Date.now(); } // (wins in a sync: store.js mergeUnits)
     });
     document.body.classList.toggle('style-vazir', store.current()?.settings.letterStyle === 'vazir');
-    sound.setOn(f.has('sound'));
-    setThemeMode(f.get('theme'));
     popAt(e.target, tr('Saved')); // (by the box or menu just changed)
     // The player's language (and the device's: the pages without a player
     // follow the latest choice), the page again in it.
     if (f.get('lang') && f.get('lang') !== lang) setLang(f.get('lang'));
   };
-  wireInstall();
-  wireDrive();
-  $('#export', app).onclick = async () => {
-    const name = `eneri-backup-${store.today()}.json`;
-    const blob = new Blob([store.exportJSON()], { type: 'application/json' });
-    // Phones: share the file, so it can go to Google Drive, email, chat…
-    try {
-      const file = new File([blob], name, { type: 'application/json' });
-      if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: tr('Eneri backup') });
-        popAt($('#export', app), tr('Backup shared'));
-        return;
-      }
-    } catch (err) {
-      if (err?.name === 'AbortError') return;
-    }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  };
-  $('#import', app).onchange = async e => {
-    const file = e.target.files[0];
-    if (!file) return;
-    try {
-      store.importJSON(await file.text());
-      toast(tr('Backup restored'));
-      go('#/profiles');
-    } catch (err) {
-      popAt(e.target.closest('label'), tr('That file is not an Eneri backup'));
-    }
-  };
-  $('#copy-report', app).onclick = async e => {
-    e.preventDefault();
-    const b = e.currentTarget, was = b.innerHTML;
-    try { await navigator.clipboard.writeText(`To: eneri@behdad.org\nSubject: Eneri feedback\n\n${reportBody(p)}`); } catch { return popAt(b, tr('Couldn’t copy')); }
-    b.innerHTML = `✓ ${tr('Copied')}`;
-    setTimeout(() => { b.innerHTML = was; }, 2000);
-  };
+  wireDeviceSettings(p);
   const pinNew = async () => {
     const pin = await newPin(p, avatarHTML(p.avatar));
     if (pin) { store.setPin(p.id, pin); setOpen(p.id); route(); popAt($('#pin-change', app), `🔒 ${tr('PIN set')}`); }
