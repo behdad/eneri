@@ -8,7 +8,9 @@
 // Every successful response is cached under its exact (versioned) URL, and
 // older versions of the same file are dropped, so offline loads get a
 // consistent set: the versions from the last online visit.  Matching while
-// ignoring the query is only a last resort (offline).
+// ignoring the query is only a last resort (offline).  On a connection that
+// barely works, the page waits a few seconds (SLOW) for the network, then
+// opens from the copy.
 
 const CACHE = 'eneri-v3';
 const CORE = ['./', 'index.html'];
@@ -55,21 +57,34 @@ self.addEventListener('fetch', e => {
       const cached = await cache.match(e.request);
       if (cached) return cached;
     }
-    try {
-      const res = await fetch(e.request, { cache: 'no-cache' });
-      if (res.ok) {
+    // The network.  Only Eneri's own answer is kept: not a redirect or
+    // another site's page (an airport's Wi-Fi login answers everything
+    // with its own, which would then stand in for the app's files).
+    const fromNet = fetch(e.request, { cache: 'no-cache' }).then(async res => {
+      if (genuine(res)) {
         await cache.put(e.request, res.clone());
         e.waitUntil(dropOlderVersions(cache, e.request.url));
       }
       return res;
-    } catch {
-      return (await cache.match(e.request))
-        || (await cache.match(e.request, { ignoreSearch: true }))
-        || (e.request.mode === 'navigate' && await cache.match('index.html'))
-        || Response.error();
-    }
+    });
+    e.waitUntil(fromNet.catch(() => {})); // (finishes in the background, for next time)
+    const lastResort = async () => (await cache.match(e.request, { ignoreSearch: true }))
+      || (e.request.mode === 'navigate' && await cache.match('index.html'))
+      || Response.error();
+    // The page (or an unversioned file) this device has: the network gets a
+    // few seconds, then the copy (a connection that barely works, like an
+    // airport's, opens the app at once; the new version is there next time).
+    const copy = (await cache.match(e.request)) || (e.request.mode === 'navigate' && await cache.match('index.html'));
+    if (!copy) return fromNet.catch(lastResort);
+    return Promise.race([
+      fromNet.then(res => genuine(res) ? res : copy, () => copy),
+      new Promise(r => setTimeout(() => r(copy), SLOW)),
+    ]);
   }));
 });
+
+const SLOW = 3000; // ms
+const genuine = res => res.ok && res.type === 'basic' && !res.redirected;
 
 // Reminders (js/remind.js): Chrome on Android wakes an installed app about
 // once a day.  In the evening of a day nobody has played, one notification.

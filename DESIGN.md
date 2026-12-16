@@ -147,7 +147,12 @@ is registered as `sw.js?v=<hash>`, so a new deploy also installs a new
 worker. The worker serves a versioned URL it has cached straight from the
 cache (it's that very file), and asks the network first only for the page
 itself: on a slow connection a picture or a recording seen before shows at
-once, and a deploy still shows up on the next load. Bust also stamps the build's time (UTC) in `index.html`
+once, and a deploy still shows up on the next load. On a connection that
+barely works (an airport's), the page waits 3 seconds for the network, then
+opens from the device's copy (the new one, if any, finishes downloading for
+next time). Only Eneri's own answers are kept: never a redirect or another
+site's page (a Wi-Fi login page answers every request with its own).
+Bust also stamps the build's time (UTC) in `index.html`
 (`<meta name="eneri-built">`), which bug reports quote with app.js's hash.
 
 **Deploy:** run `npm run bust`, commit, push to `main`, then pull on the web
