@@ -1369,6 +1369,19 @@ img.pic { height: 1em; width: auto; vertical-align: -.12em; display: inline-bloc
 /* Lesson stars */
 .lesson-stars { font-size: 2rem; letter-spacing: .3rem; margin: -.2rem 0 .3rem; animation: pop .5s .3s both; }
 .lesson-stars .dim, .node-stars .dim { opacity: .25; filter: grayscale(1); }
+/* A perfect lesson: the stars pop in one by one, each overshooting a bit
+   more, the third bursting into gold sparkles; "Perfect!" under them
+   (perfectHTML in app.js). */
+.lesson-stars.perfect { animation: none; }
+.lesson-stars.perfect > span { display: inline-block; position: relative; animation: star-in .55s cubic-bezier(.3, 1.5, .5, 1) both; }
+.lesson-stars.perfect > span:nth-child(1) { animation-delay: .3s; --pk: 1.25; }
+.lesson-stars.perfect > span:nth-child(2) { animation-delay: .65s; --pk: 1.4; }
+.lesson-stars.perfect > span:nth-child(3) { animation-delay: 1s; --pk: 1.6; }
+@keyframes star-in { 0% { transform: scale(0) rotate(-40deg); opacity: 0; } 55% { transform: scale(var(--pk)) rotate(10deg); opacity: 1; } 100% { transform: none; } }
+.lesson-stars.perfect i { position: absolute; left: 50%; top: 50%; width: var(--s); height: var(--s); margin: calc(var(--s) / -2); border-radius: 50%; background: #f3c63c; pointer-events: none; animation: star-spark .9s 1.2s ease-out both; }
+@keyframes star-spark { 0% { transform: translate(0, 0) scale(.3); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(1); opacity: 0; } }
+.perfect-line { margin: -.1rem 0 .4rem; font-size: 1.4rem; font-weight: 800; color: var(--accent); animation: pop .4s 1.35s both; }
+@media (prefers-reduced-motion: reduce) { .lesson-stars.perfect > span, .perfect-line { animation: none; } .lesson-stars.perfect i { display: none; } }
 .node-stars { color: #e0a800; font-size: .85rem; letter-spacing: .05rem; line-height: 1; margin-top: -.1rem; }
 .node-stars > span { display: inline-block; }
 .node-stars .incoming { visibility: hidden; }

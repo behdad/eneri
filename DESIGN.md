@@ -295,7 +295,9 @@ works).
 
 **Lesson stars:** a finished lesson earns ⭐⭐⭐ for no mistakes, ⭐⭐ for up
 to 2, and ⭐ otherwise. The stars are shown under the lesson on the path,
-and replaying keeps the best.
+and replaying keeps the best. A perfect lesson's done screen makes more of
+it: the three stars pop in one by one, each with a chime a step higher, the
+third in a burst of gold sparkles, then "Perfect!" (`#/fun/perfect`).
 
 **Recap:** the done screen lists the lesson's words, with missed ones in
 red. **Practice these** builds a focused drill on just those

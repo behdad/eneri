@@ -123,6 +123,7 @@ const FUN = [
   ['yalda', '🍉', en('Yalda'), en('The front page on December 20 and 21, the longest night: a pomegranate and a slice of watermelon on the sill. Tap one to see what it is.')],
   ['nowruz', '🌱', en('Nowruz'), en('The front page from March 19 to April 1: the haft-sin on the sill (sabzeh where the basil was, samanu, senjed, sumac, an apple, garlic, vinegar) and a goldfish bowl. Tap one to see what it is.')],
   ['dress-up', '🎩', en('Dress-up'), en('Shut both shutters: they rattle, and the cat bursts out in something new (a crown, a party hat, sunglasses, a moustache, a bow tie, a winter hat, a flower).')],
+  ['perfect', '🌟', en('A perfect lesson'), en('No mistakes: the three stars pop in one by one, each with a higher chime, the last in a burst of sparkles, and “Perfect!”.')],
 ];
 
 const FORM_NAME = { final: tr('final'), medial: tr('medial'), initial: tr('initial'), isolated: tr('isolated') };
@@ -204,6 +205,14 @@ function renderFun(p, what, extra) {
       windowCat(cat, { sleepAfter: 60000 });
       setTimeout(() => sill._mouse?.(), 700);
       $('.mouse-again', box).onclick = () => sill._mouse?.();
+      box.scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (name === 'perfect') {
+      const box = $('.fun-write', app);
+      box.innerHTML = `<div class="fun-demo done-screen">${perfectHTML()}<p class="hint"><button class="btn again">${en('Again')}</button></p></div>`;
+      perfectChimes();
+      $('.again', box).onclick = () => run('perfect');
       box.scrollIntoView({ block: 'center' });
       return;
     }
@@ -1657,6 +1666,22 @@ export function winWave(row, len) {
   setTimeout(() => sound.ding(), flipped + 60 + (len - 1) * 90 + 180);
 }
 
+// A perfect lesson (no mistakes): the three stars pop in one by one, each
+// a bit bigger, with a chime a step higher each time, and the third bursts
+// into gold sparkles; "Perfect!" under them (css .lesson-stars.perfect).
+function perfectHTML() {
+  const sparks = Array.from({ length: 12 }, (_, i) => {
+    const a = (i / 12) * Math.PI * 2 + Math.random() * 0.3, d = 34 + Math.random() * 30, s = 5 + Math.random() * 6;
+    return `<i style="--x:${(Math.cos(a) * d).toFixed(1)}px;--y:${(Math.sin(a) * d).toFixed(1)}px;--s:${s.toFixed(1)}px"></i>`;
+  }).join('');
+  return `<div class="lesson-stars perfect"><span>⭐</span><span>⭐</span><span>⭐${sparks}</span></div>
+    <p class="perfect-line">${tr('Perfect!')}</p>`;
+}
+function perfectChimes() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  [[300, 2], [650, 4], [1000, 7]].forEach(([t, n]) => setTimeout(() => sound.chime(n), t));
+}
+
 // Set when a lesson earns new stars: the next time its bubble is on
 // screen, they fly down into it (once).
 let pendingStars = null;
@@ -1969,8 +1994,8 @@ function renderLesson(p, unit) {
             ${p.avatar ? `<span class="done-avatar">${avatarHTML(p.avatar)}</span>` : ''}
           </div>
           <h1 class="title">${unit === 'practice' ? tr('Review done!') : unit === 'numbers' ? tr('Numbers done!') : tr('Lesson complete!')}</h1>
-          ${stars ? `<div class="lesson-stars">${'⭐'.repeat(stars)}<span class="dim">${'⭐'.repeat(3 - stars)}</span></div>
-          ${stars < 3 ? `<p class="hint">${tr('Get every answer right first time for 3 stars.')}</p>` : ''}` : ''}
+          ${stars === 3 ? perfectHTML() : stars ? `<div class="lesson-stars">${'⭐'.repeat(stars)}<span class="dim">${'⭐'.repeat(3 - stars)}</span></div>
+          <p class="hint">${tr('Get every answer right first time for 3 stars.')}</p>` : ''}
           ${unlocked ? `<p class="lead">${tr('You learned {letters}', { letters: unlocked.map(l => fa(l, 'big-inline')).join(' ') })}</p>` : ''}
           ${typeof unit === 'number' ? canReadHTML(unit, vowels) : ''}
           <p class="stats-line">${statHTML('💎', `+${xp}`, tr('XP'))}${statHTML('✅', correct, tr('correct'))}${statHTML('🔁', mistakes, tr('retried'))}${statHTML('🔥', streakNow, tr('day streak'), 'streak')}</p>
@@ -1992,6 +2017,7 @@ function renderLesson(p, unit) {
           </div>`).join('')}</div>` : ''}
         </div>`;
       app._keyHandler = null;
+      if (stars === 3) perfectChimes();
       const crs = $('.can-read-sent', root);
       if (crs) crs.onclick = () => { const en = $('.en', crs); en.hidden = !en.hidden; };
       // A lesson: the letters learned so far circle the player's emoji.

@@ -977,6 +977,9 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
         const got = used.map(j => e.tiles[j]).join('');
         const ok = got === w.letters.join('');
         out.parentElement.classList.add(ok ? 'right' : 'wrong');
+        // Checked: nothing left to undo or take (the spare tiles too).
+        $('.back', stage).disabled = true;
+        tiles.forEach(t => { t.disabled = true; });
         answer(e, ok, fa(w.fa));
       }
     }
@@ -1036,6 +1039,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       if (used.length === e.tiles.length) {
         const ok = used.map(i => e.tiles[i]).join(' ') === e.words.join(' ');
         out.classList.add(ok ? 'right' : 'wrong');
+        $('.back', stage).disabled = true; // (checked: nothing left to undo)
         answer(e, ok, fa(e.sentence));
       }
     });
