@@ -66,7 +66,11 @@ function playerLang() {
     return LANGS.includes(l) ? l : null;
   } catch { return null; }
 }
-export const lang = (deviceLang !== 'xx' && playerLang()) || deviceLang;
+// The pages without a player ("Who's playing?", which the app's plain
+// address opens; a new player; This device) are in the device's, even
+// with someone picked: app.js route() reloads there if need be.
+export const playerless = (h = location.hash) => !h || /^#\/(profiles|new|device)(\/|$)/.test(h);
+export const lang = (deviceLang !== 'xx' && browser && !playerless() && playerLang()) || deviceLang;
 // A player's language: their own, or (never chosen) the device's.
 export const langOf = p => (LANGS.includes(p?.settings?.lang) ? p.settings.lang : deviceLang);
 // After switching players (or to none): the page again, in theirs, if it

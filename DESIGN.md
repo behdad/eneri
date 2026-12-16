@@ -557,8 +557,11 @@ and contributed).  More only when someone asks.
 - **Switching reloads the page** (the dictionary loads before anything
   else, with a top-level await): so does picking a player in another
   language (`matchLang`). At load, i18n.js reads the current player's
-  language straight from the saved progress. ("Who's playing?" stays in
-  the last player's language until someone is picked.)
+  language straight from the saved progress, except on the pages without
+  a player ("Who's playing?", a new player, This device: `playerless`),
+  which are in the device's even with someone picked; `route()` reloads
+  whenever a page isn't in the language it should be (going back from
+  This device to a player's page, say).
 - **gettext-style:** the key is the English itself,
   `tr('Who’s playing?')`, `tr('Hi {name}!', { name })`,
   `trn('{n} lesson', '{n} lessons', n)` (plural forms by

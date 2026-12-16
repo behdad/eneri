@@ -34,8 +34,13 @@ const byPg = pg => WORD_LIST.find(w => w.pg === pg) ?? (console.error(`no word w
 const IPA = {
   aamad: 'ɒːˈmæd', oo: 'uː', se: 'se', boshghaab: 'boʃˈɢɒːb', zorrat: 'zoˈɾːæt',
   ghoorbaaghe: 'ɢuːɾbɒːˈɢe', naarengi: 'nɒːɾenˈɡiː', kolaah: 'koˈlɒːh', ghahve: 'ɢæhˈve',
-  ghermez: 'ɢeɾˈmez', ghaazi: 'ɢɒːˈziː', "ra'is": 'ɾæˈʔiːs', aanaanaas: 'ɒːnɒːˈnɒːs',
+  ghermez: 'ɢeɾˈmez', ghaazi: 'ɢɒːˈziː', "ra'is": 'ɾæˈʔiːs', aanaanaas: 'ɒː.nɒː.ˈnɒːs',
   baadbaadak: 'bɒːdbɒːˈdæk', okhtaapoos: 'oxtɒːˈpuːs', "pangoo'an": 'pænɡuˈʔæn', naargil: 'nɒːɾˈɡiːl',
+};
+
+// A hint in words, for the ones IPA alone didn't fix.
+const HINT = {
+  aanaanaas: 'three syllables, “aa · naa · naas”, each with the same long [ɒː]: the middle one as long as the others, never shortened to “aa-na-naas”',
 };
 
 const SYSTEM = `You are a native speaker of Persian from Tehran, recording single words for a children's app that teaches reading Persian.
@@ -83,7 +88,7 @@ async function say(w, out) {
     body: JSON.stringify({
       model: 'gpt-audio', modalities: ['text', 'audio'], audio: { voice: 'coral', format: 'mp3' },
       messages: [{ role: 'system', content: SYSTEM },
-        { role: 'user', content: `${w.voc || w.fa}${IPA[w.pg] ? `   IPA: /${IPA[w.pg]}/` : ''}   (Pinglish “${w.pg}”, meaning “${w.en}”)` }],
+        { role: 'user', content: `${w.voc || w.fa}${IPA[w.pg] ? `   IPA: /${IPA[w.pg]}/` : ''}   (Pinglish “${w.pg}”, meaning “${w.en}”)${HINT[w.pg] ? `; ${HINT[w.pg]}` : ''}` }],
     }),
   });
   const j = await res.json();

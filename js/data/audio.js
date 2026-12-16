@@ -218,6 +218,7 @@ export const AUDIO = {
   'بدن': 'audio/badan.mp3?v=307446effd',
   'مامان': 'audio/maamaan.mp3?v=1309ea9635',
   'مربا': 'audio/morabbaa.mp3?v=d990a2768b',
+  'آناناس': 'audio/aanaanaas.mp3?v=6cd4da8586',
   'تبر': 'audio/tabar.mp3?v=373fe70b7a',
   'سر': 'audio/sar.mp3?v=e098139599',
   'بادبادک': 'audio/baadbaadak.mp3?v=9f687f1594',

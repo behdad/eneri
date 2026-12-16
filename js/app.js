@@ -26,7 +26,7 @@ import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js';
 import { windowCat, sillToys, riddleHint } from './sill.js';
 import { flutter } from './butterfly.js';
 import { riddle } from './riddles.js';
-import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang, langChosen, langOf, matchLang, deviceLang } from './i18n.js';
+import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang, langChosen, langOf, matchLang, deviceLang, playerless } from './i18n.js';
 import * as remind from './remind.js';
 
 const app = document.getElementById('app');
@@ -47,6 +47,9 @@ function route() {
   applyTheme(p);
   setTimeout(flushBadges, 600);
   const [, view, arg] = (location.hash || '#/').split('/');
+  // Each page in its language: the device's without a player, else the
+  // player's (i18n.js picks the same at load); if not, again, in it.
+  if (deviceLang !== 'xx' && lang !== (playerless() ? deviceLang : langOf(p))) return location.reload();
   if (view === 'fun') { return renderFun(p, arg, (location.hash.split('/')[3] ?? '')); }
   if (view === 'device') return renderDevice(p); // (with or without a player)
   if (!p && view !== 'new') return renderProfiles();
