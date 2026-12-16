@@ -317,7 +317,7 @@ const sweep = async (where, before = '') => {
   if (left.length) fail(`${where}: English not through tr(): ${left.slice(0, 12).join(' · ')}${left.length > 12 ? ` (+${left.length - 12})` : ''}`);
   else ok(`${where}: all through tr()`);
 };
-for (const h of ['#/', '#/settings', '#/progress', '#/letters', '#/read', '#/cards', '#/dots', '#/word', '#/groups', '#/new']) // (not /fun: English only)
+for (const h of ['#/', '#/settings', '#/progress', '#/letters', '#/read', '#/cards', '#/dots', '#/word', '#/groups', '#/new', '#/device']) // (not /fun: English only)
   await sweep(h, `location.hash = '${h}'; await sleep(900);`);
 await sweep('a lesson', `location.hash = '#/practice'; await sleep(700); document.querySelector('main.lesson-card .stage .start')?.click(); await sleep(700);`);
 await sweep('the front page', `location.hash = '#/profiles'; await sleep(900);`);
