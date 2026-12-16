@@ -2271,7 +2271,7 @@ function renderSettings(p) {
         <h2 class="form-head">${tr('This device')}</h2>
         <p class="hint form-sub">${tr('For everyone who plays here.')}</p>
         <fieldset><legend>${tr('Sound')}</legend>
-          <label class="check"><input type="checkbox" name="sound" ${sound.isOn() ? 'checked' : ''}> <span>${tr('Sound effects <small>(a ding for right answers, a meow when you finish)</small>')}</span></label>
+          <label class="check"><input type="checkbox" name="sound" ${sound.isOn() ? 'checked' : ''}> <span>${tr('Sounds <small>(words said aloud, a ding for right answers, a meow when you finish)</small>')}</span></label>
         </fieldset>
         <fieldset><legend>${tr('Theme')}</legend>
           <label class="radio"><input type="radio" name="theme" value="light" ${themeMode(p) === 'light' ? 'checked' : ''}> <span>${tr('Light <small>(the default)</small>')}</span></label>

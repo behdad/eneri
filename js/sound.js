@@ -1,7 +1,8 @@
 // Sound effects, synthesized with Web Audio (no files): a ding for right
 // answers, a soft bonk for wrong ones, a meow and a little fanfare for
 // finishing.  On or off for the whole device (Settings → This device),
-// like the phone's own mute: a quiet room is quiet for everyone.
+// like the phone's own mute: a quiet room is quiet for everyone.  (The
+// same switch, "Sounds", keeps the words said aloud quiet: speak.js.)
 
 let ctx = null;
 const KEY = 'eneri-sound';

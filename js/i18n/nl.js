@@ -410,7 +410,7 @@ export const UI = {
   'Something not working, a word that’s wrong, or an idea? Tell us: the message starts with a few details about this device, to help find the problem.': 'Werkt er iets niet, klopt een woord niet of heb je een idee? Vertel het ons: het bericht begint met wat gegevens over dit apparaat, zodat we het probleem kunnen vinden.',
   'Sort sixteen words into four groups.': 'Verdeel zestien woorden in vier groepen.',
   'Sound': 'Geluid',
-  'Sound effects <small>(a ding for right answers, a meow when you finish)</small>': 'Geluidseffecten <small>(een ping bij goede antwoorden, een miauw als je klaar bent)</small>',
+  'Sounds <small>(words said aloud, a ding for right answers, a meow when you finish)</small>': 'Geluid <small>(woorden hardop gezegd, een ping bij goede antwoorden, een miauw als je klaar bent)</small>',
   'Sound first': 'Klank eerst',
   'Spell the word': 'Spel het woord',
   'Standard Persian layout <small>(ISIRI 2901, like a real keyboard)</small>': 'Standaard Perzische indeling <small>(ISIRI 2901, net als een echt toetsenbord)</small>',

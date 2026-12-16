@@ -408,7 +408,7 @@ export const UI = {
   'Something not working, a word that’s wrong, or an idea? Tell us: the message starts with a few details about this device, to help find the problem.': 'Funktioniert etwas nicht, ist ein Wort falsch oder hast du eine Idee? Sag es uns: Die Nachricht beginnt mit ein paar Angaben zu diesem Gerät, damit wir den Fehler finden.',
   'Sort sixteen words into four groups.': 'Sortiere sechzehn Wörter in vier Gruppen.',
   'Sound': 'Ton',
-  'Sound effects <small>(a ding for right answers, a meow when you finish)</small>': 'Soundeffekte <small>(ein Pling bei richtigen Antworten, ein Miau am Ende)</small>',
+  'Sounds <small>(words said aloud, a ding for right answers, a meow when you finish)</small>': 'Töne <small>(Wörter laut vorgesprochen, ein Pling bei richtigen Antworten, ein Miau am Ende)</small>',
   'Sound first': 'Laut zuerst',
   'Spell the word': 'Bau das Wort',
   'Standard Persian layout <small>(ISIRI 2901, like a real keyboard)</small>': 'Persisches Standardlayout <small>(ISIRI 2901, wie eine echte Tastatur)</small>',

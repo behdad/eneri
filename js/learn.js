@@ -13,7 +13,7 @@ import { cheer } from './flair.js';
 import { DIGITS, toFa } from './digits.js';
 import { tr, fmtList } from './i18n.js';
 import { leaveLesson } from './dialog.js';
-import { prefetch } from './speak.js';
+import { prefetch, say } from './speak.js';
 
 // ---- What a profile can be shown -------------------------------------------
 
@@ -708,6 +708,18 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     const btn = $('.continue', fb);
     btn.focus();
     btn.onclick = next;
+    // The word, said aloud once it's been answered (after the ding: never
+    // before, it would give the answer away); a tap on it (in the panel, or
+    // the exercise's own big word) says it again.
+    // (Not the tap that answered, though: in "Tap every ب", the last letter
+    // found is a tap on the word, whose click comes just after this; and
+    // once a tap has said it, the timer doesn't start it again over itself.)
+    const at = performance.now();
+    let said = false;
+    const again = () => { said = true; say(w.fa); };
+    if (w) setTimeout(() => { if (!fb.hidden && !said) say(w.fa); }, hot ? 700 : 380);
+    fb.onclick = w ? ev => { if (ev.target.closest('.fb-word .fa')) again(); } : null;
+    stage.onclick = w ? ev => { if (!fb.hidden && performance.now() - at > 500 && ev.target.closest('.big-word')) again(); } : null;
     // The panel sticks to the bottom of the screen: if it covers the answer
     // it marks (green, or the red pick), scroll just enough to show it.
     // (Once it has slid in: measured mid-slide, it's lower than it ends up.)
