@@ -454,12 +454,13 @@ const FORM_NAME = { isolated: tr('isolated'), initial: tr('initial'), medial: tr
 
 // "Writing" a letter on the new-letter card: its body, without dots, is
 // wiped in from right to left, then the dots arrive (as children are
-// taught: dots last).  The dotless body is a real letter: ٮ for ب, ح for
+// taught: dots last; marks too).  The dotless body is a real letter: ٮ for ب, ح for
 // ج/خ, ڡ for ف, ...; [isolated/final, initial/medial] where they differ.
 const DOTLESS = { 'ب': 'ٮ', 'پ': 'ٮ', 'ت': 'ٮ', 'ث': 'ٮ', 'ن': ['ں', 'ٮ'], 'ی': ['ی', 'ٮ'], 'ج': 'ح', 'چ': 'ح', 'خ': 'ح', 'ذ': 'د', 'ز': 'ر', 'ژ': 'ر', 'ش': 'س', 'ض': 'ص', 'ظ': 'ط', 'غ': 'ع', 'ف': 'ڡ', 'ق': ['ٯ', 'ڡ'] };
 const dotless = text => {
   const joinsOn = text.endsWith('ـ');
-  return [...text].map(ch => { const d = DOTLESS[ch]; return !d ? ch : Array.isArray(d) ? d[joinsOn ? 1 : 0] : d; }).join('');
+  // (The vowel marks and tashdid, ـَ ـِ ـُ ـّ, arrive with the dots too.)
+  return [...text.replace(/[\u064B-\u0652]/g, '')].map(ch => { const d = DOTLESS[ch]; return !d ? ch : Array.isArray(d) ? d[joinsOn ? 1 : 0] : d; }).join('');
 };
 // Tap a letter of the lesson's strip: a big card with the letter, its
 // forms, its name and its sound ("coming next" for the next lesson's)
@@ -796,7 +797,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
           <h2 class="q">${tr('How does the colored {letter} sound in this word?', { letter: fa(e.letter) })}</h2>
           <div class="big-word"><span class="fa" lang="fa" dir="rtl">${wordHTML(L(w), { cls: i => i === e.index ? 'hl' : '' })}</span></div>
           ${shownPrompt}
-          <div class="choices letters">${choiceButtons(e.choices, c => `<span class="pg big-pg">${esc(c)}</span>`)}</div>`;
+          <div class="choices vowels">${choiceButtons(e.choices, c => `<span class="pg big-pg">${esc(c)}</span>`)}</div>`;
         wireChoices(e, e.choices, c => c === e.answer, `<span class="pg">${esc(e.answer)}</span>`);
         return;
       }
@@ -807,7 +808,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
           <h2 class="q">${tr('Which short vowel comes after the colored letter?')}</h2>
           <div class="big-word"><span class="fa" lang="fa" dir="rtl">${wordHTML(vl, { cls: i => i === e.index ? 'hl' : '' })}</span></div>
           ${shownPrompt}
-          <div class="choices letters">${choiceButtons(e.choices, c => `<span class="pg big-pg">${esc(c)}</span>`)}</div>`;
+          <div class="choices vowels">${choiceButtons(e.choices, c => `<span class="pg big-pg">${esc(c)}</span>`)}</div>`;
         wireChoices(e, e.choices, c => c === e.answer, `<span class="pg">${esc(e.answer)}</span>`);
         return;
       }

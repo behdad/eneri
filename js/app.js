@@ -56,7 +56,7 @@ function route() {
   switch (view) {
     case 'profiles': return renderProfiles();
     case 'new': return renderNewProfile();
-    case 'lesson': return renderLesson(p, Number(arg));
+    case 'lesson': return renderLesson(p, Math.max(1, Number(arg)) - 1); // (#/lesson/1 is the first; numbered as everywhere else)
     case 'practice': return renderLesson(p, arg ? { only: arg } : 'practice'); // (#/practice/find: just that kind, to try it)
     case 'numbers': return renderLesson(p, 'numbers');
     case 'letters': return renderLetters(p, arg);
@@ -1782,7 +1782,7 @@ function renderHome(p) {
       <div class="start-row">
       ${practiceCardHTML(p)}
       ${next < UNITS.length ? `
-      <a class="continue-card" href="#/lesson/${next}">
+      <a class="continue-card" href="#/lesson/${next + 1}">
         <span class="cc-letter${UNITS[next].letters.length > 2 ? ' many' : ''}">${fa(UNITS[next].letters.join(UNITS[next].letters.length > 3 ? '\u2009' : ' '))}</span>
         <span class="cc-text"><small>${next === 0 ? tr('Start here') : tr('Continue')}</small><b>${trn('Lesson {num}: new letter {letters}', 'Lesson {num}: new letters {letters}', UNITS[next].letters.length, { num: next + 1, letters: UNITS[next].letters.map(l => fa(l)).join(' ') })}</b></span>
         <span class="cc-go"></span>
@@ -1811,8 +1811,8 @@ function renderHome(p) {
             return `<li class="node ${state}" style="--i:${i}"${unlock ? ` data-unlock="${unlock}"` : ''}>
               ${state === 'locked'
                 ? `<button class="bubble">${fa(label)}<span class="num">${i + 1}</span></button>`
-                : `<a class="bubble" href="#/lesson/${i}">${fa(label)}<span class="num">${i + 1}</span></a>`}
-              ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i}">${i === 0 ? tr('Start') : tr('Next')}</a><img class="path-cat${unlock ? ' away' : ''}" src="icons/cat.svg?v=799ddd03e9" alt="" width="40" height="40">` : ''}
+                : `<a class="bubble" href="#/lesson/${i + 1}">${fa(label)}<span class="num">${i + 1}</span></a>`}
+              ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i + 1}">${i === 0 ? tr('Start') : tr('Next')}</a><img class="path-cat${unlock ? ' away' : ''}" src="icons/cat.svg?v=799ddd03e9" alt="" width="40" height="40">` : ''}
               ${starsHTML(p, i)}
             </li>`;
           }).join('')}
@@ -1995,7 +1995,7 @@ function renderLesson(p, unit) {
           ${freezeEarned ? `<p class="freeze-earned">🥶 ${tr('<b>{n} days in a row: you earned a streak freeze!</b> If you miss a day, it keeps your streak going.', { n: streakNow })}</p>` : ''}
           <div class="row center">
             <a class="btn" href="#/">${tr('Home')}</a>
-            ${typeof unit === 'number' && unit + 1 < UNITS.length ? `<a class="btn primary" href="#/lesson/${unit + 1}">${tr('Next lesson')}</a>` : ''}
+            ${typeof unit === 'number' && unit + 1 < UNITS.length ? `<a class="btn primary" href="#/lesson/${unit + 2}">${tr('Next lesson')}</a>` : ''}
           </div>
           ${last(unlocked) ? finishedNoteHTML() : ''}
           ${typeof unit === 'number' && canShare() ? `<div class="row center"><button class="btn share-btn">${shareLabel()}</button></div>` : ''}
@@ -2160,7 +2160,7 @@ function letterDetail(p, l, known) {
         </div>`).join('')}</div>
       <div class="row center">
         <button class="btn write-btn">✍️ ${tr('Practice writing')}</button>
-        <a class="btn" href="#/lesson/${UNITS.findIndex(u => u.letters.includes(l))}">📘 ${tr('Its lesson')}</a>
+        <a class="btn" href="#/lesson/${UNITS.findIndex(u => u.letters.includes(l)) + 1}">📘 ${tr('Its lesson')}</a>
       </div>
       <div class="trace-host"></div>` : `<p class="hint">${tr('You’ll learn this letter later.')}</p>`}
     </section>`;

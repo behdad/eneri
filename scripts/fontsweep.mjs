@@ -115,7 +115,7 @@ for (const [vp, W, H, mobile] of [['laptop', 1280, 800, false], ['phone', 390, 8
   await send('Page.reload'); await sleep(2000);
   const seenTypes = new Set(), wrongDone = new Set();
   for (let u = 0; u < 32; u++) {
-    await js(`location.hash = '#/lesson/${u}';`); await sleep(500);
+    await js(`location.hash = '#/lesson/${u + 1}';`); await sleep(500);
     record(vp, `lesson ${u + 1} intro`, await js(CHECK));
     if (u === 0 || u === 13 || u === 31) await shot(`${STYLE}-${vp}-intro-${u + 1}.png`);
     for (let step = 0; step < 200; step++) {

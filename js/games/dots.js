@@ -54,7 +54,7 @@ function emojiFor(t) {
 export function renderDots(root, p) {
   const words = dayState(p)?.words ?? puzzle(p);
   if (!words) {
-    root.innerHTML = `<h1 class="title">${tr('Dots')} <span class="fa" lang="fa">نقطه</span></h1><p class="lead">${tr('Finish your first lesson to unlock today’s puzzle.')}</p><a class="btn primary" href="#/lesson/0">${tr('Start lesson 1')}</a>`;
+    root.innerHTML = `<h1 class="title">${tr('Dots')} <span class="fa" lang="fa">نقطه</span></h1><p class="lead">${tr('Finish your first lesson to unlock today’s puzzle.')}</p><a class="btn primary" href="#/lesson/1">${tr('Start lesson 1')}</a>`;
     return;
   }
   const known = knownLetters(p.unitsDone);

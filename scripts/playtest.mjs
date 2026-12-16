@@ -118,7 +118,7 @@ async function play(hash, { wrongAt = [] } = {}) {
 console.log('Lessons');
 const allTypes = new Set();
 for (let i = 0; i < units; i++) {
-  const r = await play(`#/lesson/${i}`, { wrongAt: i % 4 === 1 ? [2] : [] });
+  const r = await play(`#/lesson/${i + 1}`, { wrongAt: i % 4 === 1 ? [2] : [] });
   r.types.forEach(t => allTypes.add(t));
   if (r.lost !== undefined) fail(`lesson ${i + 1}: left the lesson (${r.lost})`);
   else if (r.stuck) fail(`lesson ${i + 1}: stuck after ${r.answers} answers`);
@@ -137,7 +137,7 @@ for (let i = 0; i < units; i++) {
     const u = await js(`const n = document.querySelector('.path .node[data-unlock="unlocking"]'); if (!n) return 'none'; n.scrollIntoView({ block: 'center' }); await new Promise(r => setTimeout(r, 400)); return n.classList.contains('unlocking') ? 'played' : 'not played';`);
     u === 'played' ? ok('next lesson pops open on the path') : fail(`unlock on the path: ${u}`);
     // Lesson 2's strip: tap a letter for its card.
-    await js(`location.hash = '#/lesson/1';`); await sleep(300);
+    await js(`location.hash = '#/lesson/2';`); await sleep(300);
     const tip = await js(`document.querySelector('.strip [data-l]')?.click(); await new Promise(r => setTimeout(r, 100)); return !!document.querySelector('.strip-tip');`);
     tip ? ok('letter card from the strip') : fail('no letter card from the strip');
     await js(`location.hash = '#/';`); await sleep(200);
@@ -155,7 +155,7 @@ for (const [what, width, height] of [['laptop', 1280, 800], ['small tablet sidew
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   const hidden = [];
   for (let i = 0; i < units; i++) {
-    const px = await js(`location.hash = '#/lesson/${i}'; await new Promise(r => setTimeout(r, 450)); scrollTo(0, 0);
+    const px = await js(`location.hash = '#/lesson/${i + 1}'; await new Promise(r => setTimeout(r, 450)); scrollTo(0, 0);
       const st = document.querySelector('.stage'), sb = st?.querySelector(':scope > .start-bar');
       if (!sb) return null;
       const bottom = Math.max(...[...st.children].filter(e => e !== sb).map(e => e.getBoundingClientRect().bottom));

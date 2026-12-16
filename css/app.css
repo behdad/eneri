@@ -533,10 +533,12 @@ html.dark .profile { background: color-mix(in srgb, var(--accent) 9%, var(--surf
   margin-top: .6rem;
 }
 .choices.words, .choices.letters, .choices.pics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* a / e / o: one row, small (the vowel exercise) */
+.choices.vowels { grid-auto-flow: column; grid-auto-columns: 5.5rem; justify-content: center; }
 /* Long words fit two across a narrow phone. */
 @media (max-width: 480px) { .choices.words .choice .fa { font-size: clamp(1.5rem, 8.5vw, 2.3rem); } }
 /* Three answers in two columns: the third centred under the first two. */
-.choices:not(.odd3) > .choice:nth-child(3):last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - .35rem); }
+.choices:not(.odd3, .vowels) > .choice:nth-child(3):last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - .35rem); }
 .choice {
   min-height: 4.2rem;
   border-radius: var(--radius);
