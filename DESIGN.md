@@ -413,8 +413,10 @@ where the first was wrong (Persian ق/غ as an uvular *gh*, never Arabic
 *q*; a final د voiced). Silent takes (the model sometimes returns
 silence) are redone automatically; each is trimmed, cut at its first
 long pause (one said a word twice), evened out in loudness and shrunk
-(mono, 24 kHz, 32 kbps). آناناس has none yet: a word without one is just
-quiet. The files are named after the Pinglish, so a word whose Pinglish
+(mono, 24 kHz, 32 kbps). Every word has one; a word without one would
+just be quiet. A word whose takes keep coming out wrong gets its IPA in
+tts.mjs, and if that's not enough, a hint in words (`HINT`: آناناس kept
+coming out "aa-na-naas" till told it's three equally long syllables). The files are named after the Pinglish, so a word whose Pinglish
 changes fails the content test until it's recorded again;
 `scripts/audio.mjs` rebuilds the table. Offline: cached like any file once
 fetched, and a lesson fetches its words' recordings as it starts, so
