@@ -812,11 +812,17 @@ listed in `CONTENT-REVIEW.md`.
   lookup: no outside requests. #/fun/window steps through them.
 - Feasts on the sill (cat-svg.js FEASTS, `feastNow`): **Yalda** (December
   20 and 21), a pomegranate and a slice of watermelon; **Nowruz** (March
-  19 to April 1), the haft-sin: sabzeh where the basil was, samanu,
+  19 to 31), the haft-sin: sabzeh where the basil was, samanu,
   senjed and sumac beside it, an apple, garlic, vinegar and a goldfish
   bowl (the fish swims).  A tap on a thing (or near it: they're small on
   a phone) hops it, the cat looks, and a bubble says what it is: the
   Persian, its meaning, its Pinglish.  #/fun/yalda, #/fun/nowruz.
+  **Sizdah Bedar** (April 1 and 2: the thirteenth day of Nowruz is one
+  of them, by the year): the sabzeh
+  alone, in the basil's place (SABZEH), and the cat knocks it off the sill
+  (the basil's knock: a tap, or by itself once after 9 seconds), as it's
+  thrown out that day, taking the year's bad luck with it; the basil
+  pops back up instead.  #/fun/sizdah.
 - **An owl at night** (cat-svg.js OWL): every other night-time visit, an owl
   sits on a branch outside, under the moon, blinking now and then; a tap
   says what it is, like the feast things: جغد joghd.  #/fun/night-owl.

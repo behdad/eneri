@@ -8,6 +8,7 @@ import * as sound from './sound.js';
 import { tr } from './i18n.js';
 import { WORD_BY_FA } from './content.js';
 import { say } from './speak.js';
+import { BASIL } from './cat-svg.js';
 
 // The cat's costumes still to come, and the one on (sill below: dress-up;
 // kept while the app is open, through the front page being left and come back to).
@@ -564,6 +565,8 @@ export function sillToys(sill) {
     await tween(pot, 450, t => `translate(${(-14 * t).toFixed(2)} ${(70 * t * t).toFixed(2)}) translate(${px} ${py}) rotate(${(-38 - 80 * t).toFixed(2)}) translate(${-px} ${-py})`);
     pot.style.visibility = 'hidden';
     sound.crash();
+    // Sizdah Bedar: that was the sabzeh, thrown out; the basil's back.
+    if (pot.classList.contains('sizdah')) { pot.classList.remove('sizdah'); pot.innerHTML = BASIL; }
     // Nothing happened.
     await wait(500);
     csvg.style.transform = '';
@@ -577,6 +580,8 @@ export function sillToys(sill) {
     knocking = false;
   };
   sill._knock = knock;
+  // On Sizdah Bedar the cat doesn't wait to be asked (once, if nobody has).
+  if ($('.sill-pot.sizdah', win)) setTimeout(() => { if (sill.isConnected && $('.sill-pot.sizdah', win)) knock(); }, 9000);
 
   // A mouse!  A few seconds into a nap, now and then, one scurries out from
   // behind a shutter along the sill.  The cat wakes with a start and drops

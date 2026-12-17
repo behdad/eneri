@@ -126,11 +126,12 @@ const FUN = [
   ['rainbow', '🌈', en('A rainbow'), en('The front page, by day: when the butterfly comes near the window, a rainbow fades in behind the mountains, and fades out again a few seconds after it has gone. (Here it’s always day, and the butterfly loves the window.)')],
   ['finished', '🎓', en('All lessons done'), en('The last lesson’s done screen, the first time: besides the whole alphabet going round, a note asking how it went, and a button to the About page’s feedback.')],
   ['yalda', '🍉', en('Yalda'), en('The front page on December 20 and 21, the longest night: a pomegranate and a slice of watermelon on the sill. Tap one to see what it is.')],
-  ['nowruz', '🌱', en('Nowruz'), en('The front page from March 19 to April 1: the haft-sin on the sill (sabzeh where the basil was, samanu, senjed, sumac, an apple, garlic, vinegar) and a goldfish bowl. Tap one to see what it is.')],
+  ['nowruz', '🌱', en('Nowruz'), en('The front page from March 19 to 31: the haft-sin on the sill (sabzeh where the basil was, samanu, senjed, sumac, an apple, garlic, vinegar) and a goldfish bowl. Tap one to see what it is.')],
   ['dress-up', '🎩', en('Dress-up'), en('Shut both shutters: they rattle, and the cat bursts out in something new (a crown, a party hat, sunglasses, a moustache, a bow tie, a winter hat, a flower).')],
   ['perfect', '🌟', en('A perfect lesson'), en('No mistakes: the three stars pop in one by one, each with a higher chime, the last in a burst of sparkles, and “Perfect!”.')],
   ['owl', '🦉', en('An owl drops by'), en('One done screen in 8 (lesson, review or numbers): an owl flies in, perches on the cat’s tail, looks round at it, and flies off again. A nod to a certain green bird.')],
   ['night-owl', '🌙', en('An owl at night'), en('The front page at night, every other visit: an owl sits on a branch outside, under the moon, blinking now and then. Tap it: جغد joghd, “owl”.')],
+  ['sizdah', '🍃', en('Sizdah Bedar'), en('The front page on April 1 and 2 (the thirteenth day of Nowruz is one of them): the sabzeh stands where the basil does, and the cat knocks it off the sill (by itself after a few seconds, or when you tap it). On that day the sabzeh is thrown out, taking the year’s bad luck with it. Then the basil’s back.')],
 ];
 
 const FORM_NAME = { final: tr('final'), medial: tr('medial'), initial: tr('initial'), isolated: tr('isolated') };
@@ -278,6 +279,14 @@ function renderFun(p, what, extra) {
       windowCat(cat, { sleepAfter: 60000 });
       box.scrollIntoView({ block: 'center' });
       setTimeout(() => $('.sill', box)._knock?.(), 600);
+      return;
+    }
+    if (name === 'sizdah') {
+      const box = $('.fun-write', app);
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ owl: false, phase: 'day', snow: false, feast: 'sizdah' })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap the sabzeh, or wait: the cat won’t.')}</p></div>`;
+      $('svg', $('.mascot-btn', box)).classList.add('idle');
+      sillToys($('.sill', box));
+      box.scrollIntoView({ block: 'center' });
       return;
     }
     if (name === 'yalda' || name === 'nowruz') {

@@ -270,13 +270,14 @@ export function skyNow(d = new Date()) {
   return { phase, snow: m >= 10 || m <= 3, feast: feastNow(d) };
 }
 
-// Yalda (December 20 and 21) and Nowruz (the haft-sin, March 19 to
-// April 1): what's on the sill then.  A tap on a thing says what it is
+// Yalda (December 20 and 21), Nowruz (the haft-sin, March 19 to 31) and
+// Sizdah Bedar (April 1 and 2): what's on the sill then.  A tap on a thing says what it is
 // (sill.js).
 export function feastNow(d = new Date()) {
   const m = d.getMonth() + 1, day = d.getDate();
   if (m === 12 && (day === 20 || day === 21)) return 'yalda';
-  if ((m === 3 && day >= 19) || (m === 4 && day <= 1)) return 'nowruz';
+  if (m === 3 && day >= 19) return 'nowruz';
+  if (m === 4 && day <= 2) return 'sizdah'; // (Sizdah Bedar: SABZEH; April 1 or 2, by the year)
   return null;
 }
 // Each thing: a <g class="sill-thing" data-fa="…"> standing on the sill
@@ -346,6 +347,30 @@ const OWL = `<g class="sill-branch" clip-path="url(#sill-view)" fill="none" stro
     <path d="M-2.6-.2v1.2M-1.6-.2v1.2M1.6-.2v1.2M2.6-.2v1.2" stroke="#c9a25a" stroke-width=".6"/>
   </g></g>`;
 
+// The basil pot's plant and pot (.sill-pot tips and falls: sill.js knock).
+export const BASIL = `<g class="sill-basil" transform="translate(105 158) scale(.8)">
+    <rect x="-24" y="-42" width="46" height="58" fill="transparent"/>
+    <ellipse cx="0" cy="14.6" rx="15" ry="2.2" fill="#000" opacity=".2"/>
+    <g class="sill-leaves" stroke="#57765c" stroke-width="2.2" fill="url(#sill-leaf)" stroke-linecap="round">
+    <path d="M1-4Q-2-23 4-37M0-10Q-10-22-18-27M0-15Q9-23 15-26" fill="none"/>
+    <ellipse cx="3" cy="-33" rx="3" ry="7" transform="rotate(19 3 -33)"/>
+    <ellipse cx="-10" cy="-22" rx="6" ry="3" transform="rotate(25 -10 -22)"/>
+    <ellipse cx="-3" cy="-23" rx="3" ry="6" transform="rotate(-35 -3 -23)"/>
+    <ellipse cx="12" cy="-25" rx="7" ry="3" transform="rotate(-26 12 -25)"/>
+    <!-- a vein down each leaf -->
+    <g fill="none" stroke-width="1" opacity=".75"><path d="M3-38.5v11" transform="rotate(19 3 -33)"/><path d="M-14.4-22h8.8" transform="rotate(25 -10 -22)"/><path d="M-3-27.5v9" transform="rotate(-35 -3 -23)"/><path d="M6.6-25h10.8" transform="rotate(-26 12 -25)"/></g>
+    </g>
+    <path d="M-14-7h28l-4 21H-10Z" fill="url(#sill-pot-body)"/><path d="M-14-4h28l-.6 2.6H-13.4Z" fill="#5a2f22" opacity=".28"/><path d="M-11.5-1.5-9 12.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".16"/><rect x="-16" y="-10" width="32" height="6" rx="1.5" fill="url(#sill-pot-rim)"/><rect x="-15" y="-9.4" width="29" height="1.3" rx=".65" fill="#fff" opacity=".28"/>
+    </g>`;
+// Sizdah Bedar (April 1 or 2, the thirteenth day of Nowruz): the haft-sin is
+// gone, and the sabzeh stands where the basil does, for the cat to knock
+// off the sill: on that day it's thrown out (into running water), and
+// it takes the year's bad luck with it.  Then the basil's back.
+const SABZEH = `<g class="sill-basil" transform="translate(105 169)"><rect x="-15" y="-38" width="30" height="40" fill="transparent"/><ellipse cy=".8" rx="11" ry="1.3" fill="#000" opacity=".16"/><g class="sill-leaves">
+    <g stroke="#6aa84f" stroke-width="1.5" stroke-linecap="round" fill="none">${
+      [-10, -7.5, -5, -2.5, 0, 2.5, 5, 7.5, 10].map((x, i) => `<path d="M${x * .9} -6Q${x} -18 ${x * 1.25 + (i % 2 ? 1.5 : -1.5)} ${-28 - (i % 3) * 2.5}"/>`).join('')
+    }</g><rect x="-11" y="-15" width="22" height="3.4" rx="1" fill="#d6303c"/><path d="M8-13.3l5-3.2-.4 4.4ZM8-13.3l5 3.6-1-4.3Z" fill="#d6303c"/></g><path d="M-14-6h28l-3 6h-22Z" fill="#f3efe6" stroke="#4b7aa8" stroke-width=".8"/></g>`;
+
 export function windowSVG({ phase, snow, feast, owl = phase === 'night' && Math.random() < .5 } = skyNow()) {
   const sky = SKIES[phase] ?? SKIES.day;
   return `<svg class="sill-window ${phase}" xmlns="http://www.w3.org/2000/svg" viewBox="100 4 334 180">
@@ -409,20 +434,7 @@ export function windowSVG({ phase, snow, feast, owl = phase === 'night' && Math.
     <path d="M66 177h267l-5 5H71Z" fill="#487571"/>
     ${FEASTS[feast] ?? ''}
     <!-- Basil pot (.sill-pot tips and falls: sill.js knock); at Nowruz, the sabzeh stands there instead -->
-    ${feast === 'nowruz' ? '' : `<g class="sill-pot"><g class="sill-basil" transform="translate(105 158) scale(.8)">
-    <rect x="-24" y="-42" width="46" height="58" fill="transparent"/>
-    <ellipse cx="0" cy="14.6" rx="15" ry="2.2" fill="#000" opacity=".2"/>
-    <g class="sill-leaves" stroke="#57765c" stroke-width="2.2" fill="url(#sill-leaf)" stroke-linecap="round">
-    <path d="M1-4Q-2-23 4-37M0-10Q-10-22-18-27M0-15Q9-23 15-26" fill="none"/>
-    <ellipse cx="3" cy="-33" rx="3" ry="7" transform="rotate(19 3 -33)"/>
-    <ellipse cx="-10" cy="-22" rx="6" ry="3" transform="rotate(25 -10 -22)"/>
-    <ellipse cx="-3" cy="-23" rx="3" ry="6" transform="rotate(-35 -3 -23)"/>
-    <ellipse cx="12" cy="-25" rx="7" ry="3" transform="rotate(-26 12 -25)"/>
-    <!-- a vein down each leaf -->
-    <g fill="none" stroke-width="1" opacity=".75"><path d="M3-38.5v11" transform="rotate(19 3 -33)"/><path d="M-14.4-22h8.8" transform="rotate(25 -10 -22)"/><path d="M-3-27.5v9" transform="rotate(-35 -3 -23)"/><path d="M6.6-25h10.8" transform="rotate(-26 12 -25)"/></g>
-    </g>
-    <path d="M-14-7h28l-4 21H-10Z" fill="url(#sill-pot-body)"/><path d="M-14-4h28l-.6 2.6H-13.4Z" fill="#5a2f22" opacity=".28"/><path d="M-11.5-1.5-9 12.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".16"/><rect x="-16" y="-10" width="32" height="6" rx="1.5" fill="url(#sill-pot-rim)"/><rect x="-15" y="-9.4" width="29" height="1.3" rx=".65" fill="#fff" opacity=".28"/>
-    </g></g>`}
+    ${feast === 'nowruz' ? '' : `<g class="sill-pot${feast === 'sizdah' ? ' sizdah' : ''}">${feast === 'sizdah' ? SABZEH : BASIL}</g>`}
   </g>
 </svg><svg class="sill-window sill-front" xmlns="http://www.w3.org/2000/svg" viewBox="100 4 334 180">
   <!-- The backs' paintings only on the louvres (between the frame's stiles), under the slats' edges: painted on them -->
