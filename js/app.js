@@ -2240,13 +2240,13 @@ function renderLesson(p, unit) {
 
 // ---- Letters --------------------------------------------------------------------------
 
-// Pinglish is spelled the English way; for a language whose letters say
-// other sounds (German), a key: a collapsed table on the Letters page and
-// under the Pinglish setting (i18n.js pinglishKey).
+// How to read Pinglish: a key (i18n.js pinglishKey), a collapsed table on
+// the Letters page and under the Pinglish setting.  For English, just the
+// letters an English speaker would get wrong.
 function pinglishKeyHTML() {
   if (!pinglishKey) return '';
   return `<details class="pg-key"><summary>${tr('How to read Pinglish')}</summary>
-    <p class="hint">${tr('Pinglish is spelled the English way. Say it like this:')}</p>
+    <p class="hint">${lang === 'en' ? 'Pinglish mostly reads as it’s spelled. These are the ones to know:' : tr('Pinglish is spelled the English way. Say it like this:')}</p>
     <table>${pinglishKey.map(([pg, say, ex]) => {
       const w = WORD_BY_FA[ex];
       return `<tr><th translate="no">${esc(pg)}</th><td>${esc(say)}</td><td>${w ? `<span translate="no">${esc(w.pg)}</span> ${fa(w.fa)} <small>${esc(w.en)}</small>` : ''}</td></tr>`;

@@ -1,6 +1,6 @@
 // Derive vowel marks (اِعراب) for a word from its Pinglish.
 //
-// Each letter can stand for one of a few Latin spellings (ب = b, و = v/oo/o,
+// Each letter can stand for one of a few Latin spellings (ب = b, و = v/oo/o/w,
 // ه = h/e, ا = aa/a/e/o at the start…).  We align letters with the Pinglish
 // left to right; any short vowel a/e/o left over between letters becomes a
 // mark on the letter before it (fatha/kasra/damma), and a doubled consonant
@@ -18,7 +18,7 @@ const SPELL = {
   'ژ': ['zh'], 'س': ['s'], 'ش': ['sh'], 'ص': ['s'], 'ض': ['z'], 'ط': ['t'],
   'ظ': ['z'], 'ع': ["'", ''], 'غ': ['gh'], 'ف': ['f'], 'ق': ['gh'], 'ک': ['k'],
   'گ': ['g'], 'ل': ['l'], 'م': ['m'], 'ن': ['n'],
-  'و': ['v', 'oo', 'o'], 'ه': ['h', 'e'], 'ی': ['y', 'i'],
+  'و': ['v', 'oo', 'o', 'w'], 'ه': ['h', 'e'], 'ی': ['y', 'i'],
   'آ': ['aa'], 'ء': ["'", ''], 'ئ': ["'", 'y'], 'أ': ["'"], 'ؤ': ["'"],
 };
 // ا: long aa in the middle or at the end; at the start it carries a short vowel

@@ -1096,6 +1096,8 @@ export const PINGLISH = [
   ['m', 'toujours un vrai m : « am », « om » ne sont jamais nasaux', 'بادام'],
   ['e', 'é, comme dans « été », jamais muet', 'سه'],
   ['oo', 'ou, comme dans « loup »', 'توپ'],
+  ['ow', 'o puis ou, comme dans l’anglais « show »', 'حوله'],
+  ['ey', 'è puis y, comme dans « merveille »', 'میمون'],
   ['sh', 'ch, comme dans « chat »', 'شب'],
   ['ch', 'tch, comme dans « atchoum »', 'چای'],
   ['j', 'dj, comme dans « djembé »', 'جوجه'],

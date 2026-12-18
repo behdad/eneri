@@ -1107,6 +1107,8 @@ export const NOTES = {
 export const PINGLISH = [
   ['aa', 'ein langes a, wie in „Vater“', 'نان'],
   ['oo', 'u, wie in „gut“', 'توپ'],
+  ['ow', 'o und u zusammen, wie im englischen „show“', 'حوله'],
+  ['ey', 'e und j zusammen, wie im englischen „day“ (nicht wie das deutsche „ei“)', 'میمون'],
   ['sh', 'sch', 'شب'],
   ['ch', 'tsch', 'چای'],
   ['j', 'dsch, wie in „Dschungel“', 'جوجه'],

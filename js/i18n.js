@@ -121,7 +121,26 @@ export const meaning = {
 // English's (German j, z, v…; Dutch oo, sh, g…; French ch, j, h, an…): [spelling, say it like,
 // example word]; null
 // where Pinglish needs no key.
-export const pinglishKey = dict.PINGLISH ?? null;
+// For English: Pinglish mostly reads as it's spelled; these are the ones
+// an English speaker would get wrong.  (The other languages' are in their
+// files.)  [Pinglish, how to say it, an example word]
+const EN_PINGLISH = [
+  ['aa', 'a long “a”, as in “father”', 'نان'],
+  ['a', 'as in “cat”', 'سبد'],
+  ['e', 'as in “bed”; at the end of a word too, never silent', 'سه'],
+  ['o', 'a short “o”, as in “or”', 'دو'],
+  ['oo', 'as in “moon”', 'توپ'],
+  ['i', 'as in “ski”', 'سیب'],
+  ['ow', 'as in “show”', 'حوله'],
+  ['ey', 'as in “day”', 'میمون'],
+  ['kh', 'a scrape in the throat, as in Scottish “loch”', 'خانه'],
+  ['gh', 'deep in the throat, a little like a French r', 'مرغ'],
+  ['zh', 'like the s in “measure”', 'ژاکت'],
+  ['g', 'always hard, as in “go”', 'گیلاس'],
+  ['r', 'a quick tap of the tongue, as in Spanish', 'در'],
+  ['\'', 'a little catch in the voice, as in “uh-oh”', 'ساعت'],
+];
+export const pinglishKey = dict.PINGLISH ?? (lang === 'en' ? EN_PINGLISH : null);
 
 // The browser translates dates, lists and language names itself.
 const loc = lang === 'xx' ? 'en' : lang;

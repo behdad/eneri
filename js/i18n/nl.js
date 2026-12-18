@@ -1088,6 +1088,8 @@ export const NOTES = {
 // How to say [PERSON_NAME] (spelled the English way): [spelling, say it like, an example word (Persian, from WORDS)].
 export const PINGLISH = [
   ['oo', 'oe, zoals in “boek”', 'توپ'],
+  ['ow', 'o en oe samen, zoals in het Engelse “show”', 'حوله'],
+  ['ey', 'ee en j samen, zoals in het Engelse “day”', 'میمون'],
   ['i', 'ie, zoals in “fiets”', 'سیب'],
   ['sh', 'sj, zoals in “sjaal”', 'شب'],
   ['ch', 'tsj, zoals in “tsjilpen”', 'چای'],

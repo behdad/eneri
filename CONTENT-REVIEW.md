@@ -120,7 +120,7 @@ correcting the word's Pinglish.
 | لانه | laane | لانه |
 | لیوان | livaan | لیوان |
 | صابون | saaboon | صابون |
-| حوله | howle | — (not derived) |
+| حوله | howle | حُوله |
 | طناب | tanaab | طَناب |
 | ظهر | zohr | ظُهر |
 | ساعت | saa'at | ساعَت |
@@ -193,7 +193,7 @@ correcting the word's Pinglish.
 | زمین | zamin | زَمین |
 | برگ | barg | بَرگ |
 | کره | kare | کَره |
-| نوزاد | nowzaad | — (not derived) |
+| نوزاد | nowzaad | نُوزاد |
 | سلام | salaam | سَلام |
 | خواب | khaab | — (not derived) |
 | خواهر | khaahar | — (not derived) |

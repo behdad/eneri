@@ -300,7 +300,7 @@ const SOUND_CHOICES = { 'و': ['v', 'oo', 'o'], 'ه': ['e', 'h'], 'ی': ['i', 'y
 function soundOf(w, letter) {
   const n = w.letters.filter(l => [...l][0] === letter).length;
   if (letter === 'و') {
-    if (n !== 1 || w.fa.includes('خوا')) return null;
+    if (n !== 1 || w.fa.includes('خوا') || /w/.test(w.pg)) return null; // (and not the ow of حوله: none of the three)
     const oo = (w.pg.match(/oo/g) ?? []).length;
     if (oo === 1) return { i: w.letters.findIndex(l => l[0] === 'و'), s: 'oo' };
     if (oo === 0 && /v/.test(w.pg)) return { i: w.letters.findIndex(l => l[0] === 'و'), s: 'v' };

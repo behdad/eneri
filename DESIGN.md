@@ -36,6 +36,8 @@ English and Pinglish by default.
   (Markéta's choice):
   - long vowels: `aa` (آ / ا), `oo` (و), `i` (ی);
   - short vowels: `a e o`;
+  - the diphthongs: `ow` (حوله *howle*, نوزاد *nowzaad*) and `ey` (میمون
+    *meymoon*), marked ُ and ِ (حُوله، مِیمون);
   - paired consonants: `sh ch kh zh gh`;
   - tashdid is written as a doubled consonant (`bachche`);
   - `'` stands for ع/ء between vowels and is dropped elsewhere.
