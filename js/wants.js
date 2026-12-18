@@ -155,8 +155,8 @@ export function catWants(cat, { first = 15000, again = 30000 } = {}) {
     if (!more) return;
     // (Layered as in the wardrobe: the head's, then the face's, then the neck's.)
     const LAYER = { head: 0, face: 1, neck: 2 }, was = $('.costume', head);
-    const g = onCat(svg, more, was && item && LAYER[more.slot] < LAYER[item.slot] ? was : null);
-    if (!still()) g.animate([{ opacity: 0, transform: 'translateY(-16px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' });
+    const gs = onCat(svg, more, was && item && LAYER[more.slot] < LAYER[item.slot] ? was : null);
+    if (!still()) gs.forEach(g => g.animate([{ opacity: 0, transform: 'translateY(-16px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' }));
     sound.chime(6);
     sparkle();
     if (more.fa) setTimeout(() => { if (sill.isConnected && !sill.classList.contains('shut')) wordTip(head, more.fa, more.pg, more.en, { big: true, life: 4000 }); }, 2900);

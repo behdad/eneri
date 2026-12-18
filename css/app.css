@@ -2178,6 +2178,13 @@ html.dark .dressed-cat { filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 70%)); 
 
 /* The wardrobe (#/wardrobe): the cat in its window, and what there is to
    wear, spot by spot; what's on is ringed, what's to come a shadow. */
+/* The cat's window stays in view while what it can wear scrolls under it,
+   where the screen is tall enough for both. */
+@media (min-height: 640px) {
+  .ward-window { position: sticky; top: 0; z-index: 3; margin: 0 -1rem; padding: .4rem 1rem .1rem; background: var(--surface); }
+  .ward-window .sill { margin-bottom: .3rem; }
+  .ward-window::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 1.4rem; background: linear-gradient(var(--surface), transparent); pointer-events: none; }
+}
 .ward-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.2rem, 1fr)); gap: .5rem; margin-bottom: 1rem; }
 .ward-item { display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .4rem .3rem .5rem; border-radius: var(--radius); border: 2px solid var(--accent-border); background: var(--accent-surface); color: var(--ink); font: inherit; cursor: pointer; line-height: 1.2; }
 .ward-item:hover { border-color: var(--accent); }

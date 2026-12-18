@@ -11,7 +11,7 @@
 // that isn't earned (lessons set back in Settings → Progress) just isn't
 // shown.
 
-import { COSTUMES, PROP_DEFS } from './costumes.js';
+import { COSTUMES, ON_BODY, ON_PAW, PROP_DEFS } from './costumes.js';
 
 // The costumes' shading (costumes.js PROP_DEFS), once in the page, for
 // every costume drawn in it.
@@ -29,11 +29,8 @@ import { say } from './speak.js';
 import { $, esc, popAt } from './util.js';
 import { scene, share, canShare, shareLabel } from './share.js';
 
-export const SLOTS = ['head', 'face', 'neck'];
-export const SLOT_NAMES = { head: tr('Head'), face: tr('Face'), neck: tr('Neck') };
-// Things drawn on the raised paw, not the head (a human hand, دست): in the
-// live cat they go in its paw's group (#mc-paw), so they wave with it.
-const ON_PAW = new Set(['hand']);
+export const SLOTS = ['head', 'face', 'neck', 'body'];
+export const SLOT_NAMES = { head: tr('Head'), face: tr('Face'), neck: tr('Neck'), body: tr('Body') };
 
 // [id, spot, the word (from the word list); for the mortarboard, none: its Pinglish and meaning]
 const DEFS = [
@@ -58,27 +55,32 @@ const DEFS = [
   ['icecream', 'head', 'بستنی'],
   ['pigeon', 'head', 'کبوتر'],
   ['mouse', 'head', 'موش'],
-  ['umbrella', 'head', 'چتر'],
+  ['umbrella', 'body', 'چتر'],
   ['leaf', 'head', 'برگ'],
   ['ball', 'face', 'توپ'],
   ['butterfly', 'face', 'پروانه'],
   ['banana', 'face', 'موز'],
-  ['balloon', 'neck', 'بادکنک'],
+  ['balloon', 'body', 'بادکنک'],
   ['bell', 'neck', 'زنگ'],
   ['key', 'neck', 'کلید'],
   ['moon', 'neck', 'ماه'],
   ['sail', 'head', 'بادبان'],
   ['pineapple', 'head', 'آناناس'],
   ['chef', 'head', 'نانوا'],
-  ['bag', 'neck', 'کیف'],
+  ['bag', 'body', 'کیف'],
   ['cucumber', 'face', 'خیار'],
   ['jelly', 'head', 'ژله'],
   ['soap', 'head', 'صابون'],
   ['towel', 'head', 'حوله'],
   ['parrot', 'head', 'طوطی'],
-  ['hand', 'neck', 'دست'],
+  ['hand', 'body', 'دست'],
   ['frog', 'head', 'قورباغه'],
   ['triangle', 'neck', 'مثلث'],
+  ['basket', 'body', 'سبد'],
+  ['kite', 'body', 'بادبادک'],
+  ['guitar', 'body', 'گیتار'],
+  ['jacket', 'body', 'ژاکت'],
+  ['watch', 'body', 'ساعت'],
   ['paper', 'head', 'کاغذ'],
   ['judge', 'head', 'قاضی'],
   ['grad', 'head', null, '', tr('graduation cap')],
@@ -88,7 +90,7 @@ const DEFS = [
 // finishing brings it).
 export const ITEMS = DEFS.map(([id, slot, fa, pg, en]) => {
   const w = fa && WORD_BY_FA[fa];
-  return { id, slot, fa, pg: w?.pg ?? pg, en: w?.en ?? en, word: !!w, unit: fa ? unitOfText(fa) : UNITS.length - 1, svg: COSTUMES[id], paw: ON_PAW.has(id) };
+  return { id, slot, fa, pg: w?.pg ?? pg, en: w?.en ?? en, word: !!w, unit: fa ? unitOfText(fa) : UNITS.length - 1, svg: COSTUMES[id] ?? '', body: ON_BODY[id] ?? '', paw: ON_PAW[id] ?? '' };
 }).sort((a, b) => a.unit - b.unit);
 export const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 
@@ -108,12 +110,16 @@ export function worn(p) {
 // then the face's, then the neck's (so a bow tie shows on a cat in bread,
 // and sunglasses go over the bread).
 const LAYER = { head: 0, face: 1, neck: 2 };
-// The paw's things after, untilted.  (tilt: false for the live cat's head
-// group, tilted already: the head's things only; dressLive puts the paw's.)
+// The body's things under them, the paw's over them, untilted.  (tilt:
+// false for the live cat's head group, tilted already: the head's things
+// only; dressLive puts the body's and the paw's.)
 const sorted = items => [...items].sort((a, b) => LAYER[a.slot] - LAYER[b.slot]);
+const heads = items => sorted(items).map(i => i.svg).join('');
+// (On the body, the neck's things go over the body's: a necklace over the sweater.)
+const onBody = items => [...items].sort((a, b) => (a.slot === 'neck') - (b.slot === 'neck')).map(i => i.body).join('');
 export const outfitSVG = (items, tilt = true) => tilt
-  ? `<g class="outfit"><g transform="rotate(-10 96 76)">${sorted(items).filter(i => !i.paw).map(i => i.svg).join('')}</g>${items.filter(i => i.paw).map(i => i.svg).join('')}</g>`
-  : `<g class="outfit">${sorted(items).filter(i => !i.paw).map(i => i.svg).join('')}</g>`;
+  ? `<g class="outfit">${onBody(items)}<g transform="rotate(-10 96 76)">${heads(items)}</g>${items.map(i => i.paw).join('')}</g>`
+  : `<g class="outfit">${heads(items)}</g>`;
 
 // The player's cat, dressed: the drawing (icons/cat.svg) with the costumes
 // over it, both filling the box (css .dressed-cat).
@@ -125,23 +131,30 @@ export function catHTML(p, cls = '', items = worn(p)) {
 export function dressLive(svg, items) {
   const head = svg?.querySelector('#mc-head')?.firstElementChild;
   if (!head) return;
-  head.querySelector('.outfit')?.remove();
+  svg.querySelectorAll('.outfit').forEach(o => o.remove());
   head.insertAdjacentHTML('beforeend', outfitSVG(items, false));
   const paw = svg.querySelector('#mc-paw');
-  paw?.querySelector('.outfit')?.remove();
-  if (paw && items.some(i => i.paw)) paw.insertAdjacentHTML('beforeend', `<g class="outfit">${items.filter(i => i.paw).map(i => i.svg).join('')}</g>`);
+  if (paw && items.some(i => i.body)) paw.insertAdjacentHTML('beforebegin', `<g class="outfit">${onBody(items)}</g>`);
+  if (paw && items.some(i => i.paw)) paw.insertAdjacentHTML('beforeend', `<g class="outfit">${items.map(i => i.paw).join('')}</g>`);
 }
 
 // One thing put on a live cat, for a moment (the sill's dress-up, what it
-// wanted): on its head, or its paw; the <g class="costume"> it's in.
-// (offCat takes them all off again.)
+// wanted): on its head, its body, its paw (some, two of those); the
+// <g class="costume">s it's in.  (offCat takes them all off again.)
 export function onCat(svg, item, before = null) {
-  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-  g.setAttribute('class', 'costume');
-  g.innerHTML = item.svg;
-  const host = item.paw ? svg.querySelector('#mc-paw') : svg.querySelector('#mc-head')?.firstElementChild;
-  if (before && !item.paw && before.parentNode === host) before.before(g); else host?.append(g);
-  return g;
+  const paw = svg.querySelector('#mc-paw'), head = svg.querySelector('#mc-head')?.firstElementChild;
+  const put = (art, place) => {
+    if (!art || !paw || !head) return null;
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'costume');
+    g.innerHTML = art;
+    if (place === 'body') paw.before(g);
+    else if (place === 'paw') paw.append(g);
+    else if (before?.parentNode === head) before.before(g);
+    else head.append(g);
+    return g;
+  };
+  return [put(item.svg, 'head'), put(item.body, 'body'), put(item.paw, 'paw')].filter(Boolean);
 }
 export const offCat = svg => svg?.querySelectorAll('.costume').forEach(c => c.remove());
 
@@ -188,9 +201,9 @@ export function renderWardrobe(root, p) {
   };
   root.innerHTML = `
     <h1 class="title">${tr('Wardrobe')}</h1>
-    <div class="sill">${windowSVG({ ...skyNow(), owl: false })}<button class="mascot-btn">${CAT_SVG}</button></div>
+    <div class="ward-window"><div class="sill">${windowSVG({ ...skyNow(), owl: false })}<button class="mascot-btn">${CAT_SVG}</button></div></div>
     ${canShare() ? `<div class="row center"><button class="btn share-btn">${shareLabel()}</button></div>` : ''}
-    <p class="hint center">${earned(p).length ? tr('Tap something to put it on the cat, and again to take it off. Each word you can read brings something new.') : tr('Each word you can read brings something new for the cat: the first comes with lesson 1.')}</p>
+    ${earned(p).length ? '' : `<p class="hint center">${tr('Each word you can read brings something new for the cat: the first comes with lesson 1.')}</p>`}
     ${SLOTS.map(slot => `<h2>${SLOT_NAMES[slot]}</h2><div class="ward-items">${ITEMS.filter(i => i.slot === slot).map(itemHTML).join('')}</div>`).join('')}`;
   fitItems(root);
   const cat = $('.mascot-btn', root), svg = $('svg', cat);

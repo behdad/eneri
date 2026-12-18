@@ -654,12 +654,26 @@ and زنگ were added for the wardrobe (the bow tie and the moustache with
 pictures drawn from their costumes, `pics/paapiyon.svg` and
 `pics/sebil.svg`).
 
-- The cat wears **one thing in each spot**: head, face, neck
-  (`p.outfit = { head, face, neck }`, ids from costumes.js).  It's a plain
+- The cat wears **one thing in each spot**: head, face, neck, body
+  (`p.outfit = { head, face, neck, body }`, ids from costumes.js).  It's a plain
   profile field, so a sync keeps the newer copy's, like the name and the
   avatar.  Something worn that isn't earned (lessons set back in Settings →
   Progress) just isn't shown.  Drawn head first, then face, then neck (a
   bow tie shows on a cat in bread; sunglasses go over the bread).
+- **Body**: what the cat holds or sits in, drawn in the cat's own frame
+  (not the head's), costumes.js `ON_BODY` and `ON_PAW`.  The body's (the
+  bag across the chest, a wicker basket it sits in, a guitar, a sweater)
+  go over the body and under the head (in the live cat, just before its
+  paw's group); the paw's (a human hand, an umbrella held up, a
+  wristwatch, the sweater's sleeve) in the raised paw's group (#mc-paw),
+  so they wave with it.  The balloon's and the kite's strings come from
+  the paw resting on the sill: they stay put, and the raised one keeps
+  its yarn.  The neck's things (but the bow tie, at the chin) are on the
+  body too: their chains rest on the shoulders, under the head, and they
+  don't bob with it (the raised arm, in front, covers the chain's end).
+  (wardrobe.js `outfitSVG`, `dressLive`, `onCat`.)
+- The wardrobe's window stays at the top while the things scroll under
+  it, where the screen is tall enough for both (640px).
 - The costumes are drawn in the cat's 200×200 box, in its head's tilted
   frame, so one drawing serves the live cat (inside `#mc-head`: the window,
   the cat by Continue), `icons/cat.svg` with an overlay (the path cat, the
@@ -703,11 +717,10 @@ instrument, its beater beside it) at the neck, کاغذ a newspaper hat (its
 print showing: paper, not a hat), قاضی a judge's curly wig.  Each picture
 is the word itself, as near as it can be: "which word is it wearing?"
 asks for it.  Lesson 7: دست, a human hand for the raised paw (a shirt
-cuff at its wrist), in the Neck spot (no spot of its own); drawn in the
-cat's own frame and put in its paw's group (#mc-paw, wardrobe.js `ON_PAW`,
-`onCat`), so it waves with it.  Lesson 26 brings nothing: its one word,
-ظهر noon, can't be worn.  An idea: a spot for the
-body (a basket, سبد).
+cuff at its wrist).  Body: سبد a basket (6), بادبادک a kite (11), گیتار a
+guitar (19), ژاکت a sweater (22), ساعت a wristwatch (27); the bag, the
+balloon and the umbrella moved there.  Lesson 26 brings nothing: its one
+word, ظهر noon, can't be worn.
 
 ## Share pictures (`js/share.js`)
 
