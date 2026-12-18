@@ -409,7 +409,7 @@ export const UI = {
   'Solved in {n}': { one: 'Gelöst mit {n} Versuch', other: 'Gelöst mit {n} Versuchen' },
   'Solved!': 'Gelöst!',
   'Something not working, a word that’s wrong, or an idea? Tell us: the message starts with a few details about this device, to help find the problem.': 'Funktioniert etwas nicht, ist ein Wort falsch oder hast du eine Idee? Sag es uns: Die Nachricht beginnt mit ein paar Angaben zu diesem Gerät, damit wir den Fehler finden.',
-  'Sort sixteen words into four groups.': 'Sortiere sechzehn Wörter in vier Gruppen.',
+  'Sort words into four groups.': 'Sortiere Wörter in vier Gruppen.',
   'Sound': 'Ton',
   'Sounds <small>(words said aloud, a ding for right answers, a meow when you finish)</small>': 'Töne <small>(Wörter laut vorgesprochen, ein Pling bei richtigen Antworten, ein Miau am Ende)</small>',
   'Sound first': 'Laut zuerst',
@@ -561,6 +561,21 @@ export const UI = {
   'Choose a 4-digit PIN': 'Wähle eine 4-stellige PIN',
   'Enter it again': 'Gib sie noch einmal ein',
   'They didn’t match. Choose a PIN again.': 'Die stimmten nicht überein. Wähle noch einmal eine PIN.',
+  // The wardrobe (wardrobe.js).
+  '{name}’s cat 🐱': 'Die Katze von {name} 🐱',
+  'The cat has a wardrobe now!': 'Die Katze hat jetzt einen Kleiderschrank!',
+  'Each word you can read brings something new for the cat: the first comes with lesson 2.': 'Jedes Wort, das du lesen kannst, bringt der Katze etwas Neues: das Erste kommt mit Lektion 2.',
+  'Wardrobe': 'Kleiderschrank',
+  'It’s wearing it now. Change it in the wardrobe.': 'Sie trägt es schon. Im Kleiderschrank kannst du es ändern.',
+  'Dress up your cat': 'Zieh deine Katze an',
+  'Head': 'Kopf',
+  'Face': 'Gesicht',
+  'Neck': 'Hals',
+  'graduation cap': 'Doktorhut',
+  'Lesson {num}': 'Lektion {num}',
+  'Tap something to put it on the cat, and again to take it off. Each word you can read brings something new.': 'Tippe auf etwas, um es der Katze anzuziehen, und noch einmal, um es auszuziehen. Jedes Wort, das du lesen kannst, bringt etwas Neues.',
+  'Finish lesson {num} to get this': 'Schaffe Lektion {num}, um das zu bekommen',
+  'Something new for the cat!': { one: 'Etwas Neues für die Katze!', other: 'Neue Sachen für die Katze!' },
 };
 
 export const WORDS = {
@@ -809,6 +824,9 @@ export const WORDS = {
   'پیانو': 'Klavier',
   'طبل': 'Trommel',
   'ویولن': 'Geige',
+  'تاج': 'Krone',
+  'پاپیون': 'Fliege',
+  'سبیل': 'Schnurrbart',
 };
 
 export const SENTENCES = {

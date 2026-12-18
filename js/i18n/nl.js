@@ -411,7 +411,7 @@ export const UI = {
   'Solved in {n}': { one: 'Opgelost in {n} poging', other: 'Opgelost in {n} pogingen' },
   'Solved!': 'Opgelost!',
   'Something not working, a word that’s wrong, or an idea? Tell us: the message starts with a few details about this device, to help find the problem.': 'Werkt er iets niet, klopt een woord niet of heb je een idee? Vertel het ons: het bericht begint met wat gegevens over dit apparaat, zodat we het probleem kunnen vinden.',
-  'Sort sixteen words into four groups.': 'Verdeel zestien woorden in vier groepen.',
+  'Sort words into four groups.': 'Verdeel woorden in vier groepen.',
   'Sound': 'Geluid',
   'Sounds <small>(words said aloud, a ding for right answers, a meow when you finish)</small>': 'Geluid <small>(woorden hardop gezegd, een ping bij goede antwoorden, een miauw als je klaar bent)</small>',
   'Sound first': 'Klank eerst',
@@ -561,6 +561,21 @@ export const UI = {
   'Choose a 4-digit PIN': 'Kies een pincode van 4 cijfers',
   'Enter it again': 'Voer hem nog een keer in',
   'They didn’t match. Choose a PIN again.': 'Ze kwamen niet overeen. Kies opnieuw een pincode.',
+  // The wardrobe (wardrobe.js).
+  '{name}’s cat 🐱': 'De kat van {name} 🐱',
+  'The cat has a wardrobe now!': 'De kat heeft nu een kledingkast!',
+  'Each word you can read brings something new for the cat: the first comes with lesson 2.': 'Elk woord dat je kunt lezen brengt iets nieuws voor de kat: het eerste komt met les 2.',
+  'Wardrobe': 'Kledingkast',
+  'It’s wearing it now. Change it in the wardrobe.': 'De kat draagt het al. In de kledingkast kun je het veranderen.',
+  'Dress up your cat': 'Verkleed je kat',
+  'Head': 'Hoofd',
+  'Face': 'Gezicht',
+  'Neck': 'Nek',
+  'graduation cap': 'afstudeerhoed',
+  'Lesson {num}': 'Les {num}',
+  'Tap something to put it on the cat, and again to take it off. Each word you can read brings something new.': 'Tik op iets om het de kat aan te doen, en nog een keer om het uit te doen. Elk woord dat je kunt lezen brengt iets nieuws.',
+  'Finish lesson {num} to get this': 'Maak les {num} af om dit te krijgen',
+  'Something new for the cat!': { one: 'Iets nieuws voor de kat!', other: 'Nieuwe dingen voor de kat!' },
 };
 
 export const WORDS = {
@@ -809,6 +824,9 @@ export const WORDS = {
   'پیانو': 'piano',
   'طبل': 'trommel',
   'ویولن': 'viool',
+  'تاج': 'kroon',
+  'پاپیون': 'strikje',
+  'سبیل': 'snor',
 };
 
 export const SENTENCES = {

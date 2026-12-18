@@ -78,9 +78,30 @@ export function bonk() {
   tone(a, { freq: 220, to: 140, type: 'triangle', dur: 0.22, vol: 0.18 });
 }
 
+// Where a meow comes from, in stereo: the screen's left and right are the
+// sound's.  `at`: a screen x, or an element (its middle); else where the
+// last tap or drag was, if just now (a tap on the cat is on the cat); else
+// the page's cat (the window's, or the one by Continue: its visitors); else
+// the middle.
+let lastX = null, lastAt = 0;
+if (typeof addEventListener === 'function') {
+  ['pointerdown', 'pointermove'].forEach(e => addEventListener(e, ev => { lastX = ev.clientX; lastAt = performance.now(); }, { capture: true, passive: true }));
+}
+const middle = el => { const r = el.getBoundingClientRect(); return r.width ? r.left + r.width / 2 : null; };
+function panner(a, at) {
+  if (!a.createStereoPanner || typeof innerWidth !== 'number') return null;
+  let x = typeof at === 'number' ? at : at?.getBoundingClientRect ? middle(at) : null;
+  if (x == null && performance.now() - lastAt < 1500) x = lastX;
+  if (x == null) { const cat = document.querySelector('.sill .mascot-btn, .start-cat'); if (cat) x = middle(cat); }
+  if (x == null) return null;
+  const p = a.createStereoPanner();
+  p.pan.value = Math.max(-1, Math.min(1, x / innerWidth * 2 - 1)) * 0.85;
+  return p;
+}
+
 // A cat's "mee-ow": a buzzy source through a moving formant filter, pitch
-// rising then falling, with a little vibrato.
-export function meow({ delay = 0, pitch = 1 } = {}) {
+// rising then falling, with a little vibrato; from where it is (panner).
+export function meow({ delay = 0, pitch = 1, at = null } = {}) {
   const a = audio(); if (!a) return;
   const t = a.currentTime + delay, d = 0.62;
   const o = a.createOscillator();
@@ -104,7 +125,9 @@ export function meow({ delay = 0, pitch = 1 } = {}) {
   g.gain.exponentialRampToValueAtTime(0.5, t + 0.06);
   g.gain.setValueAtTime(0.5, t + 0.38);
   g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-  o.connect(f1).connect(f2).connect(g).connect(a.destination);
+  const p = panner(a, at);
+  o.connect(f1).connect(f2).connect(g).connect(p ?? a.destination);
+  p?.connect(a.destination);
   o.start(t); vib.start(t);
   o.stop(t + d + 0.05); vib.stop(t + d + 0.05);
 }

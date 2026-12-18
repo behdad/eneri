@@ -16,6 +16,7 @@ Fix anything wrong directly in `js/data/*.js` and run `npm test`.
   - `zorrat`, `hammaam`, `bachche`, `mosallas`: tashdid written as a doubled consonant.
   - `naanvaa` (نانوا): the written form; people say *naanvaa* anyway.
   - `noh` (نه, nine): written form; could be confused with *na* ("no").
+  - `paapiyon` (پاپیون, bow tie, added for the cat's wardrobe): the *y* written between the vowels, as in `piyaano`.
 - **Emoji choices that are only approximate:**
   - 🌰 for بادام (it's a chestnut);
   - 👨‍👧 for بابا;

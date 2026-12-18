@@ -32,8 +32,9 @@ function fit(g, text, font, size, w) {
 // The picture: the cat and the player's avatar, a title, something big
 // (Persian letters or an emoji; or, with stats, up to four numbers in
 // tiles, as on Progress: [[n, of, label]…]), a line or two, and Eneri's
-// address.  { title, big, bigFa, stats, line, sub, avatar } → a PNG Blob.
-export async function card({ title, big = '', bigFa = false, stats = null, line = '', sub = '', avatar }) {
+// address; the cat in what it has on (outfit: wardrobe.js outfitURL).
+// { title, big, bigFa, stats, line, sub, avatar, outfit } → a PNG Blob.
+export async function card({ title, big = '', bigFa = false, stats = null, line = '', sub = '', avatar, outfit = null }) {
   const S = 1080, c = document.createElement('canvas');
   c.width = c.height = S;
   const g = c.getContext('2d');
@@ -59,6 +60,7 @@ export async function card({ title, big = '', bigFa = false, stats = null, line 
 
   // The cat and the avatar, side by side.
   try { g.drawImage(await load('icons/cat.svg?v=799ddd03e9'), S / 2 - 290, 96, 280, 280); } catch { /* no cat */ }
+  if (outfit) try { g.drawImage(await load(outfit), S / 2 - 290, 96, 280, 280); } catch { /* as it is */ }
   const ax = S / 2 + 140, ay = 250, ar = 105;
   if (isPhoto(avatar)) {
     try {
@@ -139,20 +141,58 @@ export async function card({ title, big = '', bigFa = false, stats = null, line 
     g.fillText(sub, S / 2, 884);
   }
 
-  // What Eneri is, and where: big enough to read in a chat's thumbnail.
+  foot(g, S, 956);
+
+  return new Promise(ok => c.toBlob(ok, 'image/png'));
+}
+
+// What Eneri is, and where, centred on a picture S wide, its first line's
+// baseline at y: big enough to read in a chat's thumbnail.
+function foot(g, S, y) {
+  const accent = '#c84e4e', ink = '#333', muted = '#776b6d';
   const brand = 'Eneri', what = ` · ${tr('learn to read Persian')}`;
+  g.textAlign = 'center';
   g.font = '50px Lalezar, sans-serif';
   const bw = g.measureText(brand).width;
   const ws = fit(g, what, n => `${n}px "PT Sans", sans-serif`, 38, S - 200 - bw);
   g.font = `${ws}px "PT Sans", sans-serif`;
   const x0 = S / 2 - (bw + g.measureText(what).width) / 2;
   g.textAlign = 'left';
-  g.fillStyle = accent; g.font = '50px Lalezar, sans-serif'; g.fillText(brand, x0, 956);
-  g.fillStyle = muted; g.font = `${ws}px "PT Sans", sans-serif`; g.fillText(what, x0 + bw, 956);
+  g.fillStyle = accent; g.font = '50px Lalezar, sans-serif'; g.fillText(brand, x0, y);
+  g.fillStyle = muted; g.font = `${ws}px "PT Sans", sans-serif`; g.fillText(what, x0 + bw, y);
   g.textAlign = 'center';
   g.fillStyle = ink; g.font = 'bold 44px "PT Sans", sans-serif';
-  g.fillText('behdad.org/eneri', S / 2, 1006);
+  g.fillText('behdad.org/eneri', S / 2, y + 50);
+}
 
+// A picture of a scene (the wardrobe's window, with the cat in it: an SVG
+// document, `w`×`h` in its units), on the page and card of card()'s
+// pictures, with a line under it (whose cat it is) and Eneri's address,
+// and nothing else.
+export async function scene(svg, w, h, caption = '') {
+  const S = 1080, pad = 90, iw = S - 2 * pad, ih = Math.round(iw * h / w), H = pad + ih + (caption ? 310 : 230);
+  const c = document.createElement('canvas');
+  c.width = S; c.height = H;
+  const g = c.getContext('2d');
+  await Promise.all([document.fonts.load('50px Lalezar', 'Eneri'), document.fonts.load('44px "PT Sans"', 'behdad'), document.fonts.load('bold 54px "PT Sans"', caption)].map(p => p.catch(() => {})));
+  const bg = g.createLinearGradient(0, 0, S, H);
+  bg.addColorStop(0, '#fff6f4'); bg.addColorStop(1, '#f6dede');
+  g.fillStyle = bg; g.fillRect(0, 0, S, H);
+  g.save();
+  g.shadowColor = 'rgb(0 0 0 / 10%)'; g.shadowBlur = 40; g.shadowOffsetY = 10;
+  g.fillStyle = '#fff';
+  g.beginPath(); g.roundRect(44, 44, S - 88, H - 88, 48); g.fill();
+  g.restore();
+  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  try { g.drawImage(await load(url), pad, pad, iw, ih); } catch { /* just the address */ }
+  URL.revokeObjectURL(url);
+  if (caption) {
+    g.textAlign = 'center'; g.fillStyle = '#333';
+    const cs = fit(g, caption, n => `bold ${n}px "PT Sans", ${EMOJI}`, 54, S - 200);
+    g.font = `bold ${cs}px "PT Sans", ${EMOJI}`;
+    g.fillText(caption, S / 2, pad + ih + 96);
+  }
+  foot(g, S, pad + ih + (caption ? 172 : 92));
   return new Promise(ok => c.toBlob(ok, 'image/png'));
 }
 

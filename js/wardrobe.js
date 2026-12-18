@@ -1,0 +1,213 @@
+// The cat's wardrobe: each player's own.  Every costume is a word, and the
+// lesson that makes the word readable brings it (computed from its
+// letters, like every word's lesson: content.js), so it comes with reading:
+// نان with lesson 2, a pencil (مداد) with 5, … the sunglasses (عینک) with
+// 27; and a mortarboard for finishing them all.  The cat wears one thing
+// in each spot (head, face, neck), chosen on #/wardrobe; what's new goes on
+// by itself, on the lesson's done screen.
+//
+// p.outfit = { head, face, neck }: ids from costumes.js.  It rides with the
+// name and the avatar when devices sync (the newer copy's).  Something worn
+// that isn't earned (lessons set back in Settings → Progress) just isn't
+// shown.
+
+import { COSTUMES } from './costumes.js';
+import { unitOfText, WORD_BY_FA } from './content.js';
+import { UNITS } from './data/letters.js';
+import { tr } from './i18n.js';
+import * as store from './store.js';
+import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js';
+import { windowCat } from './sill.js';
+import * as sound from './sound.js';
+import { say } from './speak.js';
+import { $, esc, popAt } from './util.js';
+import { scene, share, canShare, shareLabel } from './share.js';
+
+export const SLOTS = ['head', 'face', 'neck'];
+export const SLOT_NAMES = { head: tr('Head'), face: tr('Face'), neck: tr('Neck') };
+
+// [id, spot, the word (from the word list); for the mortarboard, none: its Pinglish and meaning]
+const DEFS = [
+  ['bread', 'head', 'نان'],
+  ['pencil', 'face', 'مداد'],
+  ['apple', 'head', 'سیب'],
+  ['bee', 'face', 'زنبور'],
+  ['duck', 'head', 'اردک'],
+  ['bowtie', 'neck', 'پاپیون'],
+  ['fish', 'face', 'ماهی'],
+  ['star', 'neck', 'ستاره'],
+  ['mushroom', 'head', 'قارچ'],
+  ['crown', 'head', 'تاج'],
+  ['hat', 'head', 'کلاه'],
+  ['flower', 'head', 'گل'],
+  ['moustache', 'face', 'سبیل'],
+  ['heart', 'neck', 'قلب'],
+  ['glasses', 'face', 'عینک'],
+  ['grad', 'head', null, '', tr('graduation cap')],
+];
+
+// In the order they come (a word's lesson: the 0-based unit whose
+// finishing brings it).
+export const ITEMS = DEFS.map(([id, slot, fa, pg, en]) => {
+  const w = fa && WORD_BY_FA[fa];
+  return { id, slot, fa, pg: w?.pg ?? pg, en: w?.en ?? en, word: !!w, unit: fa ? unitOfText(fa) : UNITS.length - 1, svg: COSTUMES[id] };
+}).sort((a, b) => a.unit - b.unit);
+export const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+
+export const has = (p, item) => item.unit < (p?.unitsDone ?? 0);
+export const earned = p => ITEMS.filter(i => has(p, i));
+// What finishing lesson `unit` (0-based) brings.
+export const newAt = unit => ITEMS.filter(i => i.unit === unit);
+
+// What the player's cat has on: one per spot, earned.  (Someone who
+// finished every lesson before there was a wardrobe has the mortarboard on.)
+export function worn(p) {
+  const o = p?.outfit ?? (p?.unitsDone >= UNITS.length ? { head: 'grad' } : {});
+  return SLOTS.map(s => ITEM[o[s]]).filter(i => i && has(p, i));
+}
+
+// The costumes in the cat's box, tilted with its head: the head's first,
+// then the face's, then the neck's (so a bow tie shows on a cat in bread,
+// and sunglasses go over the bread).
+const LAYER = { head: 0, face: 1, neck: 2 };
+// (tilt: false for the live cat, whose head group is tilted already.)
+export const outfitSVG = (items, tilt = true) => `<g class="outfit"${tilt ? ' transform="rotate(-10 96 76)"' : ''}>${[...items].sort((a, b) => LAYER[a.slot] - LAYER[b.slot]).map(i => i.svg).join('')}</g>`;
+
+// The player's cat, dressed: the drawing (icons/cat.svg) with the costumes
+// over it, both filling the box (css .dressed-cat).
+export function catHTML(p, cls = '', items = worn(p)) {
+  return `<span class="dressed-cat ${cls}"><img src="icons/cat.svg?v=799ddd03e9" alt=""><svg viewBox="0 0 200 200">${outfitSVG(items)}</svg></span>`;
+}
+
+// Dress a live cat (CAT_SVG, on the home page and here) in what it has on.
+export function dressLive(svg, items) {
+  const head = svg?.querySelector('#mc-head')?.firstElementChild;
+  if (!head) return;
+  head.querySelector('.outfit')?.remove();
+  head.insertAdjacentHTML('beforeend', outfitSVG(items, false));
+}
+
+// Put something on (in its spot), or take it off; for the current player.
+export function wear(id) {
+  const item = ITEM[id];
+  if (!item) return;
+  store.update(q => { q.outfit = { ...Object.fromEntries(worn(q).map(i => [i.slot, i.id])), [item.slot]: id }; });
+}
+export function takeOff(slot) {
+  store.update(q => { q.outfit = Object.fromEntries(worn(q).filter(i => i.slot !== slot).map(i => [i.slot, i.id])); });
+}
+
+// The costumes as a picture of their own (the share card draws them over
+// the cat): an SVG data URL.
+export const outfitURL = items => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">${outfitSVG(items)}</svg>`);
+
+// A thing on its own (the wardrobe's buttons, the done screen's gift):
+// drawn as on the cat, then each picture cropped to fit what's in it.
+export const itemSVG = i => `<svg class="item-pic" viewBox="0 0 200 200"><g>${outfitSVG([i])}</g></svg>`;
+export function fitItems(root) {
+  for (const svg of root.querySelectorAll('svg.item-pic')) {
+    const b = svg.firstElementChild.getBBox?.();
+    if (!b?.width) continue;
+    const side = Math.max(b.width, b.height) + 6;
+    svg.setAttribute('viewBox', `${(b.x + b.width / 2 - side / 2).toFixed(1)} ${(b.y + b.height / 2 - side / 2).toFixed(1)} ${side.toFixed(1)} ${side.toFixed(1)}`);
+  }
+}
+
+// ---- #/wardrobe ------------------------------------------------------------
+// The player's cat, big, in its window (its own: the shutters, shut, dress
+// it in a surprise outfit of what's earned), and below it what there is to
+// wear, spot by spot.  A tap puts a thing on, and says its word; a tap on
+// what's on takes it off.  What's still to come shows as a shadow, with
+// the lesson that brings it.
+
+export function renderWardrobe(root, p) {
+  const s = p.settings;
+  const itemHTML = i => {
+    const on = worn(p).includes(i);
+    if (!has(p, i)) return `<button class="ward-item locked" data-id="${i.id}">${itemSVG(i)}<small>${tr('Lesson {num}', { num: i.unit + 1 })}</small></button>`;
+    return `<button class="ward-item${on ? ' on' : ''}" data-id="${i.id}">${itemSVG(i)}${i.fa ? `<span class="fa" lang="fa" dir="rtl">${i.fa}</span>` : '🎓'}${s.english || !i.fa ? `<small class="en">${esc(i.en)}</small>` : ''}${s.pinglish && i.pg ? `<small class="pg">${esc(i.pg)}</small>` : ''}</button>`;
+  };
+  root.innerHTML = `
+    <h1 class="title">${tr('Wardrobe')}</h1>
+    <div class="sill">${windowSVG({ ...skyNow(), owl: false })}<button class="mascot-btn">${CAT_SVG}</button></div>
+    ${canShare() ? `<div class="row center"><button class="btn share-btn">${shareLabel()}</button></div>` : ''}
+    <p class="hint center">${earned(p).length ? tr('Tap something to put it on the cat, and again to take it off. Each word you can read brings something new.') : tr('Each word you can read brings something new for the cat: the first comes with lesson 2.')}</p>
+    ${SLOTS.map(slot => `<h2>${SLOT_NAMES[slot]}</h2><div class="ward-items">${ITEMS.filter(i => i.slot === slot).map(itemHTML).join('')}</div>`).join('')}`;
+  fitItems(root);
+  const cat = $('.mascot-btn', root), svg = $('svg', cat);
+  svg.classList.add('idle');
+  svg.classList.toggle('glow', skyNow().phase === 'night');
+  let pic = null, picT;
+  const whose = () => tr('{name}’s cat 🐱', { name: store.current().name });
+  const draw = () => { const b = scene(sceneSVG($('.sill', root)), 334, 180, whose()); b.catch(() => {}); return b; };
+  // (Again after anything done in the window: the cat slid along the sill,
+  // a shutter swung; once it has settled.)
+  const redraw = () => {
+    pic = null; clearTimeout(picT);
+    if (canShare()) picT = setTimeout(() => { if (root.isConnected) pic = draw(); }, 900);
+  };
+  document.addEventListener('pointerup', redraw); // (the cat may be let go of outside the window)
+  const dress = () => {
+    dressLive(svg, worn(store.current()));
+    redraw();
+    for (const b of root.querySelectorAll('.ward-item')) b.classList.toggle('on', worn(store.current()).some(i => i.id === b.dataset.id));
+  };
+  dress();
+  const swat = () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    svg.classList.remove('swat'); void svg.getBBox?.(); svg.classList.add('swat');
+    setTimeout(() => svg.classList.remove('swat'), 900);
+  };
+  // The shutters, shut: out it comes in something of everything earned
+  // (each spot filled or not, at random), different from what it had on.
+  windowCat(cat, {
+    sleepAfter: 30000,
+    dress: () => {
+      const q = store.current(), was = worn(q).map(i => i.id).join();
+      let o;
+      for (let k = 0; k < 8; k++) {
+        o = {};
+        for (const slot of SLOTS) {
+          const can = earned(q).filter(i => i.slot === slot);
+          if (can.length && Math.random() < 0.75) o[slot] = can[Math.floor(Math.random() * can.length)].id;
+        }
+        if (Object.values(o).join() !== was) break;
+      }
+      store.update(x => { x.outfit = o; });
+      dress();
+    },
+  });
+  // Share: a picture of the window, the cat in it in what it has on (drawn
+  // ahead, and again after each change: the share sheet wants it at once).
+  const sb = $('.share-btn', root);
+  if (sb) sb.onclick = () => share(pic ??= draw(), whose(), sb);
+  cat.onclick = () => { if (!cat._wake?.()) { swat(); sound.meow({ pitch: 1.1 }); } };
+  root.onclick = e => {
+    const b = e.target.closest('.ward-item');
+    if (!b) return;
+    const i = ITEM[b.dataset.id];
+    if (b.classList.contains('locked')) return popAt(b, tr('Finish lesson {num} to get this', { num: i.unit + 1 }));
+    if (b.classList.contains('on')) takeOff(i.slot);
+    else { wear(i.id); if (i.fa && !say(i.fa)) sound.ding(); }
+    cat._wake?.();
+    dress();
+    swat();
+  };
+  return () => { document.removeEventListener('pointerup', redraw); clearTimeout(picT); }; // (mountGame: when the page is left)
+}
+
+// The window and the cat in it, as on screen, as one SVG document (334×180,
+// the window's units), for a picture.  The cat at rest (its idle loop's
+// first frame: no intro, no swat), where it sits on the sill.
+export function sceneSVG(sill) {
+  const xml = el => new XMLSerializer().serializeToString(el);
+  const [back, front] = sill.querySelectorAll('svg.sill-window');
+  const btn = $('.mascot-btn', sill), cat = $('svg', btn).cloneNode(true);
+  cat.setAttribute('class', `mascot mascot-svg idle${cat.classList.contains('glow') ? ' glow' : ''}`);
+  cat.querySelectorAll('[style]').forEach(e => e.removeAttribute('style')); // (its yarn, held)
+  const k = n => (n / 100).toFixed(4), left = parseFloat(btn.style.left) || 27;
+  const w = 334 * 0.521;
+  for (const [a, v] of [['x', 334 * k(left)], ['y', 180 * 0.076], ['width', w], ['height', w]]) cat.setAttribute(a, v);
+  const sized = el => { const e = el.cloneNode(true); e.setAttribute('width', 334); e.setAttribute('height', 180); return xml(e); };
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 334 180" width="1336" height="720">${sized(back)}${xml(cat)}${front ? sized(front) : ''}</svg>`;
+}

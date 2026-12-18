@@ -259,6 +259,10 @@ export const WORDS = [
   ['پیانو', 'piyaano', 'piano', '🎹'],
   ['طبل', 'tabl', 'drum', '🥁'],
   ['ویولن', 'viyolon', 'violin', '🎻'],
+  // The cat's wardrobe (wardrobe.js): what it wears is a word.
+  ['تاج', 'taaj', 'crown', '👑'],
+  ['پاپیون', 'paapiyon', 'bow tie', null],
+  ['سبیل', 'sebil', 'moustache', null],
 ];
 
 // Pictures shown beside a word (in lessons, the Words page, feedback) but

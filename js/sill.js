@@ -9,6 +9,7 @@ import { tr } from './i18n.js';
 import { WORD_BY_FA } from './content.js';
 import { say } from './speak.js';
 import { BASIL } from './cat-svg.js';
+import { COSTUMES as ALL_COSTUMES, SILL_COSTUMES } from './costumes.js';
 
 // The cat's costumes still to come, and the one on (sill below: dress-up;
 // kept while the app is open, through the front page being left and come back to).
@@ -18,10 +19,12 @@ let wardrobe = [], worn = -1;
 let userAt = 0;
 ['pointerdown', 'pointermove', 'keydown', 'scroll'].forEach(e => addEventListener(e, () => { userAt = performance.now(); }, { capture: true, passive: true }));
 
-// Everything, for the cat in a .sill (sleepAfter: ms of quiet before it dozes).
-export function windowCat(cat, { sleepAfter = 30000 } = {}) {
+// Everything, for the cat in a .sill (sleepAfter: ms of quiet before it
+// dozes; dress: what the shutters' dress-up does instead of a costume of
+// the window's own: the wardrobe's, a surprise outfit of the player's).
+export function windowCat(cat, { sleepAfter = 30000, dress = null } = {}) {
   sleepyCat(cat, sleepAfter);
-  sillToys(cat.closest('.sill'));
+  sillToys(cat.closest('.sill'), { dress });
   dotToy(cat);
   strokeable(cat);
   carryable(cat);
@@ -98,7 +101,8 @@ export function dotToy(cat) {
     if (on === !!want) return;
     if (!on) { clearInterval(want); want = null; svg.classList.remove('wanting'); return; }
     if (!still.matches) svg.classList.add('wanting');
-    const mew = () => sound.meow({ pitch: 1.25 + Math.random() * 0.45 });
+    // (From where the yarn is: it's calling after it.)
+    const mew = () => { const r = dot.getBoundingClientRect(); sound.meow({ pitch: 1.25 + Math.random() * 0.45, at: r.left + r.width / 2 }); };
     mew();
     want = setInterval(mew, 1000);
   };
@@ -189,7 +193,7 @@ export function dotToy(cat) {
       dot.style.transform = pupil.style.transform = '';
       svg.classList.add('swat');
       setTimeout(() => svg.classList.remove('swat'), 900);
-      sound.meow({ pitch: 1.1 });
+      sound.meow({ pitch: 1.1, at: cat });
     });
   };
   cat.addEventListener('pointerup', drop);
@@ -344,7 +348,7 @@ function thingTip(el) {
   setTimeout(() => tip.remove(), 2600);
 }
 
-export function sillToys(sill) {
+export function sillToys(sill, { dress = null } = {}) {
   if (!sill || sill._toys || !sill.animate) return;
   sill._toys = true;
   const win = $('.sill-window', sill), cat = $('.mascot-btn', sill), csvg = $('svg', cat);
@@ -417,24 +421,10 @@ export function sillToys(sill) {
   // Dress-up: what the cat has on after the shutters burst open (a new one
   // each time), drawn on its head (#mc-head's tilted group), so it moves
   // with it.
-  const COSTUMES = [
-    // a crown
-    '<path d="M78 43 75 21l11 10 10-15 10 15 11-10-3 22Z" fill="#f5c542" stroke="#b9862a" stroke-width="1.6" stroke-linejoin="round"/><path d="M79 38h35" stroke="#b9862a" stroke-width="1.2"/><g fill="#e5484d"><circle cx="75" cy="21" r="2.3"/><circle cx="96" cy="16" r="2.3"/><circle cx="117" cy="21" r="2.3"/></g><circle cx="96" cy="31" r="3" fill="#4a90d9"/>',
-    // a party hat, with dots and a pompom
-    '<path d="M80 44 101 3 113 41Z" fill="#8e6bd1" stroke="#5c3f99" stroke-width="1.4" stroke-linejoin="round"/><g fill="#f5c542"><circle cx="95" cy="32" r="2.4"/><circle cx="104" cy="22" r="2.2"/><circle cx="106" cy="35" r="2.2"/><circle cx="99" cy="14" r="1.8"/></g><circle cx="101" cy="4" r="4.5" fill="#f2a7c0"/>',
-    // sunglasses
-    '<g fill="#1d1a1c"><rect x="61" y="62" width="30" height="16" rx="7"/><rect x="98" y="59" width="32" height="18" rx="8"/></g><path d="M90 67q4-3 9-2M61 67l-6-2M130 65l7-3" fill="none" stroke="#1d1a1c" stroke-width="2.6" stroke-linecap="round"/><path d="M66 65l6 9M104 62l7 11M110 61l5 8" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".35"/>',
-    // a curly moustache
-    '<path d="M96 90C90 85 82 86 79 91 77 95 71 95 70 90 72 98 85 99 96 93 107 99 120 98 122 90 121 95 115 95 113 91 110 86 102 85 96 90Z" fill="#c69060" stroke="#7a4f2c" stroke-width="1.2" stroke-linejoin="round"/>',
-    // a bow tie, under the chin
-    '<path d="M96 113 79 104v18ZM96 113l17-9v18Z" fill="#e5484d" stroke="#9d2b30" stroke-width="1.4" stroke-linejoin="round"/><rect x="92" y="109" width="8" height="8" rx="2" fill="#c13a3f"/><g fill="#fff" opacity=".85"><circle cx="85" cy="110" r="1.4"/><circle cx="84" cy="117" r="1.4"/><circle cx="107" cy="110" r="1.4"/><circle cx="108" cy="117" r="1.4"/></g>',
-    // a winter hat, the ears poking through
-    '<path d="M60 50C60 18 132 18 132 50Z" fill="#4a90d9"/><path d="M74 26q-2 12 0 24M86 21v29M98 20v30M110 22q2 14 0 28M121 28q3 11 1 22" stroke="#3a75b5" stroke-width="2" fill="none"/><rect x="56" y="44" width="80" height="11" rx="5" fill="#f2f2f2" stroke="#d0d0d0" stroke-width="1"/><circle cx="96" cy="17" r="7" fill="#f2f2f2" stroke="#d0d0d0" stroke-width="1"/>',
-    // a flower behind the ear
-    '<g transform="translate(120 42)"><g fill="#f28ab2" stroke="#d0608c" stroke-width=".8">' + [0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-6" rx="4" ry="6" transform="rotate(${a})"/>`).join('') + '</g><circle r="3.4" fill="#f5c542"/></g>',
-  ];
+  const COSTUMES = SILL_COSTUMES.map(id => ALL_COSTUMES[id]);
   const dressUp = () => {
     $('.costume', head)?.remove();
+    if (dress) return dress();
     // All of them in a shuffled order, then shuffled again (not the same
     // one twice running, across the shuffles).
     if (!wardrobe.length) {
@@ -821,4 +811,108 @@ export function riddleHint(cat, onAsk, { first = 10000, again = 25000 } = {}) {
   }).observe(svg, { attributes: true, attributeFilter: ['class'] });
   sill._riddleHint = () => { clearTimeout(t); show(); }; // (for the playtest)
   t = setTimeout(show, first);
+}
+
+// A live cat away from the window (a player's home page): tap it and it
+// swats its yarn with a meow (three quick taps: it spins round, chasing its
+// tail), tap its head and it tilts it, drag its yarn away (it wants it
+// back), stroke it, or pick it up by the body (drag it, or press and hold)
+// and carry it anywhere on the page; let go, and it springs home.
+export function playCat(cat) {
+  const svg = $('svg', cat);
+  if (!svg) return;
+  svg.classList.add('idle');
+  dotToy(cat);
+  strokeable(cat);
+  roamable(cat);
+  headTap(cat);
+  let taps = [], t;
+  cat.addEventListener('click', () => {
+    const now = performance.now();
+    taps = [...taps.filter(x => now - x < 1000), now];
+    if (svg.classList.contains('spin')) return;
+    if (taps.length >= 3 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      taps = [];
+      svg.classList.remove('swat');
+      svg.classList.add('spin');
+      setTimeout(() => svg.classList.remove('spin'), 1100);
+      sound.meow({ pitch: 1.25 });
+      sound.meow({ delay: 0.55, pitch: 1.4 });
+      return;
+    }
+    svg.classList.remove('swat');
+    void svg.getBoundingClientRect();
+    svg.classList.add('swat');
+    clearTimeout(t);
+    t = setTimeout(() => svg.classList.remove('swat'), 900);
+    sound.meow({ pitch: 0.9 + Math.random() * 0.3 });
+  });
+}
+
+// Carry the cat anywhere (playCat): it lifts with a chirp, follows the
+// finger, leaning the way it goes, and let go, it springs home with a meow
+// (flung hard, it spins on the way).  A drag across the head is a stroke
+// (strokeable), never a pick-up.
+function roamable(cat) {
+  if (!cat.animate) return;
+  const svg = $('svg', cat);
+  cat.addEventListener('contextmenu', e => e.preventDefault()); // a long press isn't a menu
+  cat.addEventListener('pointerdown', e => {
+    cat._carried = false; // a new press: whatever came before is over
+    if (e.button > 0 || cat._dragging) return; // (the dot has it)
+    const x0 = e.clientX, y0 = e.clientY, byHead = onHead(svg, x0, y0);
+    let carrying = false, tilt = 0, v = [0, 0], last = [x0, y0, performance.now()];
+    const lift = () => {
+      carrying = true; cat._dragging = true;
+      svg.classList.remove('purr');
+      cat.classList.add('carried');
+      cat.getAnimations().forEach(a => a.cancel());
+      cat.style.transition = 'transform .15s ease-out';
+      cat.style.transform = 'translateY(-8px) scale(1.08)';
+      setTimeout(() => { if (carrying) cat.style.transition = 'none'; }, 160);
+      sound.meow({ pitch: 1.6 });
+      try { navigator.vibrate?.(15); } catch { /* ignore */ }
+    };
+    const timer = setTimeout(lift, HOLD);
+    const move = ev => {
+      if (ev.pointerId !== e.pointerId) return;
+      if (!carrying) {
+        if (Math.hypot(ev.clientX - x0, ev.clientY - y0) <= STILL) return;
+        clearTimeout(timer);
+        if (byHead) return; // a stroke
+        lift();
+      }
+      ev.preventDefault();
+      const now = performance.now(), dt = Math.max(1, now - last[2]);
+      v = [(ev.clientX - last[0]) / dt, (ev.clientY - last[1]) / dt];
+      last = [ev.clientX, ev.clientY, now];
+      tilt = Math.max(-25, Math.min(25, tilt * .75 + v[0] * 10));
+      cat.style.transform = `translate(${ev.clientX - x0}px, ${ev.clientY - y0 - 8}px) scale(1.08) rotate(${tilt.toFixed(1)}deg)`;
+    };
+    const up = ev => {
+      if (ev.pointerId !== e.pointerId) return;
+      clearTimeout(timer);
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', up);
+      document.removeEventListener('pointercancel', up);
+      if (!carrying) return;
+      cat._carried = true; // the click that follows isn't a tap
+      const flung = Math.hypot(...v) > 1.2, from = cat.style.transform;
+      cat.style.transform = cat.style.transition = '';
+      cat.animate([
+        { transform: from },
+        { transform: `translate(0, 0) rotate(${flung ? (v[0] > 0 ? 360 : -360) : 0}deg)`, offset: .72 },
+        { transform: 'translateY(3px) scale(1.12, .88)', offset: .86 },
+        { transform: 'none' },
+      ], { duration: flung ? 800 : 600, easing: 'cubic-bezier(.3, 1.2, .5, 1)' }).finished.then(() => {
+        cat.classList.remove('carried');
+        cat._dragging = false;
+      }, () => { cat._dragging = false; });
+      sound.meow({ pitch: 1.2 });
+    };
+    document.addEventListener('pointermove', move, { passive: false });
+    document.addEventListener('pointerup', up);
+    document.addEventListener('pointercancel', up);
+  });
+  cat.addEventListener('click', e => { if (cat._carried) { cat._carried = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 }

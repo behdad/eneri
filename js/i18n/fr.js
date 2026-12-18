@@ -412,7 +412,7 @@ export const UI = {
   'Solved in {n}': { one: 'Résolu en {n} essai', many: 'Résolu en {n} essais', other: 'Résolu en {n} essais' },
   'Solved!': 'Résolu !',
   'Something not working, a word that’s wrong, or an idea? Tell us: the message starts with a few details about this device, to help find the problem.': 'Quelque chose ne marche pas, un mot est faux, ou tu as une idée ? Dis-le-nous : le message commence par quelques détails sur cet appareil, pour aider à trouver le problème.',
-  'Sort sixteen words into four groups.': 'Range seize mots en quatre groupes.',
+  'Sort words into four groups.': 'Range des mots en quatre groupes.',
   'Sound': 'Son',
   'Sounds <small>(words said aloud, a ding for right answers, a meow when you finish)</small>': 'Sons <small>(les mots dits à voix haute, un ding pour les bonnes réponses, un miaou à la fin)</small>',
   'Sound first': 'Le son d’abord',
@@ -564,6 +564,21 @@ export const UI = {
   'Choose a 4-digit PIN': 'Choisis un code à 4 chiffres',
   'Enter it again': 'Tape-le encore une fois',
   'They didn’t match. Choose a PIN again.': 'Les deux ne correspondent pas. Choisis à nouveau un code.',
+  // The wardrobe (wardrobe.js).
+  '{name}’s cat 🐱': 'Le chat de {name} 🐱',
+  'The cat has a wardrobe now!': 'Le chat a maintenant une garde-robe !',
+  'Each word you can read brings something new for the cat: the first comes with lesson 2.': 'Chaque mot que tu sais lire apporte quelque chose de nouveau au chat : le premier arrive avec la leçon 2.',
+  'Wardrobe': 'Garde-robe',
+  'It’s wearing it now. Change it in the wardrobe.': 'Il le porte déjà. Tu peux le changer dans la garde-robe.',
+  'Dress up your cat': 'Habille ton chat',
+  'Head': 'Tête',
+  'Face': 'Visage',
+  'Neck': 'Cou',
+  'graduation cap': 'toque de diplômé',
+  'Lesson {num}': 'Leçon {num}',
+  'Tap something to put it on the cat, and again to take it off. Each word you can read brings something new.': 'Touche un objet pour le mettre au chat, et encore une fois pour l’enlever. Chaque mot que tu sais lire apporte quelque chose de nouveau.',
+  'Finish lesson {num} to get this': 'Termine la leçon {num} pour l’avoir',
+  'Something new for the cat!': { one: 'Du nouveau pour le chat !', many: 'Des nouveautés pour le chat !', other: 'Des nouveautés pour le chat !' },
 };
 
 // The meanings of the words, sentences and stories, by their Persian.
@@ -813,6 +828,9 @@ export const WORDS = {
   'پیانو': 'piano',
   'طبل': 'tambour',
   'ویولن': 'violon',
+  'تاج': 'couronne',
+  'پاپیون': 'nœud papillon',
+  'سبیل': 'moustache',
 };
 
 export const SENTENCES = {

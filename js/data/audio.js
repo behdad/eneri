@@ -246,4 +246,7 @@ export const AUDIO = {
   'پیانو': 'audio/piyaano.mp3?v=f973502c0a',
   'طبل': 'audio/tabl.mp3?v=1a8c0b4bef',
   'ویولن': 'audio/viyolon.mp3?v=9065dc44b0',
+  'تاج': 'audio/taaj.mp3?v=c4c100c65f',
+  'پاپیون': 'audio/paapiyon.mp3?v=23ec354f0f',
+  'سبیل': 'audio/sebil.mp3?v=42b14c609d',
 };

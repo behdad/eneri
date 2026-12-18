@@ -114,6 +114,8 @@ js/badges.js          the badges, and what's left for each
 js/flair.js, sound.js celebrations (cheer, finale) and synthesized sounds
 js/speak.js           words said aloud on a tap (audio/, js/data/audio.js)
 js/cat-svg.js         the live cat (CAT_SVG) and its window (windowSVG: sky by time and season)
+js/costumes.js        the cat's costumes, drawn in its head's frame (the window's dress-up, the wardrobe)
+js/wardrobe.js        each player's wardrobe: what each lesson brings, what's worn, #/wardrobe
 js/sill.js            the windowsill cat's behaviour: dozing, its dot, stroking, sliding, its eye, the window's toys (windowCat)
 js/photobooth.js      take a photo for an avatar (camera, upload or paste)
 js/share.js           draw and share a picture of a lesson or a badge
@@ -209,14 +211,20 @@ each type that applies (`capVariety`).
 - 🔁 **Review** (#/practice; "Your words": no count, which read as unclear), then the Continue
   card (side by side from 800px): practice is the everyday thing, a new
   lesson is for when you're ready;
-- a **toolbox** of 4 tiles: 🃏 Flashcards, 📚 Stories, 🔤 Letters (the alphabet, then the
-  digits and a button to the Numbers drill) and 📊 Progress (ending with the
-  searchable list of every word you can read);
+- the player's **cat**, dressed (see "The wardrobe"), live like the one on
+  "Who's playing?": between Review and Continue from 800px (Review a bit
+  narrower than Continue), beside Review below that (Continue on a row of its own),
+  and above Continue before there's a Review;
+- a **toolbox** of 5 tiles, in one row (a list on phones): 🃏 Flashcards, 📚 Stories, 🔤 Letters (the alphabet, then the
+  digits and a button to the Numbers drill), 📊 Progress (ending with the
+  searchable list of every word you can read) and 🎩 Wardrobe;
 - the lesson path: the lessons snake back and forth (each row runs back
   the way the one above came, however many fit across), the number inside
   each bubble, joined by a line, red where walked and thin and pale ahead.
-  With every lesson done, the path cat sits at the end of the line, where
-  a 33rd lesson would be, in a mortarboard.
+  The player's cat, dressed, has a place of its own on the line, as big as
+  a lesson, between the last lesson done and the next, facing on (the way
+  its row runs).  With every lesson done it's at the end, in a mortarboard
+  (unless it has put on something else since).
 
 **Navigation:**
 - the bare address (no `#`) and the title both open "Who's playing?"
@@ -454,7 +462,10 @@ ones) and run `node scripts/audio.mjs`. The script's trimming and loudness
 **Sound and celebration** (`js/sound.js`, `js/flair.js`):
 - **Sounds:** synthesized with Web Audio, with no audio files:
   - a ding for right answers and a soft bonk for wrong ones;
-  - a meow (a sawtooth through a sliding formant filter);
+  - a meow (a sawtooth through a sliding formant filter), in stereo:
+    from where the cat is on the screen (where it was just tapped or
+    dragged, else the page's cat), and, while its yarn is taken away,
+    from where the yarn is, calling after it (`sound.meow({ at })`);
   - a fanfare.
 - **Celebration:** finishing Practice, Numbers or a daily puzzle shows the
   cat jumping up with an "آفرین!" bubble and a burst of colored dots. A
@@ -611,6 +622,49 @@ and Drive like the rest. The camera stops when the booth closes.
 `avatarHTML()` draws either kind, an `<img>` sized in `em` so it scales
 like the emoji; `isPhoto()` accepts only image data: URLs.
 
+## The wardrobe (`js/wardrobe.js`)
+
+Each player's cat has a wardrobe (made for Irene, who loved the cat before
+she'd started the lessons).  **Every costume is a word**, and the lesson that
+makes the word readable brings it, computed from its letters like every
+word's lesson, never tagged by hand: نان bread (lesson 2: a slice round the
+face, as in the photos of "breaded" cats), مداد a pencil behind the ear (5),
+سیب an apple on the head (9), زنبور a bee on the nose (10), اردک a rubber duck
+(11), پاپیون a bow tie (12), ماهی a fish in its mouth and ستاره a star on a
+ribbon (13), قارچ a toadstool (18), تاج a crown (20), کلاه a winter hat, گل a
+flower, سبیل a moustache and قلب a heart on a chain (21), عینک sunglasses (27),
+and a mortarboard for finishing every lesson.  Every one is in the word
+list: تاج, پاپیون and سبیل were added for the wardrobe (the bow tie and the
+moustache with pictures drawn from their costumes, `pics/paapiyon.svg` and
+`pics/sebil.svg`).
+
+- The cat wears **one thing in each spot**: head, face, neck
+  (`p.outfit = { head, face, neck }`, ids from costumes.js).  It's a plain
+  profile field, so a sync keeps the newer copy's, like the name and the
+  avatar.  Something worn that isn't earned (lessons set back in Settings →
+  Progress) just isn't shown.  Drawn head first, then face, then neck (a
+  bow tie shows on a cat in bread; sunglasses go over the bread).
+- The costumes are drawn in the cat's 200×200 box, in its head's tilted
+  frame, so one drawing serves the live cat (inside `#mc-head`: the window,
+  the cat by Continue), `icons/cat.svg` with an overlay (the path cat, the
+  done screen: `catHTML`) and the share picture (an SVG data URL drawn over
+  the cat).
+- **#/wardrobe** (the toolbox tile, after lesson 1): the cat in its window,
+  then each spot's things.  A tap puts one on (and says its word); a tap on
+  what's on takes it off.  What's to come is a shadow, with its lesson.
+  The pictures are cropped to fit each thing (`fitItems`: its bounding box).
+  **Share** (where sharing works) sends a picture of just the window with
+  the cat in it, as on screen, and Eneri's address under it: no title, no
+  numbers (share.js `scene`, from `sceneSVG`).
+- **The done screen**: lesson 1 says the cat has a wardrobe now (the first
+  thing comes with lesson 2).  A lesson that brings something (the first
+  time through) shows it, with its word (a tap says it), and the cat puts
+  it on a moment in: it hops, and there it is, with a chime.  What's new
+  goes on by itself.
+
+Ideas: more things in the gaps (lessons 14–17 and 22–26 bring nothing),
+and a spot for the body (a basket, سبد).
+
 ## Share pictures (`js/share.js`)
 
 The lesson done screen (numbered lessons), earned badges on Progress (the
@@ -618,7 +672,7 @@ button stays until a tap elsewhere) and Progress itself (under the tiles,
 any day) have a **Share** button. So does the end of a practice, Numbers
 or a daily puzzle when it's what reached today's goal (the XP before it
 was under the goal), with Progress's picture. It draws a 1080×1080 picture on a canvas (the
-cat and the player's avatar, "Lesson 9 complete!" with its letters, or a
+cat, in what it has on (a lesson's and the last lesson's), and the player's avatar, "Lesson 9 complete!" with its letters, or a
 badge's name and icon (with how many words they can read, not the
 badge's description: that's written to the player), or the main numbers
 in four tiles (stats.js statTiles: letters learned, words they can read,
@@ -829,9 +883,10 @@ listed in `CONTENT-REVIEW.md`.
 - The big cat doesn't keep the focus after a tap (or the next key, like
   Esc, would ring it); tabbing to it does.
 - The cat's eyes glow (and the pupil widens) in the dark theme too.
-- After a lesson, the little cat on the lesson path hops from the lesson
-  just done to the next one, along the line (round the curve at a row's
-  end), drawing it in as it goes, and sits by its bubble (#/fun/unlock).
+- After a lesson, the cat on the lesson path hops from the lesson just
+  done (where it had sat: they've swapped places) to its new place,
+  along the line (round the curve at a row's end), drawing it in as it
+  goes (#/fun/unlock).
 - Word: the winning row hops right to left after its flip, dings, then the
   celebration (#/fun/word-win).
 - The window's toys (`sillToys` in sill.js): tap a snowflake and the cat
@@ -845,6 +900,11 @@ listed in `CONTENT-REVIEW.md`.
   near its dot stay the cat's.  #/fun/sill-toys.
 - The path cat: a tap and it stretches, yawns and points at the next
   lesson, which pulses (#/fun/path-cat).
+- The cat by Continue (sill.js playCat): a tap and it swats its yarn with a
+  meow (three quick taps: it spins), a tap on the head and it tilts it,
+  its yarn can be dragged away (it wants it back), it can be stroked, and
+  picked up by the body (drag it, or press and hold) and carried anywhere
+  on the page; let go, it springs home (flung, it spins on the way).
 - Word: a tap on a checked tile opens that letter's card (#/fun/word-tile).
 - On the windowsill the cat is picked up by the body (drag it; or press
   and hold anywhere for a moment) and slides along the sill
@@ -917,7 +977,11 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   moves with it: a crown, a party hat, sunglasses, a moustache, a bow
   tie, a winter hat or a flower (all seven in a shuffled order, then
   shuffled again, never the same twice running; it keeps
-  it on till the next time; #/fun/dress-up).
+  it on till the next time; #/fun/dress-up).  The drawings are in
+  `js/costumes.js`, shared with the wardrobe.  In the wardrobe's own
+  window, the shutters dress the cat in a surprise outfit of the player's
+  (something or nothing in each spot, from what they've earned), which it
+  keeps.
 - A mouse: a few seconds into most of the cat's naps, one runs out from
   behind a shutter along the sill; the cat wakes with a start, drops its
   yarn (it bounces on the sill) and watches it; the mouse sniffs and

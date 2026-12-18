@@ -23,11 +23,12 @@ import { celebrate as flair, cheer, finale } from './flair.js';
 import * as sound from './sound.js';
 import { say } from './speak.js';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js';
-import { windowCat, sillToys, riddleHint } from './sill.js';
+import { windowCat, sillToys, riddleHint, playCat } from './sill.js';
 import { flutter } from './butterfly.js';
 import { riddle } from './riddles.js';
 import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang, langChosen, langOf, matchLang, deviceLang, playerless } from './i18n.js';
 import * as remind from './remind.js';
+import { catHTML, worn, wear, newAt, renderWardrobe, outfitURL, outfitSVG, dressLive, itemSVG, fitItems } from './wardrobe.js';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -70,6 +71,7 @@ function route() {
     case 'vazhe': return mountGame(p, renderWordle);
     case 'groups': return mountGame(p, renderGroups);
     case 'progress': return mountGame(p, renderStats);
+    case 'wardrobe': return p.unitsDone === 0 ? go('#/') : mountGame(p, renderWardrobe);
     case 'read': {
       if (p.unitsDone === 0) return go('#/');
       const n = parseInt(location.hash.split('/')[3], 10);
@@ -104,7 +106,7 @@ const FUN = [
   ['card', '🔎', en('Letter card'), en('Tap a letter at the top of a lesson: its card grows to the middle and writes itself.')],
   ['cheer', '😘', en('5 in a row'), en('Your emoji dances and gets kisses; the cat in the feedback bar flips.')],
   ['celebrate', '🎉', en('Celebration'), en('The cat jumps, “\u2067آفرین!\u2069”, and dots burst out (end of a game or practice).')],
-  ['unlock', '🔓', en('Lesson unlocked'), en('Home, after a lesson: the line draws on to the next one, the little cat walks it, and the lesson pops open.')],
+  ['unlock', '🔓', en('Lesson unlocked'), en('Home, after a lesson: the cat walks over from the lesson just done to its new place, drawing the line, and the next lesson pops open.')],
   ['streak', '🔥', en('Streak goes up'), en('First lesson of the day: the day count flips up, the cat and your emoji hop.')],
   ['stars', '⭐', en('Stars fly home'), en('New stars from a lesson fly into its bubble on the path.')],
   ['sleep', '😴', en('Sleepy cat'), en('Left alone 30s on the front page, the cat dozes off, its paw down and its yarn dropped on the sill. Tap to wake it, stroke it (drag across it) to make it purr, drag its red dot around, or pull it off its spot to carry it.')],
@@ -115,7 +117,7 @@ const FUN = [
   ['window', '🌙', en('The window'), en('The view behind the cat follows the clock and the season: day, dusk, night (the cat’s eyes glow, and it dozes sooner), dawn; snow from November to April. Tap to step through them.')],
   ['word-win', '🟩', en('Word: a win'), en('The winning row hops, right to left, with a ding.')],
   ['sill-toys', '❄️', en('Windowsill toys'), en('At night, with snow: tap a snowflake (the cat swats at it), the stars (each its own note), the moon, a shutter (close both!), the basil.')],
-  ['path-cat', '🐈‍⬛', en('Tap the path cat'), en('Home: the little cat by the next lesson stretches, yawns and points at it.')],
+  ['path-cat', '🐈‍⬛', en('Tap the path cat'), en('Home: the cat on the path, by the next lesson, stretches, yawns and points at it.')],
   ['word-tile', '🔤', en('Word: tap a tile'), en('In the Word game, tap a checked letter to see which letter it is.')],
   ['knock', '🪴', en('Knock it off'), en('Tap the basil: it wiggles, the cat gives it a look, and pushes the pot off the sill.')],
   ['yarn', '🧶', en('Give it back!'), en('Drag the cat’s ball of yarn far away: it meows and meows, and reaches for it. Let go and it bats it.')],
@@ -1582,6 +1584,47 @@ function animateUnlock() {
   nodes.forEach(n => io.observe(n));
 }
 
+// A lesson's gift for the cat (wardrobe.js): what it brought, the word
+// big (a tap says it), and the way to the wardrobe.  The first lesson
+// opens the wardrobe, empty; the second brings the first thing.
+function giftHTML(p, unit, gifts) {
+  const s = p.settings;
+  if (!gifts.length) return unit === 0 ? `<section class="gift">
+    <h2>🎩 ${tr('The cat has a wardrobe now!')}</h2>
+    <p class="hint">${tr('Each word you can read brings something new for the cat: the first comes with lesson 2.')}</p>
+    <div class="row center"><a class="btn" href="#/wardrobe">${tr('Wardrobe')}</a></div></section>` : '';
+  return `<section class="gift">
+    <h2>🎁 ${trn('Something new for the cat!', 'Some new things for the cat!', gifts.length)}</h2>
+    <div class="gift-items">${gifts.map(i => `<button class="gift-item" data-fa="${esc(i.fa ?? '')}">${itemSVG(i)}
+      ${i.fa ? `<span class="fa" lang="fa" dir="rtl">${esc(i.fa)}</span>` : ''}
+      ${s.english || !i.fa ? `<small class="en">${esc(i.en)}</small>` : ''}${s.pinglish && i.pg ? `<small class="pg">${esc(i.pg)}</small>` : ''}</button>`).join('')}</div>
+    <p class="hint">${tr('It’s wearing it now. Change it in the wardrobe.')}</p>
+    <div class="row center"><a class="btn" href="#/wardrobe">🎩 ${tr('Wardrobe')}</a></div>
+  </section>`;
+}
+
+// The done screen's cat puts on what the lesson brought: a moment in, it
+// hops, and there it is, with a sparkle and a ding.  (A tap on the thing
+// says its word.)
+function giftCat(root, gifts) {
+  fitItems(root);
+  $$('.gift-item', root).forEach(b => b.onclick = () => { if (b.dataset.fa) say(b.dataset.fa); });
+  const cat = $('.done-pair .dressed-cat', root), put = () => {
+    const svg = cat && $('svg', cat);
+    if (svg) svg.innerHTML = outfitSVG(worn(store.current()));
+  };
+  if (calmMotion() || !cat?.animate) return put();
+  setTimeout(() => {
+    if (!cat.isConnected) return;
+    cat.animate([{ transform: 'none' }, { transform: 'translateY(-14px) scale(1.06, .95)', offset: .4 }, { transform: 'none' }], { duration: 500, easing: 'ease-out' });
+    setTimeout(() => {
+      put();
+      sound.chime(5);
+      $('svg', cat).animate([{ opacity: 0, transform: 'translateY(-16px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' });
+    }, 200);
+  }, 2600);
+}
+
 // "Now you can read": the sentences and stories this lesson's letters
 // made readable (their last new letter is in it).  One sentence, big, to
 // read right there (a tap shows its meaning), and the new stories, each a
@@ -1614,8 +1657,7 @@ function layPath() {
     [...ol.children].forEach((li, i) => {
       const r = Math.floor(i / n), c = i % n;
       li.style.gridArea = `${r + 1} / ${r % 2 ? n - c : c + 1}`;
-      if (li.classList.contains('grad')) li.classList.toggle('flip', r % 2 === 0); // the cat faces on, the way its row runs (rows 1, 3, … run leftwards)
-      li.classList.toggle('ltr-row', r % 2 === 1); // (the little cat sits on the side it came from: the left, there)
+      if (li.classList.contains('cat')) li.classList.toggle('flip', r % 2 === 0); // the cat faces on, the way its row runs (rows 1, 3, … run leftwards)
     });
   }
   drawPath(ol, svg, n);
@@ -1644,37 +1686,36 @@ function drawPath(ol, svg, cols) {
       d = `M${a.x + ux * (a.r + gap)} ${a.y + uy * (a.r + gap)}L${b.x - ux * (b.r + gap)} ${b.y - uy * (b.r + gap)}`;
     }
     const li = b.li, walked = !li.classList.contains('locked');
-    const hold = li.dataset.unlock === 'unlocking' && !li.dataset.walked;
+    const hold = li.dataset.unlock === 'arriving' && !li.dataset.walked;
     return `<path data-to="${k + 1}" class="${walked ? 'walked' : ''}${hold ? ' hold' : ''}" d="${d}"/>`;
   }).join('');
 }
 
-// All the lessons done: the cat, in a mortarboard, sits where the next
-// lesson would be, at the end of the line (the cap is drawn in the cat's
-// own 200×200 box, over its head, tilted with it).
-const GRAD_CAT = `<span class="path-cat grad"><img src="icons/cat.svg?v=799ddd03e9" alt="" width="40" height="40"><svg viewBox="0 0 200 200"><g transform="rotate(-10 96 76)">
-  <path d="M70 34 L122 34 L119 58 Q96 50 73 58 Z" fill="#26305e"/>
-  <path d="M44 28 L96 54 L148 28 L148 33 L96 59 L44 33 Z" fill="#1f2750"/>
-  <path d="M44 28 L96 2 L148 28 L96 54 Z" fill="#33407e" stroke="#5a6ab8" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M96 28 L141 31 L142 60" fill="none" stroke="#f3c63c" stroke-width="3.5" stroke-linecap="round"/>
-  <path d="M137 58 L147 58 L145 73 L139 73 Z" fill="#f3c63c"/>
-  <circle cx="96" cy="28" r="4" fill="#f3c63c"/></g></svg></span>`;
+// The player's cat, dressed (wardrobe.js), has a place of its own on the
+// path: between the last lesson done and the next, on the line (at the
+// end, all done, it's in its mortarboard, unless it has put on something
+// else since).  Just after a lesson it's away, walking over (walkCat).
+function pathCatHTML(p) {
+  const at = Math.min(p.unitsDone, UNITS.length), arriving = pendingUnlock === at;
+  return `<li class="node cat${at >= UNITS.length ? ' grad' : ''}"${arriving ? ' data-unlock="arriving"' : ''}>${catHTML(p, `path-cat${arriving ? ' away' : ''}`)}</li>`;
+}
 
 // The little cat on the path trots from the lesson just done to the one
 // it unlocked, in a few hops along the line, drawing it as it goes, and
 // sits on it.
 function walkCat() {
-  const from = $('.path .node[data-unlock="just-done"] .bubble', app), to = $('.path .node.next', app);
-  const sit = $('.path .node.next .path-cat', app);
+  const from = $('.path .node[data-unlock="just-done"] .bubble', app), to = $('.path .node.cat', app);
+  const sit = to && $('.path-cat', to);
   if (!sit) return;
-  const seg = to && $(`.path-line path[data-to="${[...to.parentElement.children].indexOf(to)}"]`, app);
-  const done = () => { if (to) to.dataset.walked = 1; seg?.classList.remove('hold'); sit.classList.remove('away'); };
+  const seg = $(`.path-line path[data-to="${[...to.parentElement.children].indexOf(to)}"]`, app);
+  const done = () => { to.dataset.walked = 1; seg?.classList.remove('hold'); sit.classList.remove('away'); };
   if (!from || !seg || !sit.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+  // (It sets off from on top of the lesson it just did.)
   const a = from.getBoundingClientRect(), b = sit.getBoundingClientRect(), size = b.width;
-  const x0 = a.left + a.width / 2 - size / 2 + scrollX, y0 = a.top - size * 0.8 + scrollY;
+  const x0 = a.left + a.width / 2 - size / 2 + scrollX, y0 = a.top + a.height / 2 - size * 0.75 + scrollY;
   const x1 = b.left + scrollX, y1 = b.top + scrollY;
-  const cat = document.createElement('img');
-  cat.src = sit.src; cat.alt = ''; cat.className = 'path-cat walking';
+  const cat = sit.cloneNode(true);
+  cat.classList.remove('away'); cat.classList.add('walking');
   cat.style.cssText = `left:${x0}px;top:${y0}px;width:${size}px;height:${size}px`;
   document.body.append(cat);
   // Where the cat is at t.  Along a row: straight across, above the
@@ -1682,7 +1723,7 @@ function walkCat() {
   // and up onto the next bubble.
   const L = seg.getTotalLength(), p0 = seg.getPointAtLength(0), p1 = seg.getPointAtLength(L);
   const turn = Math.abs(p1.y - p0.y) > 1;
-  const o = seg.ownerSVGElement.getBoundingClientRect(), ox = o.left + scrollX - size / 2, oy = o.top + scrollY - size * 0.85;
+  const o = seg.ownerSVGElement.getBoundingClientRect(), ox = o.left + scrollX - size / 2, oy = o.top + scrollY - size * 0.7;
   const at = turn
     ? t => {
       const q = seg.getPointAtLength(L * t), on = Math.max(0, 1 - t / 0.2), off = Math.max(0, (t - 0.8) / 0.2);
@@ -1716,10 +1757,12 @@ function nudgeCat(c) {
   if (!c.animate || c._busy) return;
   if (calmMotion()) return sound.meow({ pitch: 0.7 }); // (just the meow)
   c._busy = true;
-  const node = c.closest('.node'), bubble = $('.bubble', node.classList.contains('grad') ? node.previousElementSibling : node);
-  // The lean towards the lesson, drawn as the cat is (the little one is
-  // drawn facing it either side; the big one at the end leans left).
-  const lean = node.classList.contains('grad') ? 'translate(-6px, 6px) rotate(-28deg)' : 'translate(6px, 6px) rotate(28deg)';
+  // It points at the next lesson (all done: the last), leaning its way (or,
+  // round the end of a row, the way it faces).
+  const node = c.closest('.node'), bubble = $('.bubble', node.classList.contains('grad') ? node.previousElementSibling : node.nextElementSibling);
+  const r = c.getBoundingClientRect(), t = bubble?.getBoundingClientRect(), dx = t ? t.left + t.width / 2 - (r.left + r.width / 2) : 0;
+  const k = Math.abs(dx) > 4 ? Math.sign(dx) : node.classList.contains('flip') ? -1 : 1;
+  const lean = `translate(${6 * k}px, 6px) rotate(${28 * k}deg)`;
   c.animate([
     { transform: 'none' },
     { transform: 'translateY(4px) scale(1.3, .72)', offset: .22 },
@@ -1876,7 +1919,8 @@ function renderHome(p) {
       ${goalHTML(p)}
       <div class="start-row">
       ${practiceCardHTML(p)}
-      ${next < UNITS.length ? `
+      ${next < UNITS.length ? `<button class="mascot-btn start-cat">${CAT_SVG}</button>
+      
       <a class="continue-card" href="#/lesson/${next + 1}">
         <span class="cc-letter${UNITS[next].letters.length > 2 ? ' many' : ''}">${fa(UNITS[next].letters.join(UNITS[next].letters.length > 3 ? '\u2009' : ' '))}</span>
         <span class="cc-text"><small>${next === 0 ? tr('Start here') : tr('Continue')}</small><b>${trn('Lesson {num}: new letter {letters}', 'Lesson {num}: new letters {letters}', UNITS[next].letters.length, { num: next + 1, letters: UNITS[next].letters.map(l => fa(l)).join(' ') })}</b></span>
@@ -1888,7 +1932,7 @@ function renderHome(p) {
         <div class="games">
           ${gameCard('#/dots', tr('Dots'), 'نقطه', tr('Put the dots back on the words.'), dots)}
           ${gameCard('#/word', tr('Word'), 'واژه', tr('Guess the word in six tries.'), vazhe)}
-          ${gameCard('#/groups', tr('Groups'), 'دسته', tr('Sort sixteen words into four groups.'), groups)}
+          ${gameCard('#/groups', tr('Groups'), 'دسته', tr('Sort words into four groups.'), groups)}
         </div>
       </section>
 
@@ -1907,11 +1951,10 @@ function renderHome(p) {
               ${state === 'locked'
                 ? `<button class="bubble">${fa(label)}<span class="num">${i + 1}</span></button>`
                 : `<a class="bubble" href="#/lesson/${i + 1}">${fa(label)}<span class="num">${i + 1}</span></a>`}
-              ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i + 1}">${i === 0 ? tr('Start') : tr('Next')}</a><img class="path-cat${unlock ? ' away' : ''}" src="icons/cat.svg?v=799ddd03e9" alt="" width="40" height="40">` : ''}
+              ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i + 1}">${i === 0 ? tr('Start') : tr('Next')}</a>` : ''}
               ${starsHTML(p, i)}
             </li>`;
-          }).join('')}
-          ${next >= UNITS.length ? `<li class="node grad">${GRAD_CAT}</li>` : ''}
+          }).toSpliced(Math.min(next, UNITS.length), 0, pathCatHTML(p)).join('')}
         </ol></div>
       </section>
     </main>
@@ -1919,6 +1962,9 @@ function renderHome(p) {
   wireLocked(p);
   layPath();
   animateUnlock();
+  // The player's cat by Continue, dressed, to play with (sill.js playCat).
+  const sc = $('.start-cat', app);
+  if (sc) { dressLive($('svg', sc), worn(p)); playCat(sc); }
   const pc = $('.path .path-cat', app);
   if (pc) pc.onclick = () => nudgeCat(pc);
   animateStars();
@@ -1952,6 +1998,7 @@ function toolboxHTML(p) {
     ['#/read', '📚', tr('Stories'), tr('Short stories to read'), !started],
     ['#/letters', '🔤', tr('Letters'), tr('The alphabet and the digits'), false],
     ['#/progress', '📊', tr('Progress'), tr('Streaks, stats and your words'), false],
+    ['#/wardrobe', '🎩', tr('Wardrobe'), tr('Dress up your cat'), !started],
   ];
   return `<h2>${tr('Practice &amp; explore')}</h2>
   <nav class="toolbox">
@@ -2075,16 +2122,21 @@ function renderLesson(p, unit) {
         unlocked = UNITS[unit].letters;
         pendingUnlock = unit + 1;
       }
+      // What the lesson brought the cat (the first time through): it goes
+      // on, a moment into the done screen (giftCat).
+      const wasWorn = worn(store.current()), gifts = unlocked ? newAt(unit) : [];
+      gifts.forEach(i => wear(i.id));
       root.innerHTML = `
         <div class="done-screen">
           <div class="done-pair">
-            <img class="mascot bounce" src="icons/cat.svg?v=799ddd03e9" alt="" width="140" height="140">
+            ${catHTML(store.current(), 'mascot bounce', gifts.length ? wasWorn : worn(store.current()))}
             ${p.avatar ? `<span class="done-avatar">${avatarHTML(p.avatar)}</span>` : ''}
           </div>
           <h1 class="title">${unit === 'practice' ? tr('Review done!') : unit === 'numbers' ? tr('Numbers done!') : tr('Lesson complete!')}</h1>
           ${stars === 3 ? perfectHTML() : stars ? `<div class="lesson-stars">${'⭐'.repeat(stars)}<span class="dim">${'⭐'.repeat(3 - stars)}</span></div>
           <p class="hint">${tr('Get every answer right first time for 3 stars.')}</p>` : ''}
           ${unlocked ? `<p class="lead">${tr('You learned {letters}', { letters: unlocked.map(l => fa(l, 'big-inline')).join(' ') })}</p>` : ''}
+          ${unlocked ? giftHTML(p, unit, gifts) : ''}
           ${typeof unit === 'number' ? canReadHTML(unit, vowels) : ''}
           <p class="stats-line">${statHTML('💎', `+${xp}`, tr('XP'))}${statHTML('✅', correct, tr('correct'))}${statHTML('🔁', mistakes, tr('retried'))}${statHTML('🔥', streakNow, tr('day streak'), 'streak')}</p>
           ${freezeEarned ? `<p class="freeze-earned">🥶 ${tr('<b>{n} days in a row: you earned a streak freeze!</b> If you miss a day, it keeps your streak going.', { n: streakNow })}</p>` : ''}
@@ -2106,6 +2158,7 @@ function renderLesson(p, unit) {
         </div>`;
       app._keyHandler = null;
       if (stars === 3) perfectChimes();
+      if (gifts.length) giftCat(root, gifts);
       if (Math.random() < 1 / 8) setTimeout(() => owlCameo($('.done-pair', root)), 1200);
       const crs = $('.can-read-sent', root);
       if (crs) crs.onclick = () => { const en = $('.en', crs); en.hidden = !en.hidden; };
@@ -2122,9 +2175,10 @@ function renderLesson(p, unit) {
       if (sb) {
         const q = store.current(), lastOne = unit === UNITS.length - 1;
         const ls = UNITS[unit].letters.map(alone).join('  ');
+        const outfit = worn(q).length ? outfitURL(worn(q)) : null; // (the cat in what it has on)
         const pic = shareCard(lastOne
-          ? { title: tr('Every letter learned!'), stats: statTiles(q), line: tr('{name} learned the whole Persian alphabet!', { name: q.name }), avatar: q.avatar } // (the numbers, as on Progress's)
-          : { title: tr('Lesson {num} complete!', { num: unit + 1 }), big: ls, bigFa: true, line: tr('{name} can now read {count} Persian words', { name: q.name, count: wordsUpTo(q.unitsDone - 1).length }), sub: `${'⭐'.repeat(stars)}   🔥 ${trn('{n} day streak', '{n} day streak', streakNow)}`, avatar: q.avatar });
+          ? { title: tr('Every letter learned!'), stats: statTiles(q), line: tr('{name} learned the whole Persian alphabet!', { name: q.name }), avatar: q.avatar, outfit } // (the numbers, as on Progress's)
+          : { title: tr('Lesson {num} complete!', { num: unit + 1 }), big: ls, bigFa: true, line: tr('{name} can now read {count} Persian words', { name: q.name, count: wordsUpTo(q.unitsDone - 1).length }), sub: `${'⭐'.repeat(stars)}   🔥 ${trn('{n} day streak', '{n} day streak', streakNow)}`, avatar: q.avatar, outfit });
         pic.catch(() => {});
         sb.onclick = () => share(pic, lastOne
           ? tr('{name} learned the whole Persian alphabet with Eneri! 🏆', { name: q.name })
