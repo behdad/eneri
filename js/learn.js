@@ -14,6 +14,7 @@ import { DIGITS, toFa } from './digits.js';
 import { tr, fmtList } from './i18n.js';
 import { leaveLesson } from './dialog.js';
 import { prefetch, say } from './speak.js';
+import { ITEMS, has, itemSVG, catHTML, fitItems } from './wardrobe.js';
 
 // ---- What a profile can be shown -------------------------------------------
 
@@ -911,6 +912,19 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     }
   }
 
+  // What the cat gets when this lesson's done (its first time): the cat,
+  // dressed as it is, still (not the windowsill's: no surprises here,
+  // Start is the thing), and the thing, a silhouette, in a bubble: the
+  // present on the sill promised it.
+  function giftHTML(unit) {
+    const gift = ITEMS.find(i => i.unit === unit && !has(profile, i));
+    if (!gift) return '';
+    return `<div class="intro-gift">
+      <button type="button" class="intro-gift-cat" aria-label="${esc(tr('A present for the cat'))}">${catHTML(profile)}</button>
+      <div class="intro-gift-say">${itemSVG(gift)}<p>${tr('Finish this lesson and it’s mine!')}</p></div>
+    </div>`;
+  }
+
   function renderIntro(e) {
     const u = UNITS[e.unit];
     const pool = wordsUpTo(e.unit);
@@ -952,7 +966,12 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
         </div>`).join('')}
       </div>
       ${profile.heardWord ? '' : `<p class="hint tap-hint">${tr('Tap a word to hear it and see what it means.')}</p>`}
+      ${giftHTML(e.unit)}
       <div class="start-bar"><button class="btn primary start">${tr('Start')}</button></div>`;
+    // The cat, waiting for what this lesson brings it: a tap, a meow.
+    const gc = $('.intro-gift-cat', stage);
+    if (gc) fitItems($('.intro-gift', stage));
+    if (gc) gc.onclick = () => { sound.meow(); gc.classList.remove('hop'); void gc.offsetWidth; gc.classList.add('hop'); };
     // Tap a letter in the strip: a bubble with its name and sound.
     $$('.strip [data-l]', stage).forEach(el => {
       el.onclick = () => letterTip(el);

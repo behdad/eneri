@@ -2209,3 +2209,17 @@ html.dark .dressed-cat { filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 70%)); 
 .ward-item.locked { background: none; border-style: dashed; }
 .ward-item.locked svg { filter: brightness(0); opacity: .14; }
 html.dark .ward-item.locked svg { filter: brightness(0) invert(1); }
+
+/* The lesson's intro: the cat, waiting for what the lesson brings it
+   (learn.js giftHTML).  Still: Start is the thing here. */
+.intro-gift { display: flex; align-items: center; justify-content: center; gap: .3rem; margin: 1.2rem auto 0; }
+.intro-gift-cat { border: 0; background: none; padding: 0; cursor: pointer; width: 5.6rem; flex: none; }
+.intro-gift-cat .dressed-cat { display: block; width: 100%; aspect-ratio: 1; }
+.intro-gift-cat.hop { animation: gift-cat-hop .45s ease-out; }
+@keyframes gift-cat-hop { 40% { transform: translateY(-10%) rotate(-3deg); } }
+.intro-gift-say { position: relative; display: flex; align-items: center; gap: .6rem; max-width: 13rem; padding: .45rem .8rem .45rem .5rem; border: 2px solid var(--accent-border); border-radius: 14px; background: var(--accent-surface); text-align: start; }
+.intro-gift-say::before { content: ''; position: absolute; right: 100%; top: 50%; translate: 0 -50%; border: 8px solid transparent; border-right-color: var(--accent-border); }
+.intro-gift-say .item-pic { width: 3rem; height: 3rem; flex: none; overflow: visible; filter: brightness(0); opacity: .22; }
+html.dark .intro-gift-say .item-pic { filter: brightness(0) invert(1); }
+.intro-gift-say p { margin: 0; font-size: .95rem; line-height: 1.3; }
+@media (prefers-reduced-motion: reduce) { .intro-gift-cat.hop { animation: none; } }

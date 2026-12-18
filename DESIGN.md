@@ -703,6 +703,11 @@ pictures drawn from their costumes, `pics/paapiyon.svg` and
   card is open, the cat doesn't start wanting something.
   `sill._present()` opens it (the playtest).  Shaded like the costumes
   (costumes.js `S()`/`B()`), as are the feasts' things on the sill.
+  The lesson the present points to says it again, above Start: the cat,
+  dressed as it is, and the thing in a bubble, a silhouette: "Finish this
+  lesson and it's mine!" (learn.js `giftHTML`; the first time through a
+  lesson that brings something, not a replay).  Still (the picture, not
+  the live cat), no surprises: Start is the thing there.  A tap: a meow.
 
 Lessons 28–31: قورباغه a frog on the head, مثلث a triangle (the
 instrument, its beater beside it) at the neck, کاغذ a newspaper hat (its
