@@ -993,10 +993,11 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   10, loved this surprise most of all.)
 - Hints that the shutters do something (sill.js), till both have been
   shut once in this visit to the app (`found`): after 7 quiet seconds,
-  every 9 to 15, in turn: a breeze sways one (a quiet creak); the cat
-  looks at the right one and paws at it, and it sways; the next costume
-  peeks out from behind the left one (as big as hides behind it, two
-  thirds out past the hinge, a wiggle, back).  Asleep, only the breeze;
+  every 9 to 15, in turn: the cat looks at the right one and paws at it,
+  and it sways; the next costume peeks out from behind the left one (as
+  big as hides behind it, two thirds out past the hinge, a wiggle, back);
+  a breeze sways one (a quiet creak).  Asleep (soon, at night), not the
+  paw (it had been only the breeze: all anyone saw);
   none with reduced motion.  And one shut, the other open: the open one
   wobbles, the cat looking at it, up to three times (`sill._hint(kind)`
   for tests).

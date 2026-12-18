@@ -444,10 +444,17 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
   // turn: a breeze sways one; the cat looks at one and paws at it (it
   // sways); the next costume peeks out from behind the left one.
   let hintN = 0;
+  const HINTS = [1, 2, 0]; // (paw, peek, breeze: showHint's kinds)
   const hint = () => {
     if (!sill.isConnected) return;
     const quiet = performance.now() - userAt > 7000, asleep = csvg.classList.contains('sleep');
-    if (!found && quiet && !document.hidden && !still() && shutters.every(s => s._s === 1 && !s._sway) && !cat._dragging && !cat.classList.contains('riddling')) showHint(asleep ? 0 : hintN++ % 3);
+    if (!found && quiet && !document.hidden && !still() && shutters.every(s => s._s === 1 && !s._sway) && !cat._dragging && !cat.classList.contains('riddling')) {
+      // The cat pawing first (it's awake, early on: soon, at night, it
+      // dozes), then the peek, then the breeze; asleep, not the paw.
+      let kind = HINTS[hintN++ % 3];
+      if (asleep && kind === 1) kind = HINTS[hintN++ % 3];
+      showHint(kind);
+    }
     setTimeout(hint, 9000 + Math.random() * 6000);
   };
   const showHint = sill._hint = kind => { // (sill._hint: for tests)
