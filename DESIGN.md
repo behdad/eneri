@@ -213,7 +213,7 @@ each type that applies (`capVariety`).
   lesson is for when you're ready;
 - the player's **cat**, dressed (see "The wardrobe"), live like the one on
   "Who's playing?": between Review and Continue from 800px (Review a bit
-  narrower than Continue), beside Review below that (Continue on a row of its own),
+  narrower than Continue), on Review's right below that (Continue on a row of its own),
   and above Continue before there's a Review;
 - a **toolbox** of 5 tiles, in one row (a list on phones): 🃏 Flashcards, 📚 Stories, 🔤 Letters (the alphabet, then the
   digits and a button to the Numbers drill), 📊 Progress (ending with the
