@@ -20,10 +20,11 @@ export const PROP_DEFS = '<defs>'
   + '<linearGradient id="pd-puff" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="#fff"/><stop offset="1" stop-color="#c4d1e2"/></linearGradient>'
   + '</defs>';
 // A shape (one element, as a string), then the same shape again, filled
-// with its shading (kind: lit or ball) and without its paint.
-const glow = (el, kind) => el.replace(/\s(?:fill|stroke|stroke-width|stroke-linejoin|stroke-linecap|stroke-dasharray|fill-opacity|opacity|fill-rule)="[^"]*"/g, '').replace(/\/>$/, ` fill="url(#pd-${kind})"/>`);
-const S = (el, kind = 'lit') => el + glow(el, kind);
-const B = el => S(el, 'ball');
+// with its shading (kind: lit or ball) and without its paint.  (The
+// window's things use them too: cat-svg.js.)
+export const glow = (el, kind) => el.replace(/\s(?:fill|stroke|stroke-width|stroke-linejoin|stroke-linecap|stroke-dasharray|fill-opacity|opacity|fill-rule)="[^"]*"/g, '').replace(/\/>$/, ` fill="url(#pd-${kind})"/>`);
+export const S = (el, kind = 'lit') => el + glow(el, kind);
+export const B = el => S(el, 'ball');
 
 export const COSTUMES = {
   // a crown

@@ -2,6 +2,8 @@
 // It's icons/cat.svg plus a 2.4s intro (the dot drops in and bounces, the
 // cat swats it, then the idle loop), with ids and keyframes prefixed mc-
 // and every rule scoped to .mascot-svg so nothing leaks into the page.
+import { S, B, glow } from './costumes.js'; // (shading, as the costumes': pd-lit, pd-ball)
+
 export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="160" height="160">
   <style>
     /* Intro (2.4s, once): the dot drops in and bounces, the eye follows it,
@@ -283,23 +285,28 @@ export function feastNow(d = new Date()) {
 // Each thing: a <g class="sill-thing" data-fa="…"> standing on the sill
 // (y = 169) at x, with a see-through box to tap.
 const thing = (fa, x, w, h, art) => `<g class="sill-thing" data-fa="${fa}" transform="translate(${x} 169)"><g class="thing-art"><rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" fill="transparent"/><ellipse cy=".8" rx="${(w * .38).toFixed(1)}" ry="1.3" fill="#000" opacity=".16"/>${art}</g></g>`;
-const bowl = top => `${top}<path d="M-5 -5A5 5 0 0 0 5 -5Z" fill="#f3efe6" stroke="#4b7aa8" stroke-width=".7"/>`;
+const bowl = top => `${top}${S('<path d="M-5.4 -5.4A5.4 5.4 0 0 0 5.4 -5.4Z" fill="#f3efe6" stroke="#4b7aa8" stroke-width=".7"/>')}<path d="M-4.4-3.6q2.6 1.4 5.2.8" fill="none" stroke="#4b7aa8" stroke-width=".5" opacity=".6"/>`;
+// Sabzeh: sprouted wheat in a dish, a red ribbon round it (the haft-sin's,
+// and Sizdah Bedar's, to throw out).
+const SPROUTS = `<g stroke-linecap="round" fill="none">${
+  [-10, -7.5, -5, -2.5, 0, 2.5, 5, 7.5, 10].map((x, i) => `<path d="M${x * .9} -6Q${x} -18 ${x * 1.25 + (i % 2 ? 1.5 : -1.5)} ${-28 - (i % 3) * 2.5}" stroke="${['#5c9a43', '#79bb59', '#6aa84f'][i % 3]}" stroke-width="${i % 2 ? 1.4 : 1.7}"/>`).join('')
+  }${[-8.6, -3.8, 1.2, 6.2].map((x, i) => `<path d="M${x} -6Q${x + .6} -14 ${x + (i % 2 ? 2.4 : -2)} ${-21 - i}" stroke="#a6dc80" stroke-width=".9"/>`).join('')}</g>`
+  + S('<rect x="-11" y="-15" width="22" height="3.4" rx="1" fill="#d6303c"/>') + '<g fill="#d6303c" stroke="#9d2b30" stroke-width=".4" stroke-linejoin="round"><path d="M0-13.3C-1.6-12-2.6-8.6-1.8-7.6L-.9-8.4ZM0-13.3C1.6-12 2.6-8.6 1.8-7.6L.9-8.4Z"/><path d="M0-13.3C-3-17.4-7.4-16.2-6.6-13.3-6-11-3-11.4 0-13.3ZM0-13.3C3-17.4 7.4-16.2 6.6-13.3 6-11 3-11.4 0-13.3Z"/></g><circle cy="-13.3" r="1.3" fill="#b8282f"/>';
+const DISH = S('<path d="M-14-6h28l-3 6h-22Z" fill="#f3efe6" stroke="#4b7aa8" stroke-width=".8"/>') + '<path d="M-12-4.4h24" stroke="#4b7aa8" stroke-width=".5" stroke-dasharray="1.4 1.2"/>';
 const FEASTS = {
   // A pomegranate and a slice of watermelon, right of the cat.
-  yalda: thing('انار', 281, 20, 22, `<circle cy="-8.5" r="8.5" fill="#b8323f"/><path d="M-3-16.5-2.2-19.6-.8-17.2 0-20.2.8-17.2 2.2-19.6 3-16.5Z" fill="#8e2330"/><ellipse cx="-3.2" cy="-11.5" rx="2" ry="3" fill="#fff" opacity=".22"/>`)
-    + thing('هندوانه', 304, 30, 18, `<path d="M-14-14A14 14 0 0 0 14-14Z" fill="#3f8f4e"/><path d="M-12.4-14A12.4 12.4 0 0 0 12.4-14Z" fill="#eef4dc"/><path d="M-11.2-14A11.2 11.2 0 0 0 11.2-14Z" fill="#e5484d"/><g fill="#2b2430"><ellipse cx="-5" cy="-9" rx=".7" ry="1.1"/><ellipse cx="0" cy="-6" rx=".7" ry="1.1"/><ellipse cx="5" cy="-9" rx=".7" ry="1.1"/><ellipse cx="-2" cy="-11.2" rx=".7" ry="1.1"/><ellipse cx="3" cy="-11.6" rx=".7" ry="1.1"/></g>`),
+  yalda: thing('انار', 281, 20, 22, B('<circle cy="-8.8" r="8.8" fill="#b8323f" stroke="#7e1d2a" stroke-width=".7"/>') + S('<path d="M-3-16.8-2.2-19.9-.8-17.5 0-20.5.8-17.5 2.2-19.9 3-16.8Z" fill="#8e2330" stroke="#6a1823" stroke-width=".5" stroke-linejoin="round"/>') + '<path d="M3.4-6.4q1.2-2.6.4-5" fill="none" stroke="#7e1d2a" stroke-width=".6" opacity=".6"/><ellipse cx="-3.2" cy="-11.8" rx="1.8" ry="2.8" fill="#fff" opacity=".4" transform="rotate(20 -3.2 -11.8)"/>')
+    + thing('هندوانه', 304, 30, 18, S('<path d="M-14-14A14 14 0 0 0 14-14Z" fill="#3f8f4e" stroke="#2a6a36" stroke-width=".6"/>') + '<path d="M-12.4-14A12.4 12.4 0 0 0 12.4-14Z" fill="#eef4dc"/>' + S('<path d="M-11.2-14A11.2 11.2 0 0 0 11.2-14Z" fill="#e5484d"/>') + '<path d="M-10.4-13.4h20.8" stroke="#ff8a8e" stroke-width=".9" opacity=".8"/><g fill="#2b2430">' + [[-5, -9, -15], [0, -6, 0], [5, -9, 15], [-2, -11.2, -8], [3, -11.6, 8]].map(([x, y, r]) => `<path d="M${x} ${y - 1.3}q.9 1.2 0 2.4q-.9-1.2 0-2.4Z" transform="rotate(${r} ${x} ${y})"/>`).join('') + '</g>'),
   // The haft-sin: sabzeh where the basil stands, samanu, senjed and sumac
   // beside it; an apple, garlic, vinegar and a goldfish bowl on the right.
-  nowruz: thing('سبزه', 105, 28, 36, `<g stroke="#6aa84f" stroke-width="1.5" stroke-linecap="round" fill="none">${
-      [-10, -7.5, -5, -2.5, 0, 2.5, 5, 7.5, 10].map((x, i) => `<path d="M${x * .9} -6Q${x} -18 ${x * 1.25 + (i % 2 ? 1.5 : -1.5)} ${-28 - (i % 3) * 2.5}"/>`).join('')
-    }</g><rect x="-11" y="-15" width="22" height="3.4" rx="1" fill="#d6303c"/><path d="M8-13.3l5-3.2-.4 4.4ZM8-13.3l5 3.6-1-4.3Z" fill="#d6303c"/><path d="M-14-6h28l-3 6h-22Z" fill="#f3efe6" stroke="#4b7aa8" stroke-width=".8"/>`)
-    + thing('سمنو', 124, 11, 12, bowl('<ellipse cy="-5.2" rx="4.6" ry="1.6" fill="#7a4a22"/>'))
-    + thing('سنجد', 135, 11, 12, bowl('<g fill="#b0553a"><circle cx="-2.6" cy="-5.6" r="1.4"/><circle cy="-6.1" r="1.4"/><circle cx="2.6" cy="-5.6" r="1.4"/><circle cx="-1.3" cy="-7.6" r="1.4"/><circle cx="1.3" cy="-7.6" r="1.4"/></g>'))
-    + thing('سماق', 146, 11, 12, bowl('<path d="M-4.6-5Q0-10.5 4.6-5Z" fill="#8b1e2e"/>'))
-    + thing('سیب', 270, 12, 15, `<circle cy="-5.6" r="5.6" fill="#d23b3b"/><path d="M0-11q.4-2.2 1.6-3" stroke="#5b4030" stroke-width=".9" fill="none"/><ellipse cx="3" cy="-13.3" rx="2.2" ry="1" transform="rotate(-25 3 -13.3)" fill="#6aa84f"/><ellipse cx="-2" cy="-7.5" rx="1.3" ry="2" fill="#fff" opacity=".25"/>`)
-    + thing('سیر', 282, 12, 14, `<path d="M0-11.5C-1-9.5-6-7.5-6-3.6-6-.8-3 0 0 0S6-.8 6-3.6C6-7.5 1-9.5 0-11.5Z" fill="#f4efe4" stroke="#cdbfa6" stroke-width=".6"/><path d="M0-10.5V-.3M-3-7.6Q-4.2-3-2.6-.2M3-7.6Q4.2-3 2.6-.2" stroke="#cdbfa6" stroke-width=".5" fill="none"/>`)
-    + thing('سرکه', 292, 9, 18, `<rect x="-3.6" y="-11" width="7.2" height="11" rx="1.6" fill="#9b2f45" opacity=".9"/><rect x="-1.5" y="-15" width="3" height="4.5" fill="#9b2f45" opacity=".9"/><rect x="-1.6" y="-16.8" width="3.2" height="2.2" rx=".5" fill="#c49a6c"/><rect x="-2.6" y="-8" width="5.2" height="3.4" fill="#f3efe6" opacity=".85"/>`)
-    + thing('ماهی قرمز', 309, 20, 20, `<circle cy="-9" r="9" fill="#d9eff5" fill-opacity=".75" stroke="#9cc9d6" stroke-width=".8"/><path d="M-8-5.5Q0-3 8-5.5A9 9 0 0 1-8-5.5Z" fill="#a9d8e6" opacity=".6"/><ellipse cy="-17.4" rx="4.6" ry="1.1" fill="none" stroke="#9cc9d6" stroke-width=".8"/><g transform="translate(0 -9)"><g class="sill-fish"><path d="M-3 0Q0-2.3 3 0Q0 2.3-3 0ZM2.6 0 5.4-2.1V2.1Z" fill="#f28a2e"/><circle cx="-1.6" cy="-.5" r=".45" fill="#2b2430"/></g></g>`),
+  nowruz: thing('سبزه', 105, 28, 36, SPROUTS + DISH)
+    + thing('سمنو', 124, 11, 12, bowl(B('<ellipse cy="-5.4" rx="4.8" ry="1.8" fill="#7a4a22"/>') + '<path d="M-1.6-5.6h3.2" stroke="#d9b07a" stroke-width=".5" stroke-linecap="round"/>'))
+    + thing('سنجد', 135, 11, 12, bowl(['-2.6,-5.6', '0,-6.1', '2.6,-5.6', '-1.3,-7.6', '1.3,-7.6'].map(c => { const [x, y] = c.split(','); return B(`<circle cx="${x}" cy="${y}" r="1.45" fill="#b0553a"/>`); }).join('')))
+    + thing('سماق', 146, 11, 12, bowl(S('<path d="M-4.8-5Q0-10.8 4.8-5Z" fill="#8b1e2e"/>', 'ball')))
+    + thing('سیب', 270, 12, 15, B('<path d="M0-10.4C-1.8-12-5.8-11.4-5.8-6.6-5.8-2.4-3-.2 0-.6 3-.2 5.8-2.4 5.8-6.6 5.8-11.4 1.8-12 0-10.4Z" fill="#d23b3b" stroke="#9e2328" stroke-width=".6"/>') + '<path d="M0-10.6q.4-2.2 1.6-3" stroke="#5b4030" stroke-width=".9" fill="none" stroke-linecap="round"/>' + S('<ellipse cx="3" cy="-13.3" rx="2.2" ry="1" transform="rotate(-25 3 -13.3)" fill="#6aa84f"/>') + '<ellipse cx="-2.4" cy="-7.4" rx="1.1" ry="1.9" fill="#fff" opacity=".4" transform="rotate(15 -2.4 -7.4)"/>')
+    + thing('سیر', 282, 12, 14, B('<path d="M0-11.5C-1-9.5-6-7.5-6-3.6-6-.8-3 0 0 0S6-.8 6-3.6C6-7.5 1-9.5 0-11.5Z" fill="#f4efe4" stroke="#b9a98c" stroke-width=".6"/>') + '<path d="M0-10.5V-.3M-3-7.6Q-4.2-3-2.6-.2M3-7.6Q4.2-3 2.6-.2" stroke="#c4b293" stroke-width=".5" fill="none"/><path d="M-.6-11.6q.2-1.6 1.4-2.2" stroke="#b9a98c" stroke-width=".7" fill="none" stroke-linecap="round"/><path d="M-1.2.1h2.4" stroke="#c9b48e" stroke-width=".8"/>')
+    + thing('سرکه', 292, 9, 18, S('<path d="M-3.6-9.4q0-1.6 1.6-1.6h-.1V-15h4V-11q1.7 0 1.7 1.6V-1.6Q3.6 0 2 0h-4q-1.6 0-1.6-1.6Z" fill="#9b2f45" fill-opacity=".9" stroke="#6e1f30" stroke-width=".5"/>') + S('<rect x="-1.6" y="-16.8" width="3.2" height="2.2" rx=".5" fill="#c49a6c"/>') + '<rect x="-2.6" y="-8" width="5.2" height="3.4" fill="#f3efe6" opacity=".9"/><path d="M-1.6-7h3.2M-1.6-5.8h2.2" stroke="#9b2f45" stroke-width=".4"/><path d="M-2.6-10v7.4" stroke="#fff" stroke-width=".7" stroke-linecap="round" opacity=".45"/>')
+    + thing('ماهی قرمز', 309, 20, 20, '<circle cy="-9" r="9" fill="#d9eff5" fill-opacity=".75" stroke="#8fbfcd" stroke-width=".8"/><path d="M-8-5.5Q0-3 8-5.5A9 9 0 0 1-8-5.5Z" fill="#a9d8e6" opacity=".6"/><path d="M-8.4-6.8Q0-4.4 8.4-6.8" fill="none" stroke="#8fbfcd" stroke-width=".5"/><ellipse cy="-17.4" rx="4.6" ry="1.1" fill="none" stroke="#8fbfcd" stroke-width=".8"/><g transform="translate(0 -9)"><g class="sill-fish">' + S('<path d="M-3 0Q0-2.3 3 0Q0 2.3-3 0ZM2.6 0 5.4-2.1V2.1Z" fill="#f28a2e"/>') + '<circle cx="-1.6" cy="-.5" r=".45" fill="#2b2430"/></g></g><path d="M-6.4-12.6q1.2-3.4 4.4-4.6" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".75"/><circle cx="5" cy="-13" r=".8" fill="#fff" opacity=".6"/>'),
 };
 
 const STARS = [[92, 30], [118, 52], [150, 26], [176, 44], [205, 22], [232, 40], [262, 28], [290, 50], [306, 30], [135, 70], [250, 64], [100, 76]];
@@ -366,10 +373,7 @@ export const BASIL = `<g class="sill-basil" transform="translate(105 158) scale(
 // gone, and the sabzeh stands where the basil does, for the cat to knock
 // off the sill: on that day it's thrown out (into running water), and
 // it takes the year's bad luck with it.  Then the basil's back.
-const SABZEH = `<g class="sill-basil" transform="translate(105 169)"><rect x="-15" y="-38" width="30" height="40" fill="transparent"/><ellipse cy=".8" rx="11" ry="1.3" fill="#000" opacity=".16"/><g class="sill-leaves">
-    <g stroke="#6aa84f" stroke-width="1.5" stroke-linecap="round" fill="none">${
-      [-10, -7.5, -5, -2.5, 0, 2.5, 5, 7.5, 10].map((x, i) => `<path d="M${x * .9} -6Q${x} -18 ${x * 1.25 + (i % 2 ? 1.5 : -1.5)} ${-28 - (i % 3) * 2.5}"/>`).join('')
-    }</g><rect x="-11" y="-15" width="22" height="3.4" rx="1" fill="#d6303c"/><path d="M8-13.3l5-3.2-.4 4.4ZM8-13.3l5 3.6-1-4.3Z" fill="#d6303c"/></g><path d="M-14-6h28l-3 6h-22Z" fill="#f3efe6" stroke="#4b7aa8" stroke-width=".8"/></g>`;
+const SABZEH = `<g class="sill-basil" transform="translate(105 169)"><rect x="-15" y="-38" width="30" height="40" fill="transparent"/><ellipse cy=".8" rx="11" ry="1.3" fill="#000" opacity=".16"/><g class="sill-leaves">${SPROUTS}</g>${DISH}</g>`;
 
 export function windowSVG({ phase, snow, feast, owl = phase === 'night' && Math.random() < .5 } = skyNow()) {
   const sky = SKIES[phase] ?? SKIES.day;

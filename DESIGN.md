@@ -701,7 +701,8 @@ pictures drawn from their costumes, `pics/paapiyon.svg` and
   On Yalda and Nowruz, whose things stand on the right of the ledge, it
   sits nearer the cat, a little smaller, its tag on its left.  While its
   card is open, the cat doesn't start wanting something.
-  `sill._present()` opens it (the playtest).
+  `sill._present()` opens it (the playtest).  Shaded like the costumes
+  (costumes.js `S()`/`B()`), as are the feasts' things on the sill.
 
 Lessons 1, 7, 26 and 28–31 bring nothing: lesson 1 opens the wardrobe,
 and 7 and 26 have no word to wear.  Ideas: 28–31 (قورباغه a frog, مثلث a

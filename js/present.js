@@ -17,17 +17,23 @@ import { tr, trn } from './i18n.js';
 import { say } from './speak.js';
 import { ITEMS, has, itemSVG, fitItems } from './wardrobe.js';
 import { feastNow } from './cat-svg.js';
+import { S, B } from './costumes.js';
 
 // The box, in its own 60×60: a red box, a gold ribbon and bow, and a tag.
 const BOX = `<svg class="present-box" viewBox="0 0 60 60" aria-hidden="true">
-  <g class="present-lid-g">
-    <path d="M30 17C23 5 12 7 15 14c2 4 9 4 15 3ZM30 17C37 5 48 7 45 14c-2 4-9 4-15 3Z" fill="#f5c542" stroke="#b9862a" stroke-width="1.4" stroke-linejoin="round"/>
-    <rect x="5" y="17" width="50" height="11" rx="2.5" fill="#e5484d" stroke="#a8323a" stroke-width="1.4"/>
-    <rect x="26" y="17" width="8" height="11" fill="#f5c542"/>
-  </g>
-  <rect x="8" y="28" width="44" height="29" rx="2" fill="#d63c44" stroke="#a8323a" stroke-width="1.4"/>
-  <rect x="26" y="28" width="8" height="29" fill="#f5c542"/>
+  ${S('<rect x="8" y="28" width="44" height="29" rx="2" fill="#d63c44" stroke="#a8323a" stroke-width="1.4"/>')}
+  ${S('<rect x="26" y="28" width="8" height="29" fill="#f5c542"/>')}
   <path d="M8 31h44" stroke="#a8323a" stroke-width="1" opacity=".5"/>
+  <path d="M11 33v20" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".25"/>
+  <g class="present-lid-g">
+    ${S('<rect x="5" y="17" width="50" height="11" rx="2.5" fill="#e5484d" stroke="#a8323a" stroke-width="1.4"/>')}
+    ${S('<rect x="26" y="17" width="8" height="11" fill="#f5c542"/>')}
+    <path d="M8 19.6h44" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".3"/>
+    ${S('<path d="M30 17C23 5 12 7 15 14c2 4 9 4 15 3Z" fill="#f5c542" stroke="#b9862a" stroke-width="1.4" stroke-linejoin="round"/>', 'ball')}
+    ${S('<path d="M30 17C37 5 48 7 45 14c-2 4-9 4-15 3Z" fill="#f5c542" stroke="#b9862a" stroke-width="1.4" stroke-linejoin="round"/>', 'ball')}
+    <path d="M28 15.4q-6-4.6-10-2.4M32 15.4q6-4.6 10-2.4" fill="none" stroke="#b9862a" stroke-width=".9" opacity=".6"/>
+    ${B('<ellipse cx="30" cy="17" rx="3.4" ry="2.8" fill="#e9b531" stroke="#b9862a" stroke-width="1.1"/>')}
+  </g>
 </svg>`;
 
 export function catPresent(cat, { player, avatar = '' }) {
