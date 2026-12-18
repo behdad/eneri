@@ -565,6 +565,7 @@ export const UI = {
   'Enter it again': 'Tape-le encore une fois',
   'They didn’t match. Choose a PIN again.': 'Les deux ne correspondent pas. Choisis à nouveau un code.',
   // The wardrobe (wardrobe.js).
+  'What does the cat want?': 'Que veut le chat ?', // (wants.js: the three things to give it)
   '{name}’s cat 🐱': 'Le chat de {name} 🐱',
   'The cat has a wardrobe now!': 'Le chat a maintenant une garde-robe !',
   'Each word you can read brings something new for the cat: the first comes with lesson 2.': 'Chaque mot que tu sais lire apporte quelque chose de nouveau au chat : le premier arrive avec la leçon 2.',

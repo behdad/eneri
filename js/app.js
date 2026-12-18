@@ -23,7 +23,8 @@ import { celebrate as flair, cheer, finale } from './flair.js';
 import * as sound from './sound.js';
 import { say } from './speak.js';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js';
-import { windowCat, sillToys, riddleHint, playCat } from './sill.js';
+import { windowCat, sillToys, playCat } from './sill.js';
+import { catWants } from './wants.js';
 import { flutter } from './butterfly.js';
 import { riddle } from './riddles.js';
 import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang, langChosen, langOf, matchLang, deviceLang, playerless } from './i18n.js';
@@ -121,7 +122,7 @@ const FUN = [
   ['word-tile', '🔤', en('Word: tap a tile'), en('In the Word game, tap a checked letter to see which letter it is.')],
   ['knock', '🪴', en('Knock it off'), en('Tap the basil: it wiggles, the cat gives it a look, and pushes the pot off the sill.')],
   ['yarn', '🧶', en('Give it back!'), en('Drag the cat’s ball of yarn far away: it meows and meows, and reaches for it. Let go and it bats it.')],
-  ['riddle', '🤔', en('A riddle'), en('The front page: after a few seconds a ? pops up by the cat’s head; tap it for a cat riddle.')],
+  ['riddle', '🤔', en('A riddle'), en('The front page: now and then (one tap in five, at most once a minute) a tap on the cat gets a cat riddle instead of a swat. Here, every tap.')],
   ['mouse', '🐭', en('A mouse!'), en('A few seconds into the cat’s nap, now and then, a mouse runs along the sill: the cat wakes and swats, then picks its yarn back up.')],
   ['butterfly', '🦋', en('A butterfly'), en('The front page: the shutters’ butterfly flutters around the page; tap it and it startles off. Near the window, Pishi watches it, and swats.')],
   ['fishu', '🐡', 'Fishu', en('The front page: every other visit, Fishu the puffer fish drifts by instead of the butterfly, now and then right up to Pishi, who watches it and swats. Tap it: “Fishu”; tap twice: “Fish Fishu”.')],
@@ -129,6 +130,7 @@ const FUN = [
   ['finished', '🎓', en('All lessons done'), en('The last lesson’s done screen, the first time: besides the whole alphabet going round, a note asking how it went, and a button to the About page’s feedback.')],
   ['yalda', '🍉', en('Yalda'), en('The front page on December 20 and 21, the longest night: a pomegranate and a slice of watermelon on the sill. Tap one to see what it is.')],
   ['nowruz', '🌱', en('Nowruz'), en('The front page from March 19 to 31: the haft-sin on the sill (sabzeh where the basil was, samanu, senjed, sumac, an apple, garlic, vinegar) and a goldfish bowl. Tap one to see what it is.')],
+  ['wants', '💭', en('The cat wants…'), en('The front page: now and then a word in a bubble by the cat’s head, one you can read (before you can, said aloud: tap the 🔊), and three things on the sill. Give the cat the right one: tap it, or drag it to the cat.')],
   ['dress-up', '🎩', en('Dress-up'), en('Shut both shutters: they rattle, and the cat bursts out in something new from the wardrobe, its word said and shown over its head.')],
   ['perfect', '🌟', en('A perfect lesson'), en('No mistakes: the three stars pop in one by one, each with a higher chime, the last in a burst of sparkles, and “Perfect!”.')],
   ['owl', '🦉', en('An owl drops by'), en('One done screen in 8 (lesson, review or numbers): an owl flies in, perches on the cat’s tail, looks round at it, and flies off again. A nod to a certain green bird.')],
@@ -254,13 +256,24 @@ function renderFun(p, what, extra) {
       box.scrollIntoView({ block: 'center' });
       return;
     }
+    if (name === 'wants') {
+      const box = $('.fun-write', app);
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ ...skyNow(), owl: false })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint"><button class="btn want-again">💭 ${en('Again')}</button></p></div>`;
+      const cat = $('.mascot-btn', box), sill = $('.sill', box);
+      $('svg', cat).classList.add('idle');
+      windowCat(cat, { sleepAfter: 60000 });
+      catWants(cat, { first: 600, again: 4000 });
+      $('.want-again', box).onclick = () => sill._want?.();
+      box.scrollIntoView({ block: 'center' });
+      return;
+    }
     if (name === 'riddle') {
       const box = $('.fun-write', app);
-      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ ...skyNow(), owl: false })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap the ? beside the window.')}</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ ...skyNow(), owl: false })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap the cat.')}</p></div>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
-      riddleHint(cat, riddle, { first: 600 });
+      cat.onclick = () => { if (!cat._wake?.() && !document.querySelector('.riddle')) riddle(cat); };
       box.scrollIntoView({ block: 'center' });
       return;
     }
@@ -1257,6 +1270,7 @@ const ALPHABET = [...ALPHABET_ORDER, ...UNITS.flatMap(u => u.letters).filter(l =
 
 // ---- Profiles ------------------------------------------------------------------
 
+let riddledAt = -Infinity; // (the last riddle on the front page: one a minute at most)
 function renderProfiles() {
   setColor(null);
   const ps = store.profiles();
@@ -1309,12 +1323,17 @@ function renderProfiles() {
   const night = skyNow().phase === 'night';
   $('svg', cat).classList.toggle('glow', night);
   windowCat(cat, { sleepAfter: night ? 12000 : 30000 });
-  if (lang === 'en') riddleHint(cat, riddle); // (the riddles are English puns)
+  catWants(cat); // (wants.js: a word in a bubble, three things on the sill)
   // The shutters' butterfly, out and about (butterfly.js).
-  flutter(app, { cat, delay: 20000 }); // after the logo's dance (and the riddle ?, at 10s)
+  flutter(app, { cat, delay: 20000 }); // after the logo's dance
+  // Now and then, a tap gets a riddle instead (riddles.js: English puns):
+  // one tap in five, at most once a minute.  (It was a ? bubble by the
+  // cat's head, which popped up by itself: in the way.)
+  $('.sill', app)._riddle = () => riddle(cat); // (for the playtest)
   cat.onclick = () => {
     if (cat._wake()) return;
     const svg = $('svg', cat), now = performance.now();
+    if (lang === 'en' && now - riddledAt > 60000 && Math.random() < 0.2 && !document.querySelector('.riddle')) { riddledAt = now; return riddle(cat); }
     taps = [...taps.filter(t => now - t < 1000), now];
     if (taps.length >= 3 && !svg.classList.contains('spin')) {
       taps = [];

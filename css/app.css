@@ -1928,14 +1928,26 @@ html.dark .riddle-cat svg { filter: drop-shadow(0 0 3px rgb(255 255 255 / 55%)) 
 /* While it asks, the windowsill cat is away from the window (in the popup). */
 .sill .mascot-btn { transition: opacity .25s, scale .25s; }
 .sill .mascot-btn.riddling { opacity: 0; scale: .7; pointer-events: none; }
-/* The windowsill cat's riddle bubble (sill.js riddleHint). */
-.sill-hint { position: absolute; z-index: 2; width: 2.3rem; height: 2.3rem; margin: 0; padding: 0; border-radius: 50% 50% 8% 50%; border: 2px solid var(--accent); background: var(--surface);
-  color: var(--accent); font: 700 1.35rem/1 'Playfair Display', serif; cursor: pointer; box-shadow: 0 3px 10px rgb(0 0 0 / 18%); animation: hint-bob 1.8s ease-in-out infinite; }
-.sill-hint[hidden] { display: none; }
-.sill-hint.right { border-radius: 50% 50% 50% 8%; } /* (its tail toward the cat, on either side) */
-@keyframes hint-bob { 50% { translate: 0 -4px; } }
-@media (prefers-reduced-motion: reduce) { .sill-hint { animation: none; } }
-.fun-demo .sill-hint, .sill-hint { font-size: 1.35rem; }
+/* The cat wants something (wants.js): a thought bubble by its head, the
+   word in it (its dots toward the head), and three things on the sill in
+   front of it, to give it. */
+.want-bubble { position: absolute; z-index: 3; margin: 0; padding: 0 .75rem .1rem; border-radius: 1.3rem; border: 2px solid var(--accent); background: var(--surface); color: var(--ink); cursor: pointer; box-shadow: 0 3px 10px rgb(0 0 0 / 18%); white-space: nowrap; }
+.want-bubble .fa { font-size: 2rem; line-height: 1.55; }
+.want-bubble .want-say { font-size: 1rem; margin-inline-start: .35rem; vertical-align: .35em; }
+.want-bubble::before, .want-bubble::after { content: ''; position: absolute; border-radius: 50%; border: 2px solid var(--accent); background: var(--surface); }
+.want-bubble::before { width: .7rem; height: .7rem; bottom: -.75rem; left: .3rem; }
+.want-bubble::after { width: .42rem; height: .42rem; bottom: -1.3rem; left: -.15rem; }
+.want-bubble.left::before { left: auto; right: .3rem; }
+.want-bubble.left::after { left: auto; right: -.15rem; }
+.want-tray { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: .6rem; pointer-events: none; }
+.want-thing { pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; width: 3rem; height: 3rem; margin: 0; padding: 0; border-radius: 12px; border: 2px solid var(--accent-border); background: var(--surface); font-size: 1.9rem; line-height: 1; display: grid; place-items: center; box-shadow: 0 2px 7px rgb(0 0 0 / .22); cursor: grab; }
+.want-thing img.pic { width: 2.3rem; height: 2.3rem; }
+.want-thing.held { cursor: grabbing; z-index: 5; box-shadow: 0 6px 16px rgb(0 0 0 / .3); }
+.want-thing.nope { opacity: .4; cursor: default; }
+.want-fly { z-index: 60; pointer-events: none; }
+.want-bubble[hidden], .want-tray[hidden] { display: none; }
+.want-heart { position: absolute; z-index: 4; pointer-events: none; font-size: 1.3rem; line-height: 1; }
+@media (min-width: 700px) and (min-height: 700px) { .want-thing { width: 3.4rem; height: 3.4rem; font-size: 2.2rem; } }
 .sill.shut .mascot-btn { visibility: hidden; } /* both shutters shut: the cat's behind them (sill.js) */
 .gh-link svg { vertical-align: -.15em; } /* the Octocat after Feedback ("Who's playing?" footer) */
 /* A section reached by a link (about.html#feedback): it's the last one, so

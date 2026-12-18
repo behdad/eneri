@@ -965,9 +965,10 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   there" in the last lessons.  What fits now comes up twice as often; on
   Yalda (Dec 20/21), Nowruz (Mar 20/21) and New Year's Day that day's
   greeting wins.
-- On "Who's playing?", a little ? bubble pops up to the right of the
-  window (10s in, after the logo's dance, and again 25s after a riddle; hidden while the cat's
-  carried; tapping it wakes a sleeping cat; sill.js riddleHint).  Tap it: the cat leaves the window and asks a riddle from a popup (the
+- On "Who's playing?", now and then a tap on the cat gets a riddle
+  instead of a swat (one tap in five, at most once a minute; English
+  only: they're puns).  It was a ? bubble that popped up by the cat's
+  head by itself, which was in the way.  The cat leaves the window and asks a riddle from a popup (the
   whole cat under a speech bubble; it swats at the answer, then goes back) ("What do
   you call a cat with a thousand feet?" → "A caterpillar!"); "Another
   one!" for the next.  `js/riddles.js`: 17 of
@@ -991,6 +992,22 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   thing on the sill gets: Persian, meaning, Pinglish): Persian heard
   while looking at the thing it names, before any lesson too.  (Irene,
   10, loved this surprise most of all.)
+- **The cat wants something** (`js/wants.js`, "Who's playing?" only;
+  #/fun/wants): 15s in, and 30s after each time, a thought bubble by the
+  cat's head with a word in Persian, and three things on the sill in
+  front of it (pictures, 48px+); give it the right one: tap it, or drag
+  it to the cat.  The word is one the player can read (their lessons so
+  far, shown as in a lesson), said only after the right pick: reading is
+  the game.  Fewer than four readable: a listening game (any word with a
+  recording, a 🔊 in the bubble; tapping the bubble says it, and it's said
+  as it comes once the page has been touched).  Right: the thing flies
+  into the cat, hearts, a happy meow and paw, and the word big over its
+  head, said (a wardrobe thing: it puts it on).  Wrong: a sniff, the cat
+  looks away, the thing greys.  Hidden while the cat's asleep or carried,
+  the shutters are shut, a riddle's asked or a dress-up word is up; while
+  wanting, the cat stays awake (30s) and the shutter hints pause.  Made
+  for Irene, who loves the cat but not (yet) the lessons: reading as play,
+  not the price of it.  (An experiment: the user was skeptical.)
 - Hints that the shutters do something (sill.js), till both have been
   shut once in this visit to the app (`found`): after 7 quiet seconds,
   every 9 to 15, in turn: the cat looks at the right one and paws at it,

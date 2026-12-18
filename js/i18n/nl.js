@@ -562,6 +562,7 @@ export const UI = {
   'Enter it again': 'Voer hem nog een keer in',
   'They didn’t match. Choose a PIN again.': 'Ze kwamen niet overeen. Kies opnieuw een pincode.',
   // The wardrobe (wardrobe.js).
+  'What does the cat want?': 'Wat wil de kat?', // (wants.js: the three things to give it)
   '{name}’s cat 🐱': 'De kat van {name} 🐱',
   'The cat has a wardrobe now!': 'De kat heeft nu een kledingkast!',
   'Each word you can read brings something new for the cat: the first comes with lesson 2.': 'Elk woord dat je kunt lezen brengt iets nieuws voor de kat: het eerste komt met les 2.',

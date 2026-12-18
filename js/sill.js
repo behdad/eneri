@@ -342,7 +342,7 @@ function thingTip(el) {
 }
 // A word said, and shown in a bubble over el: the Persian, its meaning,
 // its Pinglish (big: the Persian big, on a line of its own; for `life` ms).
-function wordTip(el, fa, pg, en, { big = false, life = 2600 } = {}) {
+export function wordTip(el, fa, pg, en, { big = false, life = 2600 } = {}) {
   document.querySelector('.word-tip')?.remove();
   say(fa); // (the ones in the word list)
   const tip = document.createElement('div');
@@ -448,7 +448,7 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
   const hint = () => {
     if (!sill.isConnected) return;
     const quiet = performance.now() - userAt > 7000, asleep = csvg.classList.contains('sleep');
-    if (!found && quiet && !document.hidden && !still() && shutters.every(s => s._s === 1 && !s._sway) && !cat._dragging && !cat.classList.contains('riddling')) {
+    if (!found && quiet && !document.hidden && !still() && shutters.every(s => s._s === 1 && !s._sway) && !cat._dragging && !cat.classList.contains('riddling') && !sill._wanting) {
       // The cat pawing first (it's awake, early on: soon, at night, it
       // dozes), then the peek, then the breeze; asleep, not the paw.
       let kind = HINTS[hintN++ % 3];
@@ -786,7 +786,7 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
 
   let ate = false;
   sill.addEventListener('pointerdown', e => {
-    if (e.button > 0 || e.target.closest?.('.sill-hint')) return; // (the riddle bubble is its own)
+    if (e.button > 0 || e.target.closest?.('.sill-want')) return; // (the cat's wants are their own: wants.js)
     const pts = document.elementsFromPoint(e.clientX, e.clientY);
     const top = pts[0];
     // The cat's own: its ink, its "z z z", and around its dot.
@@ -856,64 +856,6 @@ export function eyesFollow(cat) {
   };
   addEventListener('pointermove', follow, { passive: true });
   addEventListener('pointerdown', follow, { passive: true });
-}
-
-// Ten seconds in (after the logo's Eneri ↔ Irene dance), a little "?"
-// speech bubble pops up beside the cat's head (up and to its left, or to
-// its right when the cat is at the window's left edge), its tail toward the
-// cat, and follows the cat around; tap it and the cat asks a riddle (onAsk;
-// riddles.js).  Taps on the cat itself stay the cat's.  It hides while the
-// cat is carried or asleep, and comes back when it's put down or wakes up.
-// After a riddle it comes back later.
-export function riddleHint(cat, onAsk, { first = 10000, again = 25000 } = {}) {
-  const sill = cat.closest('.sill'), svg = $('svg', cat);
-  if (!sill) return;
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'sill-hint';
-  b.hidden = true;
-  b.textContent = '?';
-  sill.append(b);
-  let t, due = false, raf = 0, shownAt = 0;
-  // Asking keeps the cat awake (sleepyCat): for 20s, then it may doze off
-  // (and the bubble goes, till it wakes).
-  cat._asking = () => !b.hidden && performance.now() - shownAt < 20000;
-  // Beside the head: the head's top corners, in the cat's 200×200 drawing.
-  const place = () => {
-    const sr = sill.getBoundingClientRect(), cr = svg.getBoundingClientRect(), k = cr.width / 200;
-    const w = b.offsetWidth, h = b.offsetHeight;
-    let x = cr.left - sr.left + 54 * k - w, right = x < 4;
-    if (right) x = cr.left - sr.left + 138 * k;
-    b.classList.toggle('right', right);
-    b.style.left = `${Math.round(x)}px`;
-    b.style.top = `${Math.round(cr.top - sr.top + 34 * k - h)}px`;
-  };
-  const follow = () => { place(); raf = b.hidden ? 0 : requestAnimationFrame(follow); };
-  const busy = () => cat._dragging || svg.classList.contains('sleep') || document.querySelector('.riddle');
-  const show = () => {
-    if (!sill.isConnected) return;
-    due = true;
-    if (busy()) return;
-    b.hidden = false; shownAt = performance.now();
-    if (!raf) follow();
-    b.animate?.([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.15)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 400, easing: 'ease-out' });
-  };
-  const hide = () => { b.hidden = true; };
-  b.onclick = e => {
-    e.stopPropagation();
-    hide(); due = false;
-    cat._wake?.();
-    onAsk(cat);
-    clearTimeout(t);
-    t = setTimeout(show, again);
-  };
-  // Carried or dozing off: away; put down or awake again: back, if it was due.
-  new MutationObserver(() => {
-    if (busy()) hide();
-    else if (due && b.hidden) setTimeout(() => { if (b.hidden && due && !busy()) show(); }, 1200);
-  }).observe(svg, { attributes: true, attributeFilter: ['class'] });
-  sill._riddleHint = () => { clearTimeout(t); show(); }; // (for the playtest)
-  t = setTimeout(show, first);
 }
 
 // A live cat away from the window (a player's home page): tap it and it
