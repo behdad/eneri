@@ -249,4 +249,5 @@ export const AUDIO = {
   'تاج': 'audio/taaj.mp3?v=c4c100c65f',
   'پاپیون': 'audio/paapiyon.mp3?v=23ec354f0f',
   'سبیل': 'audio/sebil.mp3?v=42b14c609d',
+  'زنگ': 'audio/zang.mp3?v=fbc9a75cbd',
 };
