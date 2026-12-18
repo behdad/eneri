@@ -285,6 +285,35 @@ await sill('the path cat stretches', `const c = document.querySelector('.path .p
 // each translated string comes wrapped in invisible markers: any visible
 // English left outside them was never passed through tr().  (The content's
 // meanings and Pinglish are data, not interface, and are skipped.)
+console.log('Tracing');
+{
+  // A good trace a little off the guide passes (it's scored where it fits
+  // best); far off, or a scribble, doesn't.  آب as a grown-up wrote it on
+  // a phone (the alef's stem first, then its madda, then ب and its dot)
+  // passes: it once failed, as not starting on the right.
+  const r = await js(`
+    const { mountTrace } = await import(location.origin + '/js/trace.js');
+    const mount = async text => { const div = document.createElement('div'); div.style.width = '460px'; document.body.prepend(div); return (await mountTrace(div, text, { guide: true }))._debug; };
+    const ok = s => s.coverage >= s.bar.coverage && s.precision >= s.bar.precision && !s.missingLetters && !s.missingDots && s.startOk;
+    let T = await mount('آب');
+    const r = { inPlace: ok(T.centerline()) };
+    T.centerline(); r.near = ok(T.slide(2, -1));
+    T.centerline(); r.far = ok(T.slide(5, 0));
+    r.zigzag = ok(T.scribble([[.1, .2], [.9, .3], [.15, .5], [.85, .6], [.2, .8], [.8, .85]]));
+    T.strokes.splice(0, T.strokes.length, ...[
+      [[.615, .313], [.613, .426], [.611, .539], [.611, .645]],
+      [[.525, .226], [.585, .168], [.625, .194], [.665, .213], [.72, .168]],
+      [[.525, .523], [.515, .594], [.405, .626], [.295, .613], [.235, .548]],
+      [[.401, .729], [.421, .761]],
+    ].map(st => st.map(([x, y]) => [x * T.W, y * T.H])));
+    r.phone = ok(T.score());
+    T = await mount('ب');
+    r.roughV = ok(T.scribble([[.3, .3], [.35, .7], [.6, .4]]));
+    return r;`);
+  r.inPlace && r.near && r.phone ? ok('a good trace passes: in place, a little off the guide, or آب stem first') : fail(`tracing: ${JSON.stringify(r)}`);
+  !r.far && !r.zigzag && !r.roughV ? ok('far off the guide, a scribble or a rough V for ب doesn’t') : fail(`tracing too lenient: ${JSON.stringify(r)}`);
+}
+
 console.log('Untranslated text (pseudo-language):');
 await js(`localStorage.setItem('eneri-lang', 'xx');`);
 await send('Page.reload'); await sleep(1500);

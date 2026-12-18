@@ -2,7 +2,8 @@
 // guide.  Scoring compares the drawn strokes with the glyph's pixels:
 //   coverage  = how much of the glyph the strokes passed over
 //   precision = how much of the drawing stayed near the glyph
-// Both are forgiving; this is practice, not a test.
+// Both are forgiving; this is practice, not a test.  The drawing may be a
+// little off to one side: it's scored where it fits the guide best.
 
 import { tr } from './i18n.js';
 
@@ -127,7 +128,12 @@ export async function mountTrace(root, text, { guide = true, onResult, fitScreen
         if (sc > score) { score = sc; pick = k; }
       }
       start = [((pick % cols) + 0.5) * cell, (((pick / cols) | 0) + 0.5) * cell];
-      const xs = best.map(k => k % cols), ys = best.map(k => (k / cols) | 0);
+      // The first letter is that piece and whatever's above or below it
+      // (آ's madda, drawn after the stem but reaching further right: the
+      // stem was taken for the wrong place to start).
+      const left = c => Math.min(...c.map(k => k % cols));
+      const letter = comps.filter(c => c.length >= biggest * 0.2 && left(c) <= right(best) && right(c) >= left(best)).flat();
+      const xs = letter.map(k => k % cols), ys = letter.map(k => (k / cols) | 0);
       firstBox = [Math.min(...xs) * cell, Math.min(...ys) * cell, (Math.max(...xs) + 1) * cell, (Math.max(...ys) + 1) * cell];
     }
     pieces = comps.map(c => ({ cells: c, dot: c.length < biggest * 0.2 }));
@@ -194,7 +200,14 @@ export async function mountTrace(root, text, { guide = true, onResult, fitScreen
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
 
-  function score() {
+  // The score, with the drawing slid by (dx, dy) over the guide: a good
+  // trace a little off to one side (a finger hides what it's on) counts
+  // where it fits best, within SLIDE (never more: it's still the guide
+  // that's traced), but then it must fit closely (BAR_SLID): slid, a rough
+  // V found a place on ب.
+  const SLIDE = strokeW * 2.5;
+  const BAR = { coverage: 0.6, precision: 0.65 }, BAR_SLID = { coverage: 0.8, precision: 0.8 };
+  function score({ slide = true } = {}) {
     const d = document.createElement('canvas');
     d.width = W; d.height = H;
     const dctx = d.getContext('2d', { willReadFrequently: true });
@@ -208,15 +221,36 @@ export async function mountTrace(root, text, { guide = true, onResult, fitScreen
     dctx.lineWidth = strokeW;
     drawStrokes(dctx);
     const thin = dctx.getImageData(0, 0, W, H).data;
-    let g = 0, gc = 0, t = 0, tn = 0;
-    for (let i = 3; i < glyph.length; i += 4 * 2) { // sample every other pixel
-      if (glyph[i] > 128) { g++; if (thick[i] > 0) gc++; }
-      if (thin[i] > 128) { t++; if (near[i] > 0) tn++; }
+    // The drawing at (x, y), slid by (dx, dy): what was drawn at (x - dx, y - dy).
+    const at = (m, x, y, dx, dy) => { const sx = x - dx, sy = y - dy; return sx >= 0 && sy >= 0 && sx < W && sy < H ? m[(sy * W + sx) * 4 + 3] : 0; };
+    const measure = (dx, dy, step) => {
+      let g = 0, gc = 0, t = 0, tn = 0;
+      for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
+        const i = (y * W + x) * 4 + 3;
+        if (glyph[i] > 128) { g++; if (at(thick, x, y, dx, dy) > 0) gc++; }
+        if (at(thin, x, y, dx, dy) > 128) { t++; if (near[i] > 0) tn++; }
+      }
+      return { coverage: g ? gc / g : 0, precision: t ? tn / t : 0, ink: t };
+    };
+    // Where it fits best: coarsely (every 4th pixel, steps of a third of a
+    // stroke), then that shift scored in full.
+    let best = [0, 0], bestFit = -1;
+    const stepS = Math.max(2, Math.round(strokeW / 3)), n = Math.floor(SLIDE / stepS);
+    const here = measure(0, 0, 2), fits = (m, bar) => m.coverage >= bar.coverage && m.precision >= bar.precision;
+    if (slide && !fits(here, BAR)) for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
+      const dx = i * stepS, dy = j * stepS;
+      if (Math.hypot(dx, dy) > SLIDE) continue;
+      // (Both, and of equals, the shortest slide: in place, if it fits there.)
+      const m = measure(dx, dy, 4), fit = m.coverage + m.precision - 0.02 * Math.hypot(dx, dy) / SLIDE;
+      if (fit > bestFit) { bestFit = fit; best = [dx, dy]; }
     }
+    const [dx, dy] = best;
+    const { coverage, precision, ink } = dx || dy ? measure(dx, dy, 2) : here;
+    const bar = dx || dy ? BAR_SLID : BAR;
     // Every piece of the word (letters and dots) must be traced.
     const covered = c => c.cells.filter(k => {
       const px = Math.min(W - 1, Math.round(((k % cols) + 0.5) * cell)), py = Math.min(H - 1, Math.round((((k / cols) | 0) + 0.5) * cell));
-      return thick[(py * W + px) * 4 + 3] > 0;
+      return at(thick, px, py, dx, dy) > 0;
     }).length / c.cells.length;
     const missing = pieces.filter(c => covered(c) < (c.dot ? 0.3 : 0.45));
     // Persian is written right to left: the first stroke starts on the
@@ -226,11 +260,11 @@ export async function mountTrace(root, text, { guide = true, onResult, fitScreen
     const len = st => st.reduce((sum, pt, i) => i ? sum + Math.hypot(pt[0] - st[i - 1][0], pt[1] - st[i - 1][1]) : 0, 0);
     const first = strokes.find(st => len(st) >= strokeW) ?? strokes[0];
     if (firstBox && first) {
-      const [sx, sy] = first[0], m = strokeW * 1.5;
+      const sx = first[0][0] + dx, sy = first[0][1] + dy, m = strokeW * 1.5;
       startOk = sx >= firstBox[0] - m && sx <= firstBox[2] + m && sy >= firstBox[1] - m && sy <= firstBox[3] + m;
     }
     return {
-      coverage: g ? gc / g : 0, precision: t ? tn / t : 0, ink: t,
+      coverage, precision, ink, bar, shift: [dx / strokeW, dy / strokeW], // (the shift in strokes, for tests)
       missingLetters: missing.filter(c => !c.dot).length, missingDots: missing.filter(c => c.dot).length, startOk,
     };
   }
@@ -239,13 +273,13 @@ export async function mountTrace(root, text, { guide = true, onResult, fitScreen
   root.querySelector('.done').onclick = () => {
     if (!strokes.length) return;
     const s = score();
-    const ok = s.coverage >= 0.6 && s.precision >= 0.65 && !s.missingLetters && !s.missingDots && s.startOk;
+    const ok = s.coverage >= s.bar.coverage && s.precision >= s.bar.precision && !s.missingLetters && !s.missingDots && s.startOk;
     s.message = ok ? null
-      : s.precision < 0.65 ? tr('Stay on the letters')
+      : s.precision < s.bar.precision ? tr('Stay on the letters')
       : !s.startOk && guide ? tr('Persian starts on the right: begin with the rightmost letter')
       : s.missingLetters ? tr('You missed a part of it')
       : s.missingDots ? tr('Don’t forget the dots!')
-      : s.coverage < 0.6 ? tr('Trace over all of it')
+      : s.coverage < s.bar.coverage ? tr('Trace over all of it')
       : tr('Persian starts on the right');
     paint(ok ? 'good' : 'bad');
     onResult?.(ok, s);
@@ -297,6 +331,9 @@ export async function mountTrace(root, text, { guide = true, onResult, fitScreen
         return score();
       },
       scribble(points) { strokes.length = 0; strokes.push(points.map(([a, b]) => [a * W, b * H])); paint(); return score(); },
+      // The strokes as they are, moved by (kx, ky) stroke widths: a trace
+      // drawn off to one side.
+      slide(kx, ky) { for (const st of strokes) for (const pt of st) { pt[0] += kx * strokeW; pt[1] += ky * strokeW; } paint(); return score(); },
     },
   };
 }
