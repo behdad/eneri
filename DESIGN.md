@@ -467,7 +467,10 @@ ones) and run `node scripts/audio.mjs`. The script's trimming and loudness
   - a meow (a sawtooth through a sliding formant filter), in stereo:
     from where the cat is on the screen (where it was just tapped or
     dragged, else the page's cat), and, while its yarn is taken away,
-    from where the yarn is, calling after it (`sound.meow({ at })`);
+    from where the yarn is, calling after it (`sound.meow({ at })`).
+    It passes for a real one: with a real black cat in the room,
+    meowing, the app's meow had Irene looking around for a moment, as
+    if there were two cats.  Keep it a cat's, not a cartoon's;
   - a fanfare.
 - **Celebration:** finishing Practice, Numbers or a daily puzzle shows the
   cat jumping up with an "آفرین!" bubble and a burst of colored dots. A
