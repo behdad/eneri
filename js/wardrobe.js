@@ -23,7 +23,7 @@ import { UNITS } from './data/letters.js';
 import { tr } from './i18n.js';
 import * as store from './store.js';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js';
-import { windowCat } from './sill.js';
+import { windowCat, wordTip } from './sill.js';
 import * as sound from './sound.js';
 import { say } from './speak.js';
 import { $, esc, popAt } from './util.js';
@@ -209,6 +209,21 @@ export function fitItems(root) {
   }
 }
 
+// A surprise outfit of what's earned: one thing or two, in different spots
+// (two at most: the fun's in the mix, not in everything at once), not what
+// it has on.  (Surprise, and the window's shutters, shut.)
+function surprise(q) {
+  const was = worn(q).map(i => i.id).join(), slots = SLOTS.filter(s => earned(q).some(i => i.slot === s));
+  let o = {};
+  for (let k = 0; k < 8; k++) {
+    o = {};
+    const pick = [...slots].sort(() => Math.random() - 0.5).slice(0, Math.random() < 0.6 ? 2 : 1);
+    for (const slot of pick) { const can = earned(q).filter(i => i.slot === slot); o[slot] = can[Math.floor(Math.random() * can.length)].id; }
+    if (SLOTS.map(s => o[s]).filter(Boolean).join() !== was) break;
+  }
+  return o;
+}
+
 // ---- #/wardrobe ------------------------------------------------------------
 // The player's cat, big, in its window (its own: the shutters, shut, dress
 // it in a surprise outfit of what's earned), and below it what there is to
@@ -226,7 +241,7 @@ export function renderWardrobe(root, p) {
   root.innerHTML = `
     <h1 class="title">${tr('Wardrobe')}</h1>
     <div class="ward-window"><div class="sill">${windowSVG({ ...skyNow(), owl: false })}<button class="mascot-btn">${CAT_SVG}</button></div></div>
-    ${canShare() ? `<div class="row center"><button class="btn share-btn">${shareLabel()}</button></div>` : ''}
+    ${earned(p).length > 1 || canShare() ? `<div class="row center">${earned(p).length > 1 ? `<button class="btn surprise-btn"><span class="dice">🎲</span> ${tr('Surprise')}</button>` : ''}${canShare() ? `<button class="btn share-btn">${shareLabel()}</button>` : ''}</div>` : ''}
     ${earned(p).length ? '' : `<p class="hint center">${tr('Each word you can read brings something new for the cat: the first comes with lesson 1.')}</p>`}
     ${SLOTS.map(slot => `<h2>${SLOT_NAMES[slot]}</h2><div class="ward-items">${ITEMS.filter(i => i.slot === slot).map(itemHTML).join('')}</div>`).join('')}`;
   fitItems(root);
@@ -254,21 +269,11 @@ export function renderWardrobe(root, p) {
     svg.classList.remove('swat'); void svg.getBBox?.(); svg.classList.add('swat');
     setTimeout(() => svg.classList.remove('swat'), 900);
   };
-  // The shutters, shut: out it comes in something of everything earned
-  // (each spot filled or not, at random), different from what it had on.
+  // The shutters, shut: out it comes in a surprise outfit (surprise, above).
   windowCat(cat, {
     sleepAfter: 30000,
     dress: () => {
-      const q = store.current(), was = worn(q).map(i => i.id).join();
-      let o;
-      for (let k = 0; k < 8; k++) {
-        o = {};
-        for (const slot of SLOTS) {
-          const can = earned(q).filter(i => i.slot === slot);
-          if (can.length && Math.random() < 0.75) o[slot] = can[Math.floor(Math.random() * can.length)].id;
-        }
-        if (Object.values(o).join() !== was) break;
-      }
+      const o = surprise(store.current());
       store.update(x => { x.outfit = o; });
       dress();
       return worn(store.current()); // (said and shown, word by word: sill.js)
@@ -280,6 +285,27 @@ export function renderWardrobe(root, p) {
   // ahead, and again after each change: the share sheet wants it at once).
   const sb = $('.share-btn', root);
   if (sb) sb.onclick = () => share(pic ??= draw(), whose(), sb);
+  // Surprise: the cat in a surprise outfit, the dice rolling; and the new
+  // things' words over its head, one after the other.
+  let tipT;
+  const db = $('.surprise-btn', root);
+  if (db) db.onclick = () => {
+    const o = surprise(store.current());
+    store.update(x => { x.outfit = o; });
+    cat._wake?.();
+    dress();
+    swat();
+    const dice = $('.dice', db);
+    dice.classList.remove('roll'); void dice.offsetWidth; dice.classList.add('roll');
+    clearTimeout(tipT);
+    const on = worn(store.current()).filter(i => i.fa);
+    const tip = k => {
+      if (k >= on.length || !root.isConnected) return;
+      wordTip($('#mc-head', svg), on[k].fa, on[k].pg, on[k].en, { big: true, life: 2400 });
+      tipT = setTimeout(() => tip(k + 1), 2200);
+    };
+    if (on.length) tipT = setTimeout(() => tip(0), 300); else sound.ding(); // (after the tap's done: a tap anywhere takes a word's tip away, app.js)
+  };
   cat.onclick = () => { if (!cat._wake?.()) { swat(); sound.meow({ pitch: 1.1 }); } };
   root.onclick = e => {
     const b = e.target.closest('.ward-item');
@@ -292,7 +318,7 @@ export function renderWardrobe(root, p) {
     dress();
     swat();
   };
-  return () => { document.removeEventListener('pointerup', redraw); clearTimeout(picT); }; // (mountGame: when the page is left)
+  return () => { document.removeEventListener('pointerup', redraw); clearTimeout(picT); clearTimeout(tipT); }; // (mountGame: when the page is left)
 }
 
 // The window and the cat in it, as on screen, as one SVG document (334×180,

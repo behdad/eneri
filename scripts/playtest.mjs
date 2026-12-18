@@ -1,4 +1,4 @@
-// Plays the app in headless Chrome, the way a child would move through it:
+// Plays the app in headless Chrome (muted), the way a child would move through it:
 // every lesson in order (each answered right, with a wrong answer now and
 // then), practice and numbers, then home.  Fails on any page error, failed
 // load or stuck screen, and checks the effects along the way (5 in a row,
@@ -42,7 +42,7 @@ const BASE = `http://127.0.0.1:${server.address().port}/`;
 
 // Chrome, driven over the DevTools protocol.
 const port = 9300 + Math.floor(Math.random() * 500);
-const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${await mkdtemp(join(tmpdir(), 'eneri-'))}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn(CHROME, ['--headless=new', '--mute-audio', `--remote-debugging-port=${port}`, `--user-data-dir=${await mkdtemp(join(tmpdir(), 'eneri-'))}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
 const quit = code => { chrome.kill(); server.close(); process.exit(code); };
 setTimeout(() => { fail('timed out'); quit(1); }, 360000).unref();
 let targets;
@@ -196,6 +196,17 @@ for (const hash of ['#/', '#/letters', '#/cards', '#/read', '#/progress', '#/war
   const has = await js(`return document.getElementById('app').innerText.trim().length > 20;`);
   has ? ok(hash) : fail(`${hash} is empty`);
   checkErrors(hash);
+}
+
+// Surprise (the wardrobe): each tap, a new outfit, of one thing or two.
+await js(`location.hash = '#/wardrobe';`);
+await sleep(400);
+{
+  const r = await js(`const b = document.querySelector('.surprise-btn'); if (!b) return 'no button'; const seen = [];
+    for (let k = 0; k < 6; k++) { b.click(); const on = [...document.querySelectorAll('.ward-item.on')].map(e => e.dataset.id).join(); if (!on || on.split(',').length > 2 || on === seen.at(-1)) return 'tap ' + k + ': ' + on + ' after ' + seen.at(-1); seen.push(on); }
+    return true;`);
+  r === true ? ok('Surprise: a new outfit each tap, one thing or two') : fail(`Surprise: ${r}`);
+  checkErrors('Surprise');
 }
 
 // The windowsill (sill.js): every toy answers a tap, the cat slides along

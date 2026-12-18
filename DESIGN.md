@@ -678,6 +678,11 @@ pictures drawn from their costumes, `pics/paapiyon.svg` and
   (wardrobe.js `outfitSVG`, `dressLive`, `onCat`.)
 - The wardrobe's window stays at the top while the things scroll under
   it, where the screen is tall enough for both (640px).
+- 🎲 Surprise, beside Share (once there are two things to mix): the cat
+  in a surprise outfit of what's earned, one thing or two in different
+  spots (two at most: the fun's in the mix), never the same twice
+  running; their words pop up over its head one after the other.  The
+  shutters, shut, dress it the same way (wardrobe.js `surprise`).
 - The costumes are drawn in the cat's 200×200 box, in its head's tilted
   frame, so one drawing serves the live cat (inside `#mc-head`: the window,
   the cat by Continue), `icons/cat.svg` with an overlay (the path cat, the

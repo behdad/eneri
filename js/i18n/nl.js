@@ -571,6 +571,7 @@ export const UI = {
   'Dress up your cat': 'Verkleed je kat',
   'Head': 'Hoofd',
   'Face': 'Gezicht',
+  'Surprise': 'Verrassing',
   'Body': 'Lijf',
   'Neck': 'Nek',
   'graduation cap': 'afstudeerhoed',
