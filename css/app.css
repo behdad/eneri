@@ -1735,7 +1735,6 @@ html { touch-action: manipulation; }
 .cal-detail { min-height: 1.5em; margin: .5rem 0 0; text-align: center; }
 
 /* Streak freezes: little ice cubes by the top-bar streak; a note when one is earned. */
-.stat .freezes { font-size: .8em; margin-inline-start: .15em; vertical-align: .15em; letter-spacing: -.1em; }
 .freeze-earned { margin: .2rem auto .8rem; max-width: 26rem; padding: .5rem .8rem; border-radius: var(--radius); background: var(--sound-bg); text-align: center; animation: pop .3s .8s both; }
 
 /* The title cat can be dragged (app.js). */

@@ -87,7 +87,7 @@ export function createProfile({ name, avatar, speaks, lang }) {
     unitsDone: 0,
     xp: 0,
     words: {},                // fa -> { s: strength 0..5, t: last seen ms }
-    streak: { count: 0, last: null, freezes: 0 },
+    streak: { count: 0, last: null, freezes: 1 }, // (one to start with: a missed day early on doesn't undo a new habit; one short of the most, so day 7 still earns one)
     daily: {},                // 'YYYY-MM-DD' -> { dots, wordle }
   };
   state.current = id;

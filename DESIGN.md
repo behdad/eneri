@@ -496,8 +496,10 @@ glance, for a parent), and under it any streak, so the bars line up.
 
 Finishing a lesson or a daily game keeps the **streak** alive. Every 7
 days earns a **freeze** (up to 2), and one missed day is then forgiven
-automatically. Saved freezes show as 🥶 next to the 🔥 in the top bar, and
-the done screen says so when one is earned.
+automatically.  A new player starts with one, for encouragement: a day
+missed early on doesn't break a new habit.  (One, not two: two is the
+most, and then the 7th day would earn nothing.) Saved freezes show on Progress only (not in the top bar: it keeps the
+bar's stats even), and the done screen says so when one is earned.
 
 ## Interactions
 
@@ -700,8 +702,11 @@ Lessons 28–31: قورباغه a frog on the head, مثلث a triangle (the
 instrument, its beater beside it) at the neck, کاغذ a newspaper hat (its
 print showing: paper, not a hat), قاضی a judge's curly wig.  Each picture
 is the word itself, as near as it can be: "which word is it wearing?"
-asks for it.  Lessons 7 and 26 bring nothing: they have no word to
-wear.  An idea: a spot for the
+asks for it.  Lesson 7: دست, a human hand for the raised paw (a shirt
+cuff at its wrist), in the Neck spot (no spot of its own); drawn in the
+cat's own frame and put in its paw's group (#mc-paw, wardrobe.js `ON_PAW`,
+`onCat`), so it waves with it.  Lesson 26 brings nothing: its one word,
+ظهر noon, can't be worn.  An idea: a spot for the
 body (a basket, سبد).
 
 ## Share pictures (`js/share.js`)

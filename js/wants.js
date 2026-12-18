@@ -29,7 +29,7 @@ import { tr } from './i18n.js';
 import * as store from './store.js';
 import { WORD_LIST, WORD_BY_FA, wordsUpTo, shown, vowelsOn } from './content.js';
 import { hasVoice, say } from './speak.js';
-import { ITEMS } from './wardrobe.js';
+import { ITEMS, onCat, offCat } from './wardrobe.js';
 import { wordTip } from './sill.js';
 
 let recent = []; // (the last few wanted: not again soon, across visits to the page)
@@ -137,8 +137,8 @@ export function catWants(cat, { first = 15000, again = 30000 } = {}) {
     const item = ITEMS.find(i => i.fa === w.fa);
     if (quiz) setTimeout(() => bonus(item), 1300);
     else if (item) {
-      head.querySelectorAll('.costume').forEach(c => c.remove());
-      head.firstElementChild.insertAdjacentHTML('beforeend', `<g class="costume">${item.svg}</g>`);
+      offCat(svg);
+      onCat(svg, item);
     }
     svg.classList.remove('paw'); void svg.getBBox?.(); svg.classList.add('paw');
     setTimeout(() => svg.classList.remove('paw'), 700);
@@ -153,13 +153,9 @@ export function catWants(cat, { first = 15000, again = 30000 } = {}) {
     if (!sill.isConnected || sill.classList.contains('shut')) return;
     const more = pick(ITEMS.filter(i => i.slot !== item?.slot));
     if (!more) return;
-    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    g.setAttribute('class', 'costume');
-    g.innerHTML = more.svg;
     // (Layered as in the wardrobe: the head's, then the face's, then the neck's.)
     const LAYER = { head: 0, face: 1, neck: 2 }, was = $('.costume', head);
-    if (was && item && LAYER[more.slot] < LAYER[item.slot]) was.before(g);
-    else head.firstElementChild.append(g);
+    const g = onCat(svg, more, was && item && LAYER[more.slot] < LAYER[item.slot] ? was : null);
     if (!still()) g.animate([{ opacity: 0, transform: 'translateY(-16px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' });
     sound.chime(6);
     sparkle();

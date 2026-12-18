@@ -10,7 +10,7 @@ import { WORD_BY_FA } from './content.js';
 import * as store from './store.js';
 import { say } from './speak.js';
 import { BASIL } from './cat-svg.js';
-import { ITEMS } from './wardrobe.js'; // (wardrobe.js imports this too: used in functions only, not as either loads)
+import { ITEMS, onCat, offCat } from './wardrobe.js'; // (wardrobe.js imports this too: used in functions only, not as either loads)
 
 // The cat's costumes still to come, and the one on (sill below: dress-up;
 // kept while the app is open, through the front page being left and come back to).
@@ -552,7 +552,7 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
   // it names (the mortarboard, no word, just worn).
   const dressUp = () => {
     found = true; clearTimeout(eggT);
-    head.querySelectorAll('.costume').forEach(c => c.remove());
+    offCat(csvg);
     const on = dress ? dress() ?? [] : [nextCostume()];
     if (!dress && sill._ask?.(on[0])) return; // (wants.js: which word is it wearing?  Its word comes after.)
     on.filter(i => i.fa).forEach((i, k) => setTimeout(() => {
@@ -578,7 +578,7 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
     const p = store.current(), k = p?.unitsDone && Math.random() < 0.35 ? wardrobe.findIndex(i => (WORD_BY_FA[ITEMS[i].fa]?.unit ?? Infinity) < p.unitsDone && i !== worn) : -1;
     if (k > 0) wardrobe.unshift(...wardrobe.splice(k, 1));
     worn = wardrobe.shift();
-    head.firstElementChild.insertAdjacentHTML('beforeend', `<g class="costume">${ITEMS[worn].svg}</g>`);
+    onCat(csvg, ITEMS[worn]);
     return ITEMS[worn];
   };
 

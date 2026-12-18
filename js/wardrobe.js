@@ -31,6 +31,9 @@ import { scene, share, canShare, shareLabel } from './share.js';
 
 export const SLOTS = ['head', 'face', 'neck'];
 export const SLOT_NAMES = { head: tr('Head'), face: tr('Face'), neck: tr('Neck') };
+// Things drawn on the raised paw, not the head (a human hand, دست): in the
+// live cat they go in its paw's group (#mc-paw), so they wave with it.
+const ON_PAW = new Set(['hand']);
 
 // [id, spot, the word (from the word list); for the mortarboard, none: its Pinglish and meaning]
 const DEFS = [
@@ -73,6 +76,7 @@ const DEFS = [
   ['soap', 'head', 'صابون'],
   ['towel', 'head', 'حوله'],
   ['parrot', 'head', 'طوطی'],
+  ['hand', 'neck', 'دست'],
   ['frog', 'head', 'قورباغه'],
   ['triangle', 'neck', 'مثلث'],
   ['paper', 'head', 'کاغذ'],
@@ -84,7 +88,7 @@ const DEFS = [
 // finishing brings it).
 export const ITEMS = DEFS.map(([id, slot, fa, pg, en]) => {
   const w = fa && WORD_BY_FA[fa];
-  return { id, slot, fa, pg: w?.pg ?? pg, en: w?.en ?? en, word: !!w, unit: fa ? unitOfText(fa) : UNITS.length - 1, svg: COSTUMES[id] };
+  return { id, slot, fa, pg: w?.pg ?? pg, en: w?.en ?? en, word: !!w, unit: fa ? unitOfText(fa) : UNITS.length - 1, svg: COSTUMES[id], paw: ON_PAW.has(id) };
 }).sort((a, b) => a.unit - b.unit);
 export const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 
@@ -104,8 +108,12 @@ export function worn(p) {
 // then the face's, then the neck's (so a bow tie shows on a cat in bread,
 // and sunglasses go over the bread).
 const LAYER = { head: 0, face: 1, neck: 2 };
-// (tilt: false for the live cat, whose head group is tilted already.)
-export const outfitSVG = (items, tilt = true) => `<g class="outfit"${tilt ? ' transform="rotate(-10 96 76)"' : ''}>${[...items].sort((a, b) => LAYER[a.slot] - LAYER[b.slot]).map(i => i.svg).join('')}</g>`;
+// The paw's things after, untilted.  (tilt: false for the live cat's head
+// group, tilted already: the head's things only; dressLive puts the paw's.)
+const sorted = items => [...items].sort((a, b) => LAYER[a.slot] - LAYER[b.slot]);
+export const outfitSVG = (items, tilt = true) => tilt
+  ? `<g class="outfit"><g transform="rotate(-10 96 76)">${sorted(items).filter(i => !i.paw).map(i => i.svg).join('')}</g>${items.filter(i => i.paw).map(i => i.svg).join('')}</g>`
+  : `<g class="outfit">${sorted(items).filter(i => !i.paw).map(i => i.svg).join('')}</g>`;
 
 // The player's cat, dressed: the drawing (icons/cat.svg) with the costumes
 // over it, both filling the box (css .dressed-cat).
@@ -119,7 +127,23 @@ export function dressLive(svg, items) {
   if (!head) return;
   head.querySelector('.outfit')?.remove();
   head.insertAdjacentHTML('beforeend', outfitSVG(items, false));
+  const paw = svg.querySelector('#mc-paw');
+  paw?.querySelector('.outfit')?.remove();
+  if (paw && items.some(i => i.paw)) paw.insertAdjacentHTML('beforeend', `<g class="outfit">${items.filter(i => i.paw).map(i => i.svg).join('')}</g>`);
 }
+
+// One thing put on a live cat, for a moment (the sill's dress-up, what it
+// wanted): on its head, or its paw; the <g class="costume"> it's in.
+// (offCat takes them all off again.)
+export function onCat(svg, item, before = null) {
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('class', 'costume');
+  g.innerHTML = item.svg;
+  const host = item.paw ? svg.querySelector('#mc-paw') : svg.querySelector('#mc-head')?.firstElementChild;
+  if (before && !item.paw && before.parentNode === host) before.before(g); else host?.append(g);
+  return g;
+}
+export const offCat = svg => svg?.querySelectorAll('.costume').forEach(c => c.remove());
 
 // Put something on (in its spot), or take it off; for the current player.
 export function wear(id) {

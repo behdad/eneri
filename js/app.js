@@ -1114,10 +1114,9 @@ document.addEventListener('click', e => {
   const a = e.target.closest('.streak-stat');
   if (!a || e.metaKey || e.ctrlKey || matchMedia('(prefers-reduced-motion: reduce)').matches || !a.animate) return;
   e.preventDefault();
-  const p = store.current(), n = p ? store.liveStreak(p) : 0, f = p?.streak.freezes ?? 0;
+  const p = store.current(), n = p ? store.liveStreak(p) : 0;
   const flame = $('.flame', a), r = flame.getBoundingClientRect();
   flame.animate([{ transform: 'none' }, { transform: 'scale(1.9) translateY(-3px) rotate(-8deg)', offset: .35 }, { transform: 'scale(1.5) rotate(6deg)', offset: .65 }, { transform: 'none' }], { duration: 700, easing: 'ease-out' });
-  $('.freezes', a)?.animate([{ filter: 'none' }, { filter: 'brightness(1.6) drop-shadow(0 0 4px #9fd8ff)' }, { filter: 'none' }], { duration: 700 });
   for (let i = 0; i < 6; i++) {
     const s = document.createElement('span');
     s.className = 'spark';
@@ -1128,15 +1127,12 @@ document.addEventListener('click', e => {
     s.animate([{ transform: 'translate(-50%, -50%) scale(.4)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(ang) * d}px), calc(-50% + ${Math.sin(ang) * d + 26}px)) scale(1)`, opacity: 0 }],
       { duration: 650, easing: 'ease-out' }).finished.then(() => s.remove());
   }
-  popAt(a, n ? `🔥 ${trn('{n} day in a row!', '{n} days in a row!', n)}${f ? ` 🥶 ${tr('×{f} saved', { f })}` : ''}` : `🔥 ${tr('Practice today to start a streak!')}`);
+  popAt(a, n ? `🔥 ${trn('{n} day in a row!', '{n} days in a row!', n)}` : `🔥 ${tr('Practice today to start a streak!')}`);
   setTimeout(() => { if (location.hash !== '#/progress') go('#/progress'); }, 750);
 });
 
-// "Day streak", and the streak freezes saved up (each covers one missed day).
-function freezeTitle(p, streak) {
-  const f = p.streak.freezes ?? 0;
-  return `${trn('{n} day streak', '{n} day streak', streak)}${f ? ` · ${trn('{n} streak freeze 🥶 saved: it covers a missed day', '{n} streak freezes 🥶 saved: each covers a missed day', f)}` : ''}`;
-}
+// "Day streak".  (The freezes saved up show on Progress only.)
+const streakTitle = streak => trn('{n} day streak', '{n} day streak', streak);
 
 function header(p, { back } = {}) {
   const streak = p ? store.liveStreak(p) : 0;
@@ -1144,7 +1140,7 @@ function header(p, { back } = {}) {
     <header class="top">
       ${back ? `<a class="icon-btn" href="${back}"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : `<a class="brand home-link" href="./" title="${tr('All players')}"><img class="brand-cat" src="icons/cat.svg?v=799ddd03e9" alt="">${brandWord()}</a>`}
       ${p ? `<div class="stats">
-        <a class="stat streak-stat" href="#/progress" title="${freezeTitle(p, streak)}"><span class="flame">🔥</span> ${streak}${p.streak.freezes ? `<span class="freezes">${'🥶'.repeat(p.streak.freezes)}</span>` : ''}</a>
+        <a class="stat streak-stat" href="#/progress" title="${streakTitle(streak)}"><span class="flame">🔥</span> ${streak}</a>
         <a class="stat" href="#/progress" title="${tr('Experience')}">💎 ${p.xp}</a>
         ${drive.connected() ? `<button class="icon-btn cloud cloud-btn ${cloudClass()}" title="${esc(driveStatusText(drive.getStatus()))}">☁️</button>` : ''}
         <button class="avatar player-menu-btn">${avatarHTML(p.avatar)}</button>
