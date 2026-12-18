@@ -628,17 +628,22 @@ Each player's cat has a wardrobe (made for Irene, who loved the cat before
 she'd started the lessons).  **Every costume is a word**, and the lesson that
 makes the word readable brings it, computed from its letters like every
 word's lesson, never tagged by hand: نان bread (lesson 2: a slice round the
-face, as in the photos of "breaded" cats), مداد a pencil behind the ear (5),
-ابر a rain cloud over the head and انار a pomegranate on it (4), سیب an
+face, as in the photos of "breaded" cats), بادبان a sailboat on a wave (3),
+مداد a pencil behind the ear (5),
+ابر a rain cloud over the head and انار a pomegranate on it (4), آناناس a
+pineapple (6), نانوا a baker's hat (8), سیب an
 apple on the head and بستنی an ice cream cone fallen on it (9), زنبور a bee on
 the nose and موز a banana in its mouth (10), اردک a rubber duck, کبوتر a
 pigeon and بادکنک a balloon tied to the collar (11), پاپیون a bow tie and توپ
 a beach ball in its mouth (12), ماهی a fish in its mouth, ستاره a star on a
 ribbon, پروانه a butterfly on the nose and ماه a crescent moon on a chain
-(13), موش a mouse riding on its head (14), چتر an umbrella hat (17), قارچ a
+(13), موش a mouse riding on its head (14), کیف a satchel on a strap (15),
+خیار cucumber slices on the eyes (16), چتر an umbrella hat (17), قارچ a
 toadstool (18), برگ a leaf and زنگ a bell on a collar (19), تاج a crown (20),
 کلاه a winter hat, گل a flower, سبیل a moustache, قلب a heart on a chain and
-کلید a key on a string (21), عینک sunglasses (27), and a mortarboard for
+کلید a key on a string (21), ژله a jelly with a cherry (22), صابون a bar of
+soap in suds (23), حوله a towel wrapped round the head (24), طوطی a parrot
+perched on it (25), عینک sunglasses (27), and a mortarboard for
 finishing every lesson.  Every one is in the word list: تاج, پاپیون, سبیل
 and زنگ were added for the wardrobe (the bow tie and the moustache with
 pictures drawn from their costumes, `pics/paapiyon.svg` and
@@ -686,8 +691,10 @@ pictures drawn from their costumes, `pics/paapiyon.svg` and
   shutters' dress-up stays free for anyone; this one is theirs to earn.
   `sill._present()` opens it (the playtest).
 
-Ideas: more things in the gaps (lessons 15, 16 and 22–26 bring nothing),
-and a spot for the body (a basket, سبد).
+Lessons 1, 7, 26 and 28–31 bring nothing: lesson 1 opens the wardrobe,
+and 7 and 26 have no word to wear.  Ideas: 28–31 (قورباغه a frog, مثلث a
+party hat, کاغذ a paper hat, قاضی a judge's wig), and a spot for the body
+(a basket, سبد).
 
 ## Share pictures (`js/share.js`)
 

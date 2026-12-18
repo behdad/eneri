@@ -57,6 +57,15 @@ const DEFS = [
   ['bell', 'neck', 'زنگ'],
   ['key', 'neck', 'کلید'],
   ['moon', 'neck', 'ماه'],
+  ['sail', 'head', 'بادبان'],
+  ['pineapple', 'head', 'آناناس'],
+  ['chef', 'head', 'نانوا'],
+  ['bag', 'neck', 'کیف'],
+  ['cucumber', 'face', 'خیار'],
+  ['jelly', 'head', 'ژله'],
+  ['soap', 'head', 'صابون'],
+  ['towel', 'head', 'حوله'],
+  ['parrot', 'head', 'طوطی'],
   ['grad', 'head', null, '', tr('graduation cap')],
 ];
 
