@@ -108,14 +108,16 @@ export function sleepyCat(cat, after = 30000) {
     d.innerHTML = `<span class="fa" lang="fa" dir="rtl">${w.fa}</span> <span class="emoji">${w.emoji}</span>`;
     d.onclick = e => { e.stopPropagation(); say(w.fa); };
     sill.append(d);
-    const sr = sill.getBoundingClientRect(), cr = svg.getBoundingClientRect(), k = cr.width / 200;
-    d.style.left = `${Math.round(cr.left - sr.left + 120 * k)}px`;
-    d.style.top = `${Math.round(cr.top - sr.top + 30 * k - d.offsetHeight)}px`;
+    // (Where its z's go, up and to the left from the head's upper left, and
+    // on that way: beyond them, inside the window's sky.)
+    const sr = sill.getBoundingClientRect(), zr = $('.zzz', cat)?.getBoundingClientRect() ?? svg.getBoundingClientRect(), w2 = d.offsetWidth / 2;
+    d.style.left = `${Math.round(Math.max(zr.left - sr.left - w2 * 1.1, w2 + 18))}px`;
+    d.style.top = `${Math.round(Math.max(zr.top - sr.top - 16 - d.offsetHeight, sr.height * .09 + 14))}px`;
     d.animate([
-      { transform: 'translate(-30%, 30px) scale(.5)', opacity: 0 },
-      { transform: 'translate(-15%, 8px) scale(1)', opacity: 1, offset: .2 },
-      { transform: 'translate(0, -16px) scale(1)', opacity: 1, offset: .75 },
-      { transform: 'translate(8%, -34px) scale(.9)', opacity: 0 },
+      { transform: 'translate(-30%, 20px) scale(.5)', opacity: 0 },
+      { transform: 'translate(-45%, 6px) scale(1)', opacity: 1, offset: .2 },
+      { transform: 'translate(-58%, -6px) scale(1)', opacity: 1, offset: .75 },
+      { transform: 'translate(-66%, -14px) scale(.9)', opacity: 0 },
     ], { duration: 6500, easing: 'ease-in-out' }).finished.then(() => d.remove(), () => d.remove());
     dreamT = setTimeout(dream, 8000 + Math.random() * 4000);
   };

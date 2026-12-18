@@ -666,11 +666,15 @@ pictures drawn from their costumes, `pics/paapiyon.svg` and
   go over the body and under the head (in the live cat, just before its
   paw's group); the paw's (a human hand, an umbrella held up, a
   wristwatch, the sweater's sleeve) in the raised paw's group (#mc-paw),
-  so they wave with it.  The balloon's and the kite's strings come from
+  so they wave with it; but the umbrella, held up over the head, is in
+  front of it (and of what's on it), in a group of its own after the
+  head that copies the paw's transform each frame (wardrobe.js `follow`).
+  The balloon's and the kite's strings come from
   the paw resting on the sill: they stay put, and the raised one keeps
   its yarn.  The neck's things (but the bow tie, at the chin) are on the
   body too: their chains rest on the shoulders, under the head, and they
-  don't bob with it (the raised arm, in front, covers the chain's end).
+  don't bob with it; over the raised arm, so the chain lies on both
+  shoulders (and the bag's strap, in Neck too).
   (wardrobe.js `outfitSVG`, `dressLive`, `onCat`.)
 - The wardrobe's window stays at the top while the things scroll under
   it, where the screen is tall enough for both (640px).
@@ -1049,6 +1053,8 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   picture, in a soft white cloud: what a cat dreams of (ماهی, موش, شیر,
   پرنده, جوجه, کبوتر, توپ, ماه, ستاره, ...), one the player can read if
   they can read two of them.  A tap says it and doesn't wake the cat.
+  It comes where the z's go, above and left of where they rise (they float
+  up into it), and drifts their way, inside the window.
 - **The cat wants something** (`js/wants.js`, "Who's playing?" only;
   #/fun/wants): 15s in, and 30s after each time, a thought bubble by the
   cat's head with a word in Persian, and three things on the sill in
