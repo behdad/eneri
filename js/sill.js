@@ -14,6 +14,8 @@ import { ITEMS } from './wardrobe.js'; // (wardrobe.js imports this too: used in
 // The cat's costumes still to come, and the one on (sill below: dress-up;
 // kept while the app is open, through the front page being left and come back to).
 let wardrobe = [], worn = -1;
+// The shutters used (both shut) in this visit to the app: no more hints that they do something.
+let found = false;
 
 // When someone last touched the page (for the mouse: sill below).
 let userAt = 0;
@@ -24,9 +26,9 @@ if (typeof addEventListener === 'function') { // (not in a test, outside a brows
 // Everything, for the cat in a .sill (sleepAfter: ms of quiet before it
 // dozes; dress: what the shutters' dress-up does instead of a costume of
 // the window's own: the wardrobe's, a surprise outfit of the player's).
-export function windowCat(cat, { sleepAfter = 30000, dress = null } = {}) {
+export function windowCat(cat, { sleepAfter = 30000, dress = null, peek = null } = {}) {
   sleepyCat(cat, sleepAfter);
-  sillToys(cat.closest('.sill'), { dress });
+  sillToys(cat.closest('.sill'), { dress, peek });
   dotToy(cat);
   strokeable(cat);
   carryable(cat);
@@ -355,7 +357,7 @@ function wordTip(el, fa, pg, en, { big = false, life = 2600 } = {}) {
   setTimeout(() => tip.remove(), life);
 }
 
-export function sillToys(sill, { dress = null } = {}) {
+export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
   if (!sill || sill._toys || !sill.animate) return;
   sill._toys = true;
   const win = $('.sill-window', sill), cat = $('.mascot-btn', sill), csvg = $('svg', cat);
@@ -388,7 +390,7 @@ export function sillToys(sill, { dress = null } = {}) {
   };
   const swing = (g, to, dur = 650) => {
     const from = g._s, t0 = performance.now();
-    g._s = to;
+    g._s = to; g._sway = null; // (a sway, stopped)
     const step = now => {
       const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
       const k = from + (to - from) * e;
@@ -406,6 +408,78 @@ export function sillToys(sill, { dress = null } = {}) {
     sill.classList.remove('shut');
     swing(g, g._s === 1 ? SHUT : 1);
     if (shutters.every(s => s._s === SHUT)) burst();
+    else egg(0);
+  };
+  // A sway: an open shutter moves on its hinge a little (by amt) and back,
+  // with a quiet creak, as in a breeze.
+  const sway = (g, amt = 0.12) => {
+    if (g._s !== 1 || g._sway || still()) return;
+    const id = g._sway = {}, t0 = performance.now(), dur = 1500;
+    sound.creak({ vol: 0.018 });
+    const step = now => {
+      if (g._sway !== id || !sill.isConnected) return;
+      const t = Math.min(1, (now - t0) / dur), k = 1 - amt * Math.sin(t * Math.PI * 2.5) * (1 - t) * 1.3;
+      g.setAttribute('transform', `translate(71 0) scale(${k.toFixed(3)} 1) translate(-71 0)`);
+      shape(g, k);
+      if (t < 1) requestAnimationFrame(step); else g._sway = null;
+    };
+    requestAnimationFrame(step);
+  };
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // One shut, the other open: the open one wobbles, eager to shut too (a
+  // few times, while nothing else happens).
+  let eggT;
+  const egg = n => {
+    clearTimeout(eggT);
+    if (found || n > 2) return;
+    eggT = setTimeout(() => {
+      const open = shutters.filter(s => s._s === 1);
+      if (!sill.isConnected || open.length !== 1 || performance.now() - userAt < 1200) return egg(n);
+      sway(open[0], 0.16); look(center(open[0]), 1400);
+      egg(n + 1);
+    }, n ? 3800 : 1700);
+  };
+  // Till the shutters have been used (found, in this visit to the app),
+  // when nothing's happened for a while: a hint that they do something, in
+  // turn: a breeze sways one; the cat looks at one and paws at it (it
+  // sways); the next costume peeks out from behind the left one.
+  let hintN = 0;
+  const hint = () => {
+    if (!sill.isConnected) return;
+    const quiet = performance.now() - userAt > 7000, asleep = csvg.classList.contains('sleep');
+    if (!found && quiet && !document.hidden && !still() && shutters.every(s => s._s === 1 && !s._sway) && !cat._dragging && !cat.classList.contains('riddling')) showHint(asleep ? 0 : hintN++ % 3);
+    setTimeout(hint, 9000 + Math.random() * 6000);
+  };
+  const showHint = sill._hint = kind => { // (sill._hint: for tests)
+    const [l, r] = ['l', 'r'].map(side => shutters.find(s => s.dataset.side === side));
+    if (kind === 0) sway(Math.random() < 0.5 ? l : r);
+    else if (kind === 1) { look(center(r), 1600); setTimeout(() => { paw(); setTimeout(() => sway(r, 0.09), 250); }, 350); }
+    else peek(l);
+  };
+  setTimeout(hint, 8000);
+  // The next costume, small, out from behind the shutter's inner edge a
+  // moment, and back (drawn just under the shutter: hidden by it).
+  const peek = sh => {
+    const item = nextPeek();
+    if (!item) return;
+    const NS = 'http://www.w3.org/2000/svg', g = document.createElementNS(NS, 'g'), inner = document.createElementNS(NS, 'g');
+    g.setAttribute('pointer-events', 'none');
+    inner.innerHTML = item.svg;
+    g.append(inner);
+    sh.before(g);
+    const b = inner.getBBox(), k = Math.min(0.9, 33 / b.width); // (as big as hides behind it)
+    // Centred behind the shutter (x 34–71), half way down; out, it's half past the hinge.
+    g.setAttribute('transform', `translate(${52 - (b.x + b.width / 2) * k} ${84 - (b.y + b.height / 2) * k}) scale(${k})`);
+    const out = (71 - 52) / k + b.width * 0.15; // (past the hinge: two thirds of it out)
+    inner.style.transformBox = 'fill-box'; inner.style.transformOrigin = 'center';
+    inner.animate([
+      { transform: 'none' },
+      { transform: `translateX(${out}px) rotate(8deg)`, offset: .25 },
+      { transform: `translateX(${out}px) rotate(-6deg)`, offset: .55 },
+      { transform: `translateX(${out}px)`, offset: .75 },
+      { transform: 'none' },
+    ], { duration: 2600, easing: 'ease-in-out' }).finished.then(() => g.remove(), () => g.remove());
+    setTimeout(() => look(center(sh), 1200), 500);
   };
   // Both shut, over the cat: they rattle (a muffled meow and a thump from
   // behind: it's dressing up), then burst open, the cat mid-swat in
@@ -432,13 +506,14 @@ export function sillToys(sill, { dress = null } = {}) {
   // said and shown over its head: Persian heard while looking at the thing
   // it names (the mortarboard, no word, just worn).
   const dressUp = () => {
+    found = true; clearTimeout(eggT);
     $('.costume', head)?.remove();
     const on = dress ? dress() ?? [] : [nextCostume()];
     on.filter(i => i.fa).forEach((i, k) => setTimeout(() => {
       if (sill.isConnected && !sill.classList.contains('shut')) wordTip(head, i.fa, i.pg, i.en, { big: true, life: 5000 });
     }, 450 + k * 2800));
   };
-  const nextCostume = () => {
+  const deal = () => {
     // All of them in a shuffled order, then shuffled again (not the same
     // one twice running, across the shuffles).
     if (!wardrobe.length) {
@@ -446,6 +521,12 @@ export function sillToys(sill, { dress = null } = {}) {
       for (let i = wardrobe.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [wardrobe[i], wardrobe[j]] = [wardrobe[j], wardrobe[i]]; }
       if (wardrobe[0] === worn) wardrobe.push(wardrobe.shift());
     }
+  };
+  // What peeks out (hint): the next one; for the player's own cat (peek),
+  // one of theirs.
+  const nextPeek = () => peekItem ? peekItem() : (deal(), ITEMS[wardrobe[0]]);
+  const nextCostume = () => {
+    deal();
     worn = wardrobe.shift();
     head.firstElementChild.insertAdjacentHTML('beforeend', `<g class="costume">${ITEMS[worn].svg}</g>`);
     return ITEMS[worn];

@@ -178,6 +178,8 @@ export function renderWardrobe(root, p) {
       dress();
       return worn(store.current()); // (said and shown, word by word: sill.js)
     },
+    // (What peeks out from behind a shutter, a hint they do something: one of theirs not on.)
+    peek: () => { const q = store.current(), can = earned(q).filter(i => !worn(q).includes(i)); return can[Math.floor(Math.random() * can.length)]; },
   });
   // Share: a picture of the window, the cat in it in what it has on (drawn
   // ahead, and again after each change: the share sheet wants it at once).

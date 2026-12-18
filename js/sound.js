@@ -186,7 +186,7 @@ export function chime(n = 0) {
   tone(a, { freq: f, dur: 0.9, vol: 0.09 });
   tone(a, { freq: f * 2, dur: 0.4, vol: 0.025 });
 }
-export function creak() {
+export function creak({ vol = 0.05 } = {}) {
   const a = audio(); if (!a) return;
   const t = a.currentTime, d = 0.45;
   const o = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain(), lfo = a.createOscillator(), lg = a.createGain();
@@ -197,7 +197,7 @@ export function creak() {
   lfo.frequency.value = 23; lg.gain.value = 0.03;
   f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 6;
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.05, t + 0.05);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.05);
   g.gain.exponentialRampToValueAtTime(0.0001, t + d);
   lfo.connect(lg).connect(g.gain);
   o.connect(f).connect(g).connect(a.destination);

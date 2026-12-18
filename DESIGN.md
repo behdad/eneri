@@ -985,6 +985,15 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   thing on the sill gets: Persian, meaning, Pinglish): Persian heard
   while looking at the thing it names, before any lesson too.  (Irene,
   10, loved this surprise most of all.)
+- Hints that the shutters do something (sill.js), till both have been
+  shut once in this visit to the app (`found`): after 7 quiet seconds,
+  every 9 to 15, in turn: a breeze sways one (a quiet creak); the cat
+  looks at the right one and paws at it, and it sways; the next costume
+  peeks out from behind the left one (as big as hides behind it, two
+  thirds out past the hinge, a wiggle, back).  Asleep, only the breeze;
+  none with reduced motion.  And one shut, the other open: the open one
+  wobbles, the cat looking at it, up to three times (`sill._hint(kind)`
+  for tests).
 - A mouse: a few seconds into most of the cat's naps, one runs out from
   behind a shutter along the sill; the cat wakes with a start, drops its
   yarn (it bounces on the sill) and watches it; the mouse sniffs and
