@@ -176,6 +176,7 @@ export function renderWardrobe(root, p) {
       }
       store.update(x => { x.outfit = o; });
       dress();
+      return worn(store.current()); // (said and shown, word by word: sill.js)
     },
   });
   // Share: a picture of the window, the cat in it in what it has on (drawn

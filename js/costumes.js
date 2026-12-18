@@ -4,17 +4,15 @@
 // 132,24, the open eye at 113,70, the winking one at 77,72, the nose at
 // 96,85, the chin at about 96,112.  So a costume moves with the head.
 //
-// Used by the window's dress-up (sill.js: shut both shutters) and by each
-// player's wardrobe (wardrobe.js), which names them and says which lesson
-// brings each.  No imports: plain data.
+// Each is a word, named in the wardrobe (wardrobe.js), which says which
+// lesson brings each; the window's dress-up (sill.js: shut both shutters)
+// picks from them all.  No imports: plain data.
 
 const petals = (fill, stroke) => `<g fill="${fill}" stroke="${stroke}" stroke-width=".8">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="-6" rx="4" ry="6" transform="rotate(${a})"/>`).join('')}</g>`;
 
 export const COSTUMES = {
   // a crown
   crown: '<path d="M78 43 75 21l11 10 10-15 10 15 11-10-3 22Z" fill="#f5c542" stroke="#b9862a" stroke-width="1.6" stroke-linejoin="round"/><path d="M79 38h35" stroke="#b9862a" stroke-width="1.2"/><g fill="#e5484d"><circle cx="75" cy="21" r="2.3"/><circle cx="96" cy="16" r="2.3"/><circle cx="117" cy="21" r="2.3"/></g><circle cx="96" cy="31" r="3" fill="#4a90d9"/>',
-  // a party hat, with dots and a pompom
-  party: '<path d="M80 44 101 3 113 41Z" fill="#8e6bd1" stroke="#5c3f99" stroke-width="1.4" stroke-linejoin="round"/><g fill="#f5c542"><circle cx="95" cy="32" r="2.4"/><circle cx="104" cy="22" r="2.2"/><circle cx="106" cy="35" r="2.2"/><circle cx="99" cy="14" r="1.8"/></g><circle cx="101" cy="4" r="4.5" fill="#f2a7c0"/>',
   // sunglasses
   glasses: '<g fill="#1d1a1c"><rect x="61" y="62" width="30" height="16" rx="7"/><rect x="98" y="59" width="32" height="18" rx="8"/></g><path d="M90 67q4-3 9-2M61 67l-6-2M130 65l7-3" fill="none" stroke="#1d1a1c" stroke-width="2.6" stroke-linecap="round"/><path d="M66 65l6 9M104 62l7 11M110 61l5 8" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".35"/>',
   // a curly moustache
@@ -47,6 +45,3 @@ export const COSTUMES = {
   // a mortarboard: every lesson done
   grad: '<path d="M70 34 L122 34 L119 58 Q96 50 73 58 Z" fill="#26305e"/><path d="M44 28 L96 54 L148 28 L148 33 L96 59 L44 33 Z" fill="#1f2750"/><path d="M44 28 L96 2 L148 28 L96 54 Z" fill="#33407e" stroke="#5a6ab8" stroke-width="2.5" stroke-linejoin="round"/><path d="M96 28 L141 31 L142 60" fill="none" stroke="#f3c63c" stroke-width="3.5" stroke-linecap="round"/><path d="M137 58 L147 58 L145 73 L139 73 Z" fill="#f3c63c"/><circle cx="96" cy="28" r="4" fill="#f3c63c"/>',
 };
-
-// What the window's dress-up picks from (sill.js), in no order.
-export const SILL_COSTUMES = ['crown', 'party', 'glasses', 'moustache', 'bowtie', 'hat', 'flower'];

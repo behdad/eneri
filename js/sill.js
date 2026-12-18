@@ -9,7 +9,7 @@ import { tr } from './i18n.js';
 import { WORD_BY_FA } from './content.js';
 import { say } from './speak.js';
 import { BASIL } from './cat-svg.js';
-import { COSTUMES as ALL_COSTUMES, SILL_COSTUMES } from './costumes.js';
+import { ITEMS } from './wardrobe.js'; // (wardrobe.js imports this too: used in functions only, not as either loads)
 
 // The cat's costumes still to come, and the one on (sill below: dress-up;
 // kept while the app is open, through the front page being left and come back to).
@@ -335,11 +335,16 @@ const THINGS = () => ({
   'جغد': ['joghd'], // (some nights, on a branch outside; its meaning from the word list)
 });
 function thingTip(el) {
-  document.querySelector('.word-tip')?.remove();
   const fa = el.dataset.fa, [pg, en = WORD_BY_FA[fa]?.en ?? ''] = THINGS()[fa] ?? [];
+  wordTip(el, fa, pg, en);
+}
+// A word said, and shown in a bubble over el: the Persian, its meaning,
+// its Pinglish (big: the Persian big, on a line of its own; for `life` ms).
+function wordTip(el, fa, pg, en, { big = false, life = 2600 } = {}) {
+  document.querySelector('.word-tip')?.remove();
   say(fa); // (the ones in the word list)
   const tip = document.createElement('div');
-  tip.className = 'word-tip';
+  tip.className = 'word-tip' + (big ? ' big' : '');
   tip.innerHTML = `<span class="fa" lang="fa" dir="rtl">${fa}</span> <b>${en}</b> <i>${pg ?? ''}</i>`;
   document.body.append(tip);
   const r = el.getBoundingClientRect();
@@ -347,7 +352,7 @@ function thingTip(el) {
   tip.style.left = `${left + scrollX}px`;
   tip.style.top = `${r.top + scrollY - tip.offsetHeight - 8}px`;
   tip.style.setProperty('--arrow', `${r.left + r.width / 2 - left}px`);
-  setTimeout(() => tip.remove(), 2600);
+  setTimeout(() => tip.remove(), life);
 }
 
 export function sillToys(sill, { dress = null } = {}) {
@@ -420,22 +425,30 @@ export function sillToys(sill, { dress = null } = {}) {
     }, 900);
   };
 
-  // Dress-up: what the cat has on after the shutters burst open (a new one
-  // each time), drawn on its head (#mc-head's tilted group), so it moves
-  // with it.
-  const COSTUMES = SILL_COSTUMES.map(id => ALL_COSTUMES[id]);
+  // Dress-up: what the cat has on after the shutters burst open, drawn on
+  // its head (#mc-head's tilted group), so it moves with it: one thing
+  // from the wardrobe (wardrobe.js), a new one each time; or, the player's
+  // own cat (dress), what that gives.  Then what it has on, word by word,
+  // said and shown over its head: Persian heard while looking at the thing
+  // it names (the mortarboard, no word, just worn).
   const dressUp = () => {
     $('.costume', head)?.remove();
-    if (dress) return dress();
+    const on = dress ? dress() ?? [] : [nextCostume()];
+    on.filter(i => i.fa).forEach((i, k) => setTimeout(() => {
+      if (sill.isConnected && !sill.classList.contains('shut')) wordTip(head, i.fa, i.pg, i.en, { big: true, life: 5000 });
+    }, 450 + k * 2800));
+  };
+  const nextCostume = () => {
     // All of them in a shuffled order, then shuffled again (not the same
     // one twice running, across the shuffles).
     if (!wardrobe.length) {
-      wardrobe = [...COSTUMES.keys()];
+      wardrobe = [...ITEMS.keys()];
       for (let i = wardrobe.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [wardrobe[i], wardrobe[j]] = [wardrobe[j], wardrobe[i]]; }
       if (wardrobe[0] === worn) wardrobe.push(wardrobe.shift());
     }
     worn = wardrobe.shift();
-    head.firstElementChild.insertAdjacentHTML('beforeend', `<g class="costume">${COSTUMES[worn]}</g>`);
+    head.firstElementChild.insertAdjacentHTML('beforeend', `<g class="costume">${ITEMS[worn].svg}</g>`);
+    return ITEMS[worn];
   };
 
   // (#/fun/dress-up: both shut, and out it comes.)

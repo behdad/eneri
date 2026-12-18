@@ -974,14 +974,17 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   shape() eases the perspective out), and the cat is hidden behind them.
 - Dress-up: both shutters shut, they rattle (a meow, a thump), and the
   cat bursts out wearing something new, drawn in its head group so it
-  moves with it: a crown, a party hat, sunglasses, a moustache, a bow
-  tie, a winter hat or a flower (all seven in a shuffled order, then
-  shuffled again, never the same twice running; it keeps
-  it on till the next time; #/fun/dress-up).  The drawings are in
-  `js/costumes.js`, shared with the wardrobe.  In the wardrobe's own
-  window, the shutters dress the cat in a surprise outfit of the player's
-  (something or nothing in each spot, from what they've earned), which it
-  keeps.
+  moves with it: one thing from the wardrobe, any of them, earned or not
+  (all of them in a shuffled order, then shuffled again, never the same
+  twice running; it keeps it on till the next time; #/fun/dress-up).
+  The drawings are in `js/costumes.js`, shared with the wardrobe.  In the
+  wardrobe's own window, the shutters dress the cat in a surprise outfit
+  of the player's (something or nothing in each spot, from what they've
+  earned), which it keeps.  Either way, as the shutters open, what it
+  has on is said and shown over its head, word by word (the bubble a
+  thing on the sill gets: Persian, meaning, Pinglish): Persian heard
+  while looking at the thing it names, before any lesson too.  (Irene,
+  10, loved this surprise most of all.)
 - A mouse: a few seconds into most of the cat's naps, one runs out from
   behind a shutter along the sill; the cat wakes with a start, drops its
   yarn (it bounces on the sill) and watches it; the mouse sniffs and
