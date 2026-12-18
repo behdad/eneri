@@ -831,6 +831,7 @@ export const WORDS = {
   'تاج': 'couronne',
   'پاپیون': 'nœud papillon',
   'سبیل': 'moustache',
+  'زنگ': 'cloche',
 };
 
 export const SENTENCES = {

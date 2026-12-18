@@ -827,6 +827,7 @@ export const WORDS = {
   'تاج': 'Krone',
   'پاپیون': 'Fliege',
   'سبیل': 'Schnurrbart',
+  'زنگ': 'Glocke',
 };
 
 export const SENTENCES = {

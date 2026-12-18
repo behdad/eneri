@@ -263,6 +263,7 @@ export const WORDS = [
   ['تاج', 'taaj', 'crown', '👑'],
   ['پاپیون', 'paapiyon', 'bow tie', null],
   ['سبیل', 'sebil', 'moustache', null],
+  ['زنگ', 'zang', 'bell', '🔔'],
 ];
 
 // Pictures shown beside a word (in lessons, the Words page, feedback) but
