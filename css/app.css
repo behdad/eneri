@@ -1114,6 +1114,12 @@ html.dark .profile { background: color-mix(in srgb, var(--accent) 9%, var(--surf
 }
 .flash-back { transform: rotateY(180deg); background: var(--accent-surface); }
 .flash .huge.fa { font-size: 4.6rem; line-height: 1.6; }
+/* A letter's back: the letter, its name, its forms (and, sound first, the
+   letters that sound the same): smaller, to fit the card (they spilled out
+   under it). */
+.flash-back .huge.fa { font-size: 4.1rem; line-height: 1.35; }
+.flash-back .intro-forms { margin-top: .2rem; }
+.flash-back .intro-forms .form { font-size: 2rem; line-height: 1.4; }
 .flash .huge.emoji { font-size: 5rem; }
 .flash .huge.pg { font-size: 2.6rem; font-style: normal; }
 .flash .big.fa { font-size: 2.8rem; line-height: 1.6; }
