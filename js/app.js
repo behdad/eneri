@@ -25,7 +25,6 @@ import { say } from './speak.js';
 import { CAT_SVG, windowSVG, skyNow } from './cat-svg.js';
 import { windowCat, sillToys, playCat } from './sill.js';
 import { catWants } from './wants.js';
-import { catPresent } from './present.js';
 import { flutter } from './butterfly.js';
 import { riddle } from './riddles.js';
 import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang, langChosen, langOf, matchLang, deviceLang, playerless } from './i18n.js';
@@ -1332,10 +1331,6 @@ function renderProfiles() {
   $('svg', cat).classList.toggle('glow', night);
   windowCat(cat, { sleepAfter: night ? 12000 : 30000 });
   catWants(cat); // (wants.js: a word in a bubble, three things on the sill)
-  // A present on the sill for the player last playing: the next thing
-  // for their cat, theirs with a lesson or two more (present.js).
-  const me = store.current();
-  if (me && !locked(me)) catPresent(cat, { player: me, avatar: avatarHTML(me.avatar) });
   // The shutters' butterfly, out and about (butterfly.js).
   flutter(app, { cat, delay: 20000 }); // after the logo's dance
   // Now and then, a tap gets a riddle instead (riddles.js: English puns):

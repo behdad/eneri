@@ -579,7 +579,6 @@ export const UI = {
   'Tap something to put it on the cat, and again to take it off. Each word you can read brings something new.': 'Tik op iets om het de kat aan te doen, en nog een keer om het uit te doen. Elk woord dat je kunt lezen brengt iets nieuws.',
   'Finish lesson {num} to get this': 'Maak les {num} af om dit te krijgen',
   'Finish this lesson and it’s mine!': 'Maak deze les af en het is van mij!',
-  '{n} more lesson and it’s yours!': { one: 'Nog één les en het is van jou!', other: 'Nog {n} lessen en het is van jou!' },
   'A present for the cat': 'Een cadeautje voor de kat',
   'Something new for the cat!': { one: 'Iets nieuws voor de kat!', other: 'Nieuwe dingen voor de kat!' },
 };

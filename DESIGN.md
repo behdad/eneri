@@ -685,29 +685,14 @@ pictures drawn from their costumes, `pics/paapiyon.svg` and
   line under them says so: "It's wearing some of them now. The rest are
   in the wardrobe.").  Three or more (lesson 13 brings four, 21 five):
   smaller tiles.  A tap on the cat up top opens the wardrobe.
-- **A present on the sill** (`js/present.js`), on "Who's playing?", for
-  the player last playing (not one locked by a PIN): a wrapped box on the
-  ledge right of the cat, their avatar on its tag.  In it is the next thing
-  still to earn.  It drops in a few seconds after the page opens, and when
-  nothing's going on it hops now and then (something's inside).  A tap: it
-  rattles, the cat looks at it, the lid lifts, and a card shows the thing
-  as a shadow (its word said, as in the wardrobe), "2 more lessons and
-  it's yours!" (counted honestly: lesson 1 brings nothing, so for a new
-  player it's two), and a button to their next lesson.  It goes away
-  while the shutters are shut, the cat wants something (its tray is on the
-  ledge too) or a riddle's up.  This is the way in to the lessons for Irene,
-  who loved the window's surprises but not the lessons (2026-12-17).  The
-  shutters' dress-up stays free for anyone; this one is theirs to earn.
-  On Yalda and Nowruz, whose things stand on the right of the ledge, it
-  sits nearer the cat, a little smaller, its tag on its left.  While its
-  card is open, the cat doesn't start wanting something.
-  `sill._present()` opens it (the playtest).  Shaded like the costumes
-  (costumes.js `S()`/`B()`), as are the feasts' things on the sill.
-  The lesson the present points to says it again, above Start: the cat,
+- **What the cat gets next**, on the lesson's page, above Start: the cat,
   dressed as it is, and the thing in a bubble, a silhouette: "Finish this
   lesson and it's mine!" (learn.js `giftHTML`; the first time through a
   lesson that brings something, not a replay).  Still (the picture, not
   the live cat), no surprises: Start is the thing there.  A tap: a meow.
+  (Tried and dropped: a wrapped present on the front page's sill, whose
+  page is "Who's playing?", so whose present was it?, and the sill's full;
+  then a bubble under the home page's cat, but it upset the layout there.)
 
 Lessons 28–31: قورباغه a frog on the head, مثلث a triangle (the
 instrument, its beater beside it) at the neck, کاغذ a newspaper hat (its

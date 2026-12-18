@@ -579,7 +579,6 @@ export const UI = {
   'Tap something to put it on the cat, and again to take it off. Each word you can read brings something new.': 'Tippe auf etwas, um es der Katze anzuziehen, und noch einmal, um es auszuziehen. Jedes Wort, das du lesen kannst, bringt etwas Neues.',
   'Finish lesson {num} to get this': 'Schaffe Lektion {num}, um das zu bekommen',
   'Finish this lesson and it’s mine!': 'Schaffst du diese Lektion, gehört es mir!',
-  '{n} more lesson and it’s yours!': { one: 'Noch eine Lektion, dann gehört es dir!', other: 'Noch {n} Lektionen, dann gehört es dir!' },
   'A present for the cat': 'Ein Geschenk für die Katze',
   'Something new for the cat!': { one: 'Etwas Neues für die Katze!', other: 'Neue Sachen für die Katze!' },
 };

@@ -921,7 +921,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     if (!gift) return '';
     return `<div class="intro-gift">
       <button type="button" class="intro-gift-cat" aria-label="${esc(tr('A present for the cat'))}">${catHTML(profile)}</button>
-      <div class="intro-gift-say">${itemSVG(gift)}<p>${tr('Finish this lesson and it’s mine!')}</p></div>
+      <div class="cat-say intro-gift-say">${itemSVG(gift)}<p>${tr('Finish this lesson and it’s mine!')}</p></div>
     </div>`;
   }
 
