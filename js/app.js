@@ -1944,9 +1944,8 @@ function renderHome(p) {
       ${goalHTML(p)}
       <div class="start-row">
       ${practiceCardHTML(p)}
-      ${next < UNITS.length ? `<button class="mascot-btn start-cat">${CAT_SVG}</button>
-      
-      <a class="continue-card" href="#/lesson/${next + 1}">
+      <button class="mascot-btn start-cat">${CAT_SVG}</button>
+      ${next < UNITS.length ? `<a class="continue-card" href="#/lesson/${next + 1}">
         <span class="cc-letter${UNITS[next].letters.length > 2 ? ' many' : ''}">${fa(UNITS[next].letters.join(UNITS[next].letters.length > 3 ? '\u2009' : ' '))}</span>
         <span class="cc-text"><small>${next === 0 ? tr('Start here') : tr('Continue')}</small><b>${trn('Lesson {num}: new letter {letters}', 'Lesson {num}: new letters {letters}', UNITS[next].letters.length, { num: next + 1, letters: UNITS[next].letters.map(l => fa(l)).join(' ') })}</b></span>
         <span class="cc-go"></span>

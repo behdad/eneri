@@ -1198,6 +1198,7 @@ html.dark .profile { background: color-mix(in srgb, var(--accent) 9%, var(--surf
   .start-row:has(.start-cat):has(.practice-card) > .start-cat { grid-area: 1 / 2; margin: -1rem -.6rem -.2rem; }
   .start-row:has(.start-cat):has(.practice-card) > .continue-card { grid-area: 1 / 3; }
   .start-row:has(.start-cat):not(:has(.practice-card)) { grid-template-columns: auto 1fr; }
+  .start-row:has(.start-cat):has(.practice-card):not(:has(.continue-card)) { grid-template-columns: 1fr auto; } /* (every lesson done: Review and the cat) */
 }
 .start-row > .continue-card { align-self: stretch; }
 .start-row .start-cat { width: 6.4rem; margin: -.6rem -.4rem 0 -.2rem; z-index: 2; }
