@@ -144,6 +144,13 @@ const FORM_NAME = { final: tr('final'), medial: tr('medial'), initial: tr('initi
 function renderFun(p, what, extra) {
   const letter = decodeURIComponent(extra || '') || pickWriteLetter(p);
   const run = name => {
+    // The letters to pick from show only for the two that write a letter
+    // (and link to the one shown).
+    const strip = $('.fun-letters', app), lettered = name === 'write' || name === 'card';
+    if (strip) {
+      strip.hidden = !lettered;
+      if (lettered) $$('.fun-letter', strip).forEach(a => a.href = `#/fun/${name}/${encodeURIComponent(a.dataset.l)}`);
+    }
     if (name === 'unlock') {
       if (!p || p.unitsDone < 1 || p.unitsDone >= UNITS.length) return toast(en('Needs a player who has done a lesson'));
       pendingUnlock = p.unitsDone;
@@ -453,7 +460,7 @@ function renderFun(p, what, extra) {
       <div class="fun-list">
         ${FUN.filter(([id]) => id !== 'riddle' || lang === 'en').map(([id, icon, name, desc]) => `<button class="tool fun-btn" data-fun="${id}"><span class="tool-icon">${icon}</span><span class="tool-text"><b>${name}</b>${desc ? `<small>${esc(desc)}</small>` : ''}</span></button>`).join('')}
       </div>
-      <div class="fun-letters" dir="rtl">${UNITS.flatMap(u => u.letters).map(l => `<a class="fun-letter${l === letter ? ' on' : ''}" href="#/fun/${what === 'card' ? 'card' : 'write'}/${encodeURIComponent(l)}">${fa(l)}</a>`).join(' ')}</div>
+      <div class="fun-letters" dir="rtl" hidden>${UNITS.flatMap(u => u.letters).map(l => `<a class="fun-letter${l === letter ? ' on' : ''}" data-l="${esc(l)}" href="#/fun/write/${encodeURIComponent(l)}">${fa(l)}</a>`).join(' ')}</div>
       <div class="fun-write"></div>
       <div class="feedback good fun-fb" hidden><img class="fb-cat" src="icons/cat.svg?v=799ddd03e9" alt="" width="56" height="56"><div class="fb-text"><strong>${en('5 in a row!')} <span lang="fa" dir="rtl">آفرین!</span></strong></div></div>
     </main>`;

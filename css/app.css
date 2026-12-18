@@ -1481,6 +1481,7 @@ img.pic { height: 1em; width: auto; vertical-align: -.12em; display: inline-bloc
 .fun-letter { text-decoration: none; color: var(--muted); padding: 0 .2rem; border-radius: 8px; }
 .fun-letter.on { color: var(--accent); background: var(--accent-surface); }
 .fun-write { display: flex; justify-content: center; min-height: 1rem; text-align: center; }
+.fun-write > .intro-card { width: 100%; max-width: 26rem; } /* (a container: it won't size by its contents) */
 .fun-fb { position: static; margin-top: 1rem; border-radius: var(--radius); }
 /* Phones: a compact list, icon beside the name and what it's for. */
 @media (max-width: 520px) {
