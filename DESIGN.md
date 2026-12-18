@@ -672,14 +672,14 @@ button stays until a tap elsewhere) and Progress itself (under the tiles,
 any day) have a **Share** button. So does the end of a practice, Numbers
 or a daily puzzle when it's what reached today's goal (the XP before it
 was under the goal), with Progress's picture. It draws a 1080×1080 picture on a canvas (the
-cat, in what it has on (a lesson's and the last lesson's), and the player's avatar, "Lesson 9 complete!" with its letters, or a
+cat, in what it has on (wardrobe.js catOutfit), and the player's avatar, "Lesson 9 complete!" with its letters, or a
 badge's name and icon (with how many words they can read, not the
 badge's description: that's written to the player), or the main numbers
 in four tiles (stats.js statTiles: letters learned, words they can read,
 the streak, XP) under "Daily goal reached!", "Marketa is learning
 Persian!" or, after the last lesson, "Every letter learned!"), a line
 about what they can read, and at the
-foot "Eneri · learn to read Persian" over the address, in bold: big
+foot one line, "Eneri · learn to read Persian · behdad.org/eneri" (as big as fits): big
 enough to read in a chat's thumbnail). It opens the system share sheet,
 with the picture and a line of text ending with the address (no
 hashtag). On a computer (hover, a fine pointer, no

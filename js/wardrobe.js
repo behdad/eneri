@@ -97,8 +97,9 @@ export function takeOff(slot) {
   store.update(q => { q.outfit = Object.fromEntries(worn(q).filter(i => i.slot !== slot).map(i => [i.slot, i.id])); });
 }
 
-// The costumes as a picture of their own (the share card draws them over
-// the cat): an SVG data URL.
+// The costumes as a picture of their own (the share pictures draw them over
+// the cat): an SVG data URL; catOutfit: the player's, if anything's worn.
+export const catOutfit = p => worn(p).length ? outfitURL(worn(p)) : null;
 export const outfitURL = items => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">${outfitSVG(items)}</svg>`);
 
 // A thing on its own (the wardrobe's buttons, the done screen's gift):

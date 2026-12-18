@@ -7,6 +7,7 @@ import { esc } from './util.js';
 import * as store from './store.js';
 import * as sound from './sound.js';
 import { canShare, card, share, shareLabel } from './share.js';
+import { catOutfit } from './wardrobe.js';
 import { renderWords } from './words.js';
 import { BADGES } from './badges.js';
 import { tr, trn, fmtDate } from './i18n.js';
@@ -34,6 +35,7 @@ function progressShare(p) {
     stats: statTiles(p),
     line: met ? tr('{name} is learning Persian!', { name: p.name }) : '',
     avatar: p.avatar,
+    outfit: catOutfit(p),
   });
   pic.catch(() => {});
   return e => share(pic, met ? tr('{name} reached today’s goal in Eneri! 🎉', { name: p.name }) : tr('{name} is learning Persian with Eneri!', { name: p.name }), e.currentTarget);
@@ -125,7 +127,7 @@ export function renderStats(root, p) {
         sound.ding();
         // And a button to share it, for a few seconds.
         if (b && canShare() && !el.querySelector('.badge-share')) {
-          const pic = card({ title: b.name, big: b.icon, line: tr('{name} earned a new badge!', { name: p.name }), sub: readable.length ? trn('Can now read {n} Persian word', 'Can now read {n} Persian words', readable.length) : '', avatar: p.avatar }); // (not the badge's description: it's written to the player)
+          const pic = card({ title: b.name, big: b.icon, line: tr('{name} earned a new badge!', { name: p.name }), sub: readable.length ? trn('Can now read {n} Persian word', 'Can now read {n} Persian words', readable.length) : '', avatar: p.avatar, outfit: catOutfit(p) }); // (not the badge's description: it's written to the player)
           pic.catch(() => {});
           const btn = document.createElement('button');
           btn.className = 'badge-share';

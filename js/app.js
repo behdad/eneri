@@ -28,7 +28,7 @@ import { flutter } from './butterfly.js';
 import { riddle } from './riddles.js';
 import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang, langChosen, langOf, matchLang, deviceLang, playerless } from './i18n.js';
 import * as remind from './remind.js';
-import { catHTML, worn, wear, newAt, renderWardrobe, outfitURL, outfitSVG, dressLive, itemSVG, fitItems } from './wardrobe.js';
+import { catHTML, worn, wear, newAt, renderWardrobe, catOutfit, outfitSVG, dressLive, itemSVG, fitItems } from './wardrobe.js';
 
 const app = document.getElementById('app');
 const AVATARS = ['🐱', '🦉', '🌈', '🐘', '🦒', '🐙', '🐳', '🐢', '🦋', '🐼', '🦁', '🐬', '🌻', '🍉', '🐡', '🚀', '🦕', '🤖'];
@@ -2175,7 +2175,7 @@ function renderLesson(p, unit) {
       if (sb) {
         const q = store.current(), lastOne = unit === UNITS.length - 1;
         const ls = UNITS[unit].letters.map(alone).join('  ');
-        const outfit = worn(q).length ? outfitURL(worn(q)) : null; // (the cat in what it has on)
+        const outfit = catOutfit(q); // (the cat in what it has on)
         const pic = shareCard(lastOne
           ? { title: tr('Every letter learned!'), stats: statTiles(q), line: tr('{name} learned the whole Persian alphabet!', { name: q.name }), avatar: q.avatar, outfit } // (the numbers, as on Progress's)
           : { title: tr('Lesson {num} complete!', { num: unit + 1 }), big: ls, bigFa: true, line: tr('{name} can now read {count} Persian words', { name: q.name, count: wordsUpTo(q.unitsDone - 1).length }), sub: `${'⭐'.repeat(stars)}   🔥 ${trn('{n} day streak', '{n} day streak', streakNow)}`, avatar: q.avatar, outfit });

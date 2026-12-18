@@ -141,28 +141,31 @@ export async function card({ title, big = '', bigFa = false, stats = null, line 
     g.fillText(sub, S / 2, 884);
   }
 
-  foot(g, S, 956);
+  foot(g, S, 982);
 
   return new Promise(ok => c.toBlob(ok, 'image/png'));
 }
 
-// What Eneri is, and where, centred on a picture S wide, its first line's
-// baseline at y: big enough to read in a chat's thumbnail.
+// What Eneri is, and where, in one line centred on a picture S wide (its
+// baseline at y): "Eneri · learn to read Persian · behdad.org/eneri", as
+// big as fits, to be read in a chat's thumbnail.
 function foot(g, S, y) {
   const accent = '#c84e4e', ink = '#333', muted = '#776b6d';
-  const brand = 'Eneri', what = ` · ${tr('learn to read Persian')}`;
-  g.textAlign = 'center';
-  g.font = '50px Lalezar, sans-serif';
-  const bw = g.measureText(brand).width;
-  const ws = fit(g, what, n => `${n}px "PT Sans", sans-serif`, 38, S - 200 - bw);
-  g.font = `${ws}px "PT Sans", sans-serif`;
-  const x0 = S / 2 - (bw + g.measureText(what).width) / 2;
+  const parts = [
+    ['Eneri', accent, k => `${50 * k}px Lalezar, sans-serif`],
+    [` · ${tr('learn to read Persian')} · `, muted, k => `${38 * k}px "PT Sans", sans-serif`],
+    ['behdad.org/eneri', ink, k => `bold ${40 * k}px "PT Sans", sans-serif`],
+  ];
+  const width = k => parts.reduce((w, [t, , f]) => { g.font = f(k); return w + g.measureText(t).width; }, 0);
+  const k = Math.min(1, (S - 160) / width(1));
+  let x = S / 2 - width(k) / 2;
   g.textAlign = 'left';
-  g.fillStyle = accent; g.font = '50px Lalezar, sans-serif'; g.fillText(brand, x0, y);
-  g.fillStyle = muted; g.font = `${ws}px "PT Sans", sans-serif`; g.fillText(what, x0 + bw, y);
+  for (const [t, color, f] of parts) {
+    g.fillStyle = color; g.font = f(k);
+    g.fillText(t, x, y);
+    x += g.measureText(t).width;
+  }
   g.textAlign = 'center';
-  g.fillStyle = ink; g.font = 'bold 44px "PT Sans", sans-serif';
-  g.fillText('behdad.org/eneri', S / 2, y + 50);
 }
 
 // A picture of a scene (the wardrobe's window, with the cat in it: an SVG
@@ -170,11 +173,11 @@ function foot(g, S, y) {
 // pictures, with a line under it (whose cat it is) and Eneri's address,
 // and nothing else.
 export async function scene(svg, w, h, caption = '') {
-  const S = 1080, pad = 90, iw = S - 2 * pad, ih = Math.round(iw * h / w), H = pad + ih + (caption ? 310 : 230);
+  const S = 1080, pad = 90, iw = S - 2 * pad, ih = Math.round(iw * h / w), H = pad + ih + (caption ? 250 : 170);
   const c = document.createElement('canvas');
   c.width = S; c.height = H;
   const g = c.getContext('2d');
-  await Promise.all([document.fonts.load('50px Lalezar', 'Eneri'), document.fonts.load('44px "PT Sans"', 'behdad'), document.fonts.load('bold 54px "PT Sans"', caption)].map(p => p.catch(() => {})));
+  await Promise.all([document.fonts.load('50px Lalezar', 'Eneri'), document.fonts.load('bold 40px "PT Sans"', 'behdad'), document.fonts.load('38px "PT Sans"', 'learn'), document.fonts.load('bold 54px "PT Sans"', caption)].map(p => p.catch(() => {})));
   const bg = g.createLinearGradient(0, 0, S, H);
   bg.addColorStop(0, '#fff6f4'); bg.addColorStop(1, '#f6dede');
   g.fillStyle = bg; g.fillRect(0, 0, S, H);
@@ -192,7 +195,7 @@ export async function scene(svg, w, h, caption = '') {
     g.font = `bold ${cs}px "PT Sans", ${EMOJI}`;
     g.fillText(caption, S / 2, pad + ih + 96);
   }
-  foot(g, S, pad + ih + (caption ? 172 : 92));
+  foot(g, S, pad + ih + (caption ? 172 : 96));
   return new Promise(ok => c.toBlob(ok, 'image/png'));
 }
 
