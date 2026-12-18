@@ -157,7 +157,7 @@ export const WORDS = [
   ['زمین', 'zamin', 'earth, ground', '🌍'],
   ['برگ', 'barg', 'leaf', '🍃'],
   ['کره', 'kare', 'butter', '🧈'],
-  ['نوزاد', 'noozaad', 'baby', '👶'],
+  ['نوزاد', 'nowzaad', 'baby', '👶'],
   ['سلام', 'salaam', 'hello', '👋'],
   ['خواب', 'khaab', 'sleep', '😴'],
   ['خواهر', 'khaahar', 'sister', null],

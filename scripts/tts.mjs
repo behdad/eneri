@@ -35,7 +35,7 @@ const IPA = {
   aamad: 'ɒːˈmæd', oo: 'uː', se: 'se', boshghaab: 'boʃˈɢɒːb', zorrat: 'zoˈɾːæt',
   ghoorbaaghe: 'ɢuːɾbɒːˈɢe', naarengi: 'nɒːɾenˈɡiː', kolaah: 'koˈlɒːh', ghahve: 'ɢæhˈve',
   ghermez: 'ɢeɾˈmez', ghaazi: 'ɢɒːˈziː', "ra'is": 'ɾæˈʔiːs', aanaanaas: 'ɒː.nɒː.ˈnɒːs',
-  howle: 'hoʊˈle', baadbaadak: 'bɒːdbɒːˈdæk', okhtaapoos: 'oxtɒːˈpuːs', "pangoo'an": 'pænɡuˈʔæn', naargil: 'nɒːɾˈɡiːl',
+  howle: 'hoʊˈle', nowzaad: 'noʊˈzɒːd', baadbaadak: 'bɒːdbɒːˈdæk', okhtaapoos: 'oxtɒːˈpuːs', "pangoo'an": 'pænɡuˈʔæn', naargil: 'nɒːɾˈɡiːl',
 };
 
 // A hint in words, for the ones IPA alone didn't fix.

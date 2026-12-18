@@ -193,7 +193,7 @@ correcting the word's Pinglish.
 | زمین | zamin | زَمین |
 | برگ | barg | بَرگ |
 | کره | kare | کَره |
-| نوزاد | noozaad | نوزاد |
+| نوزاد | nowzaad | — (not derived) |
 | سلام | salaam | سَلام |
 | خواب | khaab | — (not derived) |
 | خواهر | khaahar | — (not derived) |
@@ -446,7 +446,7 @@ correcting the word's Pinglish.
 | 10 | زمین | zamin | earth, ground | 🌍 | nature |
 | 19 | برگ | barg | leaf | 🍃 | nature |
 | 13 | کره | kare | butter | 🧈 | food |
-| 10 | نوزاد | noozaad | baby | 👶 | people |
+| 10 | نوزاد | nowzaad | baby | 👶 | people |
 | 21 | سلام | salaam | hello | 👋 |  |
 | 16 | خواب | khaab | sleep | 😴 |  |
 | 16 | خواهر | khaahar | sister | (👧, shown only) | people |
