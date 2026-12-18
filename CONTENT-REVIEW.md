@@ -120,7 +120,7 @@ correcting the word's Pinglish.
 | لانه | laane | لانه |
 | لیوان | livaan | لیوان |
 | صابون | saaboon | صابون |
-| حوله | hoole | حوله |
+| حوله | howle | — (not derived) |
 | طناب | tanaab | طَناب |
 | ظهر | zohr | ظُهر |
 | ساعت | saa'at | ساعَت |
@@ -373,7 +373,7 @@ correcting the word's Pinglish.
 | 21 | لانه | laane | nest | 🪺 |  |
 | 21 | لیوان | livaan | glass | <img class="pic" src="pics/livaan.svg?v=7093f991b9" alt="glass"> | things |
 | 23 | صابون | saaboon | soap | 🧼 | things |
-| 24 | حوله | hoole | towel | <img class="pic" src="pics/hoole.svg?v=1161e451c4" alt="towel"> | things |
+| 24 | حوله | howle | towel | <img class="pic" src="pics/hoole.svg?v=1161e451c4" alt="towel"> | things |
 | 25 | طناب | tanaab | rope | 🪢 |  |
 | 26 | ظهر | zohr | noon | 🕛 | time |
 | 27 | ساعت | saa'at | clock | ⏰ | things |

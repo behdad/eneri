@@ -82,7 +82,7 @@ export const WORDS = [
   ['لانه', 'laane', 'nest', '🪺'],
   ['لیوان', 'livaan', 'glass', null],
   ['صابون', 'saaboon', 'soap', '🧼'],
-  ['حوله', 'hoole', 'towel', null],
+  ['حوله', 'howle', 'towel', null],
   ['طناب', 'tanaab', 'rope', '🪢'],
   ['ظهر', 'zohr', 'noon', '🕛'],
   ['ساعت', "saa'at", 'clock', '⏰'],
