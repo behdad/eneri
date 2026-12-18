@@ -1031,6 +1031,19 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   wanting, the cat stays awake (30s) and the shutter hints pause.  Made
   for Irene, who loves the cat but not (yet) the lessons: reading as play,
   not the price of it.  (An experiment: the user was skeptical.)
+- **Which word is it wearing?** (wants.js `sill._ask`, after the shutters'
+  dress-up on "Who's playing?"): when the player last playing can read
+  the word for what the cat came out in, half the time, instead of the
+  word coming up by itself, a ؟ in the bubble and three written words on
+  the sill (the others are words they can read, other wardrobe words
+  first).  The surprise itself is never held back, only its word.  Read
+  right: the word flies in, hearts, the word said and shown, and then a
+  second surprise: one more thing on, in another spot (any costume, as
+  the dress-up's are), with a sparkle and its word.  Wrong: a sniff, as
+  for a want.  Left alone 16s: the word comes up as it would have.  A tap
+  on the ؟ doesn't say the word (reading is the game).  To make it come up,
+  about a third of dress-ups pick a costume whose word the player can
+  read.  Shut the shutters again mid-question and the old question goes.
 - Hints that the shutters do something (sill.js), till both have been
   shut once in this visit to the app (`found`): after 7 quiet seconds,
   every 9 to 15, in turn: the cat looks at the right one and paws at it,

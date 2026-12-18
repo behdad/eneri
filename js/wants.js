@@ -12,6 +12,13 @@
 // Wrong: the cat sniffs it and looks away; it goes back, greyed.  Then,
 // a while later, it wants something else.
 //
+// After the shutters' dress-up (sill.js), when the player can read the
+// word for what it came out in, now and then it asks which word that is
+// (sill._ask): a ؟ in the bubble, three written words on the sill.  Read
+// right: the same happy cat, the word said, and one more thing on (a
+// second surprise, earned by reading).  Left alone, the word comes up by
+// itself, as it would have.  The surprise itself is never held back.
+//
 // Waits (hidden) while the cat's asleep or carried, the shutters are shut,
 // a riddle's being asked or a dress-up word is up.  While it wants
 // something, it stays awake (a while) and the shutters' hints pause.
@@ -20,7 +27,7 @@ import { $, pick, shuffle } from './util.js';
 import * as sound from './sound.js';
 import { tr } from './i18n.js';
 import * as store from './store.js';
-import { WORD_LIST, wordsUpTo, shown, vowelsOn } from './content.js';
+import { WORD_LIST, WORD_BY_FA, wordsUpTo, shown, vowelsOn } from './content.js';
 import { hasVoice, say } from './speak.js';
 import { ITEMS } from './wardrobe.js';
 import { wordTip } from './sill.js';
@@ -103,7 +110,7 @@ export function catWants(cat, { first = 15000, again = 30000 } = {}) {
   bubble.onclick = e => {
     e.stopPropagation();
     cat._wake?.();
-    if (want) say(want.w.fa);
+    if (want && !want.quiz) say(want.w.fa); // (not for which word: reading is the game)
     if (!still()) bubble.animate([{ transform: 'none' }, { transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 260 });
   };
 
@@ -118,16 +125,19 @@ export function catWants(cat, { first = 15000, again = 30000 } = {}) {
     document.body.append(fly);
     hide();
     const dx = to.left + to.width * .5 - (from.left + from.width / 2), dy = to.top + to.height * .62 - (from.top + from.height / 2);
-    const done = () => { fly.remove(); happy(got.w); };
+    const done = () => { fly.remove(); happy(got.w, got.quiz); };
     if (still()) return done();
     fly.animate([{ transform: 'none' }, { transform: `translate(${dx * .5}px, ${dy * .5 - 30}px) scale(.9)`, offset: .5 }, { transform: `translate(${dx}px, ${dy}px) scale(.3)`, opacity: .4 }], { duration: 520, easing: 'ease-in' }).finished.then(done, done);
   };
-  const happy = w => {
+  const happy = (w, quiz = false) => {
     if (!sill.isConnected) return;
     // A thing from the wardrobe: it puts it on (as the shutters' dress-up).
+    // Read right after a dress-up: it has that on already, and gets one
+    // more thing, in another spot.
     const item = ITEMS.find(i => i.fa === w.fa);
-    if (item) {
-      $('.costume', head)?.remove();
+    if (quiz) setTimeout(() => bonus(item), 1300);
+    else if (item) {
+      head.querySelectorAll('.costume').forEach(c => c.remove());
       head.firstElementChild.insertAdjacentHTML('beforeend', `<g class="costume">${item.svg}</g>`);
     }
     svg.classList.remove('paw'); void svg.getBBox?.(); svg.classList.add('paw');
@@ -138,6 +148,36 @@ export function catWants(cat, { first = 15000, again = 30000 } = {}) {
     setTimeout(() => wordTip(head, w.fa, w.pg, w.en, { big: true, life: 4000 }), 250);
     clearTimeout(t);
     t = setTimeout(show, again);
+  };
+  const bonus = item => {
+    if (!sill.isConnected || sill.classList.contains('shut')) return;
+    const more = pick(ITEMS.filter(i => i.slot !== item?.slot));
+    if (!more) return;
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('class', 'costume');
+    g.innerHTML = more.svg;
+    // (Layered as in the wardrobe: the head's, then the face's, then the neck's.)
+    const LAYER = { head: 0, face: 1, neck: 2 }, was = $('.costume', head);
+    if (was && item && LAYER[more.slot] < LAYER[item.slot]) was.before(g);
+    else head.firstElementChild.append(g);
+    if (!still()) g.animate([{ opacity: 0, transform: 'translateY(-16px)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'ease-out' });
+    sound.chime(6);
+    sparkle();
+    if (more.fa) setTimeout(() => { if (sill.isConnected && !sill.classList.contains('shut')) wordTip(head, more.fa, more.pg, more.en, { big: true, life: 4000 }); }, 2900);
+  };
+  const sparkle = () => {
+    if (still()) return;
+    const sr = sill.getBoundingClientRect(), hr = head.getBoundingClientRect();
+    for (let i = 0; i < 6; i++) {
+      const h = document.createElement('span');
+      h.className = 'want-heart';
+      h.textContent = '✨';
+      const a = i / 6 * Math.PI * 2;
+      h.style.left = `${hr.left - sr.left + hr.width / 2}px`;
+      h.style.top = `${hr.top - sr.top + hr.height * .45}px`;
+      sill.append(h);
+      h.animate([{ transform: 'translate(-50%, -50%) scale(.3)', opacity: 0 }, { transform: `translate(calc(-50% + ${Math.cos(a) * 55}px), calc(-50% + ${Math.sin(a) * 45}px)) scale(1)`, opacity: 1, offset: .5 }, { transform: `translate(calc(-50% + ${Math.cos(a) * 70}px), calc(-50% + ${Math.sin(a) * 60}px)) scale(.6)`, opacity: 0 }], { duration: 900, easing: 'ease-out' }).finished.then(() => h.remove(), () => h.remove());
+    }
   };
   const hearts = () => {
     if (still()) return;
@@ -206,6 +246,39 @@ export function catWants(cat, { first = 15000, again = 30000 } = {}) {
     const b = e.target.closest('.want-thing');
     if (b && e.detail === 0) pickThing(b); // (from the keyboard)
   });
+
+  // Which word is it wearing?  (sill.js, after the shutters' dress-up:
+  // says if it asks; if not, the dress-up shows the word itself.)
+  let quizT;
+  sill._ask = (item, force = false) => {
+    if (want?.quiz) { want = null; sill._wanting = false; hide(); } // (an earlier one, for what it had on before)
+    const p = store.current(), w = item?.fa && WORD_BY_FA[item.fa];
+    if (!p || !w || want || w.unit >= (p.unitsDone ?? 0) || (!force && Math.random() < 0.5)) return false;
+    const can = wordsUpTo(p.unitsDone - 1), on = vowelsOn(p), others = [];
+    const worn = new Set(ITEMS.map(i => i.fa));
+    // Two others the player can read: other things in the wardrobe first.
+    for (const o of [...shuffle(can.filter(o => worn.has(o.fa))), ...shuffle(can)]) {
+      if (o.fa !== w.fa && o.en !== w.en && !others.includes(o) && shown(o, on) !== shown(w, on)) others.push(o);
+      if (others.length === 2) break;
+    }
+    if (others.length < 2) return false;
+    clearTimeout(t);
+    want = { w, quiz: true, things: shuffle([w, ...others]), text: '؟' };
+    sill._wanting = true;
+    bubble.innerHTML = `<span class="fa" lang="fa" dir="rtl">؟</span>`;
+    tray.innerHTML = want.things.map((o, i) => `<button type="button" class="want-thing want-word" data-i="${i}"><span class="fa" lang="fa" dir="rtl">${shown(o, on)}</span></button>`).join('');
+    setTimeout(() => { if (want?.quiz && !busy()) reveal(); }, 600);
+    // Left alone: the word, as the dress-up would have shown it.
+    clearTimeout(quizT);
+    quizT = setTimeout(() => {
+      if (!want?.quiz || !sill.isConnected) return;
+      want = null; sill._wanting = false;
+      hide();
+      if (!sill.classList.contains('shut')) wordTip(head, w.fa, w.pg, w.en, { big: true, life: 4000 });
+      t = setTimeout(show, again);
+    }, 16000);
+    return true;
+  };
 
   sill._want = () => { clearTimeout(t); show(); }; // (for the playtest and #/fun/wants)
   t = setTimeout(show, first);

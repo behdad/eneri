@@ -279,6 +279,15 @@ await sill('the cat wants something: a wrong one leaves it wanting, the right on
   tap(...mid(wrong)); await sleep(500); if (!wrong.disabled || b.hidden) return 'wrong one: not greyed, or the bubble went';
   tap(...mid(right)); await sleep(1100);
   const tip = document.querySelector('.word-tip.big'); return (b.hidden && tip?.textContent.includes(w.fa)) || 'right one: ' + (tip?.textContent ?? 'no word');`);
+await sill('after a dress-up, which word is it wearing: read right, one more thing goes on', `const s = document.querySelector('.sill'); await sleep(4500);
+  const url = performance.getEntriesByType('resource').map(e => e.name).find(n => /\\/js\\/wardrobe\\.js\\?v=/.test(n)); const { ITEM } = await import(url);
+  const head = s.querySelector('#mc-head').firstElementChild; head.querySelectorAll('.costume').forEach(c => c.remove()); head.insertAdjacentHTML('beforeend', '<g class="costume">' + ITEM.bread.svg + '</g>');
+  if (!s._ask(ITEM.bread, true)) return 'did not ask'; await sleep(900);
+  const b = s.querySelector('.want-bubble'), words = [...s.querySelectorAll('.want-word')];
+  if (b.hidden || words.length !== 3) return 'bubble ' + !b.hidden + ', ' + words.length + ' words';
+  const right = words.find(w => w.textContent.replace(/[\\u064b-\\u0652]/g, '') === 'نان'); if (!right) return 'no نان: ' + words.map(w => w.textContent).join(' ');
+  tap(...mid(right)); await sleep(2300);
+  return (b.hidden && head.querySelectorAll('.costume').length === 2) || 'costumes: ' + head.querySelectorAll('.costume').length;`);
 await sill('the eye follows the pointer', `await sleep(2600); const p = document.querySelector('.sill #mc-pupil');
   dispatchEvent(new PointerEvent('pointermove', { clientX: 0, clientY: 0 })); await sleep(250);
   return /translate\\(-/.test(p.style.transform) || p.style.transform || ('no move: ' + document.querySelector('.sill .mascot-svg').getAttribute('class') + ' ' + p.getAnimations().map(a => a.animationName || a.playState).join(','));`);

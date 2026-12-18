@@ -552,8 +552,9 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
   // it names (the mortarboard, no word, just worn).
   const dressUp = () => {
     found = true; clearTimeout(eggT);
-    $('.costume', head)?.remove();
+    head.querySelectorAll('.costume').forEach(c => c.remove());
     const on = dress ? dress() ?? [] : [nextCostume()];
+    if (!dress && sill._ask?.(on[0])) return; // (wants.js: which word is it wearing?  Its word comes after.)
     on.filter(i => i.fa).forEach((i, k) => setTimeout(() => {
       if (sill.isConnected && !sill.classList.contains('shut')) wordTip(head, i.fa, i.pg, i.en, { big: true, life: 5000 });
     }, 450 + k * 2800));
@@ -570,8 +571,12 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
   // What peeks out (hint): the next one; for the player's own cat (peek),
   // one of theirs.
   const nextPeek = () => peekItem ? peekItem() : (deal(), ITEMS[wardrobe[0]]);
+  // (Now and then one whose word the player last playing can read, if
+  // any: then it may ask which word it is, wants.js.)
   const nextCostume = () => {
     deal();
+    const p = store.current(), k = p?.unitsDone && Math.random() < 0.35 ? wardrobe.findIndex(i => (WORD_BY_FA[ITEMS[i].fa]?.unit ?? Infinity) < p.unitsDone && i !== worn) : -1;
+    if (k > 0) wardrobe.unshift(...wardrobe.splice(k, 1));
     worn = wardrobe.shift();
     head.firstElementChild.insertAdjacentHTML('beforeend', `<g class="costume">${ITEMS[worn].svg}</g>`);
     return ITEMS[worn];
