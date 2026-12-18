@@ -971,7 +971,7 @@ listed in `CONTENT-REVIEW.md`.
 - The path cat: a tap and it stretches, yawns and points at the next
   lesson, which pulses (#/fun/path-cat).
 - The cat by Continue (sill.js playCat): a tap and it swats its yarn with a
-  meow (three quick taps: it spins), a tap on the head and it tilts it,
+  meow (a double tap: it spins; it was three taps, too hard to find), a tap on the head and it tilts it,
   its yarn can be dragged away (it wants it back), it can be stroked, and
   picked up by the body (drag it, or press and hold) and carried anywhere
   on the page; let go, it springs home (flung, it spins on the way).

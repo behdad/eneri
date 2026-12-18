@@ -43,7 +43,7 @@ function onHead(svg, x, y) {
 }
 
 // A tap on the head: it wiggles side to side, with a little "mrrp" (a tap
-// on the body is still a swat, and three a spin; asleep, any tap wakes it).
+// on the body is still a swat, and two quick ones a spin; asleep, any tap wakes it).
 function headTap(cat) {
   const svg = $('svg', cat), head = $('#mc-head', svg);
   if (!head?.animate) return;
@@ -904,7 +904,7 @@ export function eyesFollow(cat) {
 }
 
 // A live cat away from the window (a player's home page): tap it and it
-// swats its yarn with a meow (three quick taps: it spins round, chasing its
+// swats its yarn with a meow (a double tap: it spins round, chasing its
 // tail), tap its head and it tilts it, drag its yarn away (it wants it
 // back), stroke it, or pick it up by the body (drag it, or press and hold)
 // and carry it anywhere on the page; let go, and it springs home.
@@ -919,9 +919,9 @@ export function playCat(cat) {
   let taps = [], t;
   cat.addEventListener('click', () => {
     const now = performance.now();
-    taps = [...taps.filter(x => now - x < 1000), now];
+    taps = [...taps.filter(x => now - x < 500), now];
     if (svg.classList.contains('spin')) return;
-    if (taps.length >= 3 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (taps.length >= 2 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       taps = [];
       svg.classList.remove('swat');
       svg.classList.add('spin');
