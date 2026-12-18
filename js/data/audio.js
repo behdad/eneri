@@ -124,7 +124,6 @@ export const AUDIO = {
   'روباه': 'audio/roobaah.mp3?v=4712daa342',
   'خرگوش': 'audio/khargoosh.mp3?v=927185e61e',
   'قورباغه': 'audio/ghoorbaaghe.mp3?v=96285550bc',
-  'تخم': 'audio/tokhm.mp3?v=5d492b62c3',
   'پنیر': 'audio/panir.mp3?v=03287ae154',
   'هویج': 'audio/havij.mp3?v=04ca43238e',
   'گوجه': 'audio/gooje.mp3?v=98e850f4de',

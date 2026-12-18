@@ -33,7 +33,7 @@ export const SENTENCES = [
   ['صابون در حمام است.', 'The soap is in the bathroom.', 'صابون'],
   ['طوطی حرف می‌زند.', 'The parrot talks.', 'طوطی'],
   ['عینک بابا کجاست؟', 'Where are Dad’s glasses?', 'عینک'],
-  ['مرغ تخم گذاشت.', 'The hen laid an egg.', 'تخم'],
+  ['مرغ تخم گذاشت.', 'The hen laid an egg.', 'مرغ'],
   ['پرنده در لانه است.', 'The bird is in the nest.', 'لانه'],
   ['ماهی در دریا است.', 'The fish is in the sea.', 'ماهی'],
   ['برف سفید است.', 'Snow is white.', 'برف'],

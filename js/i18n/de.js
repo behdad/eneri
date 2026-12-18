@@ -707,7 +707,6 @@ export const WORDS = {
   'روباه': 'Fuchs',
   'خرگوش': 'Hase',
   'قورباغه': 'Frosch',
-  'تخم': 'Ei',
   'پنیر': 'Käse',
   'هویج': 'Karotte',
   'گوجه': 'Tomate',

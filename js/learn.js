@@ -392,7 +392,7 @@ function orderExercise(unit, any = false) {
 
 // "Odd one out": two words share a category, one doesn't.
 // Words that also fit another category (شیر milk/lion, ماهی fish as food…).
-const ODD_AMBIGUOUS = new Set(['شیر', 'ماهی', 'مرغ', 'جوجه', 'تخم', 'کره', 'عینک', 'چتر', 'کیف']);
+const ODD_AMBIGUOUS = new Set(['شیر', 'ماهی', 'مرغ', 'جوجه', 'کره', 'عینک', 'چتر', 'کیف']);
 function oddExercise(pool) {
   const have = new Set(pool.filter(w => !ODD_AMBIGUOUS.has(w.fa)).map(w => w.fa));
   const cats = CATEGORIES.map(c => ({ c, ws: c.words.filter(f => have.has(f)) })).filter(x => x.ws.length >= 2);

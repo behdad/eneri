@@ -711,7 +711,6 @@ export const WORDS = {
   'روباه': 'renard',
   'خرگوش': 'lapin',
   'قورباغه': 'grenouille',
-  'تخم': 'œuf',
   'پنیر': 'fromage',
   'هویج': 'carotte',
   'گوجه': 'tomate',

@@ -172,7 +172,6 @@ correcting the word's Pinglish.
 | روباه | roobaah | روباه |
 | خرگوش | khargoosh | خَرگوش |
 | قورباغه | ghoorbaaghe | قورباغه |
-| تخم | tokhm | تُخم |
 | پنیر | panir | پَنیر |
 | هویج | havij | هَویج |
 | گوجه | gooje | گوجه |
@@ -294,6 +293,10 @@ correcting the word's Pinglish.
 | پیانو | piyaano | — (not derived) |
 | طبل | tabl | طَبل |
 | ویولن | viyolon | — (not derived) |
+| تاج | taaj | تاج |
+| پاپیون | paapiyon | — (not derived) |
+| سبیل | sebil | سِبیل |
+| زنگ | zang | زَنگ |
 
 ## All words
 
@@ -422,7 +425,6 @@ correcting the word's Pinglish.
 | 13 | روباه | roobaah | fox | 🦊 | animals |
 | 19 | خرگوش | khargoosh | rabbit | 🐇 | animals |
 | 28 | قورباغه | ghoorbaaghe | frog | 🐸 | animals |
-| 16 | تخم | tokhm | egg | 🥚 | food |
 | 12 | پنیر | panir | cheese | 🧀 | food |
 | 20 | هویج | havij | carrot | 🥕 | food |
 | 20 | گوجه | gooje | tomato | 🍅 | food |
@@ -544,6 +546,10 @@ correcting the word's Pinglish.
 | 12 | پیانو | piyaano | piano | 🎹 | music |
 | 25 | طبل | tabl | drum | 🥁 | music |
 | 21 | ویولن | viyolon | violin | 🎻 | music |
+| 20 | تاج | taaj | crown | 👑 |  |
+| 12 | پاپیون | paapiyon | bow tie | <img class="pic" src="pics/paapiyon.svg?v=d130081f19" alt="bow tie"> | clothes |
+| 21 | سبیل | sebil | moustache | <img class="pic" src="pics/sebil.svg?v=694850ce82" alt="moustache"> |  |
+| 19 | زنگ | zang | bell | 🔔 | music |
 
 ## All sentences
 
@@ -580,7 +586,7 @@ correcting the word's Pinglish.
 | 24 | صابون در حمام است. | The soap is in the bathroom. | صابون |
 | 25 | طوطی حرف می‌زند. | The parrot talks. | طوطی |
 | 27 | عینک بابا کجاست؟ | Where are Dad’s glasses? | عینک |
-| 30 | مرغ تخم گذاشت. | The hen laid an egg. | تخم |
+| 30 | مرغ تخم گذاشت. | The hen laid an egg. | مرغ |
 | 21 | پرنده در لانه است. | The bird is in the nest. | لانه |
 | 13 | ماهی در دریا است. | The fish is in the sea. | ماهی |
 | 15 | برف سفید است. | Snow is white. | برف |

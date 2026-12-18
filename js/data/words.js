@@ -136,7 +136,6 @@ export const WORDS = [
   ['روباه', 'roobaah', 'fox', '🦊'],
   ['خرگوش', 'khargoosh', 'rabbit', '🐇'],
   ['قورباغه', 'ghoorbaaghe', 'frog', '🐸'],
-  ['تخم', 'tokhm', 'egg', '🥚'],
   ['پنیر', 'panir', 'cheese', '🧀'],
   ['هویج', 'havij', 'carrot', '🥕'],
   ['گوجه', 'gooje', 'tomato', '🍅'],
