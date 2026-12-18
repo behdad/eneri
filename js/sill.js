@@ -17,7 +17,9 @@ let wardrobe = [], worn = -1;
 
 // When someone last touched the page (for the mouse: sill below).
 let userAt = 0;
-['pointerdown', 'pointermove', 'keydown', 'scroll'].forEach(e => addEventListener(e, () => { userAt = performance.now(); }, { capture: true, passive: true }));
+if (typeof addEventListener === 'function') { // (not in a test, outside a browser: stats.js → wardrobe.js → here)
+  ['pointerdown', 'pointermove', 'keydown', 'scroll'].forEach(e => addEventListener(e, () => { userAt = performance.now(); }, { capture: true, passive: true }));
+}
 
 // Everything, for the cat in a .sill (sleepAfter: ms of quiet before it
 // dozes; dress: what the shutters' dress-up does instead of a costume of
