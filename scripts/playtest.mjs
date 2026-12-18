@@ -300,7 +300,8 @@ await sill('after a dress-up, which word is it wearing: read right, one more thi
   if (b.hidden || words.length !== 3) return 'bubble ' + !b.hidden + ', ' + words.length + ' words';
   const right = words.find(w => w.textContent.replace(/[\\u064b-\\u0652]/g, '') === 'نان'); if (!right) return 'no نان: ' + words.map(w => w.textContent).join(' ');
   tap(...mid(right)); await sleep(2300);
-  return (b.hidden && head.querySelectorAll('.costume').length === 2) || 'costumes: ' + head.querySelectorAll('.costume').length;`);
+  const on = s.querySelectorAll('.mascot-btn svg .costume').length; // (on the head, the body or the paw: anywhere on the cat; a sweater is two)
+  return (b.hidden && on >= 2) || 'costumes: ' + on;`);
 await sill('the eye follows the pointer', `await sleep(2600); const p = document.querySelector('.sill #mc-pupil');
   dispatchEvent(new PointerEvent('pointermove', { clientX: 0, clientY: 0 })); await sleep(250);
   return /translate\\(-/.test(p.style.transform) || p.style.transform || ('no move: ' + document.querySelector('.sill .mascot-svg').getAttribute('class') + ' ' + p.getAnimations().map(a => a.animationName || a.playState).join(','));`);

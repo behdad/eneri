@@ -179,9 +179,10 @@ export const ON_BODY = {
 export const ON_PAW = {
   // a human hand for the raised paw (دست), waving, a shirt cuff at its wrist
   hand: HAND,
-  // an umbrella held up in the raised paw, over the head
-  umbrella: '<path d="M150 93 116 30" stroke="#3a3436" stroke-width="2.4" stroke-linecap="round"/><path d="M150 93q3 6-1.4 8.6-4 1.6-5.6-2" fill="none" stroke="#3a3436" stroke-width="2.4" stroke-linecap="round"/>'
-    + '<g transform="rotate(-28 116 30)">' + S('<path d="M76 30Q78 10 116 8 154 10 156 30Q146 24 136 30 126 24 116 30 106 24 96 30 86 24 76 30Z" fill="#e5484d" stroke="#9d2b30" stroke-width="1.6" stroke-linejoin="round"/>') + '<path d="M116 8Q104 14 96 30 106 24 116 30ZM116 8Q142 14 156 30 146 24 136 30 128 16 116 8Z" fill="#fff8ee" opacity=".92"/><path d="M116 8Q104 14 96 30M116 8V30M116 8Q128 16 136 30M116 8Q142 14 156 30M116 8Q86 12 76 30" fill="none" stroke="#9d2b30" stroke-width=".9" opacity=".6"/><circle cx="116" cy="6.4" r="2" fill="#3a3436"/></g>',
+  // an umbrella held up in the raised paw, over the head (in front of it:
+  // wardrobe.js, front)
+  umbrella: '<path d="M150 93 131 5" stroke="#3a3436" stroke-width="2.4" stroke-linecap="round"/><path d="M150 93q3 6-1.4 8.6-4 1.6-5.6-2" fill="none" stroke="#3a3436" stroke-width="2.4" stroke-linecap="round"/>'
+    + '<g transform="translate(136 30) rotate(-11) scale(1.2) translate(-116 -30)">' + S('<path d="M76 30Q78 10 116 8 154 10 156 30Q146 24 136 30 126 24 116 30 106 24 96 30 86 24 76 30Z" fill="#e5484d" stroke="#9d2b30" stroke-width="1.6" stroke-linejoin="round"/>') + '<path d="M116 8Q104 14 96 30 106 24 116 30ZM116 8Q142 14 156 30 146 24 136 30 128 16 116 8Z" fill="#fff8ee" opacity=".92"/><path d="M116 8Q104 14 96 30M116 8V30M116 8Q128 16 136 30M116 8Q142 14 156 30M116 8Q86 12 76 30" fill="none" stroke="#9d2b30" stroke-width=".9" opacity=".6"/><circle cx="116" cy="6.4" r="2" fill="#3a3436"/></g>',
   // a wristwatch on the raised paw
   watch: '<g transform="translate(139 104) rotate(43) scale(1.35)">' + S('<rect x="-9" y="-3" width="18" height="6" rx="1.6" fill="#7a4f2c" stroke="#4e2e14" stroke-width="1"/>') + B('<circle r="6" fill="#f3d77a" stroke="#a37a1e" stroke-width="1.2"/>') + '<circle r="4.4" fill="#fffdf6"/><path d="M0 0V-3.2M0 0 2.4 1" stroke="#3a3436" stroke-width=".9" stroke-linecap="round"/><circle r=".7" fill="#3a3436"/></g>',
   // the sweater's sleeve

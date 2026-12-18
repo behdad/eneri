@@ -67,7 +67,7 @@ const DEFS = [
   ['sail', 'head', 'بادبان'],
   ['pineapple', 'head', 'آناناس'],
   ['chef', 'head', 'نانوا'],
-  ['bag', 'body', 'کیف'],
+  ['bag', 'neck', 'کیف'],
   ['cucumber', 'face', 'خیار'],
   ['jelly', 'head', 'ژله'],
   ['soap', 'head', 'صابون'],
@@ -90,7 +90,7 @@ const DEFS = [
 // finishing brings it).
 export const ITEMS = DEFS.map(([id, slot, fa, pg, en]) => {
   const w = fa && WORD_BY_FA[fa];
-  return { id, slot, fa, pg: w?.pg ?? pg, en: w?.en ?? en, word: !!w, unit: fa ? unitOfText(fa) : UNITS.length - 1, svg: COSTUMES[id] ?? '', body: ON_BODY[id] ?? '', paw: ON_PAW[id] ?? '' };
+  return { id, slot, fa, pg: w?.pg ?? pg, en: w?.en ?? en, word: !!w, unit: fa ? unitOfText(fa) : UNITS.length - 1, svg: COSTUMES[id] ?? '', body: ON_BODY[id] ?? '', paw: ON_PAW[id] ?? '', over: slot === 'neck', front: id === 'umbrella' };
 }).sort((a, b) => a.unit - b.unit);
 export const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 
@@ -110,15 +110,36 @@ export function worn(p) {
 // then the face's, then the neck's (so a bow tie shows on a cat in bread,
 // and sunglasses go over the bread).
 const LAYER = { head: 0, face: 1, neck: 2 };
-// The body's things under them, the paw's over them, untilted.  (tilt:
-// false for the live cat's head group, tilted already: the head's things
-// only; dressLive puts the body's and the paw's.)
+// Under them, untilted: the body's, the paw's, what hangs from the
+// shoulders, in the live cat's order (below).  (tilt: false for the live
+// cat's head group, tilted already: the head's things only; dressLive puts
+// the rest.)
 const sorted = items => [...items].sort((a, b) => LAYER[a.slot] - LAYER[b.slot]);
 const heads = items => sorted(items).map(i => i.svg).join('');
-// (On the body, the neck's things go over the body's: a necklace over the sweater.)
-const onBody = items => [...items].sort((a, b) => (a.slot === 'neck') - (b.slot === 'neck')).map(i => i.body).join('');
+// The body's things are under the raised arm (a sweater, a basket); but what
+// hangs from the shoulders (the neck's: a chain, the bag's strap) is over it, so
+// its strap doesn't vanish behind the arm.  All under the head.
+const onBody = (items, over) => items.filter(i => i.over === over).map(i => i.body).join('');
+// What the raised paw holds up over the head (an umbrella) is in front of
+// it, the rest of the paw's under it.
+const inPaw = (items, front) => items.filter(i => i.front === front).map(i => i.paw).join('');
+// (On the live cat, in front of the head, in a group of its own that
+// follows the raised paw, under it: whatever the paw is doing.)
+function follow(paw, g) {
+  g.style.transformOrigin = '118px 128px';
+  const step = () => { if (!g.isConnected) return; g.style.transform = getComputedStyle(paw).transform; requestAnimationFrame(step); };
+  step();
+}
+const inFront = (svg, paw, cls, art) => {
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('class', cls);
+  g.innerHTML = art;
+  svg.querySelector('#mc-head').after(g);
+  follow(paw, g);
+  return g;
+};
 export const outfitSVG = (items, tilt = true) => tilt
-  ? `<g class="outfit">${onBody(items)}<g transform="rotate(-10 96 76)">${heads(items)}</g>${items.map(i => i.paw).join('')}</g>`
+  ? `<g class="outfit">${onBody(items, false)}${inPaw(items, false)}${onBody(items, true)}<g transform="rotate(-10 96 76)">${heads(items)}</g>${inPaw(items, true)}</g>`
   : `<g class="outfit">${heads(items)}</g>`;
 
 // The player's cat, dressed: the drawing (icons/cat.svg) with the costumes
@@ -134,8 +155,10 @@ export function dressLive(svg, items) {
   svg.querySelectorAll('.outfit').forEach(o => o.remove());
   head.insertAdjacentHTML('beforeend', outfitSVG(items, false));
   const paw = svg.querySelector('#mc-paw');
-  if (paw && items.some(i => i.body)) paw.insertAdjacentHTML('beforebegin', `<g class="outfit">${onBody(items)}</g>`);
-  if (paw && items.some(i => i.paw)) paw.insertAdjacentHTML('beforeend', `<g class="outfit">${items.map(i => i.paw).join('')}</g>`);
+  if (paw && items.some(i => i.body && !i.over)) paw.insertAdjacentHTML('beforebegin', `<g class="outfit">${onBody(items, false)}</g>`);
+  if (paw && items.some(i => i.body && i.over)) paw.insertAdjacentHTML('afterend', `<g class="outfit">${onBody(items, true)}</g>`);
+  if (paw && items.some(i => i.paw && !i.front)) paw.insertAdjacentHTML('beforeend', `<g class="outfit">${inPaw(items, false)}</g>`);
+  if (paw && items.some(i => i.paw && i.front)) inFront(svg, paw, 'outfit', inPaw(items, true));
 }
 
 // One thing put on a live cat, for a moment (the sill's dress-up, what it
@@ -145,10 +168,11 @@ export function onCat(svg, item, before = null) {
   const paw = svg.querySelector('#mc-paw'), head = svg.querySelector('#mc-head')?.firstElementChild;
   const put = (art, place) => {
     if (!art || !paw || !head) return null;
+    if (place === 'paw' && item.front) return inFront(svg, paw, 'costume', art);
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g.setAttribute('class', 'costume');
     g.innerHTML = art;
-    if (place === 'body') paw.before(g);
+    if (place === 'body') (item.over ? paw.after(g) : paw.before(g));
     else if (place === 'paw') paw.append(g);
     else if (before?.parentNode === head) before.before(g);
     else head.append(g);

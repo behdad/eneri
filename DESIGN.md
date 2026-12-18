@@ -661,8 +661,8 @@ pictures drawn from their costumes, `pics/paapiyon.svg` and
   Progress) just isn't shown.  Drawn head first, then face, then neck (a
   bow tie shows on a cat in bread; sunglasses go over the bread).
 - **Body**: what the cat holds or sits in, drawn in the cat's own frame
-  (not the head's), costumes.js `ON_BODY` and `ON_PAW`.  The body's (the
-  bag across the chest, a wicker basket it sits in, a guitar, a sweater)
+  (not the head's), costumes.js `ON_BODY` and `ON_PAW`.  The body's (a
+  wicker basket it sits in, a guitar, a sweater)
   go over the body and under the head (in the live cat, just before its
   paw's group); the paw's (a human hand, an umbrella held up, a
   wristwatch, the sweater's sleeve) in the raised paw's group (#mc-paw),
@@ -718,8 +718,9 @@ print showing: paper, not a hat), قاضی a judge's curly wig.  Each picture
 is the word itself, as near as it can be: "which word is it wearing?"
 asks for it.  Lesson 7: دست, a human hand for the raised paw (a shirt
 cuff at its wrist).  Body: سبد a basket (6), بادبادک a kite (11), گیتار a
-guitar (19), ژاکت a sweater (22), ساعت a wristwatch (27); the bag, the
-balloon and the umbrella moved there.  Lesson 26 brings nothing: its one
+guitar (19), ژاکت a sweater (22), ساعت a wristwatch (27); the hand, the
+balloon and the umbrella moved there (the bag, a satchel on a strap,
+stays in Neck).  Lesson 26 brings nothing: its one
 word, ظهر noon, can't be worn.
 
 ## Share pictures (`js/share.js`)
