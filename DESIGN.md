@@ -657,7 +657,8 @@ pictures drawn from their costumes, `pics/paapiyon.svg` and
   the cat).
 - **#/wardrobe** (the toolbox tile, after lesson 1): the cat in its window,
   then each spot's things.  A tap puts one on (and says its word); a tap on
-  what's on takes it off.  What's to come is a shadow, with its lesson.
+  what's on takes it off.  What's to come is a shadow, with its lesson; a tap says its word (a taste
+  of what's coming) and which lesson brings it.
   The pictures are cropped to fit each thing (`fitItems`: its bounding box).
   **Share** (where sharing works) sends a picture of just the window with
   the cat in it, as on screen, and Eneri's address under it: no title, no
@@ -666,9 +667,12 @@ pictures drawn from their costumes, `pics/paapiyon.svg` and
   thing comes with lesson 2).  A lesson that brings something (the first
   time through) shows it, with its word (a tap says it), and the cat puts
   it on a moment in: it hops, and there it is, with a chime.  What's new
-  goes on by itself.
+  goes on by itself, one per spot (two for the same spot: the first; the
+  line under them says so: "It's wearing some of them now. The rest are
+  in the wardrobe.").  Three or more (lesson 13 brings four, 21 five):
+  smaller tiles.  A tap on the cat up top opens the wardrobe.
 
-Ideas: more things in the gaps (lessons 14–17 and 22–26 bring nothing),
+Ideas: more things in the gaps (lessons 15, 16 and 22–26 bring nothing),
 and a spot for the body (a basket, سبد).
 
 ## Share pictures (`js/share.js`)
@@ -992,6 +996,11 @@ shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
   thing on the sill gets: Persian, meaning, Pinglish): Persian heard
   while looking at the thing it names, before any lesson too.  (Irene,
   10, loved this surprise most of all.)
+- **Dreams** (sill.js sleepyCat): asleep in the window, now and then
+  (every 8 to 12s, 3s in) a word floats up from the cat's sleep with its
+  picture, in a soft white cloud: what a cat dreams of (ماهی, موش, شیر,
+  پرنده, جوجه, کبوتر, توپ, ماه, ستاره, ...), one the player can read if
+  they can read two of them.  A tap says it and doesn't wake the cat.
 - **The cat wants something** (`js/wants.js`, "Who's playing?" only;
   #/fun/wants): 15s in, and 30s after each time, a thought bubble by the
   cat's head with a word in Persian, and three things on the sill in

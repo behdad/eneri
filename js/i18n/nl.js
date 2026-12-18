@@ -568,6 +568,8 @@ export const UI = {
   'Each word you can read brings something new for the cat: the first comes with lesson 2.': 'Elk woord dat je kunt lezen brengt iets nieuws voor de kat: het eerste komt met les 2.',
   'Wardrobe': 'Kledingkast',
   'It’s wearing it now. Change it in the wardrobe.': 'De kat draagt het al. In de kledingkast kun je het veranderen.',
+  'It’s wearing them now. Change them in the wardrobe.': 'De kat draagt ze al. In de kledingkast kun je ze veranderen.',
+  'It’s wearing some of them now. The rest are in the wardrobe.': 'De kat draagt er al een paar. De rest ligt in de kledingkast.',
   'Dress up your cat': 'Verkleed je kat',
   'Head': 'Hoofd',
   'Face': 'Gezicht',

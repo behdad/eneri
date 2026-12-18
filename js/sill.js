@@ -7,6 +7,7 @@ import { $ } from './util.js';
 import * as sound from './sound.js';
 import { tr } from './i18n.js';
 import { WORD_BY_FA } from './content.js';
+import * as store from './store.js';
 import { say } from './speak.js';
 import { BASIL } from './cat-svg.js';
 import { ITEMS } from './wardrobe.js'; // (wardrobe.js imports this too: used in functions only, not as either loads)
@@ -58,6 +59,15 @@ function headTap(cat) {
   }, true);
 }
 
+// What a cat dreams of (sleepyCat): words with pictures.
+const DREAMS = ['ماهی', 'موش', 'شیر', 'پرنده', 'جوجه', 'کبوتر', 'توپ', 'ماه', 'ستاره', 'مرغ', 'اردک', 'زنبور', 'پروانه'];
+function dreamWord() {
+  const ws = DREAMS.map(fa => WORD_BY_FA[fa]).filter(w => w?.emoji);
+  const p = store.current(), can = p?.unitsDone ? ws.filter(w => w.unit < p.unitsDone) : [];
+  const from = can.length >= 2 ? can : ws;
+  return from[Math.floor(Math.random() * from.length)];
+}
+
 // Left alone a while, the big cat dozes off ("z z z"); a tap wakes it up
 // with a stretch and a sleepy meow.  cat._wake() says if it was asleep.
 export function sleepyCat(cat, after = 30000) {
@@ -67,6 +77,7 @@ export function sleepyCat(cat, after = 30000) {
     if (!svg.classList.contains('sleep')) return false;
     svg.classList.remove('sleep');
     $('.zzz', cat)?.remove();
+    clearTimeout(dreamT);
     svg.classList.add('stretch');
     setTimeout(() => svg.classList.remove('stretch'), 1000);
     sound.meow({ pitch: 0.8 });
@@ -81,7 +92,34 @@ export function sleepyCat(cat, after = 30000) {
     svg.classList.remove('swat', 'spin');
     svg.classList.add('idle', 'sleep');
     cat.insertAdjacentHTML('beforeend', '<span class="zzz"><span>z</span><span>z</span><span>z</span></span>');
+    clearTimeout(dreamT);
+    dreamT = setTimeout(dream, 3000);
   };
+  // What it dreams of, in the window: now and then a word floats up from
+  // its sleep (one the player can read, if they can read two of them),
+  // with its picture; a tap says it (and doesn't wake the cat).
+  let dreamT;
+  const dream = () => {
+    const sill = cat.closest('.sill');
+    if (!sill?.isConnected || !svg.classList.contains('sleep') || document.hidden) return;
+    const w = dreamWord(), d = document.createElement('button');
+    d.type = 'button';
+    d.className = 'dream';
+    d.innerHTML = `<span class="fa" lang="fa" dir="rtl">${w.fa}</span> <span class="emoji">${w.emoji}</span>`;
+    d.onclick = e => { e.stopPropagation(); say(w.fa); };
+    sill.append(d);
+    const sr = sill.getBoundingClientRect(), cr = svg.getBoundingClientRect(), k = cr.width / 200;
+    d.style.left = `${Math.round(cr.left - sr.left + 120 * k)}px`;
+    d.style.top = `${Math.round(cr.top - sr.top + 30 * k - d.offsetHeight)}px`;
+    d.animate([
+      { transform: 'translate(-30%, 30px) scale(.5)', opacity: 0 },
+      { transform: 'translate(-15%, 8px) scale(1)', opacity: 1, offset: .2 },
+      { transform: 'translate(0, -16px) scale(1)', opacity: 1, offset: .75 },
+      { transform: 'translate(8%, -34px) scale(.9)', opacity: 0 },
+    ], { duration: 6500, easing: 'ease-in-out' }).finished.then(() => d.remove(), () => d.remove());
+    dreamT = setTimeout(dream, 8000 + Math.random() * 4000);
+  };
+  cat._doze = () => { clearTimeout(t); doze(); }; // (for tests)
   function poke() {
     if (!cat.isConnected) return stop();
     clearTimeout(t);
@@ -786,7 +824,7 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
 
   let ate = false;
   sill.addEventListener('pointerdown', e => {
-    if (e.button > 0 || e.target.closest?.('.sill-want')) return; // (the cat's wants are their own: wants.js)
+    if (e.button > 0 || e.target.closest?.('.sill-want, .dream')) return; // (the cat's wants and dreams are their own: wants.js, sleepyCat)
     const pts = document.elementsFromPoint(e.clientX, e.clientY);
     const top = pts[0];
     // The cat's own: its ink, its "z z z", and around its dot.

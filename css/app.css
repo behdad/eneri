@@ -1868,6 +1868,11 @@ html.dark .sill-window { filter: brightness(.72) saturate(.85); }
 .gift-item svg { width: 4.4rem; height: 4.4rem; margin: .2rem 0; overflow: visible; }
 .gift-item .fa { font-size: 2rem; line-height: 1.4; }
 .gift-item small { font-size: .85rem; color: var(--muted); }
+.gift-items.many { gap: .45rem; } /* (lesson 21 brings five) */
+.gift-items.many .gift-item { min-width: 5.3rem; padding: .35rem .5rem .45rem; }
+.gift-items.many .gift-item svg { width: 3.3rem; height: 3.3rem; }
+.gift-items.many .gift-item .fa { font-size: 1.6rem; }
+.done-cat { display: block; border-radius: 50%; } /* (the done screen's cat: to the wardrobe) */
 .gift-item .pg { font-style: italic; }
 .gift .hint { margin: .5rem 0; }
 /* Lesson complete → "Now you can read" (app.js canReadHTML). */
@@ -1952,6 +1957,9 @@ html.dark .riddle-cat svg { filter: drop-shadow(0 0 3px rgb(255 255 255 / 55%)) 
 .want-thing.nope { opacity: .4; cursor: default; }
 .want-fly { z-index: 60; pointer-events: none; }
 .want-bubble[hidden], .want-tray[hidden] { display: none; }
+/* A word the window's sleeping cat dreams of (sill.js sleepyCat), floating up. */
+.dream { position: absolute; z-index: 2; margin: 0; padding: 0 .6rem; border: 0; border-radius: 1.2rem; background: rgb(255 255 255 / .82); color: #3a3040; white-space: nowrap; cursor: pointer; box-shadow: 0 0 14px rgb(255 255 255 / .45); font-size: 1.2rem; line-height: 1.5; }
+.dream .fa { font-size: 1.6rem; }
 .want-heart { position: absolute; z-index: 4; pointer-events: none; font-size: 1.3rem; line-height: 1; }
 @media (min-width: 700px) and (min-height: 700px) { .want-thing { width: 3.4rem; height: 3.4rem; font-size: 2.2rem; } }
 .sill.shut .mascot-btn { visibility: hidden; } /* both shutters shut: the cat's behind them (sill.js) */

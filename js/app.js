@@ -1604,9 +1604,10 @@ function animateUnlock() {
 }
 
 // A lesson's gift for the cat (wardrobe.js): what it brought, the word
-// big (a tap says it), and the way to the wardrobe.  The first lesson
+// big (a tap says it), and the way to the wardrobe (on: how many it put on,
+// one per spot).  The cat above, a tap away from the wardrobe too.  The first lesson
 // opens the wardrobe, empty; the second brings the first thing.
-function giftHTML(p, unit, gifts) {
+function giftHTML(p, unit, gifts, on = gifts.length) {
   const s = p.settings;
   if (!gifts.length) return unit === 0 ? `<section class="gift">
     <h2>🎩 ${tr('The cat has a wardrobe now!')}</h2>
@@ -1614,10 +1615,10 @@ function giftHTML(p, unit, gifts) {
     <div class="row center"><a class="btn" href="#/wardrobe">${tr('Wardrobe')}</a></div></section>` : '';
   return `<section class="gift">
     <h2>🎁 ${trn('Something new for the cat!', 'Some new things for the cat!', gifts.length)}</h2>
-    <div class="gift-items">${gifts.map(i => `<button class="gift-item" data-fa="${esc(i.fa ?? '')}">${itemSVG(i)}
+    <div class="gift-items${gifts.length > 2 ? ' many' : ''}">${gifts.map(i => `<button class="gift-item" data-fa="${esc(i.fa ?? '')}">${itemSVG(i)}
       ${i.fa ? `<span class="fa" lang="fa" dir="rtl">${esc(i.fa)}</span>` : ''}
       ${s.english || !i.fa ? `<small class="en">${esc(i.en)}</small>` : ''}${s.pinglish && i.pg ? `<small class="pg">${esc(i.pg)}</small>` : ''}</button>`).join('')}</div>
-    <p class="hint">${tr('It’s wearing it now. Change it in the wardrobe.')}</p>
+    <p class="hint">${gifts.length === 1 ? tr('It’s wearing it now. Change it in the wardrobe.') : on === gifts.length ? tr('It’s wearing them now. Change them in the wardrobe.') : tr('It’s wearing some of them now. The rest are in the wardrobe.')}</p>
     <div class="row center"><a class="btn" href="#/wardrobe">🎩 ${tr('Wardrobe')}</a></div>
   </section>`;
 }
@@ -2143,19 +2144,21 @@ function renderLesson(p, unit) {
       }
       // What the lesson brought the cat (the first time through): it goes
       // on, a moment into the done screen (giftCat).
+      // (One per spot: the first; two for the same spot, the other waits in the wardrobe.)
       const wasWorn = worn(store.current()), gifts = unlocked ? newAt(unit) : [];
-      gifts.forEach(i => wear(i.id));
+      const putOn = gifts.filter((i, k) => gifts.findIndex(j => j.slot === i.slot) === k);
+      putOn.forEach(i => wear(i.id));
       root.innerHTML = `
         <div class="done-screen">
           <div class="done-pair">
-            ${catHTML(store.current(), 'mascot bounce', gifts.length ? wasWorn : worn(store.current()))}
+            ${store.current().unitsDone ? `<a class="done-cat" href="#/wardrobe" aria-label="${tr('Wardrobe')}">` : ''}${catHTML(store.current(), 'mascot bounce', gifts.length ? wasWorn : worn(store.current()))}${store.current().unitsDone ? '</a>' : ''}
             ${p.avatar ? `<span class="done-avatar">${avatarHTML(p.avatar)}</span>` : ''}
           </div>
           <h1 class="title">${unit === 'practice' ? tr('Review done!') : unit === 'numbers' ? tr('Numbers done!') : tr('Lesson complete!')}</h1>
           ${stars === 3 ? perfectHTML() : stars ? `<div class="lesson-stars">${'⭐'.repeat(stars)}<span class="dim">${'⭐'.repeat(3 - stars)}</span></div>
           <p class="hint">${tr('Get every answer right first time for 3 stars.')}</p>` : ''}
           ${unlocked ? `<p class="lead">${tr('You learned {letters}', { letters: unlocked.map(l => fa(l, 'big-inline')).join(' ') })}</p>` : ''}
-          ${unlocked ? giftHTML(p, unit, gifts) : ''}
+          ${unlocked ? giftHTML(p, unit, gifts, putOn.length) : ''}
           ${typeof unit === 'number' ? canReadHTML(unit, vowels) : ''}
           <p class="stats-line">${statHTML('💎', `+${xp}`, tr('XP'))}${statHTML('✅', correct, tr('correct'))}${statHTML('🔁', mistakes, tr('retried'))}${statHTML('🔥', streakNow, tr('day streak'), 'streak')}</p>
           ${freezeEarned ? `<p class="freeze-earned">🥶 ${tr('<b>{n} days in a row: you earned a streak freeze!</b> If you miss a day, it keeps your streak going.', { n: streakNow })}</p>` : ''}

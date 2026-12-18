@@ -204,7 +204,7 @@ export function renderWardrobe(root, p) {
     const b = e.target.closest('.ward-item');
     if (!b) return;
     const i = ITEM[b.dataset.id];
-    if (b.classList.contains('locked')) return popAt(b, tr('Finish lesson {num} to get this', { num: i.unit + 1 }));
+    if (b.classList.contains('locked')) { if (i.fa) say(i.fa); return popAt(b, tr('Finish lesson {num} to get this', { num: i.unit + 1 })); } // (its word said: a taste of what's coming)
     if (b.classList.contains('on')) takeOff(i.slot);
     else { wear(i.id); if (i.fa && !say(i.fa)) sound.ding(); }
     cat._wake?.();
