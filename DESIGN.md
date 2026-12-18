@@ -704,10 +704,13 @@ pictures drawn from their costumes, `pics/paapiyon.svg` and
   `sill._present()` opens it (the playtest).  Shaded like the costumes
   (costumes.js `S()`/`B()`), as are the feasts' things on the sill.
 
-Lessons 1, 7, 26 and 28–31 bring nothing: lesson 1 opens the wardrobe,
-and 7 and 26 have no word to wear.  Ideas: 28–31 (قورباغه a frog, مثلث a
-party hat, کاغذ a paper hat, قاضی a judge's wig), and a spot for the body
-(a basket, سبد).
+Lessons 28–31: قورباغه a frog on the head, مثلث a triangle (the
+instrument, its beater beside it) at the neck, کاغذ a newspaper hat (its
+print showing: paper, not a hat), قاضی a judge's curly wig.  Each picture
+is the word itself, as near as it can be: "which word is it wearing?"
+asks for it.  Lessons 1, 7 and 26 bring nothing: lesson 1 opens the
+wardrobe, and 7 and 26 have no word to wear.  An idea: a spot for the
+body (a basket, سبد).
 
 ## Share pictures (`js/share.js`)
 

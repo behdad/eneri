@@ -72,6 +72,10 @@ const DEFS = [
   ['soap', 'head', 'صابون'],
   ['towel', 'head', 'حوله'],
   ['parrot', 'head', 'طوطی'],
+  ['frog', 'head', 'قورباغه'],
+  ['triangle', 'neck', 'مثلث'],
+  ['paper', 'head', 'کاغذ'],
+  ['judge', 'head', 'قاضی'],
   ['grad', 'head', null, '', tr('graduation cap')],
 ];
 
