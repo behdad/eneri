@@ -1613,15 +1613,12 @@ function animateUnlock() {
 // A lesson's gift for the cat (wardrobe.js): what it brought, the word
 // big (a tap says it), and the way to the wardrobe (on: how many it put on,
 // one per spot).  The cat above, a tap away from the wardrobe too.  The first lesson
-// opens the wardrobe, empty; the second brings the first thing.
+// opens the wardrobe, and brings its first thing (آب, a splash of water).
 function giftHTML(p, unit, gifts, on = gifts.length) {
   const s = p.settings;
-  if (!gifts.length) return unit === 0 ? `<section class="gift">
-    <h2>🎩 ${tr('The cat has a wardrobe now!')}</h2>
-    <p class="hint">${tr('Each word you can read brings something new for the cat: the first comes with lesson 2.')}</p>
-    <div class="row center"><a class="btn" href="#/wardrobe">${tr('Wardrobe')}</a></div></section>` : '';
+  if (!gifts.length) return '';
   return `<section class="gift">
-    <h2>🎁 ${trn('Something new for the cat!', 'Some new things for the cat!', gifts.length)}</h2>
+    <h2>${unit === 0 ? `🎩 ${tr('The cat has a wardrobe now!')}` : `🎁 ${trn('Something new for the cat!', 'Some new things for the cat!', gifts.length)}`}</h2>
     <div class="gift-items${gifts.length > 2 ? ' many' : ''}">${gifts.map(i => `<button class="gift-item" data-fa="${esc(i.fa ?? '')}">${itemSVG(i)}
       ${i.fa ? `<span class="fa" lang="fa" dir="rtl">${esc(i.fa)}</span>` : ''}
       ${s.english || !i.fa ? `<small class="en">${esc(i.en)}</small>` : ''}${s.pinglish && i.pg ? `<small class="pg">${esc(i.pg)}</small>` : ''}</button>`).join('')}</div>

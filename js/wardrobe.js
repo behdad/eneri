@@ -1,7 +1,7 @@
 // The cat's wardrobe: each player's own.  Every costume is a word, and the
 // lesson that makes the word readable brings it (computed from its
 // letters, like every word's lesson: content.js), so it comes with reading:
-// نان with lesson 2, a pencil (مداد) with 5, … the sunglasses (عینک) with
+// a splash of water (آب) with lesson 1, نان with 2, a pencil (مداد) with 5, … the sunglasses (عینک) with
 // 27; and a mortarboard for finishing them all.  The cat wears one thing
 // in each spot (head, face, neck), chosen on #/wardrobe; what's new goes on
 // by itself, on the lesson's done screen.
@@ -34,6 +34,7 @@ export const SLOT_NAMES = { head: tr('Head'), face: tr('Face'), neck: tr('Neck')
 
 // [id, spot, the word (from the word list); for the mortarboard, none: its Pinglish and meaning]
 const DEFS = [
+  ['water', 'head', 'آب'],
   ['bread', 'head', 'نان'],
   ['pencil', 'face', 'مداد'],
   ['apple', 'head', 'سیب'],
@@ -165,7 +166,7 @@ export function renderWardrobe(root, p) {
     <h1 class="title">${tr('Wardrobe')}</h1>
     <div class="sill">${windowSVG({ ...skyNow(), owl: false })}<button class="mascot-btn">${CAT_SVG}</button></div>
     ${canShare() ? `<div class="row center"><button class="btn share-btn">${shareLabel()}</button></div>` : ''}
-    <p class="hint center">${earned(p).length ? tr('Tap something to put it on the cat, and again to take it off. Each word you can read brings something new.') : tr('Each word you can read brings something new for the cat: the first comes with lesson 2.')}</p>
+    <p class="hint center">${earned(p).length ? tr('Tap something to put it on the cat, and again to take it off. Each word you can read brings something new.') : tr('Each word you can read brings something new for the cat: the first comes with lesson 1.')}</p>
     ${SLOTS.map(slot => `<h2>${SLOT_NAMES[slot]}</h2><div class="ward-items">${ITEMS.filter(i => i.slot === slot).map(itemHTML).join('')}</div>`).join('')}`;
   fitItems(root);
   const cat = $('.mascot-btn', root), svg = $('svg', cat);

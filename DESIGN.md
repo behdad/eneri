@@ -629,7 +629,8 @@ like the emoji; `isPhoto()` accepts only image data: URLs.
 Each player's cat has a wardrobe (made for Irene, who loved the cat before
 she'd started the lessons).  **Every costume is a word**, and the lesson that
 makes the word readable brings it, computed from its letters like every
-word's lesson, never tagged by hand: نان bread (lesson 2: a slice round the
+word's lesson, never tagged by hand: آب water (lesson 1: a splash on the
+head, drops flying; not even like the crown), نان bread (lesson 2: a slice round the
 face, as in the photos of "breaded" cats), بادبان a sailboat on a wave (3),
 مداد a pencil behind the ear (5),
 ابر a rain cloud over the head and انار a pomegranate on it (4), آناناس a
@@ -677,8 +678,9 @@ pictures drawn from their costumes, `pics/paapiyon.svg` and
   **Share** (where sharing works) sends a picture of just the window with
   the cat in it, as on screen, and Eneri's address under it: no title, no
   numbers (share.js `scene`, from `sceneSVG`).
-- **The done screen**: lesson 1 says the cat has a wardrobe now (the first
-  thing comes with lesson 2).  A lesson that brings something (the first
+- **The done screen**: lesson 1 says the cat has a wardrobe now, and puts
+  its first thing on it (a splash of water, آب: the first lesson pays,
+  for a player not yet sold on lessons).  A lesson that brings something (the first
   time through) shows it, with its word (a tap says it), and the cat puts
   it on a moment in: it hops, and there it is, with a chime.  What's new
   goes on by itself, one per spot (two for the same spot: the first; the
@@ -698,8 +700,8 @@ Lessons 28–31: قورباغه a frog on the head, مثلث a triangle (the
 instrument, its beater beside it) at the neck, کاغذ a newspaper hat (its
 print showing: paper, not a hat), قاضی a judge's curly wig.  Each picture
 is the word itself, as near as it can be: "which word is it wearing?"
-asks for it.  Lessons 1, 7 and 26 bring nothing: lesson 1 opens the
-wardrobe, and 7 and 26 have no word to wear.  An idea: a spot for the
+asks for it.  Lessons 7 and 26 bring nothing: they have no word to
+wear.  An idea: a spot for the
 body (a basket, سبد).
 
 ## Share pictures (`js/share.js`)

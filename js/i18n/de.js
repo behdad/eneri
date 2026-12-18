@@ -565,7 +565,7 @@ export const UI = {
   'What does the cat want?': 'Was möchte die Katze?', // (wants.js: the three things to give it)
   '{name}’s cat 🐱': 'Die Katze von {name} 🐱',
   'The cat has a wardrobe now!': 'Die Katze hat jetzt einen Kleiderschrank!',
-  'Each word you can read brings something new for the cat: the first comes with lesson 2.': 'Jedes Wort, das du lesen kannst, bringt der Katze etwas Neues: das Erste kommt mit Lektion 2.',
+  'Each word you can read brings something new for the cat: the first comes with lesson 1.': 'Jedes Wort, das du lesen kannst, bringt der Katze etwas Neues: das Erste kommt mit Lektion 1.',
   'Wardrobe': 'Kleiderschrank',
   'It’s wearing it now. Change it in the wardrobe.': 'Sie trägt es schon. Im Kleiderschrank kannst du es ändern.',
   'It’s wearing them now. Change them in the wardrobe.': 'Sie trägt sie schon. Im Kleiderschrank kannst du sie ändern.',
