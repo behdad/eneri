@@ -667,6 +667,13 @@ pictures drawn from their costumes, `pics/paapiyon.svg` and
   what's on takes it off.  What's to come is a shadow, with its lesson; a tap says its word (a taste
   of what's coming) and which lesson brings it.
   The pictures are cropped to fit each thing (`fitItems`: its bounding box).
+  **Shading:** each thing's shapes carry their own light and shade, as the
+  cat's drawing does: the same shape again over it, filled with a shared
+  gradient (`pd-lit`: a shine top left, a shadow bottom right; `pd-ball`:
+  round; costumes.js `S()`/`B()`).  The gradients (`PROP_DEFS`) are once in
+  the page (wardrobe.js) and in each picture made from the costumes (the
+  share pictures).  No filters: the cat's head moves all the time, and a
+  filter would be drawn again every frame.
   **Share** (where sharing works) sends a picture of just the window with
   the cat in it, as on screen, and Eneri's address under it: no title, no
   numbers (share.js `scene`, from `sceneSVG`).

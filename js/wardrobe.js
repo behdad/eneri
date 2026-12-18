@@ -11,7 +11,13 @@
 // that isn't earned (lessons set back in Settings → Progress) just isn't
 // shown.
 
-import { COSTUMES } from './costumes.js';
+import { COSTUMES, PROP_DEFS } from './costumes.js';
+
+// The costumes' shading (costumes.js PROP_DEFS), once in the page, for
+// every costume drawn in it.
+if (typeof document !== 'undefined' && document.body && !document.getElementById('pd-lit')) {
+  document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${PROP_DEFS}</svg>`);
+}
 import { unitOfText, WORD_BY_FA } from './content.js';
 import { UNITS } from './data/letters.js';
 import { tr } from './i18n.js';
@@ -123,7 +129,7 @@ export function takeOff(slot) {
 // The costumes as a picture of their own (the share pictures draw them over
 // the cat): an SVG data URL; catOutfit: the player's, if anything's worn.
 export const catOutfit = p => worn(p).length ? outfitURL(worn(p)) : null;
-export const outfitURL = items => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">${outfitSVG(items)}</svg>`);
+export const outfitURL = items => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">${PROP_DEFS}${outfitSVG(items)}</svg>`);
 
 // A thing on its own (the wardrobe's buttons, the done screen's gift):
 // drawn as on the cat, then each picture cropped to fit what's in it.
@@ -236,5 +242,5 @@ export function sceneSVG(sill) {
   const w = 334 * 0.521;
   for (const [a, v] of [['x', 334 * k(left)], ['y', 180 * 0.076], ['width', w], ['height', w]]) cat.setAttribute(a, v);
   const sized = el => { const e = el.cloneNode(true); e.setAttribute('width', 334); e.setAttribute('height', 180); return xml(e); };
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 334 180" width="1336" height="720">${sized(back)}${xml(cat)}${front ? sized(front) : ''}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 334 180" width="1336" height="720">${PROP_DEFS}${sized(back)}${xml(cat)}${front ? sized(front) : ''}</svg>`;
 }
