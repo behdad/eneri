@@ -671,6 +671,20 @@ pictures drawn from their costumes, `pics/paapiyon.svg` and
   line under them says so: "It's wearing some of them now. The rest are
   in the wardrobe.").  Three or more (lesson 13 brings four, 21 five):
   smaller tiles.  A tap on the cat up top opens the wardrobe.
+- **A present on the sill** (`js/present.js`), on "Who's playing?", for
+  the player last playing (not one locked by a PIN): a wrapped box on the
+  ledge right of the cat, their avatar on its tag.  In it is the next thing
+  still to earn.  It drops in a few seconds after the page opens, and when
+  nothing's going on it hops now and then (something's inside).  A tap: it
+  rattles, the cat looks at it, the lid lifts, and a card shows the thing
+  as a shadow (its word said, as in the wardrobe), "2 more lessons and
+  it's yours!" (counted honestly: lesson 1 brings nothing, so for a new
+  player it's two), and a button to their next lesson.  It goes away
+  while the shutters are shut, the cat wants something (its tray is on the
+  ledge too) or a riddle's up.  This is the way in to the lessons for Irene,
+  who loved the window's surprises but not the lessons (2026-12-17).  The
+  shutters' dress-up stays free for anyone; this one is theirs to earn.
+  `sill._present()` opens it (the playtest).
 
 Ideas: more things in the gaps (lessons 15, 16 and 22–26 bring nothing),
 and a spot for the body (a basket, سبد).

@@ -288,6 +288,14 @@ await sill('Word: a tile shows its letter', `document.querySelectorAll('.fun-wri
 await js(`const url = performance.getEntriesByType('resource').map(e => e.name).find(n => /\\/js\\/store\\.js\\?v=/.test(n)); const s = await import(url); s.update(p => { p.unitsDone = 9; });`);
 await js(`location.hash = '#/fun/path-cat';`); await sleep(1500);
 await sill('the path cat stretches', `const c = document.querySelector('.path .path-cat'); return (c && c.getAnimations().length > 0) || 'still';`);
+// The present on the front page's sill (present.js): the next thing for
+// the player's cat, and the way to their next lesson.
+await js(`location.hash = '#/profiles';`); await sleep(900);
+await sill('the present on the sill: a tap shows what\'s in it and the next lesson', `const s = document.querySelector('.sill'); s._present?.(); await sleep(1300);
+  const c = s.querySelector('.present-card'); if (!c || c.hidden) return 'no card';
+  const a = c.querySelector('a'), ok = a?.getAttribute('href') === '#/lesson/10' && !!c.querySelector('.item-pic') && /more lesson/.test(c.textContent);
+  s.querySelector('.sill-present').click(); await sleep(200);
+  return (ok && c.hidden) || { href: a?.getAttribute('href'), text: c.textContent.trim(), open: !c.hidden };`);
 
 // Every screen in the test-only pseudo-language 'xx' (js/i18n.js), where
 // each translated string comes wrapped in invisible markers: any visible
