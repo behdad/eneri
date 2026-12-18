@@ -150,11 +150,22 @@ export function dotToy(cat) {
     mew();
     want = setInterval(mew, 1000);
   };
+  // Dragged off to its left, the cat turns round to face its yarn, the
+  // raised paw reaching after it; back the other side (or home), it turns
+  // back.  (A little way either side of its middle: no flicker.)
+  const turn = on => {
+    if (on === svg.classList.contains('flip')) return;
+    svg.classList.toggle('flip', on);
+    place(last);
+  };
   const toSvg = e => { const r = svg.getBoundingClientRect(), k = 200 / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; };
+  let last = REST;
   const place = ([x, y]) => {
+    last = [x, y];
     at = [x - REST[0], y - REST[1]];
     dot.style.transform = `translate(${at[0]}px, ${at[1]}px)`;
-    const v = [x - EYE[0], y - EYE[1]], n = Math.hypot(...v) || 1;
+    // (Turned round, the eye's mirrored, about x = 100, and so is its look.)
+    const f = svg.classList.contains('flip'), v = [f ? 200 - EYE[0] - x : x - EYE[0], y - EYE[1]], n = Math.hypot(...v) || 1;
     pupil.style.transform = `translate(${(v[0] / n * 3).toFixed(2)}px, ${(v[1] / n * 3).toFixed(2)}px)`;
   };
   // The yarn's loose end is a string: a few points kept a step apart,
@@ -218,6 +229,7 @@ export function dotToy(cat) {
     moved = true;
     const p = toSvg(e);
     place(p);
+    if (p[0] < 86) turn(true); else if (p[0] > 114) turn(false);
     const far = Math.hypot(p[0] - REST[0], p[1] - REST[1]);
     if (far > 45) wanting(true); else if (far < 30) wanting(false);
   });
@@ -228,6 +240,7 @@ export function dotToy(cat) {
     setTimeout(() => { cat._dragging = false; }, 0);
     if (!moved) { svg.classList.remove('dragging'); dot.style.transform = pupil.style.transform = ''; hangStill(false); return; }
     hangStill(false);
+    turn(false);
     cat._dropped = true; // the click that follows isn't a tap
     // (Back it flies, spinning: a turn per 60 or so units, the way it goes.)
     const from = `translate(${at[0]}px, ${at[1]}px) rotate(0deg)`, turns = Math.max(1, Math.round(Math.hypot(...at) / 60));

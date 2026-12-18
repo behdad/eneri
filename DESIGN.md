@@ -992,6 +992,12 @@ listed in `CONTENT-REVIEW.md`.
   over and pushes the pot off the sill; a crash from below; a new pot pops
   up (#/fun/knock).
 - Player cards on "Who's playing?" lean in a little on hover (mouse only).
+- Drag the yarn off to the cat's left and it turns round to face it (a
+  quick squash through the middle), the raised paw reaching after it,
+  what it wears turned too; back across (a little past its middle: no
+  flicker), or let go, and it turns back.  The cat, all but the yarn, is
+  one group (#mc-cat), mirrored about x = 100; the eye's look mirrored
+  with it (sill.js dotToy).
 - Drag the cat's ball of yarn far away and it wants it back: a meow every
   second and a reaching paw (`.wanting`), until it's let go (#/fun/yarn).
 

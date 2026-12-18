@@ -117,6 +117,8 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
     /* Its dot held (dotToy in app.js): no animations, the dot and the eye
        follow the finger, and the dot may leave the frame. */
     .mascot-svg.dragging { overflow: visible; }
+    .mascot-svg #mc-cat { transform-box: view-box; transform-origin: 100px 0; transition: transform .28s ease-in-out; }
+    .mascot-svg.flip #mc-cat { transform: scaleX(-1); }
     .mascot-svg.dragging #mc-dot, .mascot-svg.dragging #mc-pupil { animation: none; }
     /* Stroked (strokeable in app.js): the eye shut in contentment. */
     /* At night (the dark theme, or night outside the window): the eyes
@@ -129,6 +131,7 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
     @keyframes mc-doze { 0%, 100% { transform: rotate(5deg) translateY(5px); } 50% { transform: rotate(8deg) translateY(8px); } }
     @media (prefers-reduced-motion: reduce) {
       .mascot-svg #mc-tail, #mc-paw, .mascot-svg #mc-dot, .mascot-svg #mc-eye, .mascot-svg #mc-pupil, .mascot-svg #mc-head { animation: none; }
+      .mascot-svg #mc-cat { transition: none; }
     }
   </style>
   <!-- Shading: fur lit from the upper left; the ball of yarn, round. -->
@@ -154,6 +157,9 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
     </linearGradient>
     <clipPath id="mc-eyeclip"><path d="M100 70 C 106 60, 122 60, 126 70 C 122 79, 106 79, 100 70 Z"/></clipPath>
   </defs>
+  <!-- the cat (all but its yarn): turned round, mirrored, when the yarn's
+       dragged to its left (sill.js dotToy) -->
+  <g id="mc-cat">
   <!-- tail -->
   <g id="mc-tail">
     <path d="M60 170 C 22 170, 10 136, 24 112 C 32 98, 46 102, 42 114" fill="none" stroke="url(#mc-fur)" stroke-width="13" stroke-linecap="round"/>
@@ -169,7 +175,6 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
   <g fill="none" stroke-linecap="round" stroke-width="1.2" clip-path="url(#mc-body)">
     <path d="M86 122l-1.5 4M90 121.5v4.5M94 122l1.5 4M83 131l-1.5 4M87 130.5v4.5M91 131l1.5 4M97 130l-1 4M101 129.5v4.5M89 140l-1.2 4M93 139.5v4.5M70 142l-1.5 4.5M66 152l-1.2 4.5M73 151l-.5 4.5" stroke="#6a6064" opacity=".4"/>
     <path d="M128 142l1.5 4.5M132 151l1.2 4.5M125 152l.8 4.5M130 162l1 4.5" stroke="#000" opacity=".45"/>
-  </g>
     <g stroke="#0b0a0a" stroke-width="1.5" opacity=".5">
       <path d="M128 140q3 6 2 12M134 152q2 5 1 10M122 156q2 5 1 9"/>
     </g>
@@ -234,6 +239,7 @@ export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/
       <path d="M114 86 Q 130 77.5 142 82.5 M 114 90 Q 130 87.5 142 95.5" fill="none"/>
     </g>
   </g></g>
+  </g>
   <!-- the dot (last, so dragged over the head, it stays in front) -->
   <g id="mc-dot">
     <!-- a ball of yarn, its loose end trailing down to the paw -->
