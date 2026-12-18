@@ -1968,6 +1968,9 @@ html.dark .riddle-cat svg { filter: drop-shadow(0 0 3px rgb(255 255 255 / 55%)) 
 /* A present on the sill for the player last playing (present.js): it sits
    on the ledge right of the cat; a tap opens a card above it. */
 .sill-present { position: absolute; z-index: 3; left: 66%; bottom: 5.5%; width: 14%; aspect-ratio: 1; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%; -webkit-tap-highlight-color: transparent; }
+.sill-present.feast { left: 59%; width: 12.5%; }
+.sill-present.feast .present-tag { right: auto; left: -16%; }
+.sill-present.feast ~ .present-card::after { right: 47%; }
 .sill-present[hidden], .present-card[hidden] { display: none; }
 .present-box { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .3)); }
 .present-lid-g { transition: transform .25s cubic-bezier(.3, 1.5, .5, 1); }

@@ -689,6 +689,9 @@ pictures drawn from their costumes, `pics/paapiyon.svg` and
   ledge too) or a riddle's up.  This is the way in to the lessons for Irene,
   who loved the window's surprises but not the lessons (2026-12-17).  The
   shutters' dress-up stays free for anyone; this one is theirs to earn.
+  On Yalda and Nowruz, whose things stand on the right of the ledge, it
+  sits nearer the cat, a little smaller, its tag on its left.  While its
+  card is open, the cat doesn't start wanting something.
   `sill._present()` opens it (the playtest).
 
 Lessons 1, 7, 26 and 28–31 bring nothing: lesson 1 opens the wardrobe,

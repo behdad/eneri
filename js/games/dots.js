@@ -35,7 +35,8 @@ export function puzzle(p) {
 
 function dayState(p) {
   const d = p.daily[store.today()] ?? {};
-  return d.dots ?? null;
+  // (Saved with a word since taken out of the list: today's puzzle afresh.)
+  return d.dots?.words?.every(f => WORD_BY_FA[f]) ? d.dots : null;
 }
 
 export function dotsStatus(p) {

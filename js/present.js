@@ -16,6 +16,7 @@ import * as sound from './sound.js';
 import { tr, trn } from './i18n.js';
 import { say } from './speak.js';
 import { ITEMS, has, itemSVG, fitItems } from './wardrobe.js';
+import { feastNow } from './cat-svg.js';
 
 // The box, in its own 60×60: a red box, a gold ribbon and bow, and a tag.
 const BOX = `<svg class="present-box" viewBox="0 0 60 60" aria-hidden="true">
@@ -39,7 +40,7 @@ export function catPresent(cat, { player, avatar = '' }) {
 
   const box = document.createElement('button');
   box.type = 'button';
-  box.className = 'sill-present';
+  box.className = 'sill-present' + (feastNow() && feastNow() !== 'sizdah' ? ' feast' : ''); // (Yalda's and Nowruz's things are on the ledge's right: it sits nearer the cat)
   box.setAttribute('aria-label', tr('A present for the cat'));
   box.innerHTML = `${BOX}${avatar ? `<span class="present-tag">${avatar}</span>` : ''}`;
   box.hidden = true;

@@ -52,7 +52,7 @@ export function catWants(cat, { first = 15000, again = 30000 } = {}) {
   const asking = cat._asking;
   cat._asking = () => (!!want && !bubble.hidden && performance.now() - shownAt < 30000) || !!asking?.();
   const busy = () => cat._dragging || cat.classList.contains('carried') || svg.classList.contains('sleep')
-    || sill.classList.contains('shut') || !!document.querySelector('.riddle, .word-tip.big');
+    || sill.classList.contains('shut') || !!document.querySelector('.riddle, .word-tip.big') || !!$('.present-card:not([hidden])', sill);
 
   const choose = () => {
     const p = store.current();

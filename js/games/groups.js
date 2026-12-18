@@ -77,7 +77,9 @@ function groupInfo(id) {
 }
 
 function dayState(p) {
-  return p.daily[store.today()]?.groups ?? null;
+  const s = p.daily[store.today()]?.groups;
+  // (Saved with a word since taken out of the list: today's puzzle afresh.)
+  return s?.puzzle?.every(g => g.words.every(f => WORD_BY_FA[f])) ? s : null;
 }
 
 export function groupsStatus(p) {

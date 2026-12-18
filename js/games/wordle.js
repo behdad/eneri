@@ -37,7 +37,8 @@ export function answerFor(p) {
 }
 
 function dayState(p) {
-  return p.daily[store.today()]?.vazhe ?? null;
+  const s = p.daily[store.today()]?.vazhe;
+  return !s || WORD_BY_FA[s.answer] ? s ?? null : null; // (a word since taken out of the list: afresh)
 }
 
 export function wordleStatus(p) {
