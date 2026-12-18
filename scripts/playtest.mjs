@@ -71,12 +71,25 @@ const checkErrors = where => { while (pageErrors.length) fail(`${where}: ${pageE
 await send('Emulation.setDeviceMetricsOverride', { width: 393, height: 852, deviceScaleFactor: 2, mobile: true });
 await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable');
 await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__eneriTest = true;' });
+// Till the page has drawn itself (a cold Chrome takes a while: a fixed
+// wait made the first run after a while fail every lesson).
+const ready = async () => {
+  await sleep(300);
+  for (let i = 0; i < 100; i++) {
+    if (await js(`return document.readyState === 'complete' && !!document.querySelector('main');`).catch(() => false)) return;
+    await sleep(100);
+  }
+  fail('the page never drew itself');
+};
 await send('Page.navigate', { url: BASE });
-await sleep(1500);
+await ready();
 
-// A fresh player.
-await js(`const s = await import(location.origin + '/js/store.js?t=' + Date.now()); const p = s.createProfile({ name: 'Test', avatar: '🦒', speaks: 'en' }); s.select(p.id);`);
-await send('Page.reload'); await sleep(1500);
+// A fresh player, through the page's own store (the import map's: a copy of
+// its own, as before, saved behind the page's back, and the page's could
+// save its empty state over it).
+await js(`const s = await import('./js/store.js'); const p = s.createProfile({ name: 'Test', avatar: '🦒', speaks: 'en' }); s.select(p.id);`);
+await send('Page.reload'); await ready();
+if (!await js(`return JSON.parse(localStorage.getItem('eneri-v1'))?.profiles?.[JSON.parse(localStorage.getItem('eneri-v1')).current]?.name === 'Test';`)) { fail('setup: the test player isn’t there'); quit(1); }
 const units = await js(`return (await import(location.origin + '/js/data/letters.js')).UNITS.length;`);
 checkErrors('start');
 
