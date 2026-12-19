@@ -423,6 +423,29 @@ else {
   checkErrors('reading aloud');
 }
 
+// The Boring style (Settings → Learning → Style): no cat on the player's
+// pages, no wardrobe, a plain ✓ in the answer panel; Playful again after.
+console.log('Boring style');
+{
+  const r = await js(`const s = await import('./js/store.js');
+    s.update(q => { q.settings.style = 'boring'; });
+    location.hash = '#/progress'; await new Promise(r => setTimeout(r, 400));
+    location.hash = '#/'; await new Promise(r => setTimeout(r, 900));
+    const home = { boring: document.body.classList.contains('boring'), cat: !!document.querySelector('.start-cat, .path-cat'), wardrobe: !!document.querySelector('.toolbox a[href="#/wardrobe"]') };
+    location.hash = '#/practice'; await new Promise(r => setTimeout(r, 900));
+    document.querySelector('main')._answer?.(true); await new Promise(r => setTimeout(r, 400));
+    const fb = { mark: document.querySelector('.feedback:not([hidden]) .fb-mark')?.textContent, cat: !!document.querySelector('.feedback .fb-cat') };
+    s.update(q => { delete q.settings.style; });
+    document.querySelector('.lesson-card')._inProgress = null; // (leaving without “Leave the lesson?”)
+    location.hash = '#/'; await new Promise(r => setTimeout(r, 900));
+    const back = { hash: location.hash, boring: document.body.classList.contains('boring'), cat: !!document.querySelector('.start-cat, .path-cat'), dialog: !!document.querySelector('dialog[open], .modal') };
+    return { home, fb, back };`);
+  r.home.boring && !r.home.cat && !r.home.wardrobe ? ok('home: no cat, no wardrobe') : fail(`boring home: ${JSON.stringify(r.home)}`);
+  r.fb.mark === '✓' && !r.fb.cat ? ok('a right answer: a plain ✓, no cat') : fail(`boring answer: ${JSON.stringify(r.fb)}`);
+  !r.back.boring && r.back.cat ? ok('Playful again: the cat is back') : fail(`boring: Playful again didn’t bring the cat back: ${JSON.stringify(r.back)}`);
+  checkErrors('boring style');
+}
+
 console.log('Untranslated text (pseudo-language):');
 await js(`localStorage.setItem('eneri-lang', 'xx');`);
 await send('Page.reload'); await sleep(1500);

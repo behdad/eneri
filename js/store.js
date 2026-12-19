@@ -66,6 +66,10 @@ export function current() {
   return state.profiles[state.current] ?? null;
 }
 
+// The Boring style (Settings → Learning → Style): no cat in this player's
+// pages, no meows, celebrations kept short.  (Playful, the default: all.)
+export const isBoring = (p = current()) => p?.settings?.style === 'boring';
+
 export function select(id) {
   state.current = id;
   save();

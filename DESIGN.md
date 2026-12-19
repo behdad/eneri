@@ -1013,6 +1013,30 @@ player's name and streak); after 4pm on a day nobody has played, the worker
 shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
 5-day streak."). Settings → Reminders appears only where it's supported.
 
+## The Boring style (Settings → Learning → Style)
+
+For grown-ups who'd rather not have the cat: *Playful (for children at
+heart)* is the default, *Boring (I am a busy person)* the other choice, per
+player (`settings.style = 'boring'`, synced with the other settings;
+`store.isBoring(p)`; `body.boring` while that player plays).  Boring takes
+away, on that player's pages only:
+
+- the cat: by Continue, on the lesson path, in the answer panel (a plain
+  ✓ / ✗ / → in its place), on the done screens, the badge pop-up (🏅), the
+  lesson intro's gift, and the wardrobe (its tool and the done screen's
+  gift);
+- the meows (the ding and bonk stay: they say right and wrong), the
+  greetings and reminders that mention the cat, and "the cat" in reading
+  aloud ("Heard نان. Try again!");
+- the celebrations: flair.js's three (the games' "Meow!", the 5-in-a-row
+  cheer, the lesson's finale) do nothing; 5 in a row stays as words;
+  three stars without the sparks; the streak's number ticks up without
+  the flames; no owl.
+
+Kept: "Who's playing?" with its windowsill (the device's front door, not
+one player's; a one-line change if it's ever wanted gone), the logo's
+cats, streaks, XP, the puzzles and all the learning.
+
 ## Reading aloud (`js/listen.js`)
 
 A lesson (and practice) can ask to **read a word aloud**: the word alone,

@@ -4,8 +4,10 @@
 import { avatarHTML } from './util.js';
 import * as sound from './sound.js';
 import { tr } from './i18n.js';
+import { isBoring } from './store.js';
 
 export function celebrate({ text = 'میو!', sub = tr('Meow!'), meow = true, anchor = null } = {}) {
+  if (isBoring()) return; // (the Boring style: none of these three)
   // With an anchor (a cat already on screen), that cat does the jump and
   // the bubble and dots come from it, rather than a second cat appearing.
   if (anchor) return celebrateAt(anchor, { text, sub, meow });
@@ -57,7 +59,7 @@ function celebrateAt(anchor, { text, sub, meow }) {
 // kisses fly in from all sides and land on it; then it all fades out.
 // Taps go through it (pointer-events: none), so it never gets in the way.
 export function cheer(avatar) {
-  if (!avatar || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!avatar || isBoring() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.querySelector('.cheer')?.remove();
   const el = document.createElement('div');
   el.className = 'cheer';
@@ -83,6 +85,7 @@ export function cheer(avatar) {
 // آفرین!  About 3.5s; after the last lesson, with the whole alphabet,
 // `long` (6.5s).  A tap ends it sooner.
 export function finale(avatar, letters, { fresh = [], long = false } = {}) {
+  if (isBoring()) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const o = document.createElement('div');
   o.className = 'finale';

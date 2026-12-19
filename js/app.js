@@ -47,6 +47,7 @@ function route() {
   window.scrollTo(0, 0);
   const p = store.current();
   document.body.classList.toggle('style-vazir', p?.settings.letterStyle === 'vazir');
+  document.body.classList.toggle('boring', store.isBoring(p));
   applyTheme(p);
   setTimeout(flushBadges, 600);
   const [, view, arg] = (location.hash || '#/').split('/');
@@ -1025,12 +1026,12 @@ function installSettingsHTML() {
 // there's a .listen-status.
 function listenCardHTML(p) {
   if (!listen.supported() || listen.isOn() || listen.declined() || p.unitsDone < 1 || installHTML()) return '';
-  return `<div class="install listen-card"><span>🎙 ${tr('Read words aloud to the cat? It listens on this device: nothing is recorded or sent. A one-time download of {mb} MB (Wi-Fi is best).', { mb: listen.MB })}</span>
+  return `<div class="install listen-card"><span>🎙 ${store.isBoring(p) ? tr('Read words aloud? Eneri listens on this device: nothing is recorded or sent. A one-time download of {mb} MB (Wi-Fi is best).', { mb: listen.MB }) : tr('Read words aloud to the cat? It listens on this device: nothing is recorded or sent. A one-time download of {mb} MB (Wi-Fi is best).', { mb: listen.MB })}</span>
     <span class="row"><button class="btn primary small listen-yes">${tr('Yes!')}</button><button class="btn small listen-no">${tr('Not now')}</button></span>
     <span class="listen-status" aria-live="polite"></span></div>`;
 }
 let listenFrac = null; // (while turning on: the download's progress)
-const listenProgress = () => `<span class="listen-bar"><i style="width:${Math.round(100 * listenFrac)}%"></i></span> ${tr('Teaching the cat to listen… {n}%', { n: Math.round(100 * listenFrac) })}`;
+const listenProgress = () => `<span class="listen-bar"><i style="width:${Math.round(100 * listenFrac)}%"></i></span> ${store.isBoring() ? tr('Downloading… {n}%', { n: Math.round(100 * listenFrac) }) : tr('Teaching the cat to listen… {n}%', { n: Math.round(100 * listenFrac) })}`;
 function wireListen() {
   const status = html => $$('.listen-status', app).forEach(el => { el.innerHTML = html; });
   const lock = on => $$('.listen-yes, #listen', app).forEach(b => { b.disabled = on; });
@@ -1289,6 +1290,7 @@ function streakTick(stat, from, to, pair, wait = 1500) {
       n.textContent = to;
       n.animate([{ transform: 'translateY(70%) scale(.5)', opacity: 0 }, { transform: 'scale(1.7)', opacity: 1, offset: 0.55 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: 'ease-out', fill: 'forwards' });
       stat.classList.add('lit');
+      if (store.isBoring()) return; // (Boring: the number, no flames)
       const r = $('.i', stat).getBoundingClientRect();
       for (let k = 0; k < 9; k++) {
         const f = document.createElement('span');
@@ -1301,7 +1303,7 @@ function streakTick(stat, from, to, pair, wait = 1500) {
           { duration: 800, easing: 'cubic-bezier(.2, .7, .3, 1)' }).finished.then(() => f.remove());
       }
       pair?.animate([{ transform: 'none' }, { transform: 'translateY(-22px)', offset: 0.3 }, { transform: 'none', offset: 0.55 }, { transform: 'translateY(-10px)', offset: 0.78 }, { transform: 'none' }], { duration: 900, easing: 'ease-in-out' });
-      sound.meow({ pitch: 1.35 });
+      if (!store.isBoring()) sound.meow({ pitch: 1.35 });
     });
   }, wait);
 }
@@ -1578,6 +1580,7 @@ function renderNewProfile() {
           <label class="radio"><input type="radio" name="speaks" value="1"><span>${tr('Yes, I just can’t read it yet <small>(pictures first; English and Pinglish start hidden)</small>')}</span></label>
           <label class="radio"><input type="radio" name="speaks" value="0" checked><span>${tr('I’m learning the language too <small>(adds English and Pinglish)</small>')}</span></label>
         </fieldset>
+        ${styleFieldHTML(false)}
         <fieldset><legend>${tr('Where to start?')}</legend>
           <label>${tr('Start with lesson')}
             <select name="start">
@@ -1617,6 +1620,7 @@ function renderNewProfile() {
       return;
     }
     const prof = store.createProfile({ name: f.get('name').trim() || tr('Player'), avatar, speaks: f.get('speaks') === '1', lang }); // (the page's: they chose in it)
+    if (f.get('style') === 'boring') store.update(q => { q.settings.style = 'boring'; });
     if (pin) { store.setPin(prof.id, pin); setOpen(prof.id); }
     const startAt = Number(f.get('start')) || 0;
     if (startAt > 0) store.update(q => { q.unitsDone = startAt; });
@@ -1756,6 +1760,7 @@ function drawPath(ol, svg, cols) {
 // end, all done, it's in its mortarboard, unless it has put on something
 // else since).  Just after a lesson it's away, walking over (walkCat).
 function pathCatHTML(p) {
+  if (store.isBoring(p)) return '';
   const at = Math.min(p.unitsDone, UNITS.length), arriving = pendingUnlock === at;
   return `<li class="node cat${at >= UNITS.length ? ' grad' : ''}"${arriving ? ' data-unlock="arriving"' : ''}>${catHTML(p, `path-cat${arriving ? ' away' : ''}`)}</li>`;
 }
@@ -1847,7 +1852,8 @@ export function winWave(row, len) {
 // A perfect lesson (no mistakes): the three stars pop in one by one, each
 // a bit bigger, with a chime a step higher each time, and the third bursts
 // into gold sparkles; "Perfect!" under them (css .lesson-stars.perfect).
-function perfectHTML() {
+function perfectHTML(plain = false) {
+  if (plain) return `<div class="lesson-stars">⭐⭐⭐</div><p class="perfect-line plain">${tr('Perfect!')}</p>`;
   const sparks = Array.from({ length: 12 }, (_, i) => {
     const a = (i / 12) * Math.PI * 2 + Math.random() * 0.3, d = 34 + Math.random() * 30, s = 5 + Math.random() * 6;
     return `<i style="--x:${(Math.cos(a) * d).toFixed(1)}px;--y:${(Math.sin(a) * d).toFixed(1)}px;--s:${s.toFixed(1)}px"></i>`;
@@ -1931,9 +1937,10 @@ function helloText(p, d = new Date()) {
   const h = d.getHours(), streak = store.liveStreak(p), today = store.xpToday(p);
   // ({n} stays as it is through tr(), to be filled in below.)
   const fun = [tr("What's new, {n}?"), tr("Let's practice, {n}!"), tr("You're back, {n}!"), tr('Hi {n}! 👋'), tr('Hey there, {n}!'),
-    tr('Welcome back, {n}!'), tr('Ready, {n}?'), tr('Nice to see you, {n}!'), tr("Let's read, {n}!"), tr('The cat missed you, {n}! 🐈‍⬛'),
+    tr('Welcome back, {n}!'), tr('Ready, {n}?'), tr('Nice to see you, {n}!'), tr("Let's read, {n}!"),
     tr('Salaam, {n}! 👋'), tr('Khosh aamadi, {n}! (Welcome!)'), tr('Look who it is: {n}!'), tr('Hello again, {n}!'), tr('Yay, {n} is here!'),
-    tr("{n}! Let's go!"), tr('Back to it, {n}!'), tr('Howdy, {n}! 🤠'), tr('Ahoy, {n}! ⛵'), tr('The cat saved you a seat, {n}.'), tr('{n}, the letters are waiting!')];
+    tr("{n}! Let's go!"), tr('Back to it, {n}!'), tr('Howdy, {n}! 🤠'), tr('Ahoy, {n}! ⛵'), tr('{n}, the letters are waiting!')];
+  if (!store.isBoring(p)) fun.push(tr('The cat missed you, {n}! 🐈‍⬛'), tr('The cat saved you a seat, {n}.'));
   const time = h < 5 ? [tr('Up late, {n}? 🌙')] : h < 12 ? [tr('Good morning, {n}! ☀️'), tr('Sobh bekheyr, {n}! (Good morning!)')] : h < 18 ? [tr('Good afternoon, {n}!')] : [tr('Good evening, {n}! 🌙'), tr('Shab bekheyr, {n}! (Good evening!)')];
   const day = d.getDay(), md = (d.getMonth() + 1) * 100 + d.getDate();
   if (day === 5) time.push(tr('Happy Friday, {n}!'));
@@ -1949,7 +1956,7 @@ function helloText(p, d = new Date()) {
     if (p.unitsDone >= UNITS.length - 4) how.push(tr('Almost there, {n}! {count} letters to go.', { count: UNITS.length - p.unitsDone }));
   }
   const away = p.streak?.last ? (Date.parse(store.today()) - Date.parse(p.streak.last)) / 86400000 : 0;
-  if (away >= 4) how.push(tr('Long time no see, {n}!'), tr('The cat missed you, {n}! 🐈‍⬛'));
+  if (away >= 4) how.push(tr('Long time no see, {n}!'), ...(store.isBoring(p) ? [] : [tr('The cat missed you, {n}! 🐈‍⬛')]));
   if (streak >= 2) how.push(tr('{count} days in a row, {n}! 🔥', { count: streak }));
   if (today >= store.DAILY_GOAL) how.push(tr('Goal done! Anything else, {n}?'), tr('Back for more, {n}?'));
   else if (today > 0) how.push(tr('Back for more, {n}?'));
@@ -1980,7 +1987,7 @@ function renderHome(p) {
       ${goalHTML(p)}
       <div class="start-row">
       ${practiceCardHTML(p)}
-      <button class="mascot-btn start-cat">${CAT_SVG}</button>
+      ${store.isBoring(p) ? '' : `<button class="mascot-btn start-cat">${CAT_SVG}</button>`}
       ${next < UNITS.length ? `<a class="continue-card" href="#/lesson/${next + 1}">
         <span class="cc-letter${UNITS[next].letters.length > 2 ? ' many' : ''}">${fa(UNITS[next].letters.join(UNITS[next].letters.length > 3 ? '\u2009' : ' '))}</span>
         <span class="cc-text"><small>${next === 0 ? tr('Start here') : tr('Continue')}</small><b>${trn('Lesson {num}: new letter {letters}', 'Lesson {num}: new letters {letters}', UNITS[next].letters.length, { num: next + 1, letters: UNITS[next].letters.map(l => fa(l)).join(' ') })}</b></span>
@@ -2060,7 +2067,7 @@ function toolboxHTML(p) {
     ['#/letters', '🔤', tr('Letters'), tr('The alphabet and the digits'), false],
     ['#/progress', '📊', tr('Progress'), tr('Streaks, stats and your words'), false],
     ['#/wardrobe', '🎩', tr('Wardrobe'), tr('Dress up your cat'), !started],
-  ];
+  ].filter(t => !(store.isBoring(p) && t[0] === '#/wardrobe'));
   return `<h2>${tr('Practice &amp; explore')}</h2>
   <nav class="toolbox">
     ${tools.map(([href, icon, label, desc, locked]) => locked
@@ -2192,14 +2199,14 @@ function renderLesson(p, unit) {
       root.innerHTML = `
         <div class="done-screen">
           <div class="done-pair">
-            ${store.current().unitsDone ? `<a class="done-cat" href="#/wardrobe" aria-label="${tr('Wardrobe')}">` : ''}${catHTML(store.current(), 'mascot bounce', gifts.length ? wasWorn : worn(store.current()))}${store.current().unitsDone ? '</a>' : ''}
+            ${store.isBoring() ? '' : `${store.current().unitsDone ? `<a class="done-cat" href="#/wardrobe" aria-label="${tr('Wardrobe')}">` : ''}${catHTML(store.current(), 'mascot bounce', gifts.length ? wasWorn : worn(store.current()))}${store.current().unitsDone ? '</a>' : ''}`}
             ${p.avatar ? `<span class="done-avatar">${avatarHTML(p.avatar)}</span>` : ''}
           </div>
           <h1 class="title">${unit === 'practice' ? tr('Review done!') : unit === 'numbers' ? tr('Numbers done!') : tr('Lesson complete!')}</h1>
-          ${stars === 3 ? perfectHTML() : stars ? `<div class="lesson-stars">${'⭐'.repeat(stars)}<span class="dim">${'⭐'.repeat(3 - stars)}</span></div>
+          ${stars === 3 ? perfectHTML(store.isBoring()) : stars ? `<div class="lesson-stars">${'⭐'.repeat(stars)}<span class="dim">${'⭐'.repeat(3 - stars)}</span></div>
           <p class="hint">${tr('Get every answer right first time for 3 stars.')}</p>` : ''}
           ${unlocked ? `<p class="lead">${tr('You learned {letters}', { letters: unlocked.map(l => fa(l, 'big-inline')).join(' ') })}</p>` : ''}
-          ${unlocked ? giftHTML(p, unit, gifts, putOn.length) : ''}
+          ${unlocked && !store.isBoring() ? giftHTML(p, unit, gifts, putOn.length) : ''}
           ${typeof unit === 'number' ? canReadHTML(unit, vowels) : ''}
           <p class="stats-line">${statHTML('💎', `+${xp}`, tr('XP'))}${statHTML('✅', correct, tr('correct'))}${statHTML('🔁', mistakes, tr('retried'))}${statHTML('🔥', streakNow, tr('day streak'), 'streak')}</p>
           ${freezeEarned ? `<p class="freeze-earned">🥶 ${tr('<b>{n} days in a row: you earned a streak freeze!</b> If you miss a day, it keeps your streak going.', { n: streakNow })}</p>` : ''}
@@ -2222,7 +2229,7 @@ function renderLesson(p, unit) {
       app._keyHandler = null;
       if (stars === 3) perfectChimes();
       if (gifts.length) giftCat(root, gifts);
-      if (Math.random() < 1 / 8) setTimeout(() => owlCameo($('.done-pair', root)), 1200);
+      if (!store.isBoring() && Math.random() < 1 / 8) setTimeout(() => owlCameo($('.done-pair', root)), 1200);
       const crs = $('.can-read-sent', root);
       if (crs) crs.onclick = () => { const en = $('.en', crs); en.hidden = !en.hidden; };
       // A lesson: the letters learned so far circle the player's emoji.
@@ -2390,6 +2397,15 @@ function mountGame(p, render) {
 
 // ---- Settings ---------------------------------------------------------------------------
 
+// The style, Playful or Boring (store.isBoring): on the new-player form and
+// in Settings, the same two choices, each with what it means.
+function styleFieldHTML(boring) {
+  return `<fieldset class="style-pick"><legend>${tr('Style')}</legend>
+          <label class="radio"><input type="radio" name="style" value="playful" ${boring ? '' : 'checked'}><span>${tr('Playful <small>(for children at heart)</small>')}<small class="opt-desc">${tr('The cat comes along: cheers, meows, and a wardrobe to fill as you read.')}</small></span></label>
+          <label class="radio"><input type="radio" name="style" value="boring" ${boring ? 'checked' : ''}><span>${tr('Boring <small>(I am a busy person)</small>')}<small class="opt-desc">${tr('Just the learning: no cat, no meows, celebrations kept short.')}</small></span></label>
+        </fieldset>`;
+}
+
 // The device's settings, for everyone who plays here: in a player's
 // Settings, and on their own page (#/device, the ⚙️ on "Who's playing?",
 // with the device's language too).  p: the player, if any (the report).
@@ -2417,8 +2433,8 @@ function deviceSettingsHTML(p, { page = false } = {}) {
           ${installSettingsHTML()}
         </fieldset>` : ''}
         ${listen.supported() ? `<fieldset><legend>${tr('Reading aloud')}</legend>
-          <label class="check"><input type="checkbox" id="listen" ${listen.isOn() ? 'checked' : ''}> <span>${tr('Read words aloud to the cat, in lessons')}</span></label>
-          <p class="hint">${tr('The cat listens on this device: nothing is recorded or sent. A one-time download of {mb} MB.', { mb: listen.MB })} <span class="listen-status" aria-live="polite"></span></p>
+          <label class="check"><input type="checkbox" id="listen" ${listen.isOn() ? 'checked' : ''}> <span>${store.isBoring(p) ? tr('Read words aloud, in lessons') : tr('Read words aloud to the cat, in lessons')}</span></label>
+          <p class="hint">${store.isBoring(p) ? tr('Eneri listens on this device: nothing is recorded or sent. A one-time download of {mb} MB.', { mb: listen.MB }) : tr('The cat listens on this device: nothing is recorded or sent. A one-time download of {mb} MB.', { mb: listen.MB })} <span class="listen-status" aria-live="polite"></span></p>
         </fieldset>` : ''}
         ${remind.supported() ? `<fieldset><legend>${tr('Reminders')}</legend>
           <label class="check"><input type="checkbox" id="remind" ${remind.isOn() ? 'checked' : ''}> <span>${tr('Remind me in the evening if nobody has played that day')}</span></label>
@@ -2570,9 +2586,10 @@ function renderSettings(p) {
       <form class="form settings">
         <h2 class="form-head">${tr('Learning')}</h2>
         <fieldset><legend>${tr('Language')}</legend>
-          <select name="lang">${LANGS.map(l => `<option value="${l}" lang="${l}" ${l === langOf(p) ? 'selected' : ''}>${langName(l)}</option>`).join('')}</select>
           <small class="hint">${tr('The app and the meanings of words.')}</small>
+          <select name="lang">${LANGS.map(l => `<option value="${l}" lang="${l}" ${l === langOf(p) ? 'selected' : ''}>${langName(l)}</option>`).join('')}</select>
         </fieldset>
+        ${styleFieldHTML(store.isBoring(p))}
         <fieldset><legend>${tr('Show with each word')}</legend>
           <label class="check"><input type="checkbox" name="english" ${st.english ? 'checked' : ''}><span>${tr('English meaning')}</span></label>
           <label class="check"><input type="checkbox" name="pinglish" ${st.pinglish ? 'checked' : ''}><span>${tr('Pinglish spelling')} <small>(naan, khaane…)</small></span></label>
@@ -2612,11 +2629,13 @@ function renderSettings(p) {
       q.settings.keyboard = f.get('keyboard');
       q.settings.vowels = f.get('vowels');
       q.settings.letterStyle = f.get('letterStyle');
+      if (f.get('style') === 'boring') q.settings.style = 'boring'; else delete q.settings.style;
       if (f.get('lang')) q.settings.lang = f.get('lang');
       const units = Number(f.get('unitsDone'));
       if (units !== q.unitsDone) { q.unitsDone = units; q.unitsSet = Date.now(); } // (wins in a sync: store.js mergeUnits)
     });
     document.body.classList.toggle('style-vazir', store.current()?.settings.letterStyle === 'vazir');
+    document.body.classList.toggle('boring', store.isBoring());
     popAt(e.target, tr('Saved')); // (by the box or menu just changed)
     // The player's language (and the device's: the pages without a player
     // follow the latest choice), the page again in it.
@@ -2715,10 +2734,10 @@ function celebrate(list) {
     : { icon: list.map(x => x.icon).join(''), name: tr('{n} new badges', { n: list.length }), desc: list.map(x => x.name).join(' · ') };
   const el = document.createElement('div');
   el.className = 'badge-pop';
-  el.innerHTML = `<img src="icons/cat.svg?v=799ddd03e9" alt="" width="64" height="64"><div><small>${list.length === 1 ? tr('New badge!') : tr('New badges!')}</small><b>${b.icon} ${esc(b.name)}</b><span>${esc(b.desc)}</span></div>`;
+  el.innerHTML = `${store.isBoring() ? '<span class="badge-pop-icon" aria-hidden="true">🏅</span>' : '<img src="icons/cat.svg?v=799ddd03e9" alt="" width="64" height="64">'}<div><small>${list.length === 1 ? tr('New badge!') : tr('New badges!')}</small><b>${b.icon} ${esc(b.name)}</b><span>${esc(b.desc)}</span></div>`;
   document.body.append(el);
   setTimeout(() => el.classList.add('show'), 20);
-  sound.meow({ pitch: 1.15 });
+  if (store.isBoring()) sound.ding(); else sound.meow({ pitch: 1.15 });
   setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 400); }, 2400);
 }
 

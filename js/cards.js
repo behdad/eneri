@@ -99,7 +99,7 @@ export function renderCards(root, p) {
           <button class="btn primary good">${tr('✓ Got it')}</button>
         </div>`
       : `<div class="done-screen">
-          <img class="mascot bounce" src="icons/cat.svg?v=799ddd03e9" alt="" width="120" height="120">
+          ${store.isBoring() ? '' : '<img class="mascot bounce" src="icons/cat.svg?v=799ddd03e9" alt="" width="120" height="120">'}
           <p class="lead">${tr('Deck done: {got} of {seen} on the first try.', { got, seen })}</p>
           <div class="row center"><button class="btn primary again-deck">${tr('Another round')}</button><a class="btn" href="#/">${tr('Home')}</a></div>
         </div>`}`;

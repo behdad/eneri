@@ -712,10 +712,10 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     const extra = sentenceLine + letterLine + (w && !answerIsWord ? `<div class="fb-word">${wordLine}</div>` : '');
     // Every 5 right in a row, the cat does a flip and the praise gets bigger.
     const hot = ok && !pass && run % 5 === 0;
-    if (hot) { sound.meow({ delay: 0.15, pitch: 1.1 }); cheer(profile.avatar); }
+    if (hot && !store.isBoring(profile)) { sound.meow({ delay: 0.15, pitch: 1.1 }); cheer(profile.avatar); }
     fb.classList.toggle('hot', hot);
     fb.innerHTML = `
-      <img class="fb-cat${ok ? '' : ' hmm'}" src="icons/cat.svg?v=799ddd03e9" alt="" width="56" height="56">
+      ${store.isBoring(profile) ? `<span class="fb-mark" aria-hidden="true">${pass ? '→' : ok ? '✓' : '✗'}</span>` : `<img class="fb-cat${ok ? '' : ' hmm'}" src="icons/cat.svg?v=799ddd03e9" alt="" width="56" height="56">`}
       <div class="fb-text">
         <strong>${pass ? tr('Let’s go on') : hot ? `${tr('{n} in a row!', { n: run })} <span lang="fa" dir="rtl">آفرین!</span>` : ok ? pick([tr('Nice!'), tr('Great!'), '<span lang="fa" dir="rtl">آفرین!</span>', tr('Correct!'), '<span lang="fa" dir="rtl">عالی!</span>']) : tr('Not quite')}</strong>
         ${answerLine}
@@ -934,7 +934,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
   // Start is the thing), and the thing, a silhouette, in a bubble: the
   // present on the sill promised it.
   function giftHTML(unit) {
-    const gift = ITEMS.find(i => i.unit === unit && !has(profile, i));
+    const gift = !store.isBoring(profile) && ITEMS.find(i => i.unit === unit && !has(profile, i));
     if (!gift) return '';
     return `<div class="intro-gift">
       <button type="button" class="intro-gift-cat" aria-label="${esc(tr('A present for the cat'))}">${catHTML(profile)}</button>
@@ -1148,7 +1148,8 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     };
     // The model first (from this device's storage: a moment), so the
     // microphone is on as soon as it's tapped.
-    listen.load().then(() => { btn.disabled = false; idle(); }, () => cant(tr('The cat can’t listen right now.')));
+    const B = store.isBoring(profile);
+    listen.load().then(() => { btn.disabled = false; idle(); }, () => cant(B ? tr('Can’t listen right now.') : tr('The cat can’t listen right now.')));
     stopListening = () => cur?.stop();
     btn.onclick = async () => {
       if (cur) return cur.stop(); // (done reading)
@@ -1162,9 +1163,9 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       idle();
       if (heard === listen.bare(e.word)) return answer(e, true, null);
       if (++tries >= 3) return answer(e, true, null, null, { pass: true });
-      note.innerHTML = heard ? tr('The cat heard {word}. Try again!', { word: fa(heard) })
-        : heard === '' ? tr('The cat didn’t catch that. Try again!')
-        : tr('The cat didn’t hear anything. Try again, a little louder!');
+      note.innerHTML = heard ? (B ? tr('Heard {word}. Try again!', { word: fa(heard) }) : tr('The cat heard {word}. Try again!', { word: fa(heard) }))
+        : heard === '' ? (B ? tr('Didn’t catch that. Try again!') : tr('The cat didn’t catch that. Try again!'))
+        : B ? tr('Didn’t hear anything. Try again, a little louder!') : tr('The cat didn’t hear anything. Try again, a little louder!');
     };
     // Not now: this one and the lesson's other read-alouds go (and none
     // come for a while: listen.pause).

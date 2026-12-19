@@ -26,7 +26,12 @@ export async function writeNote() {
   const p = ps[0];
   const note = { on, last: p?.streak.last ?? null, name: p?.name ?? '', streak: p?.streak.count ?? 0,
     // {name} and {n} are filled in by sw.js.
-    text: {
+    text: store.isBoring(p) ? {
+      namedStreak: tr('{name}, play today to keep your 🔥 {n}-day streak.'),
+      named: tr('{name}, five minutes of Persian today?'),
+      streak: tr('Play today to keep your 🔥 {n}-day streak.'),
+      plain: tr('Five minutes of Persian today?'),
+    } : {
       namedStreak: tr('{name}, the cat misses you! Play today to keep your 🔥 {n}-day streak.'),
       named: tr('{name}, the cat misses you! Five minutes of Persian today?'),
       streak: tr('The cat misses you! Play today to keep your 🔥 {n}-day streak.'),
