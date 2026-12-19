@@ -23,8 +23,12 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const failures = [];
-const fail = msg => { failures.push(msg); console.log('  ✗ ' + msg); };
-const ok = msg => console.log('  ✓ ' + msg);
+// TIMES=1: each line with the seconds since the one before (where the
+// playtest's time goes).
+let lastT = Date.now();
+const took = () => { if (!process.env.TIMES) return ''; const t = Date.now(), d = (t - lastT) / 1000; lastT = t; return ` [${d.toFixed(1)}s]`; };
+const fail = msg => { failures.push(msg); console.log('  ✗ ' + msg + took()); };
+const ok = msg => console.log('  ✓ ' + msg + took());
 
 // A static server for the app.
 const server = createServer(async (req, res) => {

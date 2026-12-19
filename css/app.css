@@ -2254,3 +2254,6 @@ html.dark .cat-say .item-pic { filter: brightness(0) invert(1); }
 .form .radio .style-cat { width: 1.5em; height: 1.5em; vertical-align: -.35em; }
 html.dark .form .radio .style-cat { filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 70%)); }
 .gh-mark svg { width: 1.05em; height: 1.05em; vertical-align: -.15em; }
+/* Spell the word: the letter just put, in the joined word, lit a moment. */
+.build-out .l-new { animation: l-new 1.4s ease-out; }
+@keyframes l-new { 0%, 35% { color: var(--accent); } 100% { color: inherit; } }

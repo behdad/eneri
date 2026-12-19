@@ -1059,6 +1059,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
 
   function renderBuild(e, w) {
     const used = [];
+    let fresh = false;
     stage.innerHTML = `
       <h2 class="q">${tr('Spell the word')}</h2>
       ${promptHTML(w, st)}
@@ -1071,7 +1072,10 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     const tiles = $$('.tile', stage);
     function paint() {
       const letters = used.map(i => e.tiles[i]);
-      out.innerHTML = letters.length ? wordHTML(letters) : '';
+      // The letter just put lights up, in the word as it joins (بـ in باد):
+      // its shape there, tied to the tile's.
+      out.innerHTML = letters.length ? wordHTML(letters, { cls: i => (i === letters.length - 1 && fresh ? 'l-new' : '') }) : '';
+      fresh = false;
       slots.forEach((s, i) => { s.textContent = letters[i] ?? ''; s.classList.toggle('filled', i < letters.length); });
       tiles.forEach((t, i) => { t.disabled = used.includes(i); });
     }
@@ -1088,6 +1092,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
         return;
       }
       used.push(i);
+      fresh = true;
       paint();
       if (used.length === w.letters.length) {
         out.parentElement.classList.add('right');
