@@ -1061,6 +1061,13 @@ export const SENTENCES = {
   'معلم گفت: «پنگوئن در جای خیلی سرد زندگی می‌کند.»': 'La maîtresse a dit : « Le manchot vit dans un endroit très froid. »',
   'آرش گفت: «پس پنگوئن ژاکت لازم ندارد؟»': 'Arash a dit : « Alors le manchot n’a pas besoin de veste ? »',
   'همه خندیدند.': 'Tout le monde a ri.',
+  // دایی بهداد
+  'آیرین دو دایی دارد.': 'Irene a deux oncles.',
+  'اسم یکی از آنها بهداد است.': 'L’un d’eux s’appelle Behdad.',
+  'دایی بهداد برای آیرین یک بازی ساخت.': 'Tonton Behdad a fait un jeu pour Irene.',
+  'اسم بازی، اِنِری است.': 'Le jeu s’appelle Eneri.',
+  'در بازی یک گربه هست.': 'Dans le jeu, il y a un chat.',
+  'آیرین گربه را دوست دارد.': 'Irene adore le chat.',
 };
 
 export const TITLES = {
@@ -1080,6 +1087,7 @@ export const TITLES = {
   'کلاغ و روباه': 'Le corbeau et le renard',
   'مزرعه': 'La ferme',
   'سؤال آرش': 'La question d’Arash',
+  'دایی بهداد': 'Tonton Behdad',
 };
 
 export const CATEGORIES = {

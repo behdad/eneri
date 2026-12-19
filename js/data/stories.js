@@ -160,4 +160,15 @@ export const STORIES = [
       ['همه خندیدند.', 'Everyone laughed.'],
     ],
   },
+  {
+    title: 'دایی بهداد', en: 'Uncle Behdad', emoji: '🐈‍⬛',
+    lines: [
+      ['آیرین دو دایی دارد.', 'Irene has two uncles.'],
+      ['اسم یکی از آنها بهداد است.', 'One of them is called Behdad.'],
+      ['دایی بهداد برای آیرین یک بازی ساخت.', 'Uncle Behdad made a game for Irene.'],
+      ['اسم بازی، اِنِری است.', 'The game is called Eneri.'],
+      ['در بازی یک گربه هست.', 'There is a cat in the game.'],
+      ['آیرین گربه را دوست دارد.', 'Irene loves the cat.'],
+    ],
+  },
 ];

@@ -1075,6 +1075,13 @@ export const SENTENCES = {
   'معلم گفت: «پنگوئن در جای خیلی سرد زندگی می‌کند.»': 'Die Lehrerin sagte: „Der Pinguin lebt an einem sehr kalten Ort.“',
   'آرش گفت: «پس پنگوئن ژاکت لازم ندارد؟»': 'Arash sagte: „Dann braucht der Pinguin also keine Jacke?“',
   'همه خندیدند.': 'Alle lachten.',
+  // دایی بهداد
+  'آیرین دو دایی دارد.': 'Irene hat zwei Onkel.',
+  'اسم یکی از آنها بهداد است.': 'Einer von ihnen heißt Behdad.',
+  'دایی بهداد برای آیرین یک بازی ساخت.': 'Onkel Behdad hat für Irene ein Spiel gemacht.',
+  'اسم بازی، اِنِری است.': 'Das Spiel heißt Eneri.',
+  'در بازی یک گربه هست.': 'Im Spiel gibt es eine Katze.',
+  'آیرین گربه را دوست دارد.': 'Irene hat die Katze lieb.',
 };
 
 export const TITLES = {
@@ -1094,6 +1101,7 @@ export const TITLES = {
   'کلاغ و روباه': 'Die Krähe und der Fuchs',
   'مزرعه': 'Der Bauernhof',
   'سؤال آرش': 'Arashs Frage',
+  'دایی بهداد': 'Onkel Behdad',
 };
 
 export const CATEGORIES = {
