@@ -671,7 +671,9 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
   // pass: moved on without a verdict (a read-aloud the cat couldn't make
   // out: practice, and a child's voice may be harder for it than the
   // reading): not right or wrong, the word just shown and said.
-  function answer(e, ok, shownAnswer, picked, { pass = false } = {}) {
+  // almost: put right after a wrong try on the way (a wrong tile while
+  // spelling): a mistake, as any, but its bonk was then.
+  function answer(e, ok, shownAnswer, picked, { pass = false, almost = false } = {}) {
     const w = e.word && WORD_BY_FA[e.word];
     if (!pass) store.update(p => store.recordAnswer(p, e.word, ok));
     if (pass) {
@@ -680,7 +682,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       done++; correct++; run++;
       sound.ding();
     } else {
-      sound.bonk();
+      if (!almost) sound.bonk();
       if (e.word && WORD_BY_FA[e.word]) missed.add(e.word);
       mistakes++; run = 0;
       if (!retried.has(e)) { retried.add(e); queue.push(e); } else done++;
@@ -717,7 +719,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     fb.innerHTML = `
       ${store.isBoring(profile) ? `<span class="fb-mark" aria-hidden="true">${pass ? '→' : ok ? '✓' : '✗'}</span>` : `<img class="fb-cat${ok ? '' : ' hmm'}" src="icons/cat.svg?v=799ddd03e9" alt="" width="56" height="56">`}
       <div class="fb-text">
-        <strong>${pass ? tr('Let’s go on') : hot ? `${tr('{n} in a row!', { n: run })} <span lang="fa" dir="rtl">آفرین!</span>` : ok ? pick([tr('Nice!'), tr('Great!'), '<span lang="fa" dir="rtl">آفرین!</span>', tr('Correct!'), '<span lang="fa" dir="rtl">عالی!</span>']) : tr('Not quite')}</strong>
+        <strong>${pass ? tr('Let’s go on') : almost ? tr('Almost!') : hot ? `${tr('{n} in a row!', { n: run })} <span lang="fa" dir="rtl">آفرین!</span>` : ok ? pick([tr('Nice!'), tr('Great!'), '<span lang="fa" dir="rtl">آفرین!</span>', tr('Correct!'), '<span lang="fa" dir="rtl">عالی!</span>']) : tr('Not quite')}</strong>
         ${answerLine}
         ${extra}
       </div>
@@ -1073,18 +1075,26 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       slots.forEach((s, i) => { s.textContent = letters[i] ?? ''; s.classList.toggle('filled', i < letters.length); });
       tiles.forEach((t, i) => { t.disabled = used.includes(i); });
     }
+    // Each letter checked as it's put: a wrong one shakes and stays out
+    // (where it went wrong, then and there); the word is always finished
+    // right, but a wrong try on the way is a mistake (it comes back).
+    let wrong = 0;
     function add(i) {
       if (!fb.hidden || used.includes(i) || used.length >= w.letters.length) return;
+      if (e.tiles[i] !== w.letters[used.length]) {
+        wrong++;
+        sound.bonk();
+        tiles[i].classList.remove('shake'); void tiles[i].offsetWidth; tiles[i].classList.add('shake');
+        return;
+      }
       used.push(i);
       paint();
       if (used.length === w.letters.length) {
-        const got = used.map(j => e.tiles[j]).join('');
-        const ok = got === w.letters.join('');
-        out.parentElement.classList.add(ok ? 'right' : 'wrong');
-        // Checked: nothing left to undo or take (the spare tiles too).
+        out.parentElement.classList.add('right');
+        // Done: nothing left to undo or take (the spare tiles too).
         $('.back', stage).disabled = true;
         tiles.forEach(t => { t.disabled = true; });
-        answer(e, ok, fa(w.fa));
+        answer(e, !wrong, null, null, { almost: wrong > 0 }); // (no “Answer:”: it's there, just built)
       }
     }
     tiles.forEach(t => { t.onclick = () => add(+t.dataset.i); });

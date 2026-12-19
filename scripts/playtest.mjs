@@ -357,7 +357,9 @@ await sill('the path cat stretches', `const c = document.querySelector('.path .p
 console.log('Tracing');
 {
   // A good trace a little off the guide passes (it's scored where it fits
-  // best); far off, or a scribble, doesn't.  آب as a grown-up wrote it on
+  // best); so does one far off, or smaller, its shape right (fitted, box to
+  // box); a scribble doesn't.  A dot a few strokes off still counts; a
+  // dot missing, or on the wrong side (ب's above: ن), doesn't.  آب as a grown-up wrote it on
   // a phone (the alef's stem first, then its madda, then ب and its dot)
   // passes: it once failed, as not starting on the right.
   const r = await js(`
@@ -376,11 +378,21 @@ console.log('Tracing');
       [[.401, .729], [.421, .761]],
     ].map(st => st.map(([x, y]) => [x * T.W, y * T.H])));
     r.phone = ok(T.score());
+    const phone = T.strokes.map(st => st.map(p => [...p]));
+    for (const st of T.strokes) for (const p of st) { p[0] = T.W * .35 + (p[0] - T.W / 2) * 0.7; p[1] = T.H * .55 + (p[1] - T.H / 2) * 0.7; }
+    r.small = ok(T.score()); // (smaller, and off to the left)
+    T.strokes.splice(0, T.strokes.length, ...phone);
+    for (const pt of T.strokes[3]) pt[0] -= 3 * T.strokeW;
+    r.dotOff = ok(T.score());
     T = await mount('ب');
     r.roughV = ok(T.scribble([[.3, .3], [.35, .7], [.6, .4]]));
+    const dot = T.pieces().find(p => p.dot), inDot = ([x, y]) => dot.cells.some(k => Math.abs(((k % T.cols) + .5) * T.cell - x) < T.cell && Math.abs((((k / T.cols) | 0) + .5) * T.cell - y) < T.cell);
+    T.centerline(); T.strokes.splice(0, T.strokes.length, ...T.strokes.filter(st => !inDot(st[0])));
+    r.noDot = ok(T.score());
+    T.strokes.push([[T.W * .5, T.H * .2]]); r.dotAbove = ok(T.score());
     return r;`);
-  r.inPlace && r.near && r.phone ? ok('a good trace passes: in place, a little off the guide, or آب stem first') : fail(`tracing: ${JSON.stringify(r)}`);
-  !r.far && !r.zigzag && !r.roughV ? ok('far off the guide, a scribble or a rough V for ب doesn’t') : fail(`tracing too lenient: ${JSON.stringify(r)}`);
+  r.inPlace && r.near && r.far && r.small && r.phone && r.dotOff ? ok('a good trace passes: in place, off the guide, smaller, آب stem first, its dot 3 strokes off') : fail(`tracing: ${JSON.stringify(r)}`);
+  !r.zigzag && !r.roughV && !r.noDot && !r.dotAbove ? ok('a scribble, a rough V for ب, ب without its dot or with it above doesn’t') : fail(`tracing too lenient: ${JSON.stringify(r)}`);
 }
 
 // Reading aloud (js/listen.js), with a recording of بابا for the
@@ -444,6 +456,45 @@ console.log('Boring style');
   r.fb.mark === '✓' && !r.fb.cat ? ok('a right answer: a plain ✓, no cat') : fail(`boring answer: ${JSON.stringify(r.fb)}`);
   !r.back.boring && r.back.cat ? ok('Playful again: the cat is back') : fail(`boring: Playful again didn’t bring the cat back: ${JSON.stringify(r.back)}`);
   checkErrors('boring style');
+}
+
+// Spell the word: a wrong tile stays out (where it went wrong, then and
+// there); the word is finished right, but that's a mistake: "Almost!".
+console.log('Spelling');
+{
+  const r = await js(`location.hash = '#/practice/build'; await new Promise(r => setTimeout(r, 900));
+    const sl = ms => new Promise(r => setTimeout(r, ms)), tiles = [...document.querySelectorAll('.tile')], n = document.querySelectorAll('.slot').length;
+    let refused = 0;
+    for (let k = 0; k < n; k++) for (const t of tiles) {
+      if (t.disabled) continue;
+      const before = document.querySelectorAll('.slot.filled').length;
+      t.click(); await sl(40);
+      if (document.querySelectorAll('.slot.filled').length > before) break;
+      refused++;
+    }
+    await sl(200);
+    const fb = document.querySelector('.feedback:not([hidden])');
+    const out = { refused, title: fb?.querySelector('strong')?.textContent, right: document.querySelector('.build-out').classList.contains('right') };
+    document.querySelector('.lesson-card')._inProgress = null;
+    location.hash = '#/'; await sl(500);
+    return out;`);
+  r.right && (r.refused ? r.title === 'Almost!' : r.title !== 'Almost!') ? ok(`a wrong tile stays out; the word finished right${r.refused ? ', “Almost!”' : ''}`) : fail(`spelling: ${JSON.stringify(r)}`);
+  checkErrors('spelling');
+}
+
+// This device (⚙️ on "Who's playing?"): its settings work there too.
+// (It once stopped at the player's form, not on that page: nothing on it
+// did anything.)
+console.log('This device');
+{
+  const r = await js(`location.hash = '#/device'; await new Promise(r => setTimeout(r, 700));
+    const dark = document.querySelector('input[name=theme][value=dark]'), light = document.querySelector('input[name=theme][value=light]');
+    dark.click(); dark.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 200));
+    const on = document.documentElement.classList.contains('dark');
+    light.click(); light.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 200));
+    return { on, off: !document.documentElement.classList.contains('dark') };`);
+  r.on && r.off ? ok('the theme switches from there') : fail(`This device: the theme didn’t switch: ${JSON.stringify(r)}`);
+  checkErrors('This device');
 }
 
 console.log('Untranslated text (pseudo-language):');

@@ -901,7 +901,7 @@ function playerNames() {
 
 function driveSettingsHTML() {
   if (!drive.connected()) {
-    return `<p class="hint">${tr('<b>Sync all players on this device</b> ({players}) with your Google Drive, and use them on your other devices too: connect the same Google account there and tap <b>Restore from Google Drive</b>. Eneri only gets a private, hidden folder of its own: it can’t see your other files.', { players: playerNames() })} <a href="privacy.html">${tr('Privacy')}</a></p>
+    return `<p class="hint">${tr('<b>Sync all players on this device</b> ({players}) with your Google Drive, and use them on your other devices too: connect the same Google account there and tap <b>Restore from Google Drive</b>. Eneri only gets a private, hidden folder of its own: it can’t see your other files.', { players: playerNames() }).replace(' ()', '')} <a href="privacy.html">${tr('Privacy')}</a></p>
       <div class="row"><button class="btn primary drive-connect">🔗 ${tr('Connect Google Drive')}</button></div>`;
   }
   const st = drive.getStatus();
@@ -1573,8 +1573,9 @@ function renderNewProfile() {
         <fieldset><legend>${tr('Pick an avatar')}</legend>
           ${avatarPickerHTML(avatar)}
         </fieldset>
-        <fieldset class="new-pin"><legend>${tr('PIN (optional)')}</legend><div class="pin-here"></div>
+        <fieldset class="new-pin"><legend>${tr('PIN (optional)')}</legend>
           <small class="hint">${tr('It’s asked when someone picks this player, and before deleting.')}</small>
+          <div class="pin-here"></div>
         </fieldset>
         <fieldset><legend>${tr('Do you already speak Persian?')}</legend>
           <label class="radio"><input type="radio" name="speaks" value="1"><span>${tr('Yes, I just can’t read it yet <small>(pictures first; English and Pinglish start hidden)</small>')}</span></label>
@@ -1582,12 +1583,12 @@ function renderNewProfile() {
         </fieldset>
         ${styleFieldHTML(false)}
         <fieldset><legend>${tr('Where to start?')}</legend>
+          <small class="hint">${tr('Coming back, or already know some letters? Pick the first lesson you need. Everything before it will be unlocked.')}</small>
           <label>${tr('Start with lesson')}
             <select name="start">
               ${UNITS.map((u, i) => `<option value="${i}">${i + 1}: ${u.letters.join(' ')}${i === 0 ? ` ${tr('(the beginning)')}` : ''}</option>`).join('')}
             </select>
           </label>
-          <small class="hint">${tr('Coming back, or already know some letters? Pick the first lesson you need. Everything before it will be unlocked.')}</small>
         </fieldset>
         <button class="btn primary" type="submit">${tr('Start learning')}</button>
       </form>
@@ -2401,8 +2402,8 @@ function mountGame(p, render) {
 // in Settings, the same two choices, each with what it means.
 function styleFieldHTML(boring) {
   return `<fieldset class="style-pick"><legend>${tr('Style')}</legend>
-          <label class="radio"><input type="radio" name="style" value="playful" ${boring ? '' : 'checked'}><span>${tr('Playful <small>(for children at heart)</small>')}<small class="opt-desc">${tr('The cat comes along: cheers, meows, and a wardrobe to fill as you read.')}</small></span></label>
-          <label class="radio"><input type="radio" name="style" value="boring" ${boring ? 'checked' : ''}><span>${tr('Boring <small>(I am a busy person)</small>')}<small class="opt-desc">${tr('Just the learning: no cat, no meows, celebrations kept short.')}</small></span></label>
+          <label class="radio"><input type="radio" name="style" value="playful" ${boring ? '' : 'checked'}><span>${tr('Playful <small>(for children at heart)</small>').replace('<small>', '<img class="style-emoji style-cat" src="icons/cat.svg?v=799ddd03e9" alt="" width="28" height="28"> <small>')}<small class="opt-desc">${tr('The cat comes along: cheers, meows, and a wardrobe to fill as you read.')}</small></span></label>
+          <label class="radio"><input type="radio" name="style" value="boring" ${boring ? 'checked' : ''}><span>${tr('Boring <small>(I am a busy person)</small>').replace('<small>', '<span class="style-emoji" aria-hidden="true">💼</span> <small>')}<small class="opt-desc">${tr('Just the learning: no cat, no meows, celebrations kept short.')}</small></span></label>
         </fieldset>`;
 }
 
@@ -2415,17 +2416,17 @@ function deviceSettingsHTML(p, { page = false } = {}) {
         ${page ? '' : `<h2 class="form-head">${tr('This device')}</h2>
         <p class="hint form-sub">${tr('For everyone who plays here.')}</p>`}
         ${page ? `<fieldset><legend>${tr('Language')}</legend>
-          <select name="devlang">${LANGS.map(l => `<option value="${l}" lang="${l}" ${l === deviceLang ? 'selected' : ''}>${langName(l)}</option>`).join('')}</select>
           <small class="hint">${tr('For the pages without a player, and new players. Each player has their own, in their Settings.')}</small>
+          <select name="devlang">${LANGS.map(l => `<option value="${l}" lang="${l}" ${l === deviceLang ? 'selected' : ''}>${langName(l)}</option>`).join('')}</select>
         </fieldset>` : ''}
         <fieldset><legend>${tr('Sound')}</legend>
-          <label class="check"><input type="checkbox" name="sound" ${sound.isOn() ? 'checked' : ''}> <span>${tr('Sounds <small>(words said aloud, a ding for right answers, a meow when you finish)</small>')}</span></label>
+          <label class="check"><input type="checkbox" name="sound" ${sound.isOn() ? 'checked' : ''}> <span>${store.isBoring(p) ? tr('Sounds <small>(words said aloud, and a ding for right answers)</small>') : tr('Sounds <small>(words said aloud, a ding for right answers, a meow when you finish)</small>')}</span></label>
         </fieldset>
         <fieldset><legend>${tr('Theme')}</legend>
+          <small class="hint">${tr('The {icon} button on the front page switches it too.', { icon: MOON.replace('width="20" height="20"', 'width="14" height="14" style="vertical-align:-2px"') })}</small>
           <label class="radio"><input type="radio" name="theme" value="light" ${themeMode(p) === 'light' ? 'checked' : ''}> <span>${tr('Light <small>(the default)</small>')}</span></label>
           <label class="radio"><input type="radio" name="theme" value="dark" ${themeMode(p) === 'dark' ? 'checked' : ''}> <span>${tr('Dark')}</span></label>
           <label class="radio"><input type="radio" name="theme" value="auto" ${themeMode(p) === 'auto' ? 'checked' : ''}> <span>${tr('Automatic <small>(follows this device\'s setting)</small>')}</span></label>
-          <small class="hint">${tr('The {icon} button on the front page switches it too.', { icon: MOON.replace('width="20" height="20"', 'width="14" height="14" style="vertical-align:-2px"') })}</small>
         </fieldset>
       </form>
       <div class="form device-more">
@@ -2433,12 +2434,14 @@ function deviceSettingsHTML(p, { page = false } = {}) {
           ${installSettingsHTML()}
         </fieldset>` : ''}
         ${listen.supported() ? `<fieldset><legend>${tr('Reading aloud')}</legend>
+          <p class="hint">${store.isBoring(p) ? tr('Eneri listens on this device: nothing is recorded or sent. A one-time download of {mb} MB.', { mb: listen.MB }) : tr('The cat listens on this device: nothing is recorded or sent. A one-time download of {mb} MB.', { mb: listen.MB })}</p>
           <label class="check"><input type="checkbox" id="listen" ${listen.isOn() ? 'checked' : ''}> <span>${store.isBoring(p) ? tr('Read words aloud, in lessons') : tr('Read words aloud to the cat, in lessons')}</span></label>
-          <p class="hint">${store.isBoring(p) ? tr('Eneri listens on this device: nothing is recorded or sent. A one-time download of {mb} MB.', { mb: listen.MB }) : tr('The cat listens on this device: nothing is recorded or sent. A one-time download of {mb} MB.', { mb: listen.MB })} <span class="listen-status" aria-live="polite"></span></p>
+          <p class="hint listen-status" aria-live="polite"></p>
         </fieldset>` : ''}
         ${remind.supported() ? `<fieldset><legend>${tr('Reminders')}</legend>
+          <p class="hint">${tr('On Android, with Eneri installed. Chrome decides exactly when it checks, about once a day.')}</p>
           <label class="check"><input type="checkbox" id="remind" ${remind.isOn() ? 'checked' : ''}> <span>${tr('Remind me in the evening if nobody has played that day')}</span></label>
-          <p class="hint">${tr('On Android, with Eneri installed. Chrome decides exactly when it checks, about once a day.')} <span class="remind-status"></span></p>
+          <p class="hint remind-status"></p>
         </fieldset>` : ''}
         <fieldset><legend>${tr('Google Drive sync')}</legend>
           ${driveSettingsHTML()}
@@ -2473,30 +2476,34 @@ function wireDeviceSettings(p) {
     remind.watch();
     popAt(rm.closest('label'), `🔔 ${tr('Reminders on')}`);
   };
+  // The player's own (in their Settings; not on #/device, which once
+  // stopped here, and so wired nothing below).
   const pform = $('form.player-form', app);
-  const refreshTitle = () => { const q = store.current(); $('main h1.title', app).innerHTML = `${avatarHTML(q.avatar)} ${esc(q.name)}`; $('.top .avatar', app) && ($('.top .avatar', app).innerHTML = avatarHTML(q.avatar)); };
-  $('input[name=pname]', pform).onchange = e => {
-    const name = e.target.value.trim();
-    if (!name) { e.target.value = store.current().name; return; }
-    const same = nameTaken(name, store.current().id);
-    if (same) {
-      e.target.setCustomValidity(tr('There’s already a player called {name}. Choose another name, like {name} B.', { name: same.name }));
-      e.target.classList.add('taken');
-      e.target.reportValidity();
-      e.target.addEventListener('input', () => { e.target.setCustomValidity(''); e.target.classList.remove('taken'); }, { once: true });
-      return;
-    }
-    store.update(q => { q.name = name; });
-    refreshTitle();
-    popAt(e.target, tr('Saved'));
-  };
-  wireAvatarPicker(pform, a => { store.update(q => { q.avatar = a; }); refreshTitle(); });
-  pform.onsubmit = e => e.preventDefault();
-  pform.querySelectorAll('.swatch').forEach(b => b.onclick = () => {
-    store.update(q => { q.settings.color = b.dataset.color || undefined; });
-    pform.querySelectorAll('.swatch').forEach(x => x.classList.toggle('on', x === b));
-    applyTheme(store.current());
-  });
+  if (pform) {
+    const refreshTitle = () => { const q = store.current(); $('main h1.title', app).innerHTML = `${avatarHTML(q.avatar)} ${esc(q.name)}`; $('.top .avatar', app) && ($('.top .avatar', app).innerHTML = avatarHTML(q.avatar)); };
+    $('input[name=pname]', pform).onchange = e => {
+      const name = e.target.value.trim();
+      if (!name) { e.target.value = store.current().name; return; }
+      const same = nameTaken(name, store.current().id);
+      if (same) {
+        e.target.setCustomValidity(tr('There’s already a player called {name}. Choose another name, like {name} B.', { name: same.name }));
+        e.target.classList.add('taken');
+        e.target.reportValidity();
+        e.target.addEventListener('input', () => { e.target.setCustomValidity(''); e.target.classList.remove('taken'); }, { once: true });
+        return;
+      }
+      store.update(q => { q.name = name; });
+      refreshTitle();
+      popAt(e.target, tr('Saved'));
+    };
+    wireAvatarPicker(pform, a => { store.update(q => { q.avatar = a; }); refreshTitle(); });
+    pform.onsubmit = e => e.preventDefault();
+    pform.querySelectorAll('.swatch').forEach(b => b.onclick = () => {
+      store.update(q => { q.settings.color = b.dataset.color || undefined; });
+      pform.querySelectorAll('.swatch').forEach(x => x.classList.toggle('on', x === b));
+      applyTheme(store.current());
+    });
+  }
   const form = $('form.device-settings', app);
   form.onchange = e => {
     const f = new FormData(form);
@@ -2576,10 +2583,10 @@ function renderSettings(p) {
           ${avatarPickerHTML(p.avatar)}
           <div class="color-pick"><span>${tr('Color:')}</span><span class="swatches">${COLORS.map(c => `<button type="button" class="swatch${(st.color ?? '') === c ? ' on' : ''}" data-color="${c}"></button>`).join('')}</span></div>
           <div class="pin-row">
+            <p class="hint">${tr('With a PIN, it’s asked when someone picks {name}, and before deleting.', { name: esc(p.name) })}</p>
             <div class="row">${store.hasPin(p)
               ? `<button type="button" class="btn small" id="pin-change">🔒 ${tr('Change PIN')}</button><button type="button" class="btn small" id="pin-off">${tr('Remove PIN')}</button>`
               : `<button type="button" class="btn small" id="pin-set">🔒 ${tr('Set a PIN')}</button>`}</div>
-            <p class="hint">${tr('With a PIN, it’s asked when someone picks {name}, and before deleting.', { name: esc(p.name) })}</p>
           </div>
         </fieldset>
       </form>
@@ -2609,10 +2616,10 @@ function renderSettings(p) {
           <label class="radio"><input type="radio" name="keyboard" value="isiri" ${st.keyboard === 'isiri' ? 'checked' : ''}><span>${tr('Standard Persian layout <small>(ISIRI 2901, like a real keyboard)</small>')}</span></label>
         </fieldset>
         <fieldset><legend>${tr('Progress')}</legend>
+          <small class="hint">${tr('Skip ahead if you already know some letters, or go back.')}</small>
           <label>${tr('Next lesson')}
             <select name="unitsDone">${UNITS.map((u, i) => `<option value="${i}" ${p.unitsDone === i ? 'selected' : ''}>\u200e${i + 1}: \u2067${u.letters.join(' ')}\u2069</option>`).join('')}<option value="${UNITS.length}" ${p.unitsDone >= UNITS.length ? 'selected' : ''}>${tr('All done')}</option></select>
           </label>
-          <small class="hint">${tr('Skip ahead if you already know some letters, or go back.')}</small>
         </fieldset>
       </form>
       ${deviceSettingsHTML(p)}
