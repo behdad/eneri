@@ -18,6 +18,8 @@ root=$(git rev-parse --show-toplevel)
 cd "$root"
 git diff --cached --quiet && { echo 'Nothing staged.' >&2; exit 2; }
 branch=$(git symbolic-ref --short HEAD)
+# Files with work going on (unstaged edits): kept as they are, after.
+busy=$(git diff --name-only)
 
 wt=$(mktemp -d "${TMPDIR:-/tmp}/eneri-ship.XXXXXX")
 log="$wt.playtest.log"
@@ -50,11 +52,15 @@ fi
 git push -q origin "HEAD:$branch"
 new=$(git rev-parse HEAD)
 
-# Back in the folder: the branch at the new commit, the unstaged work kept,
-# its hashes made again.
+# Back in the folder: the branch at the new commit; files with no work
+# going on exactly as committed (hashes and all); the unstaged work kept,
+# and its hashes made again.
 cd "$root"
 git reset -q "$new"
-npm run bust >/dev/null
+for f in $(git diff --name-only); do
+  printf '%s\n' "$busy" | grep -qxF "$f" || git checkout -q -- "$f"
+done
+[ -z "$busy" ] || npm run bust >/dev/null
 git log --oneline -1 | cut -c1-80
 
 deploy=$(git config --get eneri.deploy || true)
