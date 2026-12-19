@@ -27,6 +27,7 @@ npm run playtest   # plays through lessons, games and the windowsill in headless
 BROWSER=webkit npm run playtest  # the same in WebKit, Safari's engine, as on an iPhone (needs Playwright, see below)
 npm run fontsweep  # every screen in both letter styles, for clipped Persian (slow; for font or layout changes)
 npm run bust       # refresh the ?v= cache-busting hashes after editing files
+scripts/ship.sh "…"  # test what's staged, then commit, push and deploy it (see AGENTS.md)
 npm run tts        # record the words that have no audio yet (see DESIGN.md, “Recording words”)
 npm run speakcheck # which words can be read aloud to the cat (after words or recordings change)
 ```

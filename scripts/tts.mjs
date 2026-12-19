@@ -32,7 +32,7 @@ const byPg = pg => WORD_LIST.find(w => w.pg === pg) ?? (console.error(`no word w
 // with the word: the ones it got wrong at first.  Add a word here when its
 // takes keep coming out wrong.
 const IPA = {
-  aamad: 'ɒːˈmæd', oo: 'uː', se: 'se', boshghaab: 'boʃˈɢɒːb', zorrat: 'zoˈɾːæt',
+  aamad: 'ɒːˈmæd', daarad: 'ˈdɒːɾæd', nadaarad: 'ˈnæ.dɒː.ɾæd', maadar: 'mɒːˈdæɾ', oo: 'uː', se: 'se', boshghaab: 'boʃˈɢɒːb', zorrat: 'zoˈɾːæt',
   ghoorbaaghe: 'ɢuːɾbɒːˈɢe', naarengi: 'nɒːɾenˈɡiː', kolaah: 'koˈlɒːh', ghahve: 'ɢæhˈve',
   ghermez: 'ɢeɾˈmez', ghaazi: 'ɢɒːˈziː', "ra'is": 'ɾæˈʔiːs', aanaanaas: 'ɒː.nɒː.ˈnɒːs',
   howle: 'hoʊˈle', nowzaad: 'noʊˈzɒːd', baadbaadak: 'bɒːdbɒːˈdæk', okhtaapoos: 'oxtɒːˈpuːs', "pangoo'an": 'pænɡuˈʔæn', naargil: 'nɒːɾˈɡiːl',
@@ -50,7 +50,8 @@ Speak Persian as Iranians do, not Arabic:
 - خ is [x], as in German "Bach".
 - "aa" (ا / آ) is a back, rounded [ɒː], as in British "hot" but long; "a" is [æ]; "o" is [o]; "e" is [e]; "oo" is [uː]; "i" is [iː].
 - Final consonants are fully pronounced: a final د is a clear voiced [d], never a [t].
-- Stress the last syllable of a noun, as Persian does.
+- Stress the last syllable of a noun or an adjective, as Persian does.
+- But a verb is stressed at its START: on its prefix نـ (na-, "not"), می (mi-) or بـ (be-) when it has one, otherwise on the verb's stem; the person ending (-ad, -am…) is never stressed. ندارد is NÁ-dâ-rad (never na-dâ-RÁD), دارد is DÂ-rad, نمی‌رود is NÉ-mi-ra-vad. است is short and unstressed, [æst].
 When the pronunciation is given in IPA, follow it exactly.`;
 
 // --apply "pg:k,…": the picked take of each into audio/ (0: none, skipped).
