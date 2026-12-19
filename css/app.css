@@ -156,6 +156,14 @@ button, input, select { font: inherit; color: inherit; }
 /* The smallest phones (320px): with the ☁️ too, the top row has no room
    for اِنِری (it pushed the page sideways). */
 @media (max-width: 370px) { .top:has(.cloud-btn) .brand-fa { display: none; } }
+/* Phones: with the ☁️ too (EN 🌙 ☁️ ⚙️), the two names and their cats get
+   smaller with the screen, so the row still fits. */
+@media (max-width: 520px) {
+  .top:has(.cloud-btn):not(:has(.player-menu-btn)) { gap: .3rem; }
+  .top:has(.cloud-btn):not(:has(.player-menu-btn)) .stats { --slot: 3.1rem; }
+  .top:has(.cloud-btn):not(:has(.player-menu-btn)) :is(.brand, .brand-fa) { font-size: clamp(1.15rem, 5.6vw, 1.6rem); gap: .2rem; }
+  .top:has(.cloud-btn):not(:has(.player-menu-btn)) .brand-cat { width: clamp(1.7rem, 8.6vw, 2.6rem); height: clamp(1.7rem, 8.6vw, 2.6rem); }
+}
 
 .stats { display: flex; align-items: center; gap: 0; --slot: 4.4rem; --btn: 2.6rem; }
 .stat { font-weight: 700; white-space: nowrap; }
