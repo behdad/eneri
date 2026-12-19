@@ -18,15 +18,24 @@ root=$(git rev-parse --show-toplevel)
 cd "$root"
 git diff --cached --quiet && { echo 'Nothing staged.' >&2; exit 2; }
 branch=$(git symbolic-ref --short HEAD)
-# Files with work going on (unstaged edits): kept as they are, after.
-busy=$(git diff --name-only)
+
+# What's staged, kept now (another ship finishing meanwhile resets the
+# index); and the folder as it is now (HEAD plus what's staged), to tell
+# after which files were edited meanwhile.
+patch=$(mktemp "${TMPDIR:-/tmp}/eneri-ship.XXXXXX.patch")
+git diff --cached --binary > "$patch"
+start=$(git write-tree)
+
+# One at a time: a second waits for the first (each moves the branch).
+lock="$(git rev-parse --git-common-dir)/ship.lock"
+until mkdir "$lock" 2>/dev/null; do echo 'Waiting for another ship…'; sleep 10; done
 
 wt=$(mktemp -d "${TMPDIR:-/tmp}/eneri-ship.XXXXXX")
 log="$wt.playtest.log"
-cleanup() { git worktree remove --force "$wt" 2>/dev/null || true; }
+cleanup() { git worktree remove --force "$wt" 2>/dev/null || true; rmdir "$lock" 2>/dev/null || true; rm -f "$patch"; }
 trap cleanup EXIT
 git worktree add -q --detach "$wt" HEAD
-git diff --cached --binary | git -C "$wt" apply --index
+git -C "$wt" apply --index "$patch"
 
 cd "$wt"
 npm test
@@ -52,15 +61,18 @@ fi
 git push -q origin "HEAD:$branch"
 new=$(git rev-parse HEAD)
 
-# Back in the folder: the branch at the new commit; files with no work
-# going on exactly as committed (hashes and all); the unstaged work kept,
-# and its hashes made again.
+# Back in the folder: the branch at the new commit.  A file as it was at
+# the start (nothing done to it meanwhile, nor unstaged before): exactly as
+# committed, hashes and all.  Any other: kept as it is, work going on.
 cd "$root"
 git reset -q "$new"
+kept=
 for f in $(git diff --name-only); do
-  printf '%s\n' "$busy" | grep -qxF "$f" || git checkout -q -- "$f"
+  if [ "$(git hash-object -- "$f" 2>/dev/null)" = "$(git rev-parse -q --verify "$start:$f" 2>/dev/null)" ]; then
+    git checkout -q -- "$f"
+  else kept=1; fi
 done
-[ -z "$busy" ] || npm run bust >/dev/null
+[ -z "$kept" ] || npm run bust >/dev/null
 git log --oneline -1 | cut -c1-80
 
 deploy=$(git config --get eneri.deploy || true)
