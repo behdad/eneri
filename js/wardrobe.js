@@ -124,10 +124,18 @@ const onBody = (items, over) => items.filter(i => i.over === over).map(i => i.bo
 // it, the rest of the paw's under it.
 const inPaw = (items, front) => items.filter(i => i.front === front).map(i => i.paw).join('');
 // (On the live cat, in front of the head, in a group of its own that
-// follows the raised paw, under it: whatever the paw is doing.)
+// follows the raised paw, under it: whatever the paw is doing.  Asleep,
+// the paw comes down: the umbrella's put away, faded out, till it wakes.)
 function follow(paw, g) {
+  const svg = paw.ownerSVGElement;
   g.style.transformOrigin = '118px 128px';
-  const step = () => { if (!g.isConnected) return; g.style.transform = getComputedStyle(paw).transform; requestAnimationFrame(step); };
+  g.style.transition = 'opacity .5s';
+  const step = () => {
+    if (!g.isConnected) return;
+    g.style.transform = getComputedStyle(paw).transform;
+    g.style.opacity = svg?.classList.contains('sleep') ? '0' : '';
+    requestAnimationFrame(step);
+  };
   step();
 }
 const inFront = (svg, paw, cls, art) => {

@@ -671,7 +671,9 @@ pictures drawn from their costumes, `pics/paapiyon.svg` and
   wristwatch, the sweater's sleeve) in the raised paw's group (#mc-paw),
   so they wave with it; but the umbrella, held up over the head, is in
   front of it (and of what's on it), in a group of its own after the
-  head that copies the paw's transform each frame (wardrobe.js `follow`).
+  head that copies the paw's transform each frame (wardrobe.js `follow`);
+  asleep, the paw comes down and the umbrella's put away (faded out) till
+  it wakes: swung down with the paw, it fell out of the picture.
   The balloon's and the kite's strings come from
   the paw resting on the sill: they stay put, and the raised one keeps
   its yarn.  The neck's things (but the bow tie, at the chin) are on the
