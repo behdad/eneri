@@ -2253,3 +2253,4 @@ html.dark .cat-say .item-pic { filter: brightness(0) invert(1); }
 .form .radio .style-emoji { margin-inline-start: .25rem; }
 .form .radio .style-cat { width: 1.5em; height: 1.5em; vertical-align: -.35em; }
 html.dark .form .radio .style-cat { filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 70%)); }
+.gh-mark svg { width: 1.05em; height: 1.05em; vertical-align: -.15em; }

@@ -281,7 +281,7 @@ export const UI = {
   'New badge!': 'Nieuwe badge!',
   'New badges!': 'Nieuwe badges!',
   'New photo': 'Nieuwe foto',
-  'All players': 'Alle spelers',
+  'Front page': 'Startpagina',
   'New player': 'Nieuwe speler',
   'Persian is read from right to left, and most letters change shape when they join other letters. Each card shows a letter’s shapes. The short vowels a, e and o are usually not written; beginners’ books show them as small marks (from lesson 3).': 'Perzisch lees je van rechts naar links, en de meeste letters veranderen van vorm als ze aan andere letters vastzitten. Elke kaart laat de vormen van een letter zien. De korte klinkers a, e en o schrijf je meestal niet; in boeken voor beginners zie je ze als kleine tekens (vanaf les 3).',
   'Tap a word to hear it and see what it means.': 'Tik op een woord om het te horen en te zien wat het betekent.',

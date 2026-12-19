@@ -653,19 +653,20 @@ document.addEventListener('click', e => {
   }
   if (!btn) return;
   // (Without a player, "Who's playing?" is the list: no menu, a ⚙️ for
-  // This device in its place.)
+  // This device in its place.)  The player's own first (Settings, or Learn
+  // on Settings), the front page ("Who's playing?") and Lock: always there,
+  // in their places; then the players to switch to (not with only one:
+  // just you).
   const cur = store.current();
   const menu = document.createElement('div');
   menu.className = 'player-menu';
   menu.innerHTML = `
-    ${store.profiles().map(q => `<button class="pm-item ${q.id === cur?.id ? 'on' : ''}" data-id="${q.id}"><span class="pm-avatar">${avatarHTML(q.avatar)}</span><span>${esc(q.name)}</span>${lockMark(q, 'pm-lock-mark')}${q.id === cur?.id ? '<span class="pm-check">✓</span>' : ''}</button>`).join('')}
-    <hr>
-    <a class="pm-item" href="./"><span class="pm-avatar"><img class="pm-cat" src="icons/cat.svg?v=799ddd03e9" alt=""></span><span>${tr('All players')}</span></a>
-    <hr>
     ${(location.hash.split('/')[1] ?? '') === 'settings' // (on Settings, the way back instead)
       ? `<a class="pm-item" href="#/"><span class="pm-avatar">📖</span><span>${tr('Learn')}</span></a>`
       : `<a class="pm-item" href="#/settings"><span class="pm-avatar">⚙️</span><span>${tr('Settings')}</span></a>`}
-    ${store.hasPin(cur) ? `<button class="pm-item pm-lock"><span class="pm-avatar">🔒</span><span>${tr('Lock {name}', { name: esc(cur.name) })}</span></button>` : ''}`;
+    <a class="pm-item" href="./"><span class="pm-avatar"><img class="pm-cat" src="icons/cat.svg?v=799ddd03e9" alt=""></span><span>${tr('Front page')}</span></a>
+    ${store.hasPin(cur) ? `<button class="pm-item pm-lock"><span class="pm-avatar">🔒</span><span>${tr('Lock {name}', { name: esc(cur.name) })}</span></button>` : ''}
+    ${store.profiles().length > 1 ? `<hr>${store.profiles().map(q => `<button class="pm-item ${q.id === cur?.id ? 'on' : ''}" data-id="${q.id}"><span class="pm-avatar">${avatarHTML(q.avatar)}</span><span>${esc(q.name)}</span>${lockMark(q, 'pm-lock-mark')}${q.id === cur?.id ? '<span class="pm-check">✓</span>' : ''}</button>`).join('')}` : ''}`;
   btn.after(menu);
   underButton(menu, btn);
   // Switching player: your emoji flies to the middle, flips over into
@@ -799,6 +800,9 @@ const SUN = '<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy=
 const MOON = '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z" fill="currentColor"/></svg>';
 // The button shows what a tap switches to.
 const themeIcon = () => isDark() ? SUN : MOON;
+// (The same, small, in a line of text: Settings' "The ☾ button…", sun or
+// moon as the button is now.)
+const smallThemeIcon = () => themeIcon().replace('width="20" height="20"', 'width="14" height="14" style="vertical-align:-2px"');
 const themeLabel = () => isDark() ? tr('Switch to light theme') : tr('Switch to dark theme');
 const themeButtonHTML = () => `<button class="icon-btn theme-btn" title="${themeLabel()}">${themeIcon()}</button>`;
 document.addEventListener('click', e => {
@@ -1178,16 +1182,16 @@ function header(p, { back } = {}) {
   const streak = p ? store.liveStreak(p) : 0;
   return `
     <header class="top">
-      ${back ? `<a class="icon-btn" href="${back}"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : `<a class="brand home-link" href="./" title="${tr('All players')}"><img class="brand-cat" src="icons/cat.svg?v=799ddd03e9" alt="">${brandWord()}</a>`}
+      ${back ? `<a class="icon-btn" href="${back}"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` : `<a class="brand home-link" href="./" title="${tr('Front page')}"><img class="brand-cat" src="icons/cat.svg?v=799ddd03e9" alt="">${brandWord()}</a>`}
       ${p ? `<div class="stats">
         <a class="stat streak-stat" href="#/progress" title="${streakTitle(streak)}"><span class="flame">🔥</span> ${streak}</a>
         <a class="stat" href="#/progress" title="${tr('Experience')}">💎 ${p.xp}</a>
         ${drive.connected() ? `<button class="icon-btn cloud cloud-btn ${cloudClass()}" title="${esc(driveStatusText(drive.getStatus()))}">☁️</button>` : ''}
         <button class="avatar player-menu-btn">${avatarHTML(p.avatar)}</button>
       </div>` : `<div class="stats">${langButtonHTML()}${themeButtonHTML()}${drive.connected() ? `<button class="icon-btn cloud cloud-btn ${cloudClass()}" title="${esc(driveStatusText(drive.getStatus()))}">☁️</button>` : ''}${(location.hash.split('/')[1] ?? '') === 'device' // (on This device, the way back to the players instead)
-        ? `<a class="avatar front-cat" href="#/profiles" title="${tr('All players')}"><svg viewBox="0 0 24 24" width="27" height="27"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0z" fill="currentColor"/></svg></a>`
+        ? `<a class="avatar front-cat" href="#/profiles" title="${tr('Front page')}"><svg viewBox="0 0 24 24" width="27" height="27"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0z" fill="currentColor"/></svg></a>`
         : `<a class="icon-btn gear-btn" href="#/device" title="${tr('This device')}">⚙️</a>`}</div>`}
-      <a class="brand-fa home-link" href="./" lang="fa" dir="rtl" title="${tr('All players')}"><img class="brand-cat flip" src="icons/cat.svg?v=799ddd03e9" alt=""><span class="fa-word">اِنِری</span></a>
+      <a class="brand-fa home-link" href="./" lang="fa" dir="rtl" title="${tr('Front page')}"><img class="brand-cat flip" src="icons/cat.svg?v=799ddd03e9" alt=""><span class="fa-word">اِنِری</span></a>
     </header>`;
 }
 
@@ -1971,8 +1975,11 @@ function helloText(p, d = new Date()) {
 
 // About · Privacy · Terms · Feedback · GitHub: below the card on "Who's
 // playing?", a player's home page and Settings.
+// GitHub's mark (the footer's link, and Report on GitHub).
+const GITHUB = '<svg viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
+
 function footLinks() {
-  return `<a href="about.html">${tr('About')}</a> · <a href="privacy.html">${tr('Privacy')}</a> · <a href="terms.html">${tr('Terms')}</a> · <a href="about.html#feedback">${tr('Feedback')}</a> · <a class="gh-link" href="https://github.com/behdad/eneri" target="_blank" rel="noopener" title="${tr('Eneri on GitHub')}"><svg viewBox="0 0 16 16" width="16" height="16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>`;
+  return `<a href="about.html">${tr('About')}</a> · <a href="privacy.html">${tr('Privacy')}</a> · <a href="terms.html">${tr('Terms')}</a> · <a href="about.html#feedback">${tr('Feedback')}</a> · <a class="gh-link" href="https://github.com/behdad/eneri" target="_blank" rel="noopener" title="${tr('Eneri on GitHub')}">${GITHUB}</a>`;
 }
 
 function renderHome(p) {
@@ -2423,10 +2430,10 @@ function deviceSettingsHTML(p, { page = false } = {}) {
           <label class="check"><input type="checkbox" name="sound" ${sound.isOn() ? 'checked' : ''}> <span>${store.isBoring(p) ? tr('Sounds <small>(words said aloud, and a ding for right answers)</small>') : tr('Sounds <small>(words said aloud, a ding for right answers, a meow when you finish)</small>')}</span></label>
         </fieldset>
         <fieldset><legend>${tr('Theme')}</legend>
-          <small class="hint">${tr('The {icon} button on the front page switches it too.', { icon: MOON.replace('width="20" height="20"', 'width="14" height="14" style="vertical-align:-2px"') })}</small>
           <label class="radio"><input type="radio" name="theme" value="light" ${themeMode(p) === 'light' ? 'checked' : ''}> <span>${tr('Light <small>(the default)</small>')}</span></label>
           <label class="radio"><input type="radio" name="theme" value="dark" ${themeMode(p) === 'dark' ? 'checked' : ''}> <span>${tr('Dark')}</span></label>
           <label class="radio"><input type="radio" name="theme" value="auto" ${themeMode(p) === 'auto' ? 'checked' : ''}> <span>${tr('Automatic <small>(follows this device\'s setting)</small>')}</span></label>
+          <small class="hint">${tr('The {icon} button on the front page switches it too.', { icon: `<span class="theme-icon">${smallThemeIcon()}</span>` })}</small>
         </fieldset>
       </form>
       <div class="form device-more">
@@ -2457,7 +2464,7 @@ function deviceSettingsHTML(p, { page = false } = {}) {
       <h2>${tr('Help &amp; feedback')}</h2>
       <p class="hint">${tr('Something not working, a word that’s wrong, or an idea? Tell us: the message starts with a few details about this device, to help find the problem.')}</p>
       <div class="row">
-        <a class="btn" href="${esc(reportURL('github', p))}" target="_blank" rel="noopener">🐞 ${tr('Report on GitHub')}</a>
+        <a class="btn" href="${esc(reportURL('github', p))}" target="_blank" rel="noopener"><span class="gh-mark" aria-hidden="true">${GITHUB}</span> ${tr('Report on GitHub')}</a>
         <a class="btn" href="${esc(reportURL('email', p))}">✉️ ${tr('Email {address}', { address: 'eneri@behdad.org' })}</a>
       </div>
       <p class="hint">${tr('No mail app?')} <a href="${esc(reportURL('gmail', p))}" target="_blank" rel="noopener">${tr('Open in Gmail')}</a> · <a href="#" id="copy-report">${tr('Copy the message')}</a></p>
@@ -2509,6 +2516,7 @@ function wireDeviceSettings(p) {
     const f = new FormData(form);
     sound.setOn(f.has('sound'));
     setThemeMode(f.get('theme'));
+    $$('.theme-icon', app).forEach(el => { el.innerHTML = smallThemeIcon(); });
     popAt(e.target, tr('Saved'));
     if (f.get('devlang') && f.get('devlang') !== deviceLang) setLang(f.get('devlang'));
   };

@@ -281,7 +281,7 @@ export const UI = {
   'New badge!': 'Nouveau badge !',
   'New badges!': 'Nouveaux badges !',
   'New photo': 'Nouvelle photo',
-  'All players': 'Tous les joueurs',
+  'Front page': 'Page d’accueil',
   'New player': 'Nouveau joueur',
   'Persian is read from right to left, and most letters change shape when they join other letters. Each card shows a letter’s shapes. The short vowels a, e and o are usually not written; beginners’ books show them as small marks (from lesson 3).': 'Le persan se lit de droite à gauche, et la plupart des lettres changent de forme quand elles s’attachent à d’autres lettres. Chaque carte montre les formes d’une lettre. Les voyelles courtes a, e et o ne s’écrivent généralement pas ; les livres pour débutants les montrent par de petits signes (dès la leçon 3).',
   'Tap a word to hear it and see what it means.': 'Touche un mot pour l’entendre et voir ce qu’il veut dire.',

@@ -232,7 +232,7 @@ each type that applies (`capVariety`).
 - the bare address (no `#`) and the title both open "Who's playing?"
   (the title says so on hover);
 - tapping your avatar opens a menu to switch player, go back to the
-  big cat (where players are added) ("All players", with the logo cat), open
+  big cat (where players are added) ("Front page", with the logo cat), open
   Settings (on Settings itself, "Learn" instead, back home), or (with a
   PIN) lock: nobody is playing on this device till
   someone picks a player again;
