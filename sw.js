@@ -41,6 +41,9 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   const isFont = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (url.origin !== location.origin && !isFont) return;
+  // The speech model (32 MB, js/listen.js): Vosk keeps it unpacked in
+  // IndexedDB, so not a second copy here.
+  if (url.pathname.endsWith('/speech/fa.tgz')) return;
 
   e.respondWith(caches.open(CACHE).then(async cache => {
     if (isFont) {

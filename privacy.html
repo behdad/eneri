@@ -9,7 +9,7 @@
   <link rel="icon" href="icons/favicon.svg?v=72e15e369c" type="image/svg+xml">
   <link rel="canonical" href="https://behdad.org/eneri/privacy.html">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Lalezar&amp;family=Noto+Naskh+Arabic:wght@400;600;700&amp;family=Playfair+Display:wght@400;700&amp;family=PT+Sans:ital,wght@0,400;0,700;1,400&amp;family=Vazirmatn:wght@400;600;800&amp;display=block">
-  <link rel="stylesheet" href="css/app.css?v=2b8024f467">
+  <link rel="stylesheet" href="css/app.css?v=aa8e19e377">
   <style>
     .policy { line-height: 1.65; } /* (the box as wide as the home page's; the text in a readable column) */
     main.policy > * { max-width: 720px; margin-inline: auto; }
@@ -27,6 +27,7 @@
       <h2 id="stored"><a href="#stored" class="anchor">∞</a>What is stored, and where</h2>
       <ul>
         <li><b>On your device:</b> player names, avatars (an emoji, or a small photo taken in Eneri’s photobooth or picked from your pictures; the camera is used for nothing else, effects and cat ears are added on your device, and only the finished picture is kept), settings and learning progress are saved in your browser’s local storage. They never leave your device unless you choose one of the options below. Your browser also keeps a copy of Eneri itself, so it works offline.</li>
+        <li><b>Reading aloud (optional):</b> if you turn it on, lessons sometimes ask you to read a word aloud, and Eneri uses the microphone to hear which word it was. The listening happens entirely on your device, with a speech model downloaded once from behdad.org (Vosk, about 32 MB, kept by your browser). The sound is held in memory only for the moment it takes, then discarded: it is never recorded, saved or sent anywhere. The microphone is on only while a lesson’s “Read it aloud” is listening. Turning reading aloud off in Settings deletes the model from your device.</li>
         <li><b>Backups you make:</b> “Save backup” creates a file that you save or share wherever you choose.</li>
         <li><b>Reminders (optional, Android):</b> if you turn them on, Eneri keeps a small note on your device (the last day anyone played, that player’s name and streak) so the app can show a reminder in the evening of a day nobody has played. The check runs on your device; nothing is sent anywhere. You can turn reminders off in Settings, or block Eneri’s notifications in your browser.</li>
         <li><b>Sharing and feedback:</b> “Share” makes a picture of your progress on your device, for you to send wherever you like. “Help &amp; feedback” opens GitHub or your email app with a message with a few details about the device (no names, photos or email addresses), and the last few errors Eneri ran into on it, if any (kept on the device only for this); you can edit it, and nothing is sent unless you send it.</li>
@@ -48,7 +49,7 @@
 
       <h2 id="contact"><a href="#contact" class="anchor">∞</a>Contact</h2>
       <p>Questions: <a href="mailto:eneri@behdad.org">eneri@behdad.org</a>.</p>
-      <p class="hint">Last updated 12 December 2026.</p>
+      <p class="hint">Last updated 19 December 2026.</p>
       <p class="hint">See also <a href="about.html">About</a> and <a href="terms.html">Terms</a>.</p>
       <p><a class="btn primary" href="./">← Back to Eneri</a></p>
     </main>

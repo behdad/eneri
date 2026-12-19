@@ -5,6 +5,7 @@ import { lettersOf } from '../js/persian.js';
 import { CATEGORIES } from '../js/data/categories.js';
 import { SHOWN_PICS, VAGUE_PICS } from '../js/data/words.js';
 import { AUDIO } from '../js/data/audio.js';
+import { SPEAKABLE } from '../js/data/speakable.js';
 import { existsSync } from 'node:fs';
 
 let failures = 0;
@@ -47,6 +48,11 @@ for (const [fa, path] of Object.entries(AUDIO)) {
   else if (file !== `audio/${w.pg.replace(/'/g, '-')}.mp3`) fail(`AUDIO: ${fa} is ${w.pg} now, but its recording is ${file} (record it again, then scripts/audio.mjs)`);
   if (!existsSync(new URL(`../${file}`, import.meta.url))) fail(`AUDIO: ${file} is missing`);
 }
+// Read aloud (js/listen.js): only current words with a recording (the
+// list is npm run speakcheck's, from the recordings).
+const bare = fa => fa.replace(/[\u064B-\u065F\u0670]/g, '').trim();
+const recorded = new Set(Object.keys(AUDIO).map(bare));
+for (const fa of SPEAKABLE) if (!recorded.has(fa)) fail(`SPEAKABLE: ${fa} is not a word with a recording (npm run speakcheck)`);
 
 for (const s of SENTENCE_LIST) {
   if (!WORD_BY_FA[s.blank]) fail(`sentence “${s.fa}”: blank ${s.blank} is not in WORDS`);

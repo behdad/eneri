@@ -10,6 +10,7 @@
     "review": "node scripts/review.mjs",
     "playtest": "node scripts/playtest.mjs",
     "fontsweep": "node scripts/fontsweep.mjs",
-    "tts": "node scripts/tts.mjs"
+    "tts": "node scripts/tts.mjs",
+    "speakcheck": "node scripts/speakcheck.mjs"
   }
 }

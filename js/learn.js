@@ -14,6 +14,7 @@ import { DIGITS, toFa } from './digits.js';
 import { tr, fmtList } from './i18n.js';
 import { leaveLesson } from './dialog.js';
 import { prefetch, say } from './speak.js';
+import * as listen from './listen.js';
 import { ITEMS, has, itemSVG, catHTML, fitItems } from './wardrobe.js';
 
 // ---- What a profile can be shown -------------------------------------------
@@ -184,6 +185,11 @@ export function buildLesson(profile, unit) {
   const sp = spellExercise(focusOrPool, known, newL, st);
   if (sp) ex.push({ ...sp, core: SOUND_GROUPS.some(g => newL.some(l => g.includes(l))) });
 
+  // Reading aloud to the cat (opt-in: js/listen.js; core, so it's kept:
+  // whoever turned it on wants it in every lesson).
+  const sw = listen.ready() && pick(focusOrPool.filter(w => listen.speakable(w.fa)));
+  if (sw) ex.push({ type: 'say', word: sw.fa, core: true });
+
   // Writing: trace the new letter, then (later) a short word with it.
   ex.push({ type: 'trace', text: pick(newL.filter(l => LETTERS[l].join !== 'U')) ?? newL[0], guide: true, core: true });
   const shortW = pick(focusOrPool.filter(w => w.letters.length >= 2 && w.letters.length <= 4));
@@ -276,6 +282,8 @@ export function buildPractice(profile) {
   for (const e of [shapeExercise([...known], pool), soundExercise([...known], pool), vowelExercise(marksKnown(profile.unitsDone), pool), oddExercise(pool), spellExercise(pool, known, null, st), unit >= 9 ? fontExercise(pool) : null]) if (e) ex.push(e);
   const tw = pick(pool.filter(w => w.letters.length >= 2 && w.letters.length <= 4));
   if (tw) ex.push({ type: 'trace', text: tw.fa, word: tw.fa, guide: true });
+  const sw = listen.ready() && weak.find(w => listen.speakable(w.fa));
+  if (sw) ex.push({ type: 'say', word: sw.fa, core: true });
   return capVariety(shuffle(ex), LESSON_LENGTH);
 }
 
@@ -621,8 +629,10 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     </div>`;
   const stage = $('.stage', root);
   const fb = $('.feedback', root);
+  let stopListening = null; // (a read-aloud's microphone, while it's on)
   $('.quit', root).onclick = async () => {
     if (done > 0 && queue.length && !await leaveLesson()) return;
+    stopListening?.();
     onQuit();
   };
   // For scripts/playtest.mjs only (never set in the app): answer the
@@ -647,6 +657,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
   }
 
   function next() {
+    stopListening?.(); stopListening = null;
     fb.hidden = true;
     fb.className = 'feedback';
     progress();
@@ -657,10 +668,15 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     if (globalThis.__eneriTest) root._current = e;
   }
 
-  function answer(e, ok, shownAnswer, picked) {
+  // pass: moved on without a verdict (a read-aloud the cat couldn't make
+  // out: practice, and a child's voice may be harder for it than the
+  // reading): not right or wrong, the word just shown and said.
+  function answer(e, ok, shownAnswer, picked, { pass = false } = {}) {
     const w = e.word && WORD_BY_FA[e.word];
-    store.update(p => store.recordAnswer(p, e.word, ok));
-    if (ok) {
+    if (!pass) store.update(p => store.recordAnswer(p, e.word, ok));
+    if (pass) {
+      done++; // (no sound, no score)
+    } else if (ok) {
       done++; correct++; run++;
       sound.ding();
     } else {
@@ -671,7 +687,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     }
     progress();
     fb.hidden = false;
-    fb.classList.add(ok ? 'good' : 'bad');
+    fb.classList.add(pass ? 'pass' : ok ? 'good' : 'bad');
     // (Fill in the blank shows the sentence's English already.)
     let sentenceLine = e.type === 'read' && st.english ? `<div class="fb-sentence">${esc(e.en)}</div>` : '';
     if (e.type === 'odd') {
@@ -695,13 +711,13 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     const letterLine = li ? `<div class="fb-word fb-letter">${fa(li.name)} <span class="pg">${esc(li.pg)}</span> · ${tr('says <b>{sound}</b>', { sound: esc(li.sound) })}</div>` : '';
     const extra = sentenceLine + letterLine + (w && !answerIsWord ? `<div class="fb-word">${wordLine}</div>` : '');
     // Every 5 right in a row, the cat does a flip and the praise gets bigger.
-    const hot = ok && run % 5 === 0;
+    const hot = ok && !pass && run % 5 === 0;
     if (hot) { sound.meow({ delay: 0.15, pitch: 1.1 }); cheer(profile.avatar); }
     fb.classList.toggle('hot', hot);
     fb.innerHTML = `
       <img class="fb-cat${ok ? '' : ' hmm'}" src="icons/cat.svg?v=799ddd03e9" alt="" width="56" height="56">
       <div class="fb-text">
-        <strong>${hot ? `${tr('{n} in a row!', { n: run })} <span lang="fa" dir="rtl">آفرین!</span>` : ok ? pick([tr('Nice!'), tr('Great!'), '<span lang="fa" dir="rtl">آفرین!</span>', tr('Correct!'), '<span lang="fa" dir="rtl">عالی!</span>']) : tr('Not quite')}</strong>
+        <strong>${pass ? tr('Let’s go on') : hot ? `${tr('{n} in a row!', { n: run })} <span lang="fa" dir="rtl">آفرین!</span>` : ok ? pick([tr('Nice!'), tr('Great!'), '<span lang="fa" dir="rtl">آفرین!</span>', tr('Correct!'), '<span lang="fa" dir="rtl">عالی!</span>']) : tr('Not quite')}</strong>
         ${answerLine}
         ${extra}
       </div>
@@ -889,6 +905,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       case 'build': return renderBuild(e, w);
       case 'order': return renderOrder(e);
       case 'trace': return renderTrace(e, w);
+      case 'say': return renderSay(e, w);
       case 'pairs': return renderPairs(e);
       case 'read': {
         stage.innerHTML = `
@@ -1103,6 +1120,56 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
         answer(e, false, null);
       },
     });
+  }
+
+  // Read it aloud: the word alone (no picture or meaning: those would
+  // give it away), a tap, and the cat listens (js/listen.js).  Heard right:
+  // right.  Heard as another word: "the cat heard …", try again; after
+  // three tries, on without a verdict (answer's pass).  Never "wrong":
+  // the listening may be what's wrong.
+  function renderSay(e, w) {
+    let tries = 0, cur = null;
+    stage.innerHTML = `
+      <h2 class="q">${tr('Read it aloud')}</h2>
+      <div class="big-word say-word">${faW(w.fa)}</div>
+      <button class="btn primary say-btn"><span class="mic" aria-hidden="true">🎙</span> <span class="say-label">${tr('Tap, then read')}</span></button>
+      <p class="say-note" aria-live="polite"></p>
+      <button class="btn small say-skip">${tr('Can’t speak now')}</button>`;
+    listen.load().catch(() => {}); // (ready by the tap)
+    const btn = $('.say-btn', stage), note = $('.say-note', stage), label = $('.say-label', stage);
+    const idle = () => { btn.classList.remove('on'); label.textContent = tr('Tap, then read'); btn.style.removeProperty('--level'); };
+    stopListening = () => cur?.stop();
+    btn.onclick = async () => {
+      if (cur) return cur.stop(); // (done reading)
+      if (!fb.hidden) return;
+      btn.classList.add('on'); label.textContent = tr('Listening…'); note.textContent = '';
+      cur = listen.listen({ onLevel: v => btn.style.setProperty('--level', v.toFixed(2)) });
+      let heard;
+      try { heard = await cur.done; } catch {
+        cur = null; idle();
+        if (!stage.contains(btn)) return;
+        listen.pause();
+        note.textContent = tr('The microphone isn’t working.');
+        return setTimeout(() => { if (stage.contains(btn) && fb.hidden) answer(e, true, null, null, { pass: true }); }, 1200);
+      }
+      cur = null;
+      if (!stage.contains(btn) || !fb.hidden) return;
+      idle();
+      if (heard === listen.bare(e.word)) return answer(e, true, null);
+      if (++tries >= 3) return answer(e, true, null, null, { pass: true });
+      note.innerHTML = heard ? tr('The cat heard {word}. Try again!', { word: fa(heard) })
+        : heard === '' ? tr('The cat didn’t catch that. Try again!')
+        : tr('The cat didn’t hear anything. Try again, a little louder!');
+    };
+    // Not now: this one and the lesson's other read-alouds go (and none
+    // come for a while: listen.pause).
+    $('.say-skip', stage).onclick = () => {
+      if (!fb.hidden) return;
+      listen.pause();
+      for (let i = queue.length - 1; i >= 0; i--) if (queue[i].type === 'say') { queue.splice(i, 1); done++; }
+      done++;
+      next();
+    };
   }
 
   function renderOrder(e) {

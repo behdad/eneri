@@ -67,7 +67,9 @@ if (process.env.BROWSER === 'webkit') {
   quit = code => { server.close(); process.exit(code); }; // (Playwright closes its browser as Node exits)
 } else {
   const port = 9300 + Math.floor(Math.random() * 500);
-  const chrome = spawn(CHROME, ['--headless=new', '--mute-audio', `--remote-debugging-port=${port}`, `--user-data-dir=${await mkdtemp(join(tmpdir(), 'eneri-'))}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+  // (The microphone: a recording of بابا, for reading aloud.)
+  const chrome = spawn(CHROME, ['--headless=new', '--mute-audio', `--remote-debugging-port=${port}`, `--user-data-dir=${await mkdtemp(join(tmpdir(), 'eneri-'))}`, '--no-first-run',
+    '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${join(ROOT, 'test/speech-baabaa.wav')}`, 'about:blank'], { stdio: 'ignore' });
   quit = code => { chrome.kill(); server.close(); process.exit(code); };
   let targets;
   for (let i = 0; i < 100 && !targets; i++) { try { targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); } catch { await sleep(100); } }
@@ -379,6 +381,45 @@ console.log('Tracing');
     return r;`);
   r.inPlace && r.near && r.phone ? ok('a good trace passes: in place, a little off the guide, or آب stem first') : fail(`tracing: ${JSON.stringify(r)}`);
   !r.far && !r.zigzag && !r.roughV ? ok('far off the guide, a scribble or a rough V for ب doesn’t') : fail(`tracing too lenient: ${JSON.stringify(r)}`);
+}
+
+// Reading aloud (js/listen.js), with a recording of بابا for the
+// microphone: offered on the home page, turned on (the model downloaded),
+// بابا heard right, and a word it isn't (نان) after three tries moves on
+// without a verdict.  (Not in WebKit: no stand-in microphone there.)
+console.log('Reading aloud');
+if (process.env.BROWSER === 'webkit') console.log('  (skipped in WebKit: no stand-in microphone)');
+else {
+  await js(`location.hash = '#/';`); await sleep(900);
+  if (!await js(`return !!document.querySelector('.listen-card .listen-yes');`)) fail('reading aloud: not offered on the home page');
+  else {
+    ok('offered on the home page');
+    await js(`document.querySelector('.listen-yes').click();`);
+    let st = '';
+    for (let i = 0; i < 240 && !/✓|n’t|offline/.test(st); i++) { await sleep(250); st = await js(`return document.querySelector('.listen-status')?.textContent || '';`); }
+    /✓/.test(st) ? ok('turned on: microphone allowed, the model downloaded') : fail(`reading aloud: turning on: ${st || 'no answer'}`);
+    const sayIt = (word, tries) => js(`
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      const { runLesson } = await import('./js/learn.js'), store = await import('./js/store.js');
+      const main = document.querySelector('main'); main.className = 'card lesson-card';
+      runLesson(main, store.current(), [{ type: 'say', word: ${JSON.stringify(word)} }], { title: '', onDone: () => {}, onQuit: () => {} });
+      const fb = main.querySelector('.feedback'), notes = [];
+      for (let i = 0; i < ${tries} && fb.hidden; i++) {
+        main.querySelector('.say-btn').click();
+        await sleep(300);
+        for (let t = 0; t < 120 && main.querySelector('.say-btn.on'); t++) await sleep(100);
+        await sleep(300);
+        notes.push(main.querySelector('.say-note')?.textContent);
+      }
+      return { fb: fb.hidden ? null : fb.className, notes };`);
+    const a = await sayIt('بابا', 2);
+    /good/.test(a.fb) ? ok('بابا read aloud: heard right') : fail(`reading aloud: بابا: ${JSON.stringify(a)}`);
+    const b = await sayIt('نان', 3);
+    /pass/.test(b.fb) && b.notes.slice(0, 2).every(n => /بابا/.test(n)) ? ok('بابا for نان: “the cat heard بابا”, then on without a verdict') : fail(`reading aloud: بابا for نان: ${JSON.stringify(b)}`);
+    (await js(`const l = await import('./js/learn.js'), s = await import('./js/store.js'); return l.buildLesson(s.current(), 5).some(e => e.type === 'say') && l.buildPractice(s.current()).some(e => e.type === 'say');`))
+      ? ok('lessons and practice ask for one') : fail('reading aloud: on, but a lesson or practice has none');
+  }
+  checkErrors('reading aloud');
 }
 
 console.log('Untranslated text (pseudo-language):');

@@ -28,6 +28,7 @@ BROWSER=webkit npm run playtest  # the same in WebKit, Safari's engine, as on an
 npm run fontsweep  # every screen in both letter styles, for clipped Persian (slow; for font or layout changes)
 npm run bust       # refresh the ?v= cache-busting hashes after editing files
 npm run tts        # record the words that have no audio yet (see DESIGN.md, “Recording words”)
+npm run speakcheck # which words can be read aloud to the cat (after words or recordings change)
 ```
 
 iPhones (WebKit) are the largest share of visitors, so run the playtest in WebKit too

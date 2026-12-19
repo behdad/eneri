@@ -7,7 +7,7 @@
 // module that imports it.  (A browser without import maps, Safari before
 // 16.4, loads the plain paths; sw.js revalidates every fetch anyway.)
 //
-// Assets named inside JS (src="icons/cat.svg"), the stylesheet and the
+// Assets named inside JS (src="icons/cat.svg", speech/), the stylesheet and the
 // manifest's icons carry their own hash directly: they change only when the
 // asset does.  index.html also gets the build's date (UTC), for bug
 // reports (app.js deviceInfo).
@@ -45,7 +45,7 @@ const visit = file => {
   version.set(file, null);
   const text = rewrite(file, t => t
     .replace(JS_SPEC, (m, pre, spec, post) => `${pre}${spec}${post}`)
-    .replace(/(["'])((?:icons|css|pics|audio)\/[^"'?]+\.(?:svg|png|css|mp3))(?:\?v=[0-9a-f]+)?\1/g,
+    .replace(/(["'])((?:icons|css|pics|audio|speech)\/[^"'?]+\.(?:svg|png|css|mp3|js|tgz))(?:\?v=[0-9a-f]+)?\1/g,
       (m, q, path) => `${q}${path}?v=${assetHash(path)}${q}`));
   version.set(file, hash(text));
   for (const m of text.matchAll(JS_SPEC)) visit(resolve(dirname(file), m[2]));

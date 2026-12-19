@@ -454,7 +454,8 @@ key in `~/.openai-key` or `OPENAI_API_KEY`, never in the repo):
    A word with no good take just has no recording: it's quiet, nothing
    else changes.
 5. `npm test` (every recording must belong to a word, under its current
-   Pinglish), then `npm run bust` and deploy.
+   Pinglish), `npm run speakcheck` (which words can be read aloud to the
+   cat: see "Reading aloud"), then `npm run bust` and deploy.
 
 A native speaker's recordings: name each file after the word's Pinglish
 (an apostrophe as "-"), mono MP3; put them in `audio/` (replacing the AI
@@ -1011,6 +1012,60 @@ page leaves a note in the Cache API (`eneri-note`: on, last day played, that
 player's name and streak); after 4pm on a day nobody has played, the worker
 shows one notification ("Sara, the cat misses you! Play today to keep your 🔥
 5-day streak."). Settings → Reminders appears only where it's supported.
+
+## Reading aloud (`js/listen.js`)
+
+A lesson (and practice) can ask to **read a word aloud**: the word alone,
+big (no picture, meaning or Pinglish: they'd give it away), "Tap, then
+read", and the cat listens. Heard right: right, as any answer, and the
+word is said after (never before). Heard as another word: "The cat heard
+نان. Try again!" (what you said, so a misreading shows); nothing heard: a
+little louder. After three tries it moves on **without a verdict**
+(`answer`'s `pass`: a calm panel, "Let's go on", the word shown and said;
+no bonk, no mistake, no score), because the listening may be what's wrong:
+it was tested on clean recordings and one adult's voice, not yet on a
+child's. "Can't speak now" drops the lesson's read-alouds and asks none for
+15 minutes. The microphone is on only while it listens (the button's ring
+swells with the voice); it stops on its own after 0.8 s of quiet
+following speech (6 s at most), or at a second tap.
+
+**Opt-in, per device:** a card on a player's home page after their first
+lesson (only when there's no install card, and once: "Not now" hides it
+for good), and Settings → This device → Reading aloud, which says the size
+and that nothing is recorded or sent. Turning it on asks for the
+microphone, then downloads the model with a progress bar ("Teaching the
+cat to listen… 40%"), which goes on if you leave the page. Off deletes the
+model. Privacy page: the microphone paragraph (keep it true).
+
+**How it hears.** [Vosk](https://alphacephei.com/vosk/) in WebAssembly
+(vosk-browser), with its small Persian model, all on the device. It listens
+for **a list of words, not open dictation**: Eneri's words that it hears
+right (`js/data/speakable.js`), plus "unknown". With a list, a misreading
+lands on the nearest real word (باد for داد), which open dictation gets
+wrong more often, and a list that's only the word and a few look-alikes
+let other words pass as the target (60% of the time, in the tests). On
+the recordings, with all the words as the list: 246 of 248 heard right;
+توپ (heard as توت) and قلم (as سلام) are left out, since a child reading
+them right would be told otherwise. The 5.8 MB script loads only once it's
+on; the model is kept unpacked by Vosk in IndexedDB (its `/vosk` database)
+and works offline after the first time; `sw.js` leaves the archive alone
+(not a second copy). Works in Chrome and in WebKit (Safari's engine).
+
+**Updating:**
+- **Words or recordings changed** (a new word, `npm run tts`): `npm run
+  speakcheck` plays each recording to the model (headless Chrome, muted)
+  and rewrites `js/data/speakable.js`; then `npm test`, `npm run bust`. The
+  model itself never needs changing for a word: it keeps its whole
+  vocabulary (250,000 words). A word it doesn't know, or mishears, is just
+  never asked aloud.
+- **The model or vosk-browser** (rarely): `node scripts/speech.mjs`
+  rebuilds `speech/vosk.js` (vosk-browser, patched to report download
+  progress) and `speech/fa.tgz` from Vosk's own files. The model is
+  slimmed from 97 to 32 MB: without `graph/Gr.fst`, the language model for
+  open dictation (a list builds its own small grammar), its vocabulary kept
+  in `graph/words.txt`. A changed model has a new `?v=` (bust), so it's
+  downloaded again; the old copy stays in IndexedDB until reading aloud is
+  turned off.
 
 ## Small teaching touches
 

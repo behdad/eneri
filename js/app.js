@@ -29,6 +29,7 @@ import { flutter } from './butterfly.js';
 import { riddle } from './riddles.js';
 import { pinglishKey, tr, trn, fmtDate, fmtNum, lang, LANGS, langName, setLang, langChosen, langOf, matchLang, deviceLang, playerless } from './i18n.js';
 import * as remind from './remind.js';
+import * as listen from './listen.js';
 import { catHTML, worn, wear, newAt, renderWardrobe, catOutfit, outfitSVG, dressLive, itemSVG, fitItems } from './wardrobe.js';
 
 const app = document.getElementById('app');
@@ -1017,6 +1018,44 @@ function installSettingsHTML() {
   return '';
 }
 
+// ---- Reading aloud: turning it on (js/listen.js) ---------------------------
+// Offered once, on a player's home page after their first lesson (the
+// install card, if there is one, first); and in Settings, This device.
+// The download goes on if the page changes; its progress shows wherever
+// there's a .listen-status.
+function listenCardHTML(p) {
+  if (!listen.supported() || listen.isOn() || listen.declined() || p.unitsDone < 1 || installHTML()) return '';
+  return `<div class="install listen-card"><span>🎙 ${tr('Read words aloud to the cat? It listens on this device: nothing is recorded or sent. A one-time download of {mb} MB (Wi-Fi is best).', { mb: listen.MB })}</span>
+    <span class="row"><button class="btn primary small listen-yes">${tr('Yes!')}</button><button class="btn small listen-no">${tr('Not now')}</button></span>
+    <span class="listen-status" aria-live="polite"></span></div>`;
+}
+let listenFrac = null; // (while turning on: the download's progress)
+const listenProgress = () => `<span class="listen-bar"><i style="width:${Math.round(100 * listenFrac)}%"></i></span> ${tr('Teaching the cat to listen… {n}%', { n: Math.round(100 * listenFrac) })}`;
+function wireListen() {
+  const status = html => $$('.listen-status', app).forEach(el => { el.innerHTML = html; });
+  const lock = on => $$('.listen-yes, #listen', app).forEach(b => { b.disabled = on; });
+  if (listenFrac != null) { status(listenProgress()); lock(true); }
+  const on = async () => {
+    if (listenFrac != null) return;
+    listenFrac = 0; lock(true); status(listenProgress());
+    const why = await listen.turnOn(f => { listenFrac = f; status(listenProgress()); });
+    listenFrac = null; lock(false);
+    const cb = $('#listen', app);
+    if (cb) cb.checked = !why;
+    status(why ? esc(why) : `✓ ${tr('Ready! Lessons will now ask you to read a word aloud.')}`);
+    if (!why) setTimeout(() => { const c = $('.listen-card', app); if (c) c.hidden = true; }, 5000);
+  };
+  $('.listen-yes', app)?.addEventListener('click', on);
+  $('.listen-no', app)?.addEventListener('click', () => { listen.decline(); const c = $('.listen-card', app); if (c) c.hidden = true; });
+  const cb = $('#listen', app);
+  if (cb) cb.onchange = () => {
+    if (cb.checked) return on();
+    listen.turnOff();
+    status('');
+    popAt(cb.closest('label'), tr('Reading aloud off'));
+  };
+}
+
 function wireInstall() {
   const goBtn = $('.install-go', app);
   if (goBtn) goBtn.onclick = async () => {
@@ -1356,6 +1395,7 @@ function renderProfiles() {
     sound.meow({ pitch: 0.9 + Math.random() * 0.3 });
   };
   wireInstall();
+  wireListen();
   wireDrive();
 }
 
@@ -1936,6 +1976,7 @@ function renderHome(p) {
     <main class="card">
       <h1 class="hello">${helloText(p)}</h1>
       ${installHTML()}
+      ${listenCardHTML(p)}
       ${goalHTML(p)}
       <div class="start-row">
       ${practiceCardHTML(p)}
@@ -1989,6 +2030,7 @@ function renderHome(p) {
   animateStars();
   animateGoal(p);
   wireInstall();
+  wireListen();
   wireDrive();
   $$('.tool.locked', app).forEach(b => b.onclick = () => popAt(b, tr('Finish lesson 1 to open this')));
 }
@@ -2374,6 +2416,10 @@ function deviceSettingsHTML(p, { page = false } = {}) {
         ${installSettingsHTML() ? `<fieldset><legend>${tr('Install')}</legend>
           ${installSettingsHTML()}
         </fieldset>` : ''}
+        ${listen.supported() ? `<fieldset><legend>${tr('Reading aloud')}</legend>
+          <label class="check"><input type="checkbox" id="listen" ${listen.isOn() ? 'checked' : ''}> <span>${tr('Read words aloud to the cat, in lessons')}</span></label>
+          <p class="hint">${tr('The cat listens on this device: nothing is recorded or sent. A one-time download of {mb} MB.', { mb: listen.MB })} <span class="listen-status" aria-live="polite"></span></p>
+        </fieldset>` : ''}
         ${remind.supported() ? `<fieldset><legend>${tr('Reminders')}</legend>
           <label class="check"><input type="checkbox" id="remind" ${remind.isOn() ? 'checked' : ''}> <span>${tr('Remind me in the evening if nobody has played that day')}</span></label>
           <p class="hint">${tr('On Android, with Eneri installed. Chrome decides exactly when it checks, about once a day.')} <span class="remind-status"></span></p>
@@ -2444,6 +2490,7 @@ function wireDeviceSettings(p) {
     if (f.get('devlang') && f.get('devlang') !== deviceLang) setLang(f.get('devlang'));
   };
   wireInstall();
+  wireListen();
   wireDrive();
   $('#export', app).onclick = async () => {
     const name = `eneri-backup-${store.today()}.json`;
@@ -2620,7 +2667,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/^(localho
       }
     } catch { /* offline, or no fonts: the page's own will do */ }
   };
-  navigator.serviceWorker.register('sw.js?v=bb596826bc').then(() => {
+  navigator.serviceWorker.register('sw.js?v=ce0029ce9d').then(() => {
     if (navigator.serviceWorker.controller) setTimeout(ahead, 4000);
     else navigator.serviceWorker.addEventListener('controllerchange', () => setTimeout(ahead, 4000), { once: true });
   }).catch(() => {});
