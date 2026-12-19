@@ -390,6 +390,8 @@ export const UI = {
   'The cat didn’t catch that. Try again!': 'Le chat n’a pas compris. Réessaie !',
   'The cat didn’t hear anything. Try again, a little louder!': 'Le chat n’a rien entendu. Réessaie, un peu plus fort !',
   'Let’s go on': 'On continue',
+  'Getting ready…': 'Un instant…',
+  'The cat can’t listen right now.': 'Le chat ne peut pas écouter pour l’instant.',
   'Reminders on': 'Rappels activés',
   'Report on GitHub': 'Signaler sur GitHub',
   'Restore backup': 'Restaurer une sauvegarde',

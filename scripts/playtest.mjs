@@ -405,6 +405,7 @@ else {
       runLesson(main, store.current(), [{ type: 'say', word: ${JSON.stringify(word)} }], { title: '', onDone: () => {}, onQuit: () => {} });
       const fb = main.querySelector('.feedback'), notes = [];
       for (let i = 0; i < ${tries} && fb.hidden; i++) {
+        for (let t = 0; t < 100 && main.querySelector('.say-btn').disabled; t++) await sleep(100); // (Getting ready…)
         main.querySelector('.say-btn').click();
         await sleep(300);
         for (let t = 0; t < 120 && main.querySelector('.say-btn.on'); t++) await sleep(100);

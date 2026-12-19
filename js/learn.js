@@ -1132,26 +1132,31 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
     stage.innerHTML = `
       <h2 class="q">${tr('Read it aloud')}</h2>
       <div class="big-word say-word">${faW(w.fa)}</div>
-      <button class="btn primary say-btn"><span class="mic" aria-hidden="true">🎙</span> <span class="say-label">${tr('Tap, then read')}</span></button>
+      <button class="btn primary say-btn" disabled><span class="mic" aria-hidden="true">🎙</span> <span class="say-label">${tr('Getting ready…')}</span></button>
       <p class="say-note" aria-live="polite"></p>
       <button class="btn small say-skip">${tr('Can’t speak now')}</button>`;
-    listen.load().catch(() => {}); // (ready by the tap)
     const btn = $('.say-btn', stage), note = $('.say-note', stage), label = $('.say-label', stage);
     const idle = () => { btn.classList.remove('on'); label.textContent = tr('Tap, then read'); btn.style.removeProperty('--level'); };
+    // It can't listen after all: on, without a verdict (and no more
+    // read-alouds for a while).
+    const cant = why => {
+      cur = null; idle();
+      if (!stage.contains(btn) || !fb.hidden) return;
+      listen.pause();
+      note.textContent = why;
+      setTimeout(() => { if (stage.contains(btn) && fb.hidden) answer(e, true, null, null, { pass: true }); }, 1400);
+    };
+    // The model first (from this device's storage: a moment), so the
+    // microphone is on as soon as it's tapped.
+    listen.load().then(() => { btn.disabled = false; idle(); }, () => cant(tr('The cat can’t listen right now.')));
     stopListening = () => cur?.stop();
     btn.onclick = async () => {
       if (cur) return cur.stop(); // (done reading)
       if (!fb.hidden) return;
-      btn.classList.add('on'); label.textContent = tr('Listening…'); note.textContent = '';
-      cur = listen.listen({ onLevel: v => btn.style.setProperty('--level', v.toFixed(2)) });
+      btn.classList.add('on'); label.textContent = tr('Getting ready…'); note.textContent = '';
+      cur = listen.listen({ onStart: () => { label.textContent = tr('Listening…'); }, onLevel: v => btn.style.setProperty('--level', v.toFixed(2)) });
       let heard;
-      try { heard = await cur.done; } catch {
-        cur = null; idle();
-        if (!stage.contains(btn)) return;
-        listen.pause();
-        note.textContent = tr('The microphone isn’t working.');
-        return setTimeout(() => { if (stage.contains(btn) && fb.hidden) answer(e, true, null, null, { pass: true }); }, 1200);
-      }
+      try { heard = await cur.done; } catch { return cant(tr('The microphone isn’t working.')); }
       cur = null;
       if (!stage.contains(btn) || !fb.hidden) return;
       idle();

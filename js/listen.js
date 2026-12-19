@@ -82,57 +82,69 @@ export function turnOff() {
 // ---- Listening ----
 // Listens till the reader stops (or stop() is called, or a few seconds
 // pass), and resolves to the word heard ('' for none of Eneri's words,
-// null for silence).  onLevel(0..1) while listening.
-export function listen({ onLevel } = {}) {
+// null for silence); rejects if the microphone gives nothing.  Call it
+// from the tap itself: iOS lets sound start only inside one (the
+// AudioContext is made and resumed before anything is awaited).
+// onStart() when the microphone is on; onLevel(0..1) while listening.
+export function listen({ onStart, onLevel } = {}) {
+  const AC = self.AudioContext || self.webkitAudioContext;
+  const ctx = new AC();
+  ctx.resume().catch(() => {});
   let stopNow;
+  const stopped = new Promise(r => { stopNow = r; });
   const done = (async () => {
-    const model = await load();
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-    const AC = self.AudioContext || self.webkitAudioContext;
-    const ctx = new AC();
     const chunks = [];
+    let stream = null;
     try {
-      await ctx.resume();
+      const model = await load();
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      // (Again, now: Chrome lets it start once the microphone is on, even
+      // without a tap.  Not waited for: the clock below ends it if it never
+      // starts.)
+      ctx.resume().catch(() => {});
       const src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(2048, 1, 1);
-      const rate = ctx.sampleRate, block = 2048 / rate;
-      await new Promise(res => {
-        let t = 0, floor = null, spoke = 0, quiet = 0;
-        stopNow = res;
-        proc.onaudioprocess = e => {
-          const x = new Float32Array(e.inputBuffer.getChannelData(0));
-          chunks.push(x);
-          let s = 0; for (const v of x) s += v * v;
-          const rms = Math.sqrt(s / x.length);
-          t += block;
-          onLevel?.(Math.min(1, rms * 8));
-          // The room's own noise: the quietest of the first moments (a
-          // child may start reading at once); then speech is well above
-          // it.  Done after 0.8 s of quiet following speech, or 6 s in all
-          // (silence: 5 s).
-          if (t < 0.25) { floor = Math.min(floor ?? 1, rms); return; }
-          const loud = rms > Math.max(0.015, (floor ?? 0) * 2.5);
-          if (loud) { spoke += block; quiet = 0; } else if (spoke) quiet += block;
-          if ((spoke > 0.15 && quiet > 0.8) || t > 6 || (!spoke && t > 5)) res();
-        };
-        src.connect(proc); proc.connect(ctx.destination);
-      });
+      const block = 2048 / ctx.sampleRate;
+      let t = 0, floor = null, spoke = 0, quiet = 0;
+      proc.onaudioprocess = e => {
+        const x = new Float32Array(e.inputBuffer.getChannelData(0));
+        if (!chunks.length) onStart?.();
+        chunks.push(x);
+        let s = 0; for (const v of x) s += v * v;
+        const rms = Math.sqrt(s / x.length);
+        t += block;
+        onLevel?.(Math.min(1, rms * 8));
+        // The room's own noise: the quietest of the first moments (a
+        // child may start reading at once); then speech is well above
+        // it.  Done after 0.8 s of quiet following speech, or 6 s in all
+        // (silence: 5 s).
+        if (t < 0.25) { floor = Math.min(floor ?? 1, rms); return; }
+        const loud = rms > Math.max(0.015, (floor ?? 0) * 2.5);
+        if (loud) { spoke += block; quiet = 0; } else if (spoke) quiet += block;
+        if ((spoke > 0.15 && quiet > 0.8) || t > 6 || (!spoke && t > 5)) stopNow();
+      };
+      src.connect(proc); proc.connect(ctx.destination);
+      // (And by the clock, should the sound never come: a context that
+      // didn't start, a microphone that gives nothing.)
+      setTimeout(stopNow, 7000);
+      await stopped;
       proc.onaudioprocess = null;
+      if (!chunks.length) throw new Error('no sound from the microphone');
+      const n = chunks.reduce((s, c) => s + c.length, 0);
+      const all = new Float32Array(n); let o = 0;
+      for (const c of chunks) { all.set(c, o); o += c.length; }
+      let peak = 0; for (const v of all) peak = Math.max(peak, Math.abs(v));
+      if (peak < 0.02) return null;
+      // To 16 kHz (the model's), with a little quiet after.
+      const off = new OfflineAudioContext(1, Math.ceil((n / ctx.sampleRate + 0.3) * 16000), 16000);
+      const buf = off.createBuffer(1, n, ctx.sampleRate); buf.copyToChannel(all, 0);
+      const s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start();
+      return recognize(model, await off.startRendering());
     } finally {
-      stream.getTracks().forEach(tr => tr.stop());
+      stream?.getTracks().forEach(tr => tr.stop());
       ctx.close().catch(() => {});
     }
-    const n = chunks.reduce((s, c) => s + c.length, 0);
-    const all = new Float32Array(n); let o = 0;
-    for (const c of chunks) { all.set(c, o); o += c.length; }
-    let peak = 0; for (const v of all) peak = Math.max(peak, Math.abs(v));
-    if (peak < 0.02) return null;
-    // To 16 kHz (the model's), with a little quiet after.
-    const off = new OfflineAudioContext(1, Math.ceil((n / ctx.sampleRate + 0.3) * 16000), 16000);
-    const buf = off.createBuffer(1, n, ctx.sampleRate); buf.copyToChannel(all, 0);
-    const s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start();
-    return recognize(model, await off.startRendering());
   })();
-  return { done, stop: () => stopNow?.() };
+  return { done, stop: () => stopNow() };
 }
 
 // The word in this sound (an AudioBuffer at 16 kHz), of Eneri's.
