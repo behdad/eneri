@@ -24,10 +24,18 @@ dependencies and no server.
 npm run serve      # http://localhost:8642
 npm test           # content and translation checks
 npm run playtest   # plays through lessons, games and the windowsill in headless Chrome
+BROWSER=webkit npm run playtest  # the same in WebKit, Safari's engine, as on an iPhone (needs Playwright, see below)
 npm run fontsweep  # every screen in both letter styles, for clipped Persian (slow; for font or layout changes)
 npm run bust       # refresh the ?v= cache-busting hashes after editing files
 npm run tts        # record the words that have no audio yet (see DESIGN.md, “Recording words”)
 ```
+
+iPhones (WebKit) are the largest share of visitors, so run the playtest in WebKit too
+after changes to how things are drawn or handled.  Playwright is not a
+dependency: install it anywhere (`npm i playwright && npx playwright install
+webkit`) and point `PLAYWRIGHT` at its `node_modules/playwright`.  (On
+Fedora, its Ubuntu build of WebKit also needs Ubuntu's `libjpeg.so.8`
+copied into its `sys/lib` folders.)
 
 To deploy: `npm run bust`, commit, push to `main`, then pull on the web host.
 

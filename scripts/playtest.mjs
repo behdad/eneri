@@ -5,6 +5,7 @@
 // the lesson-complete stats, the unlocked lesson, the letter card).
 //
 //   npm run playtest        (CHROME=/path/to/chrome to use another browser)
+//   BROWSER=webkit npm run playtest   (in WebKit, as on an iPhone: see README)
 //
 // Exercises are answered through a hook the lesson runner only sets up
 // when window.__eneriTest is true (see runLesson in js/learn.js); the
@@ -40,36 +41,60 @@ const server = createServer(async (req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${server.address().port}/`;
 
-// Chrome, driven over the DevTools protocol.
-const port = 9300 + Math.floor(Math.random() * 500);
-const chrome = spawn(CHROME, ['--headless=new', '--mute-audio', `--remote-debugging-port=${port}`, `--user-data-dir=${await mkdtemp(join(tmpdir(), 'eneri-'))}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
-const quit = code => { chrome.kill(); server.close(); process.exit(code); };
-setTimeout(() => { fail('timed out'); quit(1); }, 360000).unref();
-let targets;
-for (let i = 0; i < 100 && !targets; i++) { try { targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); } catch { await sleep(100); } }
-const ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);
-await new Promise(r => { ws.onopen = r; });
-let seq = 0;
-const pending = {};
+// The browser: Chrome, driven over the DevTools protocol, or with
+// BROWSER=webkit, Safari's engine through Playwright (as on an iPhone; not
+// a dependency: PLAYWRIGHT=/path/to/node_modules/playwright, or installed).
+// Either way, all the rest goes through send() and js().
 const pageErrors = [];
-ws.onmessage = m => {
-  const d = JSON.parse(m.data);
-  if (d.id && pending[d.id]) { pending[d.id](d); delete pending[d.id]; return; }
-  if (d.method === 'Runtime.exceptionThrown') pageErrors.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text);
-  if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') pageErrors.push('console.error: ' + d.params.args.map(a => a.value ?? a.description).join(' '));
-  // (vibrate is blocked because the answers aren't real taps.)
-  if (d.method === 'Log.entryAdded' && d.params.entry.level === 'error' && !/fonts\.g/.test(d.params.entry.url || '') && !/navigator\.vibrate/.test(d.params.entry.text)) pageErrors.push(`${d.params.entry.text} ${d.params.entry.url || ''}`);
-};
-const send = (method, params = {}) => new Promise(r => { const id = ++seq; pending[id] = r; ws.send(JSON.stringify({ id, method, params })); });
-const js = async (expr) => {
-  const r = await send('Runtime.evaluate', { expression: `(async () => { ${expr} })()`, awaitPromise: true, returnByValue: true });
-  if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text);
-  return r.result?.result?.value;
-};
+const ignored = text => /fonts\.g/.test(text) || /navigator\.vibrate/.test(text);
+let send, js, quit;
+if (process.env.BROWSER === 'webkit') {
+  const { webkit, devices } = await import(process.env.PLAYWRIGHT ? join(process.env.PLAYWRIGHT, 'index.mjs') : 'playwright');
+  // Muted: with no way to the sound server (no --mute-audio here).
+  const browser = await webkit.launch({ env: { ...process.env, XDG_RUNTIME_DIR: await mkdtemp(join(tmpdir(), 'eneri-run-')), PULSE_SERVER: 'unix:/nonexistent', PIPEWIRE_REMOTE: 'nonexistent' } });
+  const page = await (await browser.newContext({ ...devices['iPhone 15'], viewport: { width: 393, height: 852 } })).newPage();
+  page.on('pageerror', e => pageErrors.push(e.stack || e.message));
+  page.on('console', m => { if (m.type() === 'error' && !ignored(m.text() + ' ' + (m.location()?.url || ''))) pageErrors.push('console.error: ' + m.text()); });
+  page.on('response', r => { if (r.status() >= 400 && !ignored(r.url())) pageErrors.push(`${r.status()} ${r.url()}`); });
+  // (The device's scale and touch are set once, for the whole run: only the size changes.)
+  send = async (method, params = {}) => ({
+    'Emulation.setDeviceMetricsOverride': () => page.setViewportSize({ width: params.width, height: params.height }),
+    'Page.addScriptToEvaluateOnNewDocument': () => page.addInitScript(params.source),
+    'Page.navigate': () => page.goto(params.url),
+    'Page.reload': () => page.reload(),
+  }[method]?.());
+  js = expr => page.evaluate(`(async () => { ${expr} })()`);
+  quit = code => { server.close(); process.exit(code); }; // (Playwright closes its browser as Node exits)
+} else {
+  const port = 9300 + Math.floor(Math.random() * 500);
+  const chrome = spawn(CHROME, ['--headless=new', '--mute-audio', `--remote-debugging-port=${port}`, `--user-data-dir=${await mkdtemp(join(tmpdir(), 'eneri-'))}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+  quit = code => { chrome.kill(); server.close(); process.exit(code); };
+  let targets;
+  for (let i = 0; i < 100 && !targets; i++) { try { targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); } catch { await sleep(100); } }
+  const ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);
+  await new Promise(r => { ws.onopen = r; });
+  let seq = 0;
+  const pending = {};
+  ws.onmessage = m => {
+    const d = JSON.parse(m.data);
+    if (d.id && pending[d.id]) { pending[d.id](d); delete pending[d.id]; return; }
+    if (d.method === 'Runtime.exceptionThrown') pageErrors.push(d.params.exceptionDetails.exception?.description || d.params.exceptionDetails.text);
+    if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') pageErrors.push('console.error: ' + d.params.args.map(a => a.value ?? a.description).join(' '));
+    // (vibrate is blocked because the answers aren't real taps.)
+    if (d.method === 'Log.entryAdded' && d.params.entry.level === 'error' && !ignored(`${d.params.entry.url || ''} ${d.params.entry.text}`)) pageErrors.push(`${d.params.entry.text} ${d.params.entry.url || ''}`);
+  };
+  send = (method, params = {}) => new Promise(r => { const id = ++seq; pending[id] = r; ws.send(JSON.stringify({ id, method, params })); });
+  js = async (expr) => {
+    const r = await send('Runtime.evaluate', { expression: `(async () => { ${expr} })()`, awaitPromise: true, returnByValue: true });
+    if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text);
+    return r.result?.result?.value;
+  };
+  await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable');
+}
+setTimeout(() => { fail('timed out'); quit(1); }, 360000).unref();
 const checkErrors = where => { while (pageErrors.length) fail(`${where}: ${pageErrors.shift()}`); };
 
 await send('Emulation.setDeviceMetricsOverride', { width: 393, height: 852, deviceScaleFactor: 2, mobile: true });
-await send('Page.enable'); await send('Runtime.enable'); await send('Log.enable');
 await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__eneriTest = true;' });
 // Till the page has drawn itself (a cold Chrome takes a while: a fixed
 // wait made the first run after a while fail every lesson).
