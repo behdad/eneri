@@ -209,7 +209,7 @@ each type that applies (`capVariety`).
 **Home** has, from top to bottom:
 - the daily-goal bar;
 - a big **Continue** card for the next lesson;
-- the three daily puzzles;
+- the four daily puzzles;
 - 🔁 **Review** (#/practice; "Your words": no count, which read as unclear), then the Continue
   card (side by side from 800px): practice is the everyday thing, a new
   lesson is for when you're ready;
@@ -908,8 +908,9 @@ tracing, which work on the bare letters.
 
 ### From the brainstorm
 
-- **Hive** (like Spelling Bee) built from the 7 most recently learned
-  letters.
+- ~~**Hive** (like Spelling Bee) built from the 7 most recently learned
+  letters.~~ Built (see "Hive"), but not from the latest letters: seven
+  picked at random hardly make any words.
 - ~~**Split it:** tap the letter boundaries inside a joined word.~~ Dropped:
   it adds little next to "Tap every ا in this word", and joined letters are
   too narrow on a phone to tap between without stretching the word.
@@ -924,6 +925,31 @@ tracing, which work on the bare letters.
   Lalezar; no Nastaliq yet.)
 - Real illustrations for words without an emoji (انار، توت، تاب، داس…).
 - A head-to-head share code: the same puzzle for both players.
+
+## Hive (کندو)
+
+The fourth daily puzzle (`js/games/hive.js`), like Spelling Bee: seven
+letters in a honeycomb; make words from them, each with the middle one in
+it (letters can repeat).
+
+- **The words are Eneri's own,** the ones this player can read: a real
+  Persian word that isn't one of them yet isn't wrong, just "Not one of
+  Eneri's words yet" (no penalty). So the puzzle is recall of learned words,
+  and each found one shows its picture and meaning and is said aloud.
+- **The letters:** the middle one by the day (never ا or آ, in almost
+  everything), from the letters known that make at least 6 words; then the
+  six that, one by one, add the most words (with a little chance between
+  the best two, so a middle letter isn't always the same hive).  From lesson
+  5 (the first with seven letters).  The day's puzzle is saved when first
+  opened: a lesson later that day doesn't change it.
+- **No seven-letter bonus:** hardly any of Eneri's words use seven
+  different letters.
+- **Solved with 8 found** (or all, if fewer): a hive can have 17, too many
+  to find every day (Behdad: "17 is hard to find!"). The rest stay there.
+- **Hints:** Show pictures of the words still to find (the meaning where
+  there's no emoji, with the letter count); each tap on one shows one more
+  letter (joined, as in the word), still to be typed in to count.
+- Two devices, the same puzzle: the words found on either (store.js).
 
 ## Content review
 

@@ -5,6 +5,7 @@ globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} }
 const { puzzle: dotsPuzzle } = await import('../js/games/dots.js');
 const { answerFor } = await import('../js/games/wordle.js');
 const { makePuzzle } = await import('../js/games/groups.js');
+const { makePuzzle: hivePuzzle, MIN_WORDS } = await import('../js/games/hive.js');
 const { UNITS } = await import('../js/data/letters.js');
 const { CATEGORIES } = await import('../js/data/categories.js');
 const { WORD_BY_FA, knownLetters } = await import('../js/content.js');
@@ -29,6 +30,27 @@ for (let u = 1; u <= UNITS.length; u++) {
   const ans = answerFor(p);
   if (ans && !readable(ans)) fail(`word u${u}: ${ans} uses unknown letters`);
   if (u >= 3 && !ans) fail(`word u${u}: no answer`);
+
+  // Hive: from lesson 5, every day; seven letters, enough words, each with
+  // the middle letter, made of the hive's letters, readable.
+  const centers = new Set();
+  for (let d = 1; d <= 20; d++) {
+    const h = hivePuzzle(p, `2027-01-${String(d).padStart(2, '0')}`);
+    if (u < 5) { if (h) fail(`hive u${u}: a puzzle before lesson 5`); continue; }
+    if (!h) { fail(`hive u${u} day ${d}: no puzzle`); continue; }
+    centers.add(h.center);
+    const set = new Set([h.center, ...h.letters]);
+    if (set.size !== 7) fail(`hive u${u}: ${set.size} letters`);
+    if (h.center === 'ا' || h.center === 'آ') fail(`hive u${u}: ${h.center} in the middle`);
+    if (h.words.length < MIN_WORDS) fail(`hive u${u}: only ${h.words.length} words`);
+    for (const f of h.words) {
+      const ls = WORD_BY_FA[f].letters;
+      if (!readable(f)) fail(`hive u${u}: ${f} uses unknown letters`);
+      if (!ls.includes(h.center)) fail(`hive u${u}: ${f} without ${h.center}`);
+      if (!ls.every(l => set.has(l))) fail(`hive u${u}: ${f} not from the hive's letters`);
+    }
+  }
+  if (u >= 6 && centers.size < 4) fail(`hive u${u}: only ${centers.size} middle letters in 20 days`);
 
   const g = makePuzzle(p);
   if (u >= 8 && !g) fail(`groups u${u}: no puzzle`);

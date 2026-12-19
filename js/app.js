@@ -12,6 +12,7 @@ import { esc, $, $$, toast, popAt, avatarHTML, isPhoto } from './util.js';
 import { renderDots, dotsStatus } from './games/dots.js';
 import { renderWordle, wordleStatus } from './games/wordle.js';
 import { renderGroups, groupsStatus } from './games/groups.js';
+import { renderHive, hiveStatus } from './games/hive.js';
 import { renderCards } from './cards.js';
 import { renderRead } from './read.js';
 import { renderStats, goalShare, statTiles } from './stats.js';
@@ -73,6 +74,7 @@ function route() {
     case 'word':
     case 'vazhe': return mountGame(p, renderWordle);
     case 'groups': return mountGame(p, renderGroups);
+    case 'hive': return mountGame(p, renderHive);
     case 'progress': return mountGame(p, renderStats);
     case 'wardrobe': return p.unitsDone === 0 ? go('#/') : mountGame(p, renderWardrobe);
     case 'read': {
@@ -1985,7 +1987,7 @@ function footLinks() {
 function renderHome(p) {
   app._keyHandler = null;
   const next = p.unitsDone;
-  const dots = dotsStatus(p), vazhe = wordleStatus(p), groups = groupsStatus(p);
+  const dots = dotsStatus(p), vazhe = wordleStatus(p), groups = groupsStatus(p), hive = hiveStatus(p);
   app.innerHTML = `
     ${header(p)}
     <main class="card">
@@ -2008,6 +2010,7 @@ function renderHome(p) {
           ${gameCard('#/dots', tr('Dots'), 'نقطه', tr('Put the dots back on the words.'), dots)}
           ${gameCard('#/word', tr('Word'), 'واژه', tr('Guess the word in six tries.'), vazhe)}
           ${gameCard('#/groups', tr('Groups'), 'دسته', tr('Sort words into four groups.'), groups)}
+          ${gameCard('#/hive', tr('Hive'), 'کندو', tr('Make words from seven letters.'), hive)}
         </div>
       </section>
 

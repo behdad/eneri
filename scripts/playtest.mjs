@@ -221,7 +221,7 @@ for (const [name, hash] of [['practice', '#/practice'], ['numbers', '#/numbers']
 }
 
 console.log('Pages');
-for (const hash of ['#/', '#/letters', '#/cards', '#/read', '#/progress', '#/wardrobe', '#/settings', '#/dots', '#/word', '#/groups', '#/profiles', '#/fun']) {
+for (const hash of ['#/', '#/letters', '#/cards', '#/read', '#/progress', '#/wardrobe', '#/settings', '#/dots', '#/word', '#/groups', '#/hive', '#/profiles', '#/fun']) {
   await js(`location.hash = ${JSON.stringify(hash)};`);
   await sleep(250);
   const has = await js(`return document.getElementById('app').innerText.trim().length > 20;`);
@@ -486,6 +486,29 @@ console.log('Spelling');
   checkErrors('spelling');
 }
 
+// Hive: a word of the day's, tapped in, is found; one not of Eneri's
+// isn't (and isn't a mistake); a picture's tap gives its first letter.
+console.log('Hive');
+{
+  const r = await js(`location.hash = '#/hive'; await new Promise(r => setTimeout(r, 700));
+    const sl = ms => new Promise(r => setTimeout(r, ms));
+    const s = (await import(location.origin + '/js/store.js')), c = await import(location.origin + '/js/content.js');
+    const st = JSON.parse(localStorage.getItem('eneri-v1')), h = st.profiles[st.current].daily[s.today()].hive;
+    const tap = async ls => { for (const l of ls) { document.querySelector('.hex[data-l="' + l + '"]').click(); await sl(20); } document.querySelector('.enter').click(); await sl(150); };
+    await tap(c.WORD_BY_FA[h.words[0]].letters);
+    const found = document.querySelectorAll('.hive-word').length;
+    await tap([h.center, h.center, h.center]);
+    await sl(600);
+    const after = document.querySelectorAll('.hive-word').length;
+    document.querySelector('.btn.pics').click(); await sl(100);
+    document.querySelector('.hive-clue').click(); await sl(100);
+    const peek = document.querySelector('.hive-clue .hc-shape .l')?.textContent;
+    location.hash = '#/'; await sl(500);
+    return { found, after, peek, card: document.querySelector('a[href="#/hive"] .game-status')?.textContent };`);
+  r.found === 1 && r.after === 1 && r.peek && /1/.test(r.card) ? ok('a word found, a made-up one not; a picture gives a letter; the card counts it') : fail(`Hive: ${JSON.stringify(r)}`);
+  checkErrors('Hive');
+}
+
 // This device (⚙️ on "Who's playing?"): its settings work there too.
 // (It once stopped at the player's form, not on that page: nothing on it
 // did anything.)
@@ -533,7 +556,7 @@ const sweep = async (where, before = '') => {
   if (left.length) fail(`${where}: English not through tr(): ${left.slice(0, 12).join(' · ')}${left.length > 12 ? ` (+${left.length - 12})` : ''}`);
   else ok(`${where}: all through tr()`);
 };
-for (const h of ['#/', '#/settings', '#/progress', '#/wardrobe', '#/letters', '#/read', '#/cards', '#/dots', '#/word', '#/groups', '#/new', '#/device']) // (not /fun: English only)
+for (const h of ['#/', '#/settings', '#/progress', '#/wardrobe', '#/letters', '#/read', '#/cards', '#/dots', '#/word', '#/groups', '#/hive', '#/new', '#/device']) // (not /fun: English only)
   await sweep(h, `location.hash = '${h}'; await sleep(900);`);
 await sweep('a lesson', `location.hash = '#/practice'; await sleep(700); document.querySelector('main.lesson-card .stage .start')?.click(); await sleep(700);`);
 await sweep('the front page', `location.hash = '#/profiles'; await sleep(900);`);

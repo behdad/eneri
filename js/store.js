@@ -148,13 +148,19 @@ export const pinOK = (p, pin) => p.pin?.h === pinHash(p.id, pin);
 // device is never lost (a whole-profile "newest wins" would let a stale
 // device overwrite real progress just by saving something).
 function mergeDaily(x, y) {
-  const score = g => (g?.done ? 1000 : 0) + (g?.tries?.length ?? g?.guesses?.length ?? g?.solved?.length ?? 0);
+  const score = g => (g?.done ? 1000 : 0) + (g?.tries?.length ?? g?.guesses?.length ?? g?.solved?.length ?? g?.found?.length ?? 0);
   const out = {};
   for (const date of new Set([...Object.keys(x ?? {}), ...Object.keys(y ?? {})])) {
     const a = x?.[date] ?? {}, b = y?.[date] ?? {};
     out[date] = {};
     for (const game of new Set([...Object.keys(a), ...Object.keys(b)])) {
       out[date][game] = score(b[game]) > score(a[game]) ? b[game] : a[game];
+      // Hive, the same puzzle on both: the words found on either.
+      const ha = a[game], hb = b[game];
+      if (game === 'hive' && ha?.found && hb?.found && ha.center === hb.center && ha.words.join() === hb.words.join()) {
+        const found = [...new Set([...ha.found, ...hb.found])];
+        out[date][game] = { ...out[date][game], found, done: found.length >= Math.min(8, ha.words.length) }; // (hive.js's goalOf)
+      }
     }
   }
   return out;

@@ -27,6 +27,13 @@ check(r.xpDays['2026-12-01'] === 30 && r.xpDays['2026-12-02'] === 20, 'keeps dai
 check(r.streak.count === 5 && r.streak.best === 5, 'keeps the later streak');
 check(r.daily['2026-12-02'].dots.done, 'keeps finished daily games');
 check(r.badges.first && r.badges.l5 && r.read.includes('x'), 'unions badges and reads');
+// Hive played on two devices, the same puzzle: the words found on both.
+{
+  const hive = found => ({ center: 'ب', letters: ['ا', 'د', 'ر', 'ن', 'م', 'س'], words: ['باد', 'بار', 'ابر'], found, done: found.length === 3 });
+  // (3 words: all of them solve it)
+  const h = mergeProfile({ ...stale, daily: { d: { hive: hive(['باد']) } } }, { ...real, daily: { d: { hive: hive(['ابر', 'بار']) } } }).daily.d.hive;
+  check(h.found.length === 3 && h.done, 'Hive: the words found on either device, and done when that is all');
+}
 check(r.name === 'S', 'name and settings from the more recently updated copy');
 // Lessons set back by hand (Settings) win over a copy that hasn't changed
 // since, but not over one that has.
