@@ -110,7 +110,7 @@ export function catWants(cat, { first = 15000, again = 30000 } = {}) {
   bubble.onclick = e => {
     e.stopPropagation();
     cat._wake?.();
-    if (want && !want.quiz) say(want.w.fa); // (not for which word: reading is the game)
+    if (want?.listen) say(want.w.fa); // (only the listening game's: in the others reading is the game, the word said after the right pick)
     if (!still()) bubble.animate([{ transform: 'none' }, { transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 260 });
   };
 
