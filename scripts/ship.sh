@@ -76,6 +76,14 @@ for f in $(git diff --name-only); do
   else kept=1; fi
 done
 [ -z "$kept" ] || npm run bust >/dev/null
+# A page whose hashes were all that was behind: the bust makes it as
+# committed but for a new build time; as committed, then (not left
+# differing in only that).
+for f in $(git diff --name-only); do
+  if [ -z "$(git diff -U0 -- "$f" | grep '^[-+]' | grep -v '^\(---\|+++\) ' | grep -v 'name="eneri-built"')" ]; then
+    git checkout -q -- "$f"
+  fi
+done
 git log --oneline -1 | cut -c1-80
 
 deploy=$(git config --get eneri.deploy || true)
