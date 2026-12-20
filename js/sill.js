@@ -942,10 +942,11 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
   // view's clip, placed as its home group.)
   // The Red Room's floor, a stage going back between the drapes: black and
   // white zigzag stripes, in a little perspective (a point u across, z deep
-  // shows at x = 199 + u/z, y = 1.1 + 165.9/z: z from 1, the front edge,
-  // to 1.35, the back; the stripes a little bigger near, smaller far).
+  // shows at x = 199 + u/z, y = 47.4 + 119.6/z: z from 1, the front edge
+  // at the window's bottom, to 1.35, the back at 136; the stripes a little
+  // bigger near, smaller far).
   const lodgeFloor = () => {
-    const P = 6, A = .018, W = .018, at = (u, z) => `${(199 + u / z).toFixed(2)} ${(1.1 + 165.9 / z).toFixed(2)}`;
+    const P = 6, A = .025, W = .025, at = (u, z) => `${(199 + u / z).toFixed(2)} ${(47.4 + 119.6 / z).toFixed(2)}`;
     let d = '';
     for (let z = 1 - 2 * W; z < 1.36; z += 2 * W) {
       const edge = (z0, back) => {
@@ -956,6 +957,21 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
       d += `M${edge(z, false).join('L')}L${edge(z + W, true).join('L')}Z`;
     }
     return d;
+  };
+  // Its side walls, drapes too, going back to the stage's back corners in
+  // the floor's perspective (x = 199 ± 122/z, z 1 at the window, 1.35 at
+  // the back): folds tighter toward the back, each a strip shaded across.
+  const lodgeWalls = () => {
+    let out = '';
+    for (const side of [-1, 1]) {
+      const N = 4, xs = Array.from({ length: N + 1 }, (_, i) => 199 + side * 122 / (1 + .35 * i / N));
+      for (let i = 0; i < N; i++) {
+        const [a, b] = [xs[i], xs[i + 1]], ya = 167 - 31 * (122 - Math.abs(a - 199)) / (122 - 90.4), yb = 167 - 31 * (122 - Math.abs(b - 199)) / (122 - 90.4);
+        out += `<path d="M${a.toFixed(2)} 18H${b.toFixed(2)}V${yb.toFixed(2)}L${a.toFixed(2)} ${ya.toFixed(2)}Z" fill="url(#sill-fold)"/>`;
+      }
+      out += `<path d="M${xs[0].toFixed(2)} 18H${xs[N].toFixed(2)}V136L${xs[0].toFixed(2)} 167Z" fill="#000" opacity=".15"/>`;
+    }
+    return out;
   };
   const stare = owl => {
     const defs = $('.sill-front defs', sill);
@@ -975,14 +991,16 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
         <linearGradient id="sill-drape-shade" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/>
         </linearGradient>
-        <clipPath id="sill-stage"><path d="M108.6 124H289.4L321 167H77Z"/></clipPath>
+        <clipPath id="sill-stage"><path d="M108.6 136H289.4L321 167H77Z"/></clipPath>
+        <linearGradient id="sill-fold"><stop offset="0" stop-color="#36050b"/><stop offset=".28" stop-color="#7d111a"/><stop offset=".52" stop-color="#c8303a"/><stop offset=".64" stop-color="#b3242e"/><stop offset=".86" stop-color="#6a0d15"/><stop offset="1" stop-color="#36050b"/></linearGradient>
         <radialGradient id="sill-lodge-dark" cx=".5" cy=".5" r=".72"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>
       </defs><g class="sill-lodge" opacity="0">
         <rect class="sill-drapes" x="70" y="18" width="258" height="150" fill="url(#sill-drape)"/>
         <rect x="70" y="18" width="258" height="150" fill="url(#sill-drape-shade)"/>
-        <g clip-path="url(#sill-stage)"><rect x="77" y="124" width="244" height="44" fill="#efeae0"/><path d="${lodgeFloor()}" fill="#141214"/></g>
-        <path d="M108.6 124H289.4" stroke="#2a0306" stroke-width="1.2"/>
-        <g class="sill-cooper" opacity="0" transform="translate(236 156) scale(1.4)" fill="#120d10">
+        <g clip-path="url(#sill-stage)"><rect x="77" y="136" width="244" height="32" fill="#efeae0"/><path d="${lodgeFloor()}" fill="#141214"/></g>
+        <path d="M108.6 136H289.4" stroke="#2a0306" stroke-width="1.2"/>
+        ${lodgeWalls()}
+        <g class="sill-cooper" opacity="0" transform="translate(236 158) scale(1.4)" fill="#120d10">
           <path d="M-4.4 0h4v-1.3h-4zM.4 0h4.2v-1.3H.4zM-3.6-1V-14.4H-.5V-1zM.5-1V-14.4H3.6V-1z"/>
           <path d="M-5.3-14 -5.7-25.6Q-5.5-27.7-3-28.3H3Q5.5-27.7 5.7-25.6L5.3-14Z"/>
           <path d="M-5.5-26-6.7-16.6-5.3-16.4-4.2-25Z"/>
