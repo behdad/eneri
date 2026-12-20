@@ -236,7 +236,7 @@ function renderFun(p, what, extra) {
       let phase = skyNow().phase === 'night' ? 'night' : 'day';
       const show = () => {
         box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ phase, snow: false, bird: true })}<button class="mascot-btn">${CAT_SVG}</button></div>
-          <p class="hint">${phase === 'night' ? en('Tap the owl, or pick it up.') : en('Tap the parrot, or pick it up.')}</p>
+          <p class="hint">${phase === 'night' ? en('Tap the owl, tap it twice, or pick it up.') : en('Tap the parrot, tap it twice, or pick it up.')}</p>
           <div class="row center"><button class="btn small bird-next">${phase === 'night' ? en('🌙 Night: the owl → day') : en('☀️ Day: the parrot → night')}</button></div></div>`;
         const svg = $('.mascot-btn svg', box);
         svg.classList.add('idle');
