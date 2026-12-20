@@ -915,7 +915,7 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
     g.setAttribute('clip-path', 'url(#sill-view)');
     g.innerHTML = '<rect x="77" y="18" width="244" height="149" fill="#04050b" opacity="0"/>';
     defs.after(g); g.append(owl);
-    owl._staring = true;
+    owl._busy = true;
     wake();
     const dark = g.firstChild, eyes = $('.sill-owl-eyes', owl);
     dark.animate([{ opacity: 0 }, { opacity: .62 }], { duration: 1500, easing: 'ease-in', fill: 'forwards' });
@@ -935,7 +935,7 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
           owl.style.display = 'none';
           owl.setAttribute('transform', owl._home);
           back[0].insertBefore(owl, back[1]); g.remove();
-          owl._staring = false;
+          owl._busy = false;
         });
       }, 2700);
     });
@@ -943,15 +943,28 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
   // The parrot, tapped twice, drops off the branch "dead" and lies on
   // its back in the grass: Rumi's merchant's parrot (طوطی و بازرگان), which
   // played dead to be let out of its cage.  After a while, or a tap (the
-  // cage opened), it's up, with a squawk, and away across the window and
-  // out, free, as in the story: the branch empty till the next visit.
+  // cage opened), it's up on its feet, a wink at the cat (fooled you), a
+  // squawk, and away across the window and out, free, as in the story: the
+  // branch empty till the next visit.
   const playDead = owl => {
     const [hx, hy] = birdHome(owl), [gx, gy] = [hx - 14, 156];
     flyBird(owl, 650, t => [hx + (gx - hx) * t, hy + (gy - hy) * t * t, 90 * Math.min(1, t * 1.3)], () => {
       look(center(owl), 3000);
       const timer = setTimeout(() => owl._lying?.(), 6000);
       owl._lying = () => {
-        clearTimeout(timer); owl._lying = null;
+        clearTimeout(timer); owl._lying = null; owl._busy = true;
+        // Fooled you: up on its feet with a hop, a wink at the cat, a squawk, and away.
+        flyBird(owl, 300, t => [gx, gy - Math.sin(Math.PI * t) * 7, 90 * (1 - t)], () => {
+          look(center(owl), 1400);
+          const eye = $('.parrot-eye', owl);
+          if (eye?.animate) {
+            eye.style.transformBox = 'fill-box'; eye.style.transformOrigin = 'center';
+            eye.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.1)', offset: .3 }, { transform: 'scaleY(.1)', offset: .7 }, { transform: 'scaleY(1)' }], { duration: 420, delay: 180 });
+          }
+          setTimeout(() => getAway(), 800);
+        });
+      };
+      const getAway = () => {
         sound.squawk({ at: owl });
         flap(owl, true);
         // Across the window, in front of the cat (the front layer, in the
@@ -975,14 +988,14 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
             csvg.classList.add('swat');
             setTimeout(() => csvg.classList.remove('swat'), 900);
           }
-          return [x, y + Math.sin(t * 38) * 1.4, 90 * (1 - Math.min(1, t * 4)) - 6 * Math.min(1, t * 4)];
-        }, () => { flap(owl, false); owl.style.display = 'none'; });
+          return [x, y + Math.sin(t * 38) * 1.4, -6 * Math.min(1, t * 4)];
+        }, () => { flap(owl, false); owl.style.display = 'none'; owl._busy = false; });
       };
     });
   };
   const birdPress = (e, owl) => {
     if (owl._lying) return owl._lying(); // (lying there: up it gets)
-    if (owl._staring) return;
+    if (owl._busy) return;
     const view = owl.ownerSVGElement, home = owl._home ??= owl.getAttribute('transform');
     const [hx, hy] = home.match(/translate\(([-\d.]+) ([-\d.]+)\)/).slice(1).map(Number);
     const toView = (x, y) => { const q = new DOMPoint(x, y).matrixTransform(view.getScreenCTM().inverse()); return [q.x, q.y]; };

@@ -1018,7 +1018,8 @@ listed in `CONTENT-REVIEW.md`.
   flies off into the night, toward the moon, the branch empty till the next
   visit (the owls are not what they seem: Twin Peaks; eerie, not frightening).
   The parrot drops off the branch and lies on its back in the grass, then
-  (after a while, or a tap) gets up with a squawk and flies off across the
+  (after a while, or a tap) hops up, winks at the cat (fooled you), and
+  with a squawk flies off across the
   window, in front of the cat (which swats as it passes), and out, the
   branch empty till the next visit: Rumi's merchant's parrot (طوطی و بازرگان), which
   played dead to be let out of its cage, and flew away.  #/fun/bird (either,
