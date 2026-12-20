@@ -1013,10 +1013,13 @@ listed in `CONTENT-REVIEW.md`.
   does, anywhere in the window's view and in front of the cat (moved into
   the front layer, under the shutters), the cat watching; let go, it flies
   back to its branch in an arc.  Two quick taps (as the cat's spin): the
-  owl comes slowly up close, the window darkening, its face filling it,
-  eyes aglow; a tilt of the head, a slow blink, a slow low hoot, and it
-  flies off into the night, toward the moon, the branch empty till the next
-  visit (the owls are not what they seem: Twin Peaks; eerie, not frightening).
+  owls are not what they seem (Twin Peaks, its owl flying at the camera
+  out of a pink light).  The window fills with that light, white at the
+  heart, plum at the edges; the owl, on its branch, fades into a pale one
+  and its wings unfold; then it flies straight at you, slowly and then
+  faster (its size as one over its distance), wings past the window's
+  edges, and through, fading, the light going with it; the branch empty
+  till the next visit.  Eerie, not frightening.
   The parrot drops off the branch and lies on its back in the grass, then
   (after a while, or a tap) hops up, winks at the cat (fooled you), and
   with a squawk flies off across the

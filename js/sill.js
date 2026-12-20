@@ -900,11 +900,12 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
   };
   const birdHome = owl => (owl._home ??= owl.getAttribute('transform')).match(/translate\(([-\d.]+) ([-\d.]+)\)/).slice(1).map(Number);
   // The owl, tapped twice: the owls are not what they seem (Twin Peaks).
-  // The window darkens, and it comes slowly up close, its face filling the
-  // window, eyes aglow; a tilt of the head, a slow blink, a slow low hoot;
-  // then off into the night, toward the moon, as the light comes back: the
-  // branch empty till the next visit.  (In front of the cat, in the
-  // front layer, in the view's clip, placed as its home group.)
+  // The window fills with a pink light, white at its heart; the owl spreads
+  // its wings (and fans its tail), pale in the glow, and with slow beats
+  // flies straight at you, bigger and bigger, its wings past the window's
+  // edges, and through, fading; the light goes with it: the branch empty
+  // till the next visit.  (In front of the cat, in the front layer, in the
+  // view's clip, placed as its home group.)
   const stare = owl => {
     const defs = $('.sill-front defs', sill);
     if (!defs) return;
@@ -913,32 +914,51 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g.setAttribute('transform', `matrix(${[m.a, m.b, m.c, m.d, m.e, m.f].join(' ')})`);
     g.setAttribute('clip-path', 'url(#sill-view)');
-    g.innerHTML = '<rect x="77" y="18" width="244" height="149" fill="#04050b" opacity="0"/>';
+    g.innerHTML = `<defs><radialGradient id="sill-owl-light" cx=".5" cy=".42" r=".62">
+        <stop offset="0" stop-color="#fcfffc"/><stop offset=".18" stop-color="#fff0fc"/><stop offset=".36" stop-color="#ffc9f9"/><stop offset=".62" stop-color="#b06f92"/><stop offset=".84" stop-color="#66324b"/><stop offset="1" stop-color="#421426"/>
+      </radialGradient></defs><rect x="77" y="18" width="244" height="149" fill="url(#sill-owl-light)" opacity="0"/>`;
     defs.after(g); g.append(owl);
     owl._busy = true;
     wake();
-    const dark = g.firstChild, eyes = $('.sill-owl-eyes', owl);
-    dark.animate([{ opacity: 0 }, { opacity: .62 }], { duration: 1500, easing: 'ease-in', fill: 'forwards' });
-    eyes.style.filter = 'drop-shadow(0 0 .8px #ffe9a0) drop-shadow(0 0 2px #f3d77a)';
-    const [tx, ty, K] = [236, 176, 6], ease = t => t * t * (3 - 2 * t);
-    flyBird(owl, 1700, t => { const k = ease(t); return [hx + (tx - hx) * k, hy + (ty - hy) * k, 0, 1.35 + (K - 1.35) * k]; }, () => {
-      sound.hoot({ at: owl, pitch: .78, slow: 1.7 });
-      look(center(owl), 3200);
-      // The head's tilt, and a slow blink.
-      flyBird(owl, 2600, t => [tx, ty, -9 * Math.sin(Math.PI * Math.min(1, t * 1.6)), K]);
-      setTimeout(() => eyes.animate?.([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.06)', offset: .45 }, { transform: 'scaleY(.06)', offset: .6 }, { transform: 'scaleY(1)' }], { duration: 1100 }), 1200);
-      setTimeout(() => {
-        dark.animate([{ opacity: .62 }, { opacity: 0 }], { duration: 1100, fill: 'forwards' });
-        // Off into the night, toward the moon, smaller and smaller.
-        flyBird(owl, 1500, t => { const k = t * t; return [tx + (262 - tx) * k, ty + (34 - ty) * ease(t) + Math.sin(t * 30) * 2 * (1 - t), 0, K * (1 - k) + .12 * k]; }, () => {
-          eyes.style.filter = '';
-          owl.style.display = 'none';
-          owl.setAttribute('transform', owl._home);
-          back[0].insertBefore(owl, back[1]); g.remove();
-          owl._busy = false;
-        });
-      }, 2700);
-    });
+    const light = $('rect', g), spread = $('.sill-owl-spread', owl), art = $('.thing-art', owl);
+    // On its branch first, it turns: the light rising, the owl fading into a
+    // pale one, its wings unfolding out of it.  Then off, straight at you.
+    light.animate([{ opacity: 0 }, { opacity: .96 }], { duration: 2000, easing: 'ease-in-out', fill: 'forwards' });
+    sound.hoot({ at: owl, pitch: .78, slow: 1.7 });
+    spread.removeAttribute('display');
+    spread.style.transformBox = 'fill-box'; spread.style.transformOrigin = '50% 40%';
+    spread.animate?.([{ transform: 'scale(.12, .5)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 1500, delay: 400, easing: 'ease-out', fill: 'backwards' });
+    const PALE = 'grayscale(1) brightness(4.1) sepia(.3) hue-rotate(105deg) saturate(.9)';
+    const tint = art.animate?.([{ filter: 'grayscale(0) brightness(1) sepia(0) hue-rotate(0deg) saturate(1)' }, { filter: PALE }], { duration: 1900, easing: 'ease-in-out', fill: 'forwards' });
+    let beats = [];
+    look(center(owl), 6000);
+    setTimeout(() => {
+      beats = [...owl.querySelectorAll('.sill-owl-wing')].map((w, i) => {
+        w.style.transformBox = 'fill-box'; w.style.transformOrigin = i ? '0% 40%' : '100% 40%';
+        const a = i ? -1 : 1;
+        return w.animate?.([{ transform: 'rotate(0deg)' }, { transform: `rotate(${-16 * a}deg)` }, { transform: 'rotate(0deg)' }, { transform: `rotate(${10 * a}deg)` }, { transform: 'rotate(0deg)' }], { duration: 1400, iterations: Infinity, easing: 'ease-in-out' });
+      });
+    }, 1700);
+    // One flight: its middle (10 units over its feet) eases from the branch
+    // to the window's middle while it comes at you, as near things do,
+    // slowly and then faster and faster (its size as 1 / its distance).
+    const [ox, oy] = [hx, hy - 10 * 1.35], [cx, cy] = [199, 96], ease = t => t * t * (3 - 2 * t), DUR = 5200;
+    setTimeout(() => flyBird(owl, DUR, t => {
+      const e = ease(Math.min(1, t / .5)), d = 1 - .93 * t ** 1.6, k = 1.35 / d;
+      const [mx, my] = [ox + (cx - ox) * e, oy + (cy - oy) * e];
+      return [mx, my + 10 * k, 0, k];
+    }, () => {
+      owl.style.display = 'none';
+      beats.forEach(b => b?.cancel()); tint?.cancel(); fade?.cancel();
+      spread.setAttribute('display', 'none');
+      owl.setAttribute('transform', owl._home);
+      back[0].insertBefore(owl, back[1]);
+      light.animate([{ opacity: .96 }, { opacity: 0 }], { duration: 1300, fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove());
+      owl._busy = false;
+    }), 2000);
+    // Through the window, fading.
+    let fade = null;
+    setTimeout(() => { fade = art.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 1100, fill: 'forwards' }); }, 2000 + DUR - 1100);
   };
   // The parrot, tapped twice, drops off the branch "dead" and lies on
   // its back in the grass: Rumi's merchant's parrot (طوطی و بازرگان), which

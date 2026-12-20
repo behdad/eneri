@@ -361,6 +361,11 @@ const PARROT_OUT = `<g class="sill-branch" clip-path="url(#sill-view)" fill="non
 const OWL = `<g class="sill-branch" clip-path="url(#sill-view)" fill="none" stroke="#1d2338" stroke-linecap="round">${BRANCH}</g>
   <g clip-path="url(#sill-view)"><g class="sill-thing sill-bird sill-owl" data-fa="جغد" transform="translate(304 65.4) scale(1.35)"><g class="thing-art">
     <rect x="-8" y="-24" width="16" height="25" fill="transparent"/>
+    <g class="sill-owl-spread" fill="#3b3352" display="none">
+      <path class="sill-owl-wing" d="M-4-10.6Q-13-15.4-25.5-15.2L-23.4-13.4-21.2-13.2-19.4-11.8-17-11.6-15.2-10.2-12.6-10-10.6-8.4-7.8-7.8-4.6-5.4Z"/>
+      <path class="sill-owl-wing" d="M4-10.6Q13-15.4 25.5-15.2L23.4-13.4 21.2-13.2 19.4-11.8 17-11.6 15.2-10.2 12.6-10 10.6-8.4 7.8-7.8 4.6-5.4Z"/>
+      <path d="M-3.2-1.4-6.6 3.8-4.8 3.4-4 4.8-2.2 4-1.2 5.2 0 4.2 1.2 5.2 2.2 4 4 4.8 4.8 3.4 6.6 3.8 3.2-1.4Z"/>
+    </g>
     <path d="M-4.8-17.6-3.6-13.6H3.6L4.8-17.6 2.2-15.2Q0-15.8-2.2-15.2Z" fill="#3b3352"/>
     <ellipse cy="-6.4" rx="5.4" ry="6.6" fill="#3b3352"/><circle cy="-12.4" r="4.6" fill="#3b3352"/>
     <path d="M-3-6q3 2.4 6 0M-2.6-3q2.6 2 5.2 0" stroke="#4d4468" stroke-width=".7" fill="none"/>
