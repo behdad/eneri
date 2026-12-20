@@ -1023,7 +1023,8 @@ listed in `CONTENT-REVIEW.md`.
   The parrot drops off the branch and lies on its back in the grass, then
   (after a while, or a tap) hops up, winks at the cat (fooled you), and
   with a squawk flies off across the
-  window, in front of the cat (which swats as it passes), and out, the
+  window, in front of the cat (which swats as it passes), bigger as it
+  nears, and out, the
   branch empty till the next visit: Rumi's merchant's parrot (طوطی و بازرگان), which
   played dead to be let out of its cage, and flew away.  #/fun/bird (either,
   by a button).

@@ -1008,7 +1008,8 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
             csvg.classList.add('swat');
             setTimeout(() => csvg.classList.remove('swat'), 900);
           }
-          return [x, y + Math.sin(t * 38) * 1.4, -6 * Math.min(1, t * 4)];
+          // (Nearer and nearer: in front of the cat, toward you; bigger as it goes.)
+          return [x, y + Math.sin(t * 38) * 1.4, -6 * Math.min(1, t * 4), 1.35 / (1 - .5 * t ** 1.4)];
         }, () => { flap(owl, false); owl.style.display = 'none'; owl._busy = false; });
       };
     });
