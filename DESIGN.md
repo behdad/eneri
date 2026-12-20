@@ -1016,11 +1016,14 @@ listed in `CONTENT-REVIEW.md`.
   owls are not what they seem (Twin Peaks, its owl flying at the camera
   out of a pink light).  The owl's drawn as that one, a barred owl, in the
   sill's style: a facial disc, streaks down the chest; its wings (fingered
-  at the tips, barred) and fanned tail only when it flies at you.  The window fills with that light, white at the
-  heart, plum at the edges; the owl, on its branch, fades into a pale one
+  at the tips, barred) and fanned tail only when it flies at you.  The window turns into the Red Room (red drapes
+  in folds, swaying a little; the black-and-white zigzag floor, drawn in
+  perspective, bold near and fine far); what's on the ledge outside the
+  view (the cat's paws, the pot, a feast's things) fades away meanwhile.
+  The owl, on its branch, fades into a pale one
   and its wings unfold; then it flies straight at you, slowly and then
   faster (its size as one over its distance), wings past the window's
-  edges, and through, fading, the light going with it.  Eerie, not
+  edges, and through, fading, the room going with it.  Eerie, not
   frightening.
   The parrot drops off the branch and lies on its back in the grass, then
   (after a while, or a tap) hops up, winks at the cat (fooled you), and

@@ -908,12 +908,29 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
   };
   const birdHome = owl => (owl._home ??= owl.getAttribute('transform')).match(/translate\(([-\d.]+) ([-\d.]+)\)/).slice(1).map(Number);
   // The owl, tapped twice: the owls are not what they seem (Twin Peaks).
-  // The window fills with a pink light, white at its heart; the owl spreads
+  // The window turns into the Red Room (drapes, the zigzag floor); the owl spreads
   // its wings (and fans its tail), pale in the glow, and with slow beats
   // flies straight at you, bigger and bigger, its wings past the window's
   // edges, and through, fading; the light goes with it: the branch empty
   // for a while (comeBack).  (In front of the cat, in the front layer, in the
   // view's clip, placed as its home group.)
+  // The Red Room's floor: black and white zigzag stripes on the ground,
+  // drawn in perspective (stripes across, a zigzag along each; a point on
+  // the floor u across, z deep shows at x = 199 + 60u/z, y = 124 + 48/z:
+  // the horizon at the drapes' hem, the near stripes wide, the far ones fine).
+  const lodgeFloor = () => {
+    const P = 1.3, A = .62, W = .62, at = (u, z) => `${(199 + 60 * u / z).toFixed(1)} ${(124 + 48 / z).toFixed(2)}`;
+    let d = '';
+    for (let k = Math.floor(.75 / W); k * W < 12; k += 2) {
+      const edge = (z0, back) => {
+        const pts = [];
+        for (let j = -60; j <= 60; j++) pts.push(at(j * P / 2, z0 + (j & 1 ? A : 0)));
+        return back ? pts.reverse() : pts;
+      };
+      d += `M${edge(k * W, false).join('L')}L${edge(k * W + W, true).join('L')}Z`;
+    }
+    return d;
+  };
   const stare = owl => {
     const defs = $('.sill-front defs', sill);
     if (!defs) return;
@@ -922,16 +939,37 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g.setAttribute('transform', `matrix(${[m.a, m.b, m.c, m.d, m.e, m.f].join(' ')})`);
     g.setAttribute('clip-path', 'url(#sill-view)');
-    g.innerHTML = `<defs><radialGradient id="sill-owl-light" cx=".5" cy=".42" r=".62">
-        <stop offset="0" stop-color="#fcfffc"/><stop offset=".18" stop-color="#fff0fc"/><stop offset=".36" stop-color="#ffc9f9"/><stop offset=".62" stop-color="#b06f92"/><stop offset=".84" stop-color="#66324b"/><stop offset="1" stop-color="#421426"/>
-      </radialGradient></defs><rect x="77" y="18" width="244" height="149" fill="url(#sill-owl-light)" opacity="0"/>`;
+    // The Red Room: red drapes in folds all round, swaying a little, dark
+    // at the top and the hem; the black-and-white zigzag floor going back;
+    // the edges dark.
+    g.innerHTML = `<defs>
+        <linearGradient id="sill-drape" gradientUnits="userSpaceOnUse" x1="77" x2="91" spreadMethod="repeat">
+          <stop offset="0" stop-color="#36050b"/><stop offset=".28" stop-color="#7d111a"/><stop offset=".52" stop-color="#c8303a"/><stop offset=".64" stop-color="#b3242e"/><stop offset=".86" stop-color="#6a0d15"/><stop offset="1" stop-color="#36050b"/>
+        </linearGradient>
+        <linearGradient id="sill-drape-shade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/>
+        </linearGradient>
+        <radialGradient id="sill-lodge-dark" cx=".5" cy=".5" r=".72"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>
+      </defs><g class="sill-lodge" opacity="0">
+        <rect class="sill-drapes" x="70" y="18" width="258" height="108" fill="url(#sill-drape)"/>
+        <rect x="70" y="18" width="258" height="108" fill="url(#sill-drape-shade)"/>
+        <rect x="70" y="124" width="258" height="44" fill="#efeae0"/>
+        <path d="${lodgeFloor()}" fill="#141214"/>
+        <rect x="70" y="122.6" width="258" height="2.4" fill="#000" opacity=".35"/>
+        <rect x="77" y="18" width="244" height="149" fill="url(#sill-lodge-dark)"/>
+      </g>`;
+    $('.sill-drapes', g).animate?.([{ transform: 'translateX(0)' }, { transform: 'translateX(3px)' }, { transform: 'translateX(0)' }], { duration: 5200, iterations: Infinity, easing: 'ease-in-out' });
     defs.after(g); g.append(owl);
     owl._busy = true;
     wake();
-    const light = $('rect', g), spread = $('.sill-owl-spread', owl), art = $('.thing-art', owl);
-    // On its branch first, it turns: the light rising, the owl fading into a
+    const light = $('.sill-lodge', g), spread = $('.sill-owl-spread', owl), art = $('.thing-art', owl);
+    // On its branch first, it turns: the room appearing, the owl fading into a
     // pale one, its wings unfolding out of it.  Then off, straight at you.
     light.animate([{ opacity: 0 }, { opacity: .96 }], { duration: 2000, easing: 'ease-in-out', fill: 'forwards' });
+    // What's on the ledge, outside the view (the cat's paws, the basil's pot,
+    // a feast's things): gone too while the room's there.
+    const ledge = [cat, ...sill.querySelectorAll('.sill-basil, .sill-thing:not(.sill-bird)')]
+      .map(el => el.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 2000, easing: 'ease-in-out', fill: 'forwards' })).filter(Boolean);
     sound.hoot({ at: owl, pitch: .78, slow: 1.7 });
     spread.removeAttribute('display');
     spread.style.transformBox = 'fill-box'; spread.style.transformOrigin = '50% 40%';
@@ -963,6 +1001,7 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
       owl.setAttribute('transform', owl._home);
       back[0].insertBefore(owl, back[1]);
       light.animate([{ opacity: .96 }, { opacity: 0 }], { duration: 1300, fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove());
+      ledge.forEach(a => { a.reverse(); a.finished.then(() => a.cancel(), () => {}); });
       owl._busy = false;
     }), 2000);
     // Through the window, fading.
