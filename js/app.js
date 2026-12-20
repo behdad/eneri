@@ -1044,7 +1044,9 @@ function wireListen() {
   if (listenFrac != null) { status(listenProgress()); lock(true); }
   const on = async () => {
     if (listenFrac != null) return;
-    listenFrac = 0; lock(true); status(listenProgress());
+    // (First the microphone: the phone may ask, for the browser and then
+    // for the site; the download, after.)
+    listenFrac = 0; lock(true); status(`🎙️ ${tr('Allow the microphone when asked…')}`);
     const why = await listen.turnOn(f => { listenFrac = f; status(listenProgress()); });
     listenFrac = null; lock(false);
     const cb = $('#listen', app);

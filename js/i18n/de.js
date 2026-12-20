@@ -371,6 +371,7 @@ export const UI = {
   'Reading aloud': 'Vorlesen',
   'Read words aloud to the cat, in lessons': 'In Lektionen der Katze Wörter vorlesen',
   'The cat listens on this device: nothing is recorded or sent. A one-time download of {mb} MB.': 'Die Katze hört auf diesem Gerät zu: Nichts wird aufgenommen oder verschickt. Ein einmaliger Download von {mb} MB.',
+  'Allow the microphone when asked…': 'Erlaube das Mikrofon, wenn du gefragt wirst …',
   'Teaching the cat to listen… {n}%': 'Die Katze lernt zuhören … {n} %',
   'Ready! Lessons will now ask you to read a word aloud.': 'Fertig! In den Lektionen liest du jetzt auch mal ein Wort vor.',
   'Reading aloud off': 'Vorlesen aus',
