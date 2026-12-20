@@ -880,13 +880,26 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
     const toView = (x, y) => { const q = new DOMPoint(x, y).matrixTransform(view.getScreenCTM().inverse()); return [q.x, q.y]; };
     const [sx, sy] = toView(e.clientX, e.clientY);
     let held = false, at = [hx, hy];
-    const back = [owl.parentNode, owl.nextSibling], front = $('.sill-front defs', sill);
-    const home2 = () => { owl.setAttribute('transform', home); if (owl.parentNode !== back[0]) back[0].insertBefore(owl, back[1]); };
+    const back = [owl.parentNode, owl.nextSibling], defs = $('.sill-front defs', sill);
+    // In front: in a group placed as the one it's in at home (that one's
+    // shifted in the window's back layer).
+    let front = null;
+    if (defs) {
+      const m = view.getScreenCTM().inverse().multiply(back[0].getScreenCTM());
+      front = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      front.setAttribute('transform', `matrix(${[m.a, m.b, m.c, m.d, m.e, m.f].join(' ')})`);
+    }
+    const home2 = () => { owl.setAttribute('transform', home); if (owl.parentNode !== back[0]) { back[0].insertBefore(owl, back[1]); front.remove(); } };
     const put = ([x, y]) => owl.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(1.35)`);
     const move = ev => {
       if (ev.pointerId !== e.pointerId) return;
       if (!held && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 6) return;
-      if (!held) { held = true; wake(); sound.hoot({ at: owl }); front?.after(owl); }
+      if (!held) {
+        held = true; cat._dragging = true; // (not a stroke, nor the cat's eyes, as it passes over the cat)
+        try { sill.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
+        wake(); sound.hoot({ at: owl });
+        if (front) { defs.after(front); front.append(owl); }
+      }
       ev.preventDefault();
       const [x, y] = toView(ev.clientX, ev.clientY);
       // (All of it in the window's view: 77..321 by 18..167; its feet at y.)
@@ -899,7 +912,9 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
       document.removeEventListener('pointermove', move);
       document.removeEventListener('pointerup', up);
       document.removeEventListener('pointercancel', up);
+      document.removeEventListener('touchmove', noScroll);
       if (!held) return tapThing(owl);
+      setTimeout(() => { cat._dragging = false; }, 0);
       // Home, in an arc up and over.
       if (still()) return home2();
       const from = at, t0 = performance.now(), dur = 700, lift = 14 + Math.hypot(from[0] - hx, from[1] - hy) * 0.15;
@@ -912,6 +927,9 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
       };
       requestAnimationFrame(step);
     };
+    // (A finger on it doesn't scroll the page.)
+    const noScroll = ev => ev.preventDefault();
+    document.addEventListener('touchmove', noScroll, { passive: false });
     document.addEventListener('pointermove', move, { passive: false });
     document.addEventListener('pointerup', up);
     document.addEventListener('pointercancel', up);
