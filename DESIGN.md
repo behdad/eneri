@@ -1031,7 +1031,8 @@ listed in `CONTENT-REVIEW.md`.
   shut (but it peeks now and then, and its feet twitch: it's pretending), then
   (after a while, or a tap) hops up, winks at the cat (fooled you), and
   with a squawk flies off across the
-  window, in front of the cat (which swats as it passes), bigger as it
+  window, in front of the cat (its eye gliding after it; a swat as it
+  passes; after, a stare where it went and a small low meow), bigger as it
   nears, and out: Rumi's merchant's parrot (طوطی و بازرگان), which
   played dead to be let out of its cage, and flew away.  Either bird, flown
   off, is back on its branch 10 seconds later, fading in, so a child can do

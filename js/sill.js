@@ -442,6 +442,32 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
     const t = `translate(${(v[0] / n * 3).toFixed(2)}px, ${(v[1] / n * 3).toFixed(2)}px)`;
     pupil?.animate([{ transform: 'none' }, { transform: t, offset: .15 }, { transform: t, offset: .85 }, { transform: 'none' }], { duration: ms });
   };
+  // The eye on something moving (a bird flying, or carried): gliding after
+  // it, not a fresh glance from the middle each time; back to the dot when
+  // stopped (the function it returns).
+  const watch = el => {
+    if (!pupil?.animate) return () => {};
+    let cur = [0, 0], on = true;
+    const at = () => `translate(${cur[0].toFixed(2)}px, ${cur[1].toFixed(2)}px)`;
+    const a = pupil.animate([{ transform: 'none' }, { transform: 'none' }], { duration: 1e9 });
+    const step = () => {
+      if (!on) return;
+      if (el.isConnected && el.style.display !== 'none') {
+        const [x, y] = center(el), [cx, cy] = toCat(x, y), v = [cx - 118, cy - 69.5], n = Math.hypot(...v) || 1;
+        cur = cur.map((c, i) => c + (v[i] / n * 3 - c) * .15);
+        a.effect.setKeyframes([{ transform: at() }, { transform: at() }]);
+      }
+      requestAnimationFrame(step);
+    };
+    step();
+    return () => {
+      if (!on) return;
+      on = false;
+      const t = at();
+      a.cancel();
+      pupil.animate([{ transform: t }, { transform: t, offset: .4 }, { transform: 'none' }], { duration: 900 });
+    };
+  };
   const paw = () => { csvg.classList.remove('paw'); void csvg.getBBox?.(); csvg.classList.add('paw'); setTimeout(() => csvg.classList.remove('paw'), 700); };
 
   // The shutters: their scale about the hinge, 1 open, -3.46 shut.
@@ -1077,9 +1103,9 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
           defs.after(g); g.append(owl);
         }
         let swatted = false;
+        const unwatch = watch(owl);
         flyBird(owl, 1900, t => {
           const u = 1 - t, x = u * u * gx + 2 * u * t * 230 + t * t * 30, y = u * u * gy + 2 * u * t * 60 + t * t * 100;
-          if (Math.round(t * 60) % 4 === 0) look(center(owl), 400);
           if (!swatted && t > .42) {
             swatted = true;
             csvg.classList.add('swat');
@@ -1090,6 +1116,9 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
         }, () => {
           flap(owl, false); owl.style.display = 'none'; owl._busy = false;
           if (g) { back[0].insertBefore(owl, back[1]); g.remove(); }
+          // The cat stares after it a moment, and a small low meow: missed it.
+          setTimeout(unwatch, 900);
+          sound.meow({ delay: .5, pitch: .82, at: cat });
           comeBack(owl);
         });
       };
@@ -1102,7 +1131,7 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
     const [hx, hy] = home.match(/translate\(([-\d.]+) ([-\d.]+)\)/).slice(1).map(Number);
     const toView = (x, y) => { const q = new DOMPoint(x, y).matrixTransform(view.getScreenCTM().inverse()); return [q.x, q.y]; };
     const [sx, sy] = toView(e.clientX, e.clientY);
-    let held = false, at = [hx, hy];
+    let held = false, at = [hx, hy], unwatch = () => {};
     const back = [owl.parentNode, owl.nextSibling], defs = $('.sill-front defs', sill);
     // In front: in a group placed as the one it's in at home (that one's
     // shifted in the window's back layer).
@@ -1121,6 +1150,7 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
         held = true; cat._dragging = true; // (not a stroke, nor the cat's eyes, as it passes over the cat)
         try { sill.setPointerCapture(e.pointerId); } catch { /* not a live pointer */ }
         wake(); (owl.classList.contains('sill-owl') ? sound.hoot : sound.squawk)({ at: owl });
+        unwatch = watch(owl);
         if (front) { defs.after(front); front.append(owl); }
         flap(owl, true);
       }
@@ -1129,7 +1159,6 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
       // (All of it in the window's view: 77..321 by 18..167; its feet at y.)
       at = [Math.max(88, Math.min(310, hx + x - sx)), Math.max(51, Math.min(167, hy + y - sy))];
       put(at);
-      look(center(owl), 600);
     };
     const up = ev => {
       if (ev.pointerId !== e.pointerId) return;
@@ -1149,14 +1178,14 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
       }
       setTimeout(() => { cat._dragging = false; }, 0);
       // Home, in an arc up and over.
-      if (still()) { flap(owl, false); return home2(); }
+      if (still()) { flap(owl, false); unwatch(); return home2(); }
       const from = at, t0 = performance.now(), dur = 700, lift = 14 + Math.hypot(from[0] - hx, from[1] - hy) * 0.15;
       const step = now => {
         if (!owl.isConnected) return;
         const t = Math.min(1, (now - t0) / dur), k = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
         put([from[0] + (hx - from[0]) * k, from[1] + (hy - from[1]) * k - Math.sin(Math.PI * t) * lift]);
         if (t < 1) requestAnimationFrame(step);
-        else { flap(owl, false); home2(); look(center(owl), 900); }
+        else { flap(owl, false); home2(); unwatch(); }
       };
       requestAnimationFrame(step);
     };
