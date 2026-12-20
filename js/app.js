@@ -45,6 +45,9 @@ function go(hash) {
 
 function route() {
   if (cleanup) { cleanup(); cleanup = null; }
+  // The /fun page opens Playful, whoever's playing; its switch is for it alone.
+  if ((location.hash || '#/').split('/')[1] !== 'fun') store.showStyle(null);
+  else if (!store.shownStyle()) store.showStyle('playful');
   window.scrollTo(0, 0);
   const p = store.current();
   document.body.classList.toggle('style-vazir', p?.settings.letterStyle === 'vazir');
@@ -107,6 +110,10 @@ function route() {
 // {placeholders} the way tr() does.
 const en = (s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
 
+// The ones a Boring player never sees: faded on the page shown Boring
+// (a tap says so, and plays nothing).
+const NOT_BORING = new Set(['celebrate', 'lesson-done', 'finale', 'path-cat', 'owl']);
+
 const FUN = [
   ['write', '✍️', en('A letter writes itself'), en('The new-letter card: the body wipes in right to left, then the dots.')],
   ['card', '🔎', en('Letter card'), en('Tap a letter at the top of a lesson: its card grows to the middle and writes itself.')],
@@ -152,7 +159,7 @@ let funAnyway = false;
 function renderFun(p, what, extra) {
   const anyway = funAnyway;
   funAnyway = false;
-  if (store.isBoring(p) && !anyway) {
+  if (p?.settings?.style === 'boring' && !anyway) { // (the player's own style: the page is shown Playful)
     app.innerHTML = `
       ${header(p, { back: '#/' })}
       <main class="card fun no-fun">
@@ -401,7 +408,7 @@ function renderFun(p, what, extra) {
     }
     if (name === 'lesson-done') {
       const n = Math.max(1, p?.unitsDone ?? 1);
-      return finale(p?.avatar, UNITS.slice(0, n).flatMap(u => u.letters), { fresh: UNITS[n - 1].letters, always: true });
+      return finale(p?.avatar, UNITS.slice(0, n).flatMap(u => u.letters), { fresh: UNITS[n - 1].letters });
     }
     if (name === 'goal') {
       if (!p) return toast(en('Needs a player'));
@@ -409,18 +416,18 @@ function renderFun(p, what, extra) {
       box.innerHTML = `<div class="fun-demo fun-goal">${goalHTML(p)}</div>`;
       return playGoal(40);
     }
-    if (name === 'finale') return finale(p?.avatar, ALPHABET, { long: true, always: true });
+    if (name === 'finale') return finale(p?.avatar, ALPHABET, { long: true });
     if (name === 'finished') {
       const box = $('.fun-write', app);
       box.innerHTML = `<div class="done-screen"><div class="done-pair"><img class="mascot" src="icons/cat.svg?v=799ddd03e9" alt="" width="140" height="140">${p?.avatar ? `<span class="done-avatar">${avatarHTML(p.avatar)}</span>` : ''}</div>
         <h1 class="title">${tr('Lesson complete!')}</h1>${finishedNoteHTML()}</div>`;
-      return finale(p?.avatar, ALPHABET, { long: true, always: true });
+      return finale(p?.avatar, ALPHABET, { long: true });
     }
     if (name === 'card') {
       const a = $('.fun-letter.on', app);
       return letterTip($('.fa', a));
     }
-    if (name === 'celebrate') return flair({ text: 'آفرین!', sub: en('Meow! All dots found!'), always: true });
+    if (name === 'celebrate') return flair({ text: 'آفرین!', sub: en('Meow! All dots found!') });
     if (name === 'cheer') {
       const fb = $('.fun-fb', app);
       $('.fun-write', app).innerHTML = ''; // (the bar is the demo here)
@@ -446,23 +453,28 @@ function renderFun(p, what, extra) {
     <main class="card fun">
       <h1 class="title">${en('Fun')}</h1>
       <p class="lead">${en('Try the animations without playing for them.')}</p>
+      <div class="row center fun-style" role="group" aria-label="${en('Style')}">${[['playful', en('Playful')], ['boring', en('Boring')]].map(([v, l]) =>
+        `<button class="btn small" data-style="${v}" aria-pressed="${store.isBoring(p) === (v === 'boring')}">${l}</button>`).join('')}</div>
       <div class="fun-cols">
       <div class="fun-stage">
       <div class="fun-letters" dir="rtl" hidden>${UNITS.flatMap(u => u.letters).map(l => `<a class="fun-letter${l === letter ? ' on' : ''}" data-l="${esc(l)}" href="#/fun/write/${encodeURIComponent(l)}">${fa(l)}</a>`).join(' ')}</div>
       <div class="fun-write"></div>
-      <div class="feedback good fun-fb" hidden><img class="fb-cat" src="icons/cat.svg?v=799ddd03e9" alt="" width="56" height="56"><div class="fb-text"><strong>${en('5 in a row!')} <span lang="fa" dir="rtl">آفرین!</span></strong></div></div>
+      <div class="feedback good fun-fb" hidden><span class="fb-mark" aria-hidden="true">✓</span><img class="fb-cat" src="icons/cat.svg?v=799ddd03e9" alt="" width="56" height="56"><div class="fb-text"><strong>${en('5 in a row!')} <span lang="fa" dir="rtl">آفرین!</span></strong></div></div>
       </div>
       <div class="fun-list">
-        ${FUN.filter(([id]) => id !== 'riddle' || lang === 'en').map(([id, icon, name, desc]) => `<button class="tool fun-btn" data-fun="${id}"><span class="tool-icon">${icon}</span><span class="tool-text"><b>${name}</b>${desc ? `<small>${esc(desc)}</small>` : ''}</span></button>`).join('')}
+        ${FUN.filter(([id]) => id !== 'riddle' || lang === 'en').map(([id, icon, name, desc]) => `<button class="tool fun-btn${store.isBoring(p) && NOT_BORING.has(id) ? ' not-boring' : ''}" data-fun="${id}"><span class="tool-icon">${icon}</span><span class="tool-text"><b>${name}</b>${desc ? `<small>${esc(desc)}</small>` : ''}</span></button>`).join('')}
       </div>
       </div>
     </main>`;
+  // Playful or Boring, to see either here (for this page only).
+  $$('.fun-style .btn', app).forEach(b => b.onclick = () => { store.showStyle(b.dataset.style); funAnyway = true; route(); });
   // The address follows what's shown (#/fun/bird), to send to someone.
   $$('.fun-btn', app).forEach(b => b.onclick = () => {
+    if (b.classList.contains('not-boring')) return popAt(b, en('Not in Boring: switch to Playful to see it.'));
     history.replaceState(null, '', `#/fun/${b.dataset.fun}`);
     run(b.dataset.fun);
   });
-  if (what) setTimeout(() => run(what), 50);
+  if (what && !(store.isBoring(p) && NOT_BORING.has(what))) setTimeout(() => run(what), 50);
 }
 
 // The letter to write: the player's newest, or a nice one with dots.

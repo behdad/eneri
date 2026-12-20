@@ -68,7 +68,12 @@ export function current() {
 
 // The Boring style (Settings → Learning → Style): no cat in this player's
 // pages, no meows, celebrations kept short.  (Playful, the default: all.)
-export const isBoring = (p = current()) => p?.settings?.style === 'boring';
+// The /fun page's Playful/Boring switch: the style it's shown in, for that
+// page only (not the player's setting; route() drops it elsewhere).
+let styleShown = null;
+export const showStyle = s => { styleShown = s; };
+export const shownStyle = () => styleShown;
+export const isBoring = (p = current()) => (styleShown ?? p?.settings?.style) === 'boring';
 
 export function select(id) {
   state.current = id;

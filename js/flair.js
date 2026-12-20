@@ -6,9 +6,8 @@ import * as sound from './sound.js';
 import { tr } from './i18n.js';
 import { isBoring } from './store.js';
 
-// always: even in the Boring style (the /fun page's demos).
-export function celebrate({ text = 'میو!', sub = tr('Meow!'), meow = true, anchor = null, always = false } = {}) {
-  if (isBoring() && !always) return; // (the Boring style: none of these three)
+export function celebrate({ text = 'میو!', sub = tr('Meow!'), meow = true, anchor = null } = {}) {
+  if (isBoring()) return; // (the Boring style: none of these three)
   // With an anchor (a cat already on screen), that cat does the jump and
   // the bubble and dots come from it, rather than a second cat appearing.
   if (anchor) return celebrateAt(anchor, { text, sub, meow });
@@ -85,8 +84,8 @@ export function cheer(avatar) {
 // out from the middle, circle the player's emoji, and gather into a big
 // آفرین!  About 3.5s; after the last lesson, with the whole alphabet,
 // `long` (6.5s).  A tap ends it sooner.
-export function finale(avatar, letters, { fresh = [], long = false, always = false } = {}) {
-  if (isBoring() && !always) return;
+export function finale(avatar, letters, { fresh = [], long = false } = {}) {
+  if (isBoring()) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const o = document.createElement('div');
   o.className = 'finale';

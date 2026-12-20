@@ -524,8 +524,12 @@ plays at the top, kept in view while the list scrolls under it (as the
 wardrobe's window), and every one stays on the page: the path's
 (a lesson unlocked, stars flying in, the path cat) play on a few lessons
 of the player's path drawn there, the goal bar fills there, and Switch
-player flies the emoji without switching anyone.  They all play for a
-Boring player too (once past the 👍).  A Boring player
+player flies the emoji without switching anyone.  The page opens
+Playful, whoever's playing (a Boring player once past the 👍); a
+Playful/Boring switch at the top shows it the Boring way too, as a
+Boring player has it (for that page only: not the player's setting; what a
+Boring player never sees, the celebrations, the path cat and the owl,
+faded, and a tap on one says so).  A Boring player
 gets a big 👍 there instead, the Persian one (بیلاخ!, jabbed twice; only
 grown-ups are Boring), "No fun for you!", every time, with a small
 "Fine, show me anyway" (grown-ups try things there).
