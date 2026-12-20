@@ -1014,19 +1014,22 @@ listed in `CONTENT-REVIEW.md`.
   the front layer, under the shutters), the cat watching; let go, it flies
   back to its branch in an arc.  Two quick taps (as the cat's spin): the
   owls are not what they seem (Twin Peaks, its owl flying at the camera
-  out of a pink light).  The window fills with that light, white at the
+  out of a pink light).  The owl's drawn as that one, a barred owl, in the
+  sill's style: a facial disc, streaks down the chest; its wings (fingered
+  at the tips, barred) and fanned tail only when it flies at you.  The window fills with that light, white at the
   heart, plum at the edges; the owl, on its branch, fades into a pale one
   and its wings unfold; then it flies straight at you, slowly and then
   faster (its size as one over its distance), wings past the window's
-  edges, and through, fading, the light going with it; the branch empty
-  till the next visit.  Eerie, not frightening.
+  edges, and through, fading, the light going with it.  Eerie, not
+  frightening.
   The parrot drops off the branch and lies on its back in the grass, then
   (after a while, or a tap) hops up, winks at the cat (fooled you), and
   with a squawk flies off across the
   window, in front of the cat (which swats as it passes), bigger as it
-  nears, and out, the
-  branch empty till the next visit: Rumi's merchant's parrot (طوطی و بازرگان), which
-  played dead to be let out of its cage, and flew away.  #/fun/bird (either,
+  nears, and out: Rumi's merchant's parrot (طوطی و بازرگان), which
+  played dead to be let out of its cage, and flew away.  Either bird, flown
+  off, is back on its branch 10 seconds later, fading in, so a child can do
+  it again (few would think to reload the page).  #/fun/bird (either,
   by a button).
 - The big cat doesn't keep the focus after a tap (or the next key, like
   Esc, would ring it); tabbing to it does.

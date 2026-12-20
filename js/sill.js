@@ -876,6 +876,14 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
   // sky and in front of the cat (the window's front layer, the same
   // coordinates, under the shutters), the cat watching; let go, it flies
   // back to its branch, behind the cat again.
+  // A bird that's flown off is back on its branch 10s later, fading in
+  // (so it can be done again).
+  const comeBack = owl => setTimeout(() => {
+    if (!owl.isConnected) return;
+    owl.setAttribute('transform', owl._home);
+    owl.style.display = '';
+    $('.thing-art', owl).animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 1500, easing: 'ease-out' });
+  }, 10000);
   // A bird's way somewhere: where it is at t (0..1) from a path, its feet
   // at [x, y], turned r degrees about them, at a size (k).
   const flyBird = (owl, dur, path, done) => {
@@ -904,7 +912,7 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
   // its wings (and fans its tail), pale in the glow, and with slow beats
   // flies straight at you, bigger and bigger, its wings past the window's
   // edges, and through, fading; the light goes with it: the branch empty
-  // till the next visit.  (In front of the cat, in the front layer, in the
+  // for a while (comeBack).  (In front of the cat, in the front layer, in the
   // view's clip, placed as its home group.)
   const stare = owl => {
     const defs = $('.sill-front defs', sill);
@@ -950,6 +958,7 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
     }, () => {
       owl.style.display = 'none';
       beats.forEach(b => b?.cancel()); tint?.cancel(); fade?.cancel();
+      comeBack(owl);
       spread.setAttribute('display', 'none');
       owl.setAttribute('transform', owl._home);
       back[0].insertBefore(owl, back[1]);
@@ -965,7 +974,7 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
   // played dead to be let out of its cage.  After a while, or a tap (the
   // cage opened), it's up on its feet, a wink at the cat (fooled you), a
   // squawk, and away across the window and out, free, as in the story: the
-  // branch empty till the next visit.
+  // branch empty for a while (comeBack).
   const playDead = owl => {
     const [hx, hy] = birdHome(owl), [gx, gy] = [hx - 14, 156];
     flyBird(owl, 650, t => [hx + (gx - hx) * t, hy + (gy - hy) * t * t, 90 * Math.min(1, t * 1.3)], () => {
@@ -990,7 +999,7 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
         // Across the window, in front of the cat (the front layer, in the
         // view's clip, placed as its home group), past its face, out at
         // the left; the cat watching, and a swat as it goes by.
-        const defs = $('.sill-front defs', sill), view = owl.ownerSVGElement;
+        const defs = $('.sill-front defs', sill), view = owl.ownerSVGElement, back = [owl.parentNode, owl.nextSibling];
         let g = null;
         if (defs) {
           const m = view.getScreenCTM().inverse().multiply(owl.parentNode.getScreenCTM());
@@ -1010,7 +1019,11 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
           }
           // (Nearer and nearer: in front of the cat, toward you; bigger as it goes.)
           return [x, y + Math.sin(t * 38) * 1.4, -6 * Math.min(1, t * 4), 1.35 / (1 - .5 * t ** 1.4)];
-        }, () => { flap(owl, false); owl.style.display = 'none'; owl._busy = false; });
+        }, () => {
+          flap(owl, false); owl.style.display = 'none'; owl._busy = false;
+          if (g) { back[0].insertBefore(owl, back[1]); g.remove(); }
+          comeBack(owl);
+        });
       };
     });
   };

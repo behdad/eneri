@@ -362,13 +362,14 @@ const OWL = `<g class="sill-branch" clip-path="url(#sill-view)" fill="none" stro
   <g clip-path="url(#sill-view)"><g class="sill-thing sill-bird sill-owl" data-fa="جغد" transform="translate(304 65.4) scale(1.35)"><g class="thing-art">
     <rect x="-8" y="-24" width="16" height="25" fill="transparent"/>
     <g class="sill-owl-spread" fill="#3b3352" display="none">
-      <path class="sill-owl-wing" d="M-4-10.6Q-13-15.4-25.5-15.2L-23.4-13.4-21.2-13.2-19.4-11.8-17-11.6-15.2-10.2-12.6-10-10.6-8.4-7.8-7.8-4.6-5.4Z"/>
-      <path class="sill-owl-wing" d="M4-10.6Q13-15.4 25.5-15.2L23.4-13.4 21.2-13.2 19.4-11.8 17-11.6 15.2-10.2 12.6-10 10.6-8.4 7.8-7.8 4.6-5.4Z"/>
-      <path d="M-3.2-1.4-6.6 3.8-4.8 3.4-4 4.8-2.2 4-1.2 5.2 0 4.2 1.2 5.2 2.2 4 4 4.8 4.8 3.4 6.6 3.8 3.2-1.4Z"/>
+      <g class="sill-owl-wing"><path d="M-4-10.6Q-10-15.2-17-16.2L-21-16.6-26.8-15.6-22.6-14.6-26.2-13.2-21.8-12.8-24.8-11-20.6-11-22.8-9.2-18.6-9.6-17.4-8.4-15.4-9-14.2-7.8-12-8.4-10.6-7.2-8.4-7.6-4.6-5.4Z"/><path d="M-8.6-12.6q-1.2 2.4-.6 4.8M-12.4-13.8q-1.2 2.6-.6 5.2M-16.4-14.8q-1 2.6-.2 5.4M-20.2-15.4q-.6 1.8.2 4" fill="none" stroke="#28223a" stroke-width=".55" stroke-linecap="round"/></g>
+      <g class="sill-owl-wing"><path d="M4 -10.6Q10 -15.2 17 -16.2L21 -16.6 26.8 -15.6 22.6 -14.6 26.2 -13.2 21.8 -12.8 24.8 -11 20.6 -11 22.8 -9.2 18.6 -9.6 17.4 -8.4 15.4 -9 14.2 -7.8 12 -8.4 10.6 -7.2 8.4 -7.6 4.6 -5.4Z"/><path d="M8.6-12.6q1.2 2.4.6 4.8M12.4-13.8q1.2 2.6.6 5.2M16.4-14.8q1 2.6.2 5.4M20.2-15.4q.6 1.8-.2 4" fill="none" stroke="#28223a" stroke-width=".55" stroke-linecap="round"/></g>
+      <path d="M-3.2-1.4-6.6 3.8-4.8 3.4-4 4.8-2.2 4-1.2 5.2 0 4.2 1.2 5.2 2.2 4 4 4.8 4.8 3.4 6.6 3.8 3.2-1.4Z"/><path d="M-4.6 1.6H4.6M-5.4 3H5.4" stroke="#28223a" stroke-width=".5"/>
     </g>
     <path d="M-4.8-17.6-3.6-13.6H3.6L4.8-17.6 2.2-15.2Q0-15.8-2.2-15.2Z" fill="#3b3352"/>
     <ellipse cy="-6.4" rx="5.4" ry="6.6" fill="#3b3352"/><circle cy="-12.4" r="4.6" fill="#3b3352"/>
-    <path d="M-3-6q3 2.4 6 0M-2.6-3q2.6 2 5.2 0" stroke="#4d4468" stroke-width=".7" fill="none"/>
+    <path d="M-2.4-8.2v2M0-7.6v2.4M2.4-8.2v2M-1.3-4.4v2M1.3-4.4v2M-3.2-5v1.6M3.2-5v1.6" stroke="#4d4468" stroke-width=".6" stroke-linecap="round" fill="none"/>
+    <path d="M0-10.1C-1.2-9.1-4.5-9.6-4.6-12.6-4.6-15.3-1.6-15.9 0-14.6 1.6-15.9 4.6-15.3 4.6-12.6 4.5-9.6 1.2-9.1 0-10.1Z" fill="#463d60" stroke="#2c2640" stroke-width=".4"/>
     <g class="sill-owl-eyes"><circle cx="-1.9" cy="-12.8" r="1.6" fill="#f3d77a"/><circle cx="1.9" cy="-12.8" r="1.6" fill="#f3d77a"/><circle cx="-1.8" cy="-12.7" r=".7" fill="#1b1b2a"/><circle cx="1.8" cy="-12.7" r=".7" fill="#1b1b2a"/></g>
     <path d="M-.7-11.2H.7L0-9.8Z" fill="#c9a25a"/>
     <path d="M-2.6-.2v1.2M-1.6-.2v1.2M1.6-.2v1.2M2.6-.2v1.2" stroke="#c9a25a" stroke-width=".6"/>
