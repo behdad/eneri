@@ -24,6 +24,7 @@ export const RIDDLES = [
   ['Why is Eneri’s cat so good at Persian?', 'It’s a Purr-sian cat!'],
   ['What do you call a cat with eight legs that loves computers?', 'An Octocat! 🐙'],
   ['What did the cat say when it got a new ball of yarn?', '“That’s sew purr-fect!”'],
+  ['What is a cat’s favorite musical?', 'Hamil-tuna! 🐟'],
 ];
 
 const KEY = 'eneri-riddle';

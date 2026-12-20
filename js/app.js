@@ -2013,6 +2013,14 @@ function helloText(p, d = new Date()) {
   if (streak >= 2) how.push(tr('{count} days in a row, {n}! 🔥', { count: streak }));
   if (today >= store.DAILY_GOAL) how.push(tr('Goal done! Anything else, {n}?'), tr('Back for more, {n}?'));
   else if (today > 0) how.push(tr('Back for more, {n}?'));
+  // A few nods to Hamilton, in English only (the references don't survive
+  // translation; like the cat's riddles, English puns).
+  if (lang === 'en') {
+    fun.push("Not throwing away your shot, {n}?");
+    if (h >= 5 && h < 12) time.push('Rise up, {n}! ☀️');
+    if (away >= 4) how.push("You'll be back… and you are, {n}!");
+    if (streak >= 7) how.push('Non-stop, {n}! 🔥');
+  }
   // What fits now comes up more often than the rest.
   const all = [...how, ...how, ...time, ...time, ...fun];
   helloPick[p.id] ??= special ?? all[Math.floor(Math.random() * all.length)];
