@@ -116,7 +116,7 @@ export const WORDS = [
   ['غذا', 'ghazaa', 'food', '🍛'],
   ['عسل', 'asal', 'honey', '🍯'],
   ['زنبور', 'zanboor', 'bee', '🐝'],
-  ['موز', 'mooz', 'banana', '🍌'],
+  ['موز', 'mowz', 'banana', '🍌'],
   ['هندوانه', 'hendevaane', 'watermelon', '🍉'],
   ['انگور', 'angoor', 'grapes', '🍇'],
   ['کلید', 'kelid', 'key', '🔑'],
