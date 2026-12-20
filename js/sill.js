@@ -914,20 +914,20 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
   // edges, and through, fading; the light goes with it: the branch empty
   // for a while (comeBack).  (In front of the cat, in the front layer, in the
   // view's clip, placed as its home group.)
-  // The Red Room's floor: black and white zigzag stripes on the ground,
-  // drawn in perspective (stripes across, a zigzag along each; a point on
-  // the floor u across, z deep shows at x = 199 + 60u/z, y = 124 + 48/z:
-  // the horizon at the drapes' hem, the near stripes wide, the far ones fine).
+  // The Red Room's floor, a stage going back between the drapes: black and
+  // white zigzag stripes, in a little perspective (a point u across, z deep
+  // shows at x = 199 + u/z, y = 1.1 + 165.9/z: z from 1, the front edge,
+  // to 1.35, the back; the stripes a little bigger near, smaller far).
   const lodgeFloor = () => {
-    const P = 1.3, A = .62, W = .62, at = (u, z) => `${(199 + 60 * u / z).toFixed(1)} ${(124 + 48 / z).toFixed(2)}`;
+    const P = 6, A = .018, W = .018, at = (u, z) => `${(199 + u / z).toFixed(2)} ${(1.1 + 165.9 / z).toFixed(2)}`;
     let d = '';
-    for (let k = Math.floor(.75 / W); k * W < 12; k += 2) {
+    for (let z = 1 - 2 * W; z < 1.36; z += 2 * W) {
       const edge = (z0, back) => {
         const pts = [];
-        for (let j = -60; j <= 60; j++) pts.push(at(j * P / 2, z0 + (j & 1 ? A : 0)));
+        for (let j = -46; j <= 46; j++) pts.push(at(j * P / 2, z0 + (j & 1 ? 0 : A)));
         return back ? pts.reverse() : pts;
       };
-      d += `M${edge(k * W, false).join('L')}L${edge(k * W + W, true).join('L')}Z`;
+      d += `M${edge(z, false).join('L')}L${edge(z + W, true).join('L')}Z`;
     }
     return d;
   };
@@ -949,13 +949,13 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
         <linearGradient id="sill-drape-shade" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/>
         </linearGradient>
+        <clipPath id="sill-stage"><path d="M108.6 124H289.4L321 167H77Z"/></clipPath>
         <radialGradient id="sill-lodge-dark" cx=".5" cy=".5" r=".72"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>
       </defs><g class="sill-lodge" opacity="0">
-        <rect class="sill-drapes" x="70" y="18" width="258" height="108" fill="url(#sill-drape)"/>
-        <rect x="70" y="18" width="258" height="108" fill="url(#sill-drape-shade)"/>
-        <rect x="70" y="124" width="258" height="44" fill="#efeae0"/>
-        <path d="${lodgeFloor()}" fill="#141214"/>
-        <rect x="70" y="122.6" width="258" height="2.4" fill="#000" opacity=".35"/>
+        <rect class="sill-drapes" x="70" y="18" width="258" height="150" fill="url(#sill-drape)"/>
+        <rect x="70" y="18" width="258" height="150" fill="url(#sill-drape-shade)"/>
+        <g clip-path="url(#sill-stage)"><rect x="77" y="124" width="244" height="44" fill="#efeae0"/><path d="${lodgeFloor()}" fill="#141214"/></g>
+        <path d="M108.6 124H289.4" stroke="#2a0306" stroke-width="1.2"/>
         <rect x="77" y="18" width="244" height="149" fill="url(#sill-lodge-dark)"/>
       </g>`;
     $('.sill-drapes', g).animate?.([{ transform: 'translateX(0)' }, { transform: 'translateX(3px)' }, { transform: 'translateX(0)' }], { duration: 5200, iterations: Infinity, easing: 'ease-in-out' });

@@ -1017,8 +1017,8 @@ listed in `CONTENT-REVIEW.md`.
   out of a pink light).  The owl's drawn as that one, a barred owl, in the
   sill's style: a facial disc, streaks down the chest; its wings (fingered
   at the tips, barred) and fanned tail only when it flies at you.  The window turns into the Red Room (red drapes
-  in folds, swaying a little; the black-and-white zigzag floor, drawn in
-  perspective, bold near and fine far); what's on the ledge outside the
+  in folds, swaying a little; the black-and-white zigzag floor, a stage
+  going back, small even zigzags in a little perspective); what's on the ledge outside the
   view (the cat's paws, the pot, a feast's things) fades away meanwhile.
   The owl, on its branch, fades into a pale one
   and its wings unfold; then it flies straight at you, slowly and then
