@@ -1808,6 +1808,9 @@ html { touch-action: manipulation; }
 /* Its arrow, outlined too: the outline's colour, the bubble's over it. */
 .word-tip::before, .word-tip::after { content: ''; position: absolute; top: 100%; left: calc(var(--arrow, 50%) - 2px); margin-left: -9px; border: 9px solid transparent; border-top-color: var(--accent); }
 .word-tip::after { margin-top: -3.2px; border-top-color: var(--surface); }
+/* Below what it's about (no room above): the arrow on top, pointing up. */
+.word-tip.below::before, .word-tip.below::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--accent); }
+.word-tip.below::after { margin-top: 0; margin-bottom: -3.2px; border-bottom-color: var(--surface); }
 .example[data-en] { cursor: pointer; }
 
 /* Progress calendar: tap a day. */

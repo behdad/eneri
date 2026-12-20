@@ -424,7 +424,11 @@ export function wordTip(el, fa, pg, en, { big = false, life = 2600, quiet = fals
   const r = el.getBoundingClientRect();
   const left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left + r.width / 2 - tip.offsetWidth / 2));
   tip.style.left = `${left + scrollX}px`;
-  tip.style.top = `${r.top + scrollY - tip.offsetHeight - 8}px`;
+  // Above it, or below where there's no room above (a window kept in view
+  // at the top of the screen, as on /fun or in the wardrobe).
+  const below = r.top - tip.offsetHeight - 8 < 4 && r.bottom + tip.offsetHeight + 8 < innerHeight;
+  tip.classList.toggle('below', below);
+  tip.style.top = `${(below ? r.bottom + 8 : r.top - tip.offsetHeight - 8) + scrollY}px`;
   tip.style.setProperty('--arrow', `${r.left + r.width / 2 - left}px`);
   setTimeout(() => tip.remove(), life);
 }
