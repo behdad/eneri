@@ -112,18 +112,18 @@ const FUN = [
   ['card', '🔎', en('Letter card'), en('Tap a letter at the top of a lesson: its card grows to the middle and writes itself.')],
   ['cheer', '😘', en('5 in a row'), en('Your emoji dances and gets kisses; the cat in the feedback bar flips.')],
   ['celebrate', '🎉', en('Celebration'), en('The cat jumps, “\u2067آفرین!\u2069”, and dots burst out (end of a game or practice).')],
-  ['unlock', '🔓', en('Lesson unlocked'), en('Home, after a lesson: the cat walks to its new place, drawing the line, and the next lesson pops open.')],
+  ['unlock', '🔓', en('Lesson unlocked'), en('After a lesson, on the path: the cat walks to its new place, drawing the line, and the next lesson pops open.')],
   ['streak', '🔥', en('Streak goes up'), en('First lesson of the day: the day count flips up, the cat and your emoji hop.')],
   ['stars', '⭐', en('Stars fly home'), en('New stars from a lesson fly into its bubble on the path.')],
   ['sleep', '😴', en('Sleepy cat'), en('Left alone 30s on the front page, the cat dozes off. Tap to wake it, stroke it to make it purr, drag its red dot, or carry it off its spot.')],
-  ['goal', '🎯', en('Daily goal reached'), en('Home, with today’s goal bar filling up the moment you pass it.')],
-  ['switch', '🔄', en('Switch player'), en('Your emoji spirals in, flips into the next player’s, and spirals out to the top bar. (It really switches.)')],
+  ['goal', '🎯', en('Daily goal reached'), en('Today’s goal bar fills up the moment you pass it.')],
+  ['switch', '🔄', en('Switch player'), en('Your emoji spirals in, flips into the next player’s, and spirals out to the top bar.')],
   ['lesson-done', '🎊', en('Lesson complete'), en('The letters you know (the new ones bigger) circle your emoji and become \u2067آفرین!\u2069')],
   ['finale', '🏆', en('Every letter learned'), en('The last lesson: the same, longer, with the whole alphabet.')],
   ['window', '🌙', en('The window'), en('The view follows the clock and the season: day, dusk, night, dawn; snow from November to April. Tap to step through them.')],
   ['word-win', '🟩', en('Word: a win'), en('The winning row hops, right to left, with a ding.')],
   ['sill-toys', '❄️', en('Windowsill toys'), en('At night, with snow: tap a snowflake, the stars, the moon, a shutter (close both!), the basil.')],
-  ['path-cat', '🐈‍⬛', en('Tap the path cat'), en('Home: the cat on the path, by the next lesson, stretches, yawns and points at it.')],
+  ['path-cat', '🐈‍⬛', en('Tap the path cat'), en('The cat on the path, by the next lesson, stretches, yawns and points at it.')],
   ['word-tile', '🔤', en('Word: tap a tile'), en('In the Word game, tap a checked letter to see which letter it is.')],
   ['knock', '🪴', en('Knock it off'), en('Tap the basil: it wiggles, the cat gives it a look, and pushes the pot off the sill.')],
   ['yarn', '🧶', en('Give it back!'), en('Drag the cat’s yarn far away: it meows and reaches for it. Let go and it bats it.')],
@@ -145,9 +145,39 @@ const FUN = [
 
 const FORM_NAME = { final: tr('final'), medial: tr('medial'), initial: tr('initial'), isolated: tr('isolated') };
 
+// A Boring player gets a big thumbs-up instead: no fun for you!  The
+// Persian one, بیلاخ, jabbed twice (only grown-ups are Boring).  Every time,
+// with a way in anyway (just that once): grown-ups try things here.
+let funAnyway = false;
 function renderFun(p, what, extra) {
+  const anyway = funAnyway;
+  funAnyway = false;
+  if (store.isBoring(p) && !anyway) {
+    app.innerHTML = `
+      ${header(p, { back: '#/' })}
+      <main class="card fun no-fun">
+        <div class="no-fun-thumb" aria-hidden="true">👍</div>
+        <p class="no-fun-fa" lang="fa" dir="rtl">بیلاخ!</p>
+        <h1 class="title">${en('No fun for you!')}</h1>
+        <p class="lead">${en('You chose Boring. Good choice.')}</p>
+        <p><a href="" class="no-fun-anyway">${en('Fine, show me anyway')}</a></p>
+      </main>`;
+    $('.no-fun-anyway', app).onclick = e => { e.preventDefault(); funAnyway = true; route(); };
+    return;
+  }
   const letter = decodeURIComponent(extra || '') || pickWriteLetter(p);
+  // A few lessons of the path around the next one, in the demo's place
+  // (what home shows: the unlock, the stars, the path cat play on it).
+  const funPath = q => {
+    const box = $('.fun-write', app), at = Math.min(q.unitsDone, UNITS.length);
+    box.innerHTML = `<div class="fun-demo fun-path">${pathHTML(q, Math.max(0, at - 3), at + 2)}</div>`;
+    layPath(); animateUnlock(); animateStars();
+    const pc = $('.path .path-cat', app);
+    if (pc) pc.onclick = () => nudgeCat(pc);
+    return pc;
+  };
   const run = name => {
+    $('.fun-fb', app).hidden = name !== 'cheer';
     // The letters to pick from show only for the two that write a letter
     // (and link to the one shown).
     const strip = $('.fun-letters', app), lettered = name === 'write' || name === 'card';
@@ -158,38 +188,19 @@ function renderFun(p, what, extra) {
     if (name === 'unlock') {
       if (!p || p.unitsDone < 1 || p.unitsDone >= UNITS.length) return toast(en('Needs a player who has done a lesson'));
       pendingUnlock = p.unitsDone;
-      go('#/');
-      // Home renders on hashchange; wait for it, then jump to the bubble
-      // (the path is below the fold), where it plays.
-      let tries = 0;
-      const find = () => {
-        const n = $('.path .node[data-unlock="unlocking"]', app);
-        if (!n && ++tries < 40) return requestAnimationFrame(find);
-        n?.scrollIntoView({ block: 'center' });
-      };
-      requestAnimationFrame(find);
-      return;
+      return funPath(p);
     }
     if (name === 'streak') {
       const box = $('.fun-write', app), n = store.liveStreak(p) || 1;
       box.innerHTML = `<div class="done-screen"><div class="done-pair"><img class="mascot" src="icons/cat.svg?v=799ddd03e9" alt="" width="140" height="140">${p?.avatar ? `<span class="done-avatar">${avatarHTML(p.avatar)}</span>` : ''}</div>
         <p class="stats-line">${statHTML('💎', '+12', en('XP'))}${statHTML('✅', 9, en('correct'))}${statHTML('🔥', n, en('day streak'), 'streak')}</p></div>`;
-      box.scrollIntoView({ block: 'center' });
       return streakTick($('.streak', box), n, n + 1, $('.done-pair', box), 700);
     }
     if (name === 'stars') {
       if (!p || p.unitsDone < 1) return toast(en('Needs a player who has done a lesson'));
       const unit = p.unitsDone - 1;
       pendingStars = { unit, from: 0, to: p.stars?.[unit] || 3 };
-      go('#/');
-      let tries = 0;
-      const find = () => {
-        const n = $$('.path .node', app)[unit];
-        if (!n && ++tries < 40) return requestAnimationFrame(find);
-        n?.scrollIntoView({ block: 'center' });
-      };
-      requestAnimationFrame(find);
-      return;
+      return funPath(p);
     }
     if (name === 'butterfly') {
       const box = $('.fun-write', app);
@@ -198,7 +209,6 @@ function renderFun(p, what, extra) {
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
       flutter(box, { cat, delay: 300, fishu: 0 });
-      box.scrollIntoView({ block: 'center' });
       return;
     }
     if (name === 'rainbow') {
@@ -208,7 +218,6 @@ function renderFun(p, what, extra) {
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
       flutter(box, { cat, delay: 300, fishu: 0, toWindow: 0.8, stay: [60000, 90000], away: [3000, 5000] });
-      box.scrollIntoView({ block: 'center' });
       return;
     }
     if (name === 'fishu') {
@@ -218,7 +227,6 @@ function renderFun(p, what, extra) {
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
       flutter(box, { cat, delay: 300, fishu: 1 });
-      box.scrollIntoView({ block: 'center' });
       return;
     }
     if (name === 'mouse') {
@@ -229,7 +237,6 @@ function renderFun(p, what, extra) {
       windowCat(cat, { sleepAfter: 60000 });
       setTimeout(() => sill._mouse?.(), 700);
       $('.mouse-again', box).onclick = () => sill._mouse?.({ loud: true });
-      box.scrollIntoView({ block: 'center' });
       return;
     }
     if (name === 'bird') {
@@ -246,7 +253,6 @@ function renderFun(p, what, extra) {
         sillToys($('.sill', box));
       };
       show();
-      box.scrollIntoView({ block: 'center' });
       return;
     }
     if (name === 'owl') {
@@ -255,7 +261,6 @@ function renderFun(p, what, extra) {
       const pair = $('.done-pair', box);
       setTimeout(() => owlCameo(pair), 500);
       $('.again', box).onclick = () => owlCameo(pair);
-      box.scrollIntoView({ block: 'center' });
       return;
     }
     if (name === 'perfect') {
@@ -263,7 +268,6 @@ function renderFun(p, what, extra) {
       box.innerHTML = `<div class="fun-demo done-screen">${perfectHTML()}<p class="hint"><button class="btn again">${en('Again')}</button></p></div>`;
       perfectChimes();
       $('.again', box).onclick = () => run('perfect');
-      box.scrollIntoView({ block: 'center' });
       return;
     }
     if (name === 'dress-up') {
@@ -274,7 +278,6 @@ function renderFun(p, what, extra) {
       windowCat(cat, { sleepAfter: 60000 });
       setTimeout(() => sill._dress?.(), 700);
       $('.dress-cat', box).onclick = () => sill._dress?.();
-      box.scrollIntoView({ block: 'center' });
       return;
     }
     if (name === 'wants') {
@@ -285,7 +288,6 @@ function renderFun(p, what, extra) {
       windowCat(cat, { sleepAfter: 60000 });
       catWants(cat, { first: 600, again: 4000 });
       $('.want-again', box).onclick = () => sill._want?.();
-      box.scrollIntoView({ block: 'center' });
       return;
     }
     if (name === 'riddle') {
@@ -295,7 +297,6 @@ function renderFun(p, what, extra) {
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
       cat.onclick = () => { if (!cat._wake?.() && !document.querySelector('.riddle')) riddle(cat); };
-      box.scrollIntoView({ block: 'center' });
       return;
     }
     if (name === 'yarn') {
@@ -304,7 +305,6 @@ function renderFun(p, what, extra) {
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
-      box.scrollIntoView({ block: 'center' });
       return;
     }
     if (name === 'knock') {
@@ -313,7 +313,6 @@ function renderFun(p, what, extra) {
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
-      box.scrollIntoView({ block: 'center' });
       setTimeout(() => $('.sill', box)._knock?.(), 600);
       return;
     }
@@ -322,7 +321,6 @@ function renderFun(p, what, extra) {
       box.innerHTML = `<div class="fun-demo"><div class="sill">${windowSVG({ bird: false, phase: 'day', snow: false, feast: 'sizdah' })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('Tap the sabzeh, or wait: the cat won’t.')}</p></div>`;
       $('svg', $('.mascot-btn', box)).classList.add('idle');
       sillToys($('.sill', box));
-      box.scrollIntoView({ block: 'center' });
       return;
     }
     if (name === 'yalda' || name === 'nowruz') {
@@ -332,7 +330,6 @@ function renderFun(p, what, extra) {
       $('svg', cat).classList.add('idle');
       if (name === 'yalda') $('svg', cat).classList.add('glow');
       sillToys($('.sill', box));
-      box.scrollIntoView({ block: 'center' });
       return;
     }
     if (name === 'sill-toys') {
@@ -341,20 +338,12 @@ function renderFun(p, what, extra) {
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle', 'glow');
       sillToys($('.sill', box));
-      box.scrollIntoView({ block: 'center' });
       return;
     }
     if (name === 'path-cat') {
-      if (!p || p.unitsDone >= UNITS.length) return toast(en('Needs a player with lessons left'));
-      go('#/');
-      let tries = 0;
-      const find = () => {
-        const c = $('.path .path-cat', app);
-        if (!c && ++tries < 40) return requestAnimationFrame(find);
-        c?.scrollIntoView({ block: 'center' });
-        setTimeout(() => c?.click(), 700);
-      };
-      requestAnimationFrame(find);
+      if (!p || p.unitsDone >= UNITS.length || store.isBoring(p)) return toast(en('Needs a player with lessons left'));
+      const c = funPath(p);
+      setTimeout(() => c?.click(), 700);
       return;
     }
     if (name === 'word-tile') {
@@ -362,7 +351,6 @@ function renderFun(p, what, extra) {
       const word = ['ب', 'ا', 'ر', 'ا', 'ن'], sc = ['correct', 'absent', 'present', 'correct', 'absent'];
       box.innerHTML = `<div class="fun-demo"><div class="game"><div class="board" style="--len:5"><div class="brow scored" dir="rtl">${word.map((l, i) => `<span class="cell ${sc[i]}" data-l="${esc(l)}" style="--d:${i}"><span class="fa" lang="fa">${esc(alone(l))}</span></span>`).join('')}<span class="joined fa" lang="fa">${wordHTML(word)}</span></div></div></div><p class="hint">${en('Tap a letter.')}</p></div>`;
       box.onclick = e => { const c = e.target.closest('.cell[data-l]'); if (c) letterTip(c); };
-      box.scrollIntoView({ block: 'center' });
       return;
     }
     if (name === 'window') {
@@ -381,7 +369,6 @@ function renderFun(p, what, extra) {
         sillToys($('.sill', box));
       };
       show();
-      box.scrollIntoView({ block: 'center' });
       return;
     }
     if (name === 'word-win') {
@@ -394,7 +381,6 @@ function renderFun(p, what, extra) {
         box.onclick = play;
       };
       play();
-      box.scrollIntoView({ block: 'center' });
       return;
     }
     if (name === 'sleep') {
@@ -402,52 +388,43 @@ function renderFun(p, what, extra) {
       box.innerHTML = `<div class="sill">${windowSVG({ ...skyNow(), bird: false })}<button class="mascot-btn">${CAT_SVG}</button></div><p class="hint">${en('It dozes off after a moment of quiet here (30s on the real page). Tap it.')}</p>`;
       const cat = $('.mascot-btn', box);
       $('svg', cat).classList.add('idle');
-      box.scrollIntoView({ block: 'center' });
       windowCat(cat, { sleepAfter: 1500 });
       cat.onclick = () => cat._wake();
       return;
     }
     if (name === 'switch') {
+      // (Not for real: it flies, turns into the next player's and lands back.)
       const ps = store.profiles();
       if (!p || ps.length < 2) return toast(en('Needs two players'));
       const q = ps[(ps.findIndex(x => x.id === p.id) + 1) % ps.length];
-      store.select(q.id);
-      return flyAvatar($('.top .avatar', app), { swapTo: q.avatar, then: () => { go('#/'); matchLang(q); } });
+      return flyAvatar($('.top .avatar', app), { swapTo: q.avatar, then: () => {} });
     }
     if (name === 'lesson-done') {
       const n = Math.max(1, p?.unitsDone ?? 1);
-      return finale(p?.avatar, UNITS.slice(0, n).flatMap(u => u.letters), { fresh: UNITS[n - 1].letters });
+      return finale(p?.avatar, UNITS.slice(0, n).flatMap(u => u.letters), { fresh: UNITS[n - 1].letters, always: true });
     }
     if (name === 'goal') {
       if (!p) return toast(en('Needs a player'));
-      go('#/');
-      let tries = 0;
-      const find = () => {
-        if (!$('.goal', app) && ++tries < 40) return requestAnimationFrame(find);
-        window.scrollTo(0, 0);
-        playGoal(40);
-      };
-      requestAnimationFrame(find);
-      return;
+      const box = $('.fun-write', app);
+      box.innerHTML = `<div class="fun-demo fun-goal">${goalHTML(p)}</div>`;
+      return playGoal(40);
     }
-    if (name === 'finale') return finale(p?.avatar, ALPHABET, { long: true });
+    if (name === 'finale') return finale(p?.avatar, ALPHABET, { long: true, always: true });
     if (name === 'finished') {
       const box = $('.fun-write', app);
       box.innerHTML = `<div class="done-screen"><div class="done-pair"><img class="mascot" src="icons/cat.svg?v=799ddd03e9" alt="" width="140" height="140">${p?.avatar ? `<span class="done-avatar">${avatarHTML(p.avatar)}</span>` : ''}</div>
         <h1 class="title">${tr('Lesson complete!')}</h1>${finishedNoteHTML()}</div>`;
-      box.scrollIntoView({ block: 'center' });
-      return finale(p?.avatar, ALPHABET, { long: true });
+      return finale(p?.avatar, ALPHABET, { long: true, always: true });
     }
     if (name === 'card') {
       const a = $('.fun-letter.on', app);
-      a.scrollIntoView({ block: 'center' });
       return letterTip($('.fa', a));
     }
-    if (name === 'celebrate') return flair({ text: 'آفرین!', sub: en('Meow! All dots found!') });
+    if (name === 'celebrate') return flair({ text: 'آفرین!', sub: en('Meow! All dots found!'), always: true });
     if (name === 'cheer') {
       const fb = $('.fun-fb', app);
+      $('.fun-write', app).innerHTML = ''; // (the bar is the demo here)
       fb.hidden = false;
-      fb.scrollIntoView({ block: 'nearest' });
       fb.classList.remove('hot'); void fb.offsetWidth; fb.classList.add('hot');
       sound.meow({ delay: 0.15, pitch: 1.1 });
       return cheer(p?.avatar || '🐱');
@@ -461,7 +438,6 @@ function renderFun(p, what, extra) {
           ${['final', 'medial', 'initial', 'isolated'].filter(k => f[k]).map(k => `<div><span class="fa form">${esc(alone(f[k]))}</span><small>${FORM_NAME[k]}</small></div>`).join('')}
         </div></div></div>`;
       const c = $('.intro-card', box);
-      c.scrollIntoView({ block: 'center' });
       writeIn([$('.intro-big .fa', c), ...[...$$('.intro-forms:not([hidden]) .form', c)].reverse()]);
     }
   };
@@ -470,12 +446,16 @@ function renderFun(p, what, extra) {
     <main class="card fun">
       <h1 class="title">${en('Fun')}</h1>
       <p class="lead">${en('Try the animations without playing for them.')}</p>
-      <div class="fun-list">
-        ${FUN.filter(([id]) => id !== 'riddle' || lang === 'en').map(([id, icon, name, desc]) => `<button class="tool fun-btn" data-fun="${id}"><span class="tool-icon">${icon}</span><span class="tool-text"><b>${name}</b>${desc ? `<small>${esc(desc)}</small>` : ''}</span></button>`).join('')}
-      </div>
+      <div class="fun-cols">
+      <div class="fun-stage">
       <div class="fun-letters" dir="rtl" hidden>${UNITS.flatMap(u => u.letters).map(l => `<a class="fun-letter${l === letter ? ' on' : ''}" data-l="${esc(l)}" href="#/fun/write/${encodeURIComponent(l)}">${fa(l)}</a>`).join(' ')}</div>
       <div class="fun-write"></div>
       <div class="feedback good fun-fb" hidden><img class="fb-cat" src="icons/cat.svg?v=799ddd03e9" alt="" width="56" height="56"><div class="fb-text"><strong>${en('5 in a row!')} <span lang="fa" dir="rtl">آفرین!</span></strong></div></div>
+      </div>
+      <div class="fun-list">
+        ${FUN.filter(([id]) => id !== 'riddle' || lang === 'en').map(([id, icon, name, desc]) => `<button class="tool fun-btn" data-fun="${id}"><span class="tool-icon">${icon}</span><span class="tool-text"><b>${name}</b>${desc ? `<small>${esc(desc)}</small>` : ''}</span></button>`).join('')}
+      </div>
+      </div>
     </main>`;
   // The address follows what's shown (#/fun/bird), to send to someone.
   $$('.fun-btn', app).forEach(b => b.onclick = () => {
@@ -1817,6 +1797,27 @@ function drawPath(ol, svg, cols) {
 // path: between the last lesson done and the next, on the line (at the
 // end, all done, it's in its mortarboard, unless it has put on something
 // else since).  Just after a lesson it's away, walking over (walkCat).
+// The lesson path (home), or a stretch of it, lessons lo to hi (the /fun
+// demos): a bubble a lesson, the cat by the next one.
+function pathHTML(p, lo = 0, hi = UNITS.length) {
+  const next = p.unitsDone;
+  return `<div class="path-wrap"><svg class="path-line"></svg><ol class="path">
+          ${UNITS.map((u, i) => {
+            if (i < lo || i >= hi) return '';
+            const state = i < next ? 'done' : i === next ? 'next' : 'locked';
+            const label = u.letters.join(u.letters.length > 3 ? '\u2009' : ' '); // (four, the hamzas: thin spaces)
+            const unlock = pendingUnlock == null ? '' : i === pendingUnlock && state === 'next' ? 'unlocking' : i === pendingUnlock - 1 && state === 'done' ? 'just-done' : '';
+            return `<li class="node ${state}" style="--i:${i}"${unlock ? ` data-unlock="${unlock}"` : ''}>
+              ${state === 'locked'
+                ? `<button class="bubble">${fa(label)}<span class="num">${i + 1}</span></button>`
+                : `<a class="bubble" href="#/lesson/${i + 1}">${fa(label)}<span class="num">${i + 1}</span></a>`}
+              ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i + 1}">${i === 0 ? tr('Start') : tr('Next')}</a>` : ''}
+              ${starsHTML(p, i)}
+            </li>`;
+          }).toSpliced(Math.min(next, UNITS.length), 0, next >= lo && next <= hi ? pathCatHTML(p) : '').join('')}
+        </ol></div>`;
+}
+
 function pathCatHTML(p) {
   if (store.isBoring(p)) return '';
   const at = Math.min(p.unitsDone, UNITS.length), arriving = pendingUnlock === at;
@@ -2079,20 +2080,7 @@ function renderHome(p) {
           <h2>${tr('Lessons')}</h2>
           <span class="section-meta">${tr('{done} of {total} done', { done: Math.min(p.unitsDone, UNITS.length), total: UNITS.length })}</span>
         </div>
-        <div class="path-wrap"><svg class="path-line"></svg><ol class="path">
-          ${UNITS.map((u, i) => {
-            const state = i < next ? 'done' : i === next ? 'next' : 'locked';
-            const label = u.letters.join(u.letters.length > 3 ? '\u2009' : ' '); // (four, the hamzas: thin spaces)
-            const unlock = pendingUnlock == null ? '' : i === pendingUnlock && state === 'next' ? 'unlocking' : i === pendingUnlock - 1 && state === 'done' ? 'just-done' : '';
-            return `<li class="node ${state}" style="--i:${i}"${unlock ? ` data-unlock="${unlock}"` : ''}>
-              ${state === 'locked'
-                ? `<button class="bubble">${fa(label)}<span class="num">${i + 1}</span></button>`
-                : `<a class="bubble" href="#/lesson/${i + 1}">${fa(label)}<span class="num">${i + 1}</span></a>`}
-              ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i + 1}">${i === 0 ? tr('Start') : tr('Next')}</a>` : ''}
-              ${starsHTML(p, i)}
-            </li>`;
-          }).toSpliced(Math.min(next, UNITS.length), 0, pathCatHTML(p)).join('')}
-        </ol></div>
+        ${pathHTML(p)}
       </section>
     </main>
     <footer class="page-foot"><p class="hint foot">${footLinks()}</p></footer>`;

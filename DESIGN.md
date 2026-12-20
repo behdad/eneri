@@ -519,7 +519,16 @@ bar's stats even), and the done screen says so when one is earned.
 
 Small things to tap and drag; each one is on the **#/fun** page too (open
 it from the address, or with three quick taps on either title), and each
-has its own address, like `#/fun/cheer` or `#/fun/write/خ`.
+has its own address, like `#/fun/cheer` or `#/fun/write/خ`.  The demo
+plays at the top, kept in view while the list scrolls under it (as the
+wardrobe's window), and every one stays on the page: the path's
+(a lesson unlocked, stars flying in, the path cat) play on a few lessons
+of the player's path drawn there, the goal bar fills there, and Switch
+player flies the emoji without switching anyone.  They all play for a
+Boring player too (once past the 👍).  A Boring player
+gets a big 👍 there instead, the Persian one (بیلاخ!, jabbed twice; only
+grown-ups are Boring), "No fun for you!", every time, with a small
+"Fine, show me anyway" (grown-ups try things there).
 
 **Drill** (🎯 in Practice & explore, `#/drill`; "Drill more" on Review's
 done screen leads there too): the kinds of exercise the lessons so far

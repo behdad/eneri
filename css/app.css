@@ -1529,6 +1529,14 @@ img.pic { height: 1em; width: auto; vertical-align: -.12em; display: inline-bloc
 @media (max-width: 420px) { .drill-list { grid-template-columns: 1fr; } }
 .drill h2 { margin: 1rem 0 0; }
 .drill .tool { flex-direction: row; gap: .75rem; padding: .6rem .8rem; text-align: start; }
+.no-fun { text-align: center; padding-block: 2.5rem; }
+.no-fun-thumb { font-size: 9rem; line-height: 1; animation: no-fun-thumb .7s cubic-bezier(.3, 1.6, .5, 1) both, no-fun-jab .9s .8s ease-in-out both; }
+@keyframes no-fun-thumb { from { transform: scale(0) rotate(-40deg); } to { transform: none; } }
+/* Two jabs at you: the thumb thrust forward, as it's done. */
+@keyframes no-fun-jab { 0%, 50%, 100% { transform: none; } 18%, 68% { transform: scale(1.35) translateY(-4%) rotate(-6deg); } }
+.no-fun-fa { font-family: 'Lalezar', var(--vazir); font-size: 2.2rem; font-weight: 700; color: var(--accent); margin: .4rem 0 0; }
+@media (prefers-reduced-motion: reduce) { .no-fun-thumb { animation: none; } }
+.no-fun .no-fun-anyway { font-size: .9rem; color: var(--muted, #888); }
 .fun-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .45rem; margin: 1rem 0; }
 .fun .tool { flex-direction: row; gap: .75rem; padding: .55rem .8rem; text-align: start; font: inherit; cursor: pointer; }
 .fun .tool-text { gap: .1rem; }
@@ -1537,7 +1545,17 @@ img.pic { height: 1em; width: auto; vertical-align: -.12em; display: inline-bloc
 .fun-letter.on { color: var(--accent); background: var(--accent-surface); }
 .fun-write { display: flex; justify-content: center; min-height: 1rem; text-align: center; }
 .fun-write > .intro-card { width: 100%; max-width: 26rem; } /* (a container: it won't size by its contents) */
-.fun-fb { position: static; margin-top: 1rem; border-radius: var(--radius); }
+/* The demo on top, as the wardrobe's window: kept in view while the list
+   scrolls under it, where the screen is tall enough for both.  Hidden
+   till there's a demo. */
+.fun-stage:not(:has(.fun-write > *)):not(:has(.fun-letters:not([hidden]))):not(:has(.fun-fb:not([hidden]))) { display: none; }
+@media (min-height: 640px) {
+  .fun-stage { position: sticky; top: 0; z-index: 3; margin: 0 -1rem; padding: .4rem 1rem .1rem; background: var(--surface); }
+  .fun-stage::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 1.4rem; background: linear-gradient(var(--surface), transparent); pointer-events: none; }
+}
+.fun-path .path { margin: .5rem auto; }
+.fun-goal { padding: 1rem 0; }
+.fun-fb { position: static; margin-top: .4rem; border-radius: var(--radius); }
 /* Phones: a compact list, icon beside the name and what it's for. */
 @media (max-width: 520px) {
   .toolbox { grid-auto-flow: row; grid-template-columns: 1fr; gap: .35rem; }
@@ -1913,8 +1931,7 @@ html.dark .sill-window { filter: brightness(.72) saturate(.85); }
 /* Word: the checked letters can be tapped (which letter is it?). */
 .brow.scored .cell[data-l] { cursor: pointer; }
 /* On #/fun, where playing with the window is the point: as big as fits. */
-.fun-demo .sill { width: min(100%, 600px); }
-@media (min-width: 1000px) and (min-height: 700px) { .fun-demo .sill { width: min(100%, 800px); } }
+.fun-demo .sill { width: min(100%, 600px, 80vh); } /* (on top, with room for the list under it) */
 /* Lesson complete → what it brought the cat (app.js giftHTML). */
 .gift { margin: 1.2rem auto .4rem; max-width: 34rem; text-align: center; }
 .gift h2 { margin-bottom: .5rem; }
