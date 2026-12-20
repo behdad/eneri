@@ -227,7 +227,7 @@ function renderFun(p, what, extra) {
       $('svg', cat).classList.add('idle');
       windowCat(cat, { sleepAfter: 60000 });
       setTimeout(() => sill._mouse?.(), 700);
-      $('.mouse-again', box).onclick = () => sill._mouse?.();
+      $('.mouse-again', box).onclick = () => sill._mouse?.({ loud: true });
       box.scrollIntoView({ block: 'center' });
       return;
     }

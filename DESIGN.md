@@ -969,6 +969,14 @@ listed in `CONTENT-REVIEW.md`.
 
 ## The window, the path cat, the Word win
 
+- **Nothing speaks up untouched.**  The front page says no word and makes
+  no noise by itself: a word's said only after a tap (the cat's listening
+  game waits for a tap on its 🔊; a word that comes up by itself, the
+  quiz's when left alone, is shown, not said), and the mouse that runs by
+  on its own does it in silence (with sound only from #/fun's Again
+  button).  The one sound left: the shutters' faint creak when a hint
+  sways one.  (A page left open, or opened in a quiet room, shouldn't
+  talk; the user asked for this.)
 - The window behind the big cat (`windowSVG()` in cat-svg.js) follows the
   viewer's clock: day, dusk (sun setting behind the mountain), night (stars,
   a moon; the cat's eyes glow and it dozes after 12s instead of 30s), dawn.
@@ -984,7 +992,8 @@ listed in `CONTENT-REVIEW.md`.
   **Sizdah Bedar** (April 1 and 2: the thirteenth day of Nowruz is one
   of them, by the year): the sabzeh
   alone, in the basil's place (SABZEH), and the cat knocks it off the sill
-  (the basil's knock: a tap, or by itself once after 9 seconds), as it's
+  (the basil's knock, on a tap: it used to come by itself after 9
+  seconds, but nothing on the front page acts up untouched), as it's
   thrown out that day, taking the year's bad luck with it; the basil
   pops back up instead.  #/fun/sizdah.
 - **An owl at night** (cat-svg.js OWL): every other night-time visit, an owl

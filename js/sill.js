@@ -69,18 +69,19 @@ function dreamWord() {
 }
 
 // Left alone a while, the big cat dozes off ("z z z"); a tap wakes it up
-// with a stretch and a sleepy meow.  cat._wake() says if it was asleep.
+// with a stretch and a sleepy meow.  cat._wake() says if it was asleep
+// (cat._wake({ quiet: true }): no meow, when it wasn't a tap that woke it).
 export function sleepyCat(cat, after = 30000) {
   const svg = $('svg', cat), events = ['pointerdown', 'keydown', 'scroll'];
   let t;
-  cat._wake = () => {
+  cat._wake = ({ quiet = false } = {}) => {
     if (!svg.classList.contains('sleep')) return false;
     svg.classList.remove('sleep');
     $('.zzz', cat)?.remove();
     clearTimeout(dreamT);
     svg.classList.add('stretch');
     setTimeout(() => svg.classList.remove('stretch'), 1000);
-    sound.meow({ pitch: 0.8 });
+    if (!quiet) sound.meow({ pitch: 0.8 });
     poke();
     return true;
   };
@@ -102,6 +103,10 @@ export function sleepyCat(cat, after = 30000) {
   const dream = () => {
     const sill = cat.closest('.sill');
     if (!sill?.isConnected || !svg.classList.contains('sleep') || document.hidden) return;
+    // One at a time: the last one still there (a window that wasn't being
+    // drawn, though not hidden: its animations wait for the first frame,
+    // and then they'd all float up at once, on top of each other).
+    if ($('.dream', sill)) { dreamT = setTimeout(dream, 4000); return; }
     const w = dreamWord(), d = document.createElement('button');
     d.type = 'button';
     d.className = 'dream';
@@ -395,9 +400,11 @@ function thingTip(el) {
 }
 // A word said, and shown in a bubble over el: the Persian, its meaning,
 // its Pinglish (big: the Persian big, on a line of its own; for `life` ms).
-export function wordTip(el, fa, pg, en, { big = false, life = 2600 } = {}) {
+// quiet: shown, not said (when nobody tapped anything: the front page
+// never speaks up by itself).
+export function wordTip(el, fa, pg, en, { big = false, life = 2600, quiet = false } = {}) {
   document.querySelector('.word-tip')?.remove();
-  say(fa); // (the ones in the word list)
+  if (!quiet) say(fa); // (the ones in the word list)
   const tip = document.createElement('div');
   tip.className = 'word-tip' + (big ? ' big' : '');
   tip.innerHTML = `<span class="fa" lang="fa" dir="rtl">${fa}</span> <b>${en}</b> <i>${pg ?? ''}</i>`;
@@ -417,7 +424,7 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
   const head = $('#mc-head', csvg), pupil = $('#mc-pupil', csvg);
   const toCat = (x, y) => { const r = csvg.getBoundingClientRect(), k = 200 / r.width; return [(x - r.left) * k, (y - r.top) * k]; };
   const center = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
-  const wake = () => { cat._wake?.(); csvg.classList.add('idle'); csvg.classList.remove('sleep'); $('.zzz', cat)?.remove(); };
+  const wake = (o) => { cat._wake?.(o); csvg.classList.add('idle'); csvg.classList.remove('sleep'); $('.zzz', cat)?.remove(); };
   const look = ([x, y], ms = 1200) => {
     const [cx, cy] = toCat(x, y), v = [cx - 118, cy - 69.5], n = Math.hypot(...v) || 1;
     const t = `translate(${(v[0] / n * 3).toFixed(2)}px, ${(v[1] / n * 3).toFixed(2)}px)`;
@@ -464,7 +471,8 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
     else egg(0);
   };
   // A sway: an open shutter moves on its hinge a little (by amt) and back,
-  // with a quiet creak, as in a breeze.
+  // with a quiet creak, as in a breeze.  (The hints sway one by
+  // themselves: the creak, the one sound the front page makes untouched.)
   const sway = (g, amt = 0.12) => {
     if (g._s !== 1 || g._sway || still()) return;
     const id = g._sway = {}, t0 = performance.now(), dur = 1500;
@@ -731,15 +739,15 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
     knocking = false;
   };
   sill._knock = knock;
-  // On Sizdah Bedar the cat doesn't wait to be asked (once, if nobody has).
-  if ($('.sill-pot.sizdah', win)) setTimeout(() => { if (sill.isConnected && $('.sill-pot.sizdah', win)) knock(); }, 9000);
 
   // A mouse!  A few seconds into a nap, now and then, one scurries out from
   // behind a shutter along the sill.  The cat wakes with a start and drops
   // its yarn (it falls and bounces on the sill), and watches it; the mouse
   // stops in front of it, sniffs and squeaks; the cat swats, the mouse
   // dashes back where it came from, and after a stare the cat scoops its
-  // yarn back up.  In front of the cat, behind the shutters (DOM order and
+  // yarn back up.  Silently: it comes by itself, and the front page makes
+  // no sound till it's touched (loud: asked for, #/fun's Again button).
+  // In front of the cat, behind the shutters (DOM order and
   // .sill-front's z-index).  sill._mouse() runs one now (#/fun/mouse).
   const MOUSE = `<svg viewBox="0 0 40 24">
     <path d="M7 17 C1 17 -1 10 4 9" fill="none" stroke="#c29aa3" stroke-width="1.6" stroke-linecap="round"/>
@@ -752,7 +760,8 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
   </svg>`;
   const dot = $('#mc-dot', csvg);
   let mousing = false;
-  const mouse = async () => {
+  const mouse = async ({ loud = false } = {}) => {
+    const sfx = f => { if (loud) f(); };
     if (mousing || knocking || cat._dragging || !dot?.animate || sill.classList.contains('shut') || shutters.some(s => s._s !== 1)
       || document.querySelector('.riddle') || ['purr', 'spin', 'dragging'].some(c => csvg.classList.contains(c))) return false;
     mousing = true;
@@ -781,27 +790,27 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
     // Awake with a start.  The yarn stays on the sill, where it fell when
     // the cat dozed off (cat-svg.js, mc-drop); awake, it drops now.
     const down = 'translate(8px, 95px) rotate(78deg)', wasDown = csvg.classList.contains('sleep');
-    cat._wake?.(); wake();
+    cat._wake?.({ quiet: !loud }); wake({ quiet: !loud });
     csvg.classList.add('dragging');
     requestAnimationFrame(eye);
     if (wasDown) dot.animate([{ transform: down }, { transform: down }], { duration: 1, fill: 'forwards' });
     else {
       dot.animate([{ transform: 'none' }, { transform: 'translate(5px, 95px) rotate(45deg)', offset: .55, easing: 'ease-out' }, { transform: 'translate(7px, 84px) rotate(62deg)', offset: .75, easing: 'ease-in' }, { transform: down }],
         { duration: 650, easing: 'ease-in', fill: 'forwards' });
-      setTimeout(() => sound.tick(), 360);
+      setTimeout(() => sfx(() => sound.tick()), 360);
     }
     await coming;
     m.classList.remove('run');
     m.classList.add('sniff');
-    sound.squeak();
+    sfx(() => sound.squeak());
     await wait(800);
     // The swat; the mouse is off, back the way it came.
     paw();
-    sound.meow({ pitch: 1.45 });
+    sfx(() => sound.meow({ pitch: 1.45 }));
     m.classList.remove('sniff');
     face(fromLeft ? -1 : 1);
     m.classList.add('run');
-    setTimeout(() => sound.squeak(), 120);
+    setTimeout(() => sfx(() => sound.squeak()), 120);
     await run(edge, 650, 'cubic-bezier(.5, 0, .9, .6)');
     m.remove();
     await wait(900);
@@ -816,7 +825,7 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
     pupil.style.transition = pupil.style.transform = '';
     csvg.classList.add('swat');
     setTimeout(() => csvg.classList.remove('swat'), 900);
-    sound.meow({ pitch: 1.1 });
+    sfx(() => sound.meow({ pitch: 1.1 }));
     mousing = false;
     return true;
   };

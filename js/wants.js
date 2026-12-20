@@ -5,7 +5,7 @@
 // a lesson, vowel marks and all), and it's said only once they've picked
 // right: reading is the game.  Before they can read a few, it's a
 // listening game: any word with a recording, a 🔊 in the bubble (a tap
-// says it; said by itself too, once the page has been touched).
+// says it; never by itself: the front page doesn't speak up untouched).
 //
 // Right: the thing flies into the cat, which purrs and paws (hearts), and
 // the word comes up big, said; a thing from the wardrobe, it puts on.
@@ -17,7 +17,7 @@
 // (sill._ask): a ؟ in the bubble, three written words on the sill.  Read
 // right: the same happy cat, the word said, and one more thing on (a
 // second surprise, earned by reading).  Left alone, the word comes up by
-// itself, as it would have.  The surprise itself is never held back.
+// itself, as it would have (shown, not said: nobody tapped).  The surprise itself is never held back.
 //
 // Waits (hidden) while the cat's asleep or carried, the shutters are shut,
 // a riddle's being asked or a dress-up word is up.  While it wants
@@ -88,7 +88,6 @@ export function catWants(cat, { first = 15000, again = 30000 } = {}) {
       bubble.animate([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: .6 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' });
       tray.querySelectorAll('.want-thing').forEach((b, i) => b.animate([{ transform: 'translateY(60%) scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: 150 + i * 110, easing: 'cubic-bezier(.3, 1.5, .5, 1)', fill: 'backwards' }));
     }
-    if (want.listen && navigator.userActivation?.hasBeenActive) say(want.w.fa);
   };
   const hide = () => { bubble.hidden = tray.hidden = true; };
   const show = () => {
@@ -270,7 +269,7 @@ export function catWants(cat, { first = 15000, again = 30000 } = {}) {
       if (!want?.quiz || !sill.isConnected) return;
       want = null; sill._wanting = false;
       hide();
-      if (!sill.classList.contains('shut')) wordTip(head, w.fa, w.pg, w.en, { big: true, life: 4000 });
+      if (!sill.classList.contains('shut')) wordTip(head, w.fa, w.pg, w.en, { big: true, life: 4000, quiet: true });
       t = setTimeout(show, again);
     }, 16000);
     return true;
