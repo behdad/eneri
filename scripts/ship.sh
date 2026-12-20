@@ -35,7 +35,7 @@ log="$wt.playtest.log"
 cleanup() { git worktree remove --force "$wt" 2>/dev/null || true; rmdir "$lock" 2>/dev/null || true; rm -f "$patch"; }
 trap cleanup EXIT
 git worktree add -q --detach "$wt" HEAD
-git -C "$wt" apply --index "$patch"
+git -C "$wt" apply --index --3way "$patch"  # (--3way: on top of what a ship before it already made)
 
 cd "$wt"
 npm test

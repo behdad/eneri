@@ -183,9 +183,25 @@ opposite), **make a word** (ادب + بی → ? from three).
 روباه پنیر را برداشت و رفت. · The fox picked up the cheese and went off.
 زاغ فهمید که حرف شیرین همیشه راست نیست. · The crow learned that sweet words aren’t always true.
 
-(Habib Yaghmaei’s poem «زاغکی قالب پنیری دید» is the version Iranians know;
-it’s his, so retold here in prose; a reviewer may want its first line
-quoted.)
+**Then the poem**, to read and learn by heart (as both books do with
+poems): Habib Yaghmaei’s «زاغ و روباه», the version every Iranian knows. Free
+to use: first published in Iran, which is in no copyright treaty, so it
+isn’t protected where the site is (the US, Canada); and in Iran itself its
+term (30 years after death; he died in 1984) is over. Written down from memory:
+**check every line against the original**.
+
+> زاغکی قالب پنیری دید · به دهان برگرفت و زود پرید
+> بر درختی نشست در راهی · که از آن می‌گذشت روباهی
+> روبهِ پرفریبِ حیلت‌ساز · رفت پای درخت و کرد آواز
+> گفت به‌به چقدر زیبایی · چه سری، چه دمی، عجب پایی!
+> پر و بالت سیاه‌رنگ و قشنگ · نیست بالاتر از سیاهی رنگ
+> گر خوش‌آواز بودی و خوش‌خوان · نبُدی بهتر از تو در مرغان
+> زاغ می‌خواست قارقار کند · تا که آوازش آشکار کند
+> طعمه افتاد چون دهان بگشود · روبهک جَست و طعمه را بربود
+
+In the app: its lines in order (a tap each, as with sentences), or the
+missing rhyme word; the prose first, so the hard words (قالب، حیلت‌ساز،
+طعمه، بربود) are met with their meanings.
 
 **Questions**
 - زاغ چه پیدا کرد؟ → **پنیر** / نان / سیب
