@@ -515,7 +515,7 @@ export const UI = {
   'This is how it looks at the start of a word.': 'Voici sa forme au début d’un mot.',
   'This is how it looks in the middle of a word.': 'Voici sa forme au milieu d’un mot.',
   'This is how it looks on its own.': 'Voici sa forme toute seule.',
-  '🐾 Top cats this week': '🐾 Les meilleurs matous de la semaine',
+  '🐾 Top <i>cats</i> this week': '🐾 Les meilleurs <i>matous</i> de la semaine',
   'To take a photo, allow the camera in your browser.': 'Pour prendre une photo, autorise la caméra dans ton navigateur.',
   'Today: {kinds}': 'Aujourd’hui : {kinds}',
   'Today’s goal': 'Objectif du jour',

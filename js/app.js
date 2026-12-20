@@ -1499,7 +1499,7 @@ function boardHTML(ps) {
     .sort((a, b) => b.week - a.week || b.streak - a.streak);
   const medal = ['🥇', '🥈', '🥉'];
   return `<section class="board">
-    <h2>${tr('🐾 Top cats this week')}</h2>
+    <h2>${tr('🐾 Top <i>cats</i> this week')}</h2>
     <table>
       <thead><tr><th></th><th>${tr('Player')}</th><th>💎 ${tr('XP')}</th><th>🔥 ${tr('Streak')}</th><th>${tr('Lessons')}</th></tr></thead>
       <tbody>${rows.map((r, i) => `<tr>
