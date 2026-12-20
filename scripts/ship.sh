@@ -35,7 +35,10 @@ log="$wt.playtest.log"
 cleanup() { git worktree remove --force "$wt" 2>/dev/null || true; rmdir "$lock" 2>/dev/null || true; rm -f "$patch"; }
 trap cleanup EXIT
 git worktree add -q --detach "$wt" HEAD
-git -C "$wt" apply --index --3way "$patch"  # (--3way: on top of what a ship before it already made)
+git -C "$wt" apply --index --3way "$patch" || {  # (--3way: on top of what a ship before it already made)
+  echo "ship.sh: nothing shipped: what's staged doesn't fit on top of $(git rev-parse --short HEAD), which a ship before it changed near the same lines.  Your files are as they were: git add them again, and ship again." >&2
+  exit 1
+}
 
 cd "$wt"
 npm test

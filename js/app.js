@@ -1365,15 +1365,6 @@ function renderProfiles() {
     store.select(q.id);
     flyAvatar($('.avatar', b), { then: () => { go('#/'); matchLang(q); } });
   });
-  // Tap "Top cats this week": a meow, a different cat each time.
-  const topCats = $('.board h2', app);
-  if (topCats) {
-    topCats.classList.add('knocker');
-    topCats.onclick = () => {
-      sound.meow({ pitch: 0.75 + Math.random() * 0.7 });
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) topCats.animate([{ transform: 'none' }, { transform: 'translateY(-4px) scale(1.04)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
-    };
-  }
   // Two voices: "Knock knock!" (whoever's at the window) and "Who's
   // there?" (the cat, in the accent color; the players below answer it).
   // Tap the line: two knocks, and "Knock knock!" jolts with each.

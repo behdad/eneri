@@ -530,8 +530,9 @@ practice of just that kind, from the lessons the player has reached.
   English and Pinglish, even when those are turned off.
 - **"Knock knock! Who's there?"** (the line under the window): tap it and
   it knocks twice, jolting with each knock.
-- **"Top cats this week"**: tap it for a meow, at a random pitch (a
-  different cat each time).
+- **"🐾 Top cats this week"** (the family board's title): just a title
+  (it used to meow when tapped: one sounding heading, "Knock knock!", is
+  enough).
 - **The big cat** on "Who's playing?": tap it to make it swat; left alone
   30 s it dozes (z's; a tap wakes it with a stretch); stroke it (drag
   across it) and it purrs, with hearts; drag its **red dot** around and
