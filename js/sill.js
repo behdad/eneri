@@ -992,6 +992,8 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
           <stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/>
         </linearGradient>
         <clipPath id="sill-stage"><path d="M108.6 136H289.4L321 167H77Z"/></clipPath>
+        <radialGradient id="sill-statue-shade"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+        <linearGradient id="sill-marble"><stop offset="0" stop-color="#fbf8f2"/><stop offset=".45" stop-color="#e6dfd2"/><stop offset="1" stop-color="#b3a897"/></linearGradient>
         <linearGradient id="sill-fold"><stop offset="0" stop-color="#36050b"/><stop offset=".28" stop-color="#7d111a"/><stop offset=".52" stop-color="#c8303a"/><stop offset=".64" stop-color="#b3242e"/><stop offset=".86" stop-color="#6a0d15"/><stop offset="1" stop-color="#36050b"/></linearGradient>
         <radialGradient id="sill-lodge-dark" cx=".5" cy=".5" r=".72"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>
       </defs><g class="sill-lodge" opacity="0">
@@ -1000,6 +1002,22 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
         <g clip-path="url(#sill-stage)"><rect x="77" y="136" width="244" height="32" fill="#efeae0"/><path d="${lodgeFloor()}" fill="#141214"/></g>
         <path d="M108.6 136H289.4" stroke="#2a0306" stroke-width="1.2"/>
         ${lodgeWalls()}
+        <g class="sill-statue" transform="translate(128 140) scale(2)">
+          <ellipse cx="3.6" cy="-21" rx="5.4" ry="15" fill="url(#sill-statue-shade)"/>
+          <ellipse cx=".4" cy=".25" rx="6.6" ry=".9" fill="#000" opacity=".32"/>
+          <path d="M-5.9 0h11.8v-1.4H-5.9zM-5.4-7.2h10.8v-1.4H-5.4z" fill="url(#sill-marble)"/><path d="M-4.8-1.4h9.6v-5.8h-9.6z" fill="url(#sill-marble)"/>
+          <path d="M-4.8-1.4h9.6M-4.8-7.2h9.6M-5.4-8.2h10.8" stroke="#8f8576" stroke-width=".22"/>
+          <g transform="translate(0 -1.6)">
+            <path d="M-3.1-7C-3.6-10-3.7-14.5-3.4-18.6-3.2-19.8-2.6-20.6-2.5-21.6-2.5-23-3.1-24.2-3.3-24.9L-4.2-25.1C-4.4-26.2-4.2-27.1-3.6-27.4-2.6-27.9-1.4-28.1-.8-28.6L-.7-29.8C-1.7-30.2-1.6-33.2.2-33.4 1.8-33.5 2.1-31 1.2-30L1.1-28.8C1.8-28.4 3-28.3 3.7-27.9 4.2-27.5 4.3-26.8 4.1-26.3L3.2-25.9C3-24.6 2.6-23 2.4-21.6 2.4-20.2 3-19 3.3-17.8 3.8-15.4 4.1-13.2 3.8-11.6 3.6-10 3.5-8.4 3.3-7Q2-6.4 0-6.8-1.8-6.3-3.1-7Z" fill="url(#sill-marble)"/>
+            <circle cx="1" cy="-33.5" r=".85" fill="url(#sill-marble)"/>
+            <path d="M-1.4-31.7Q0-33.1 1.6-32.1" fill="none" stroke="#c2b8a7" stroke-width=".22"/>
+            <path d="M-.7-29.8Q.2-29.2 1.1-29.5M-1.8-23.6Q-.2-22.7 1.6-23.4" fill="none" stroke="#b9ae9c" stroke-width=".25" stroke-linecap="round"/>
+            <circle cx=".1" cy="-20.2" r=".17" fill="#a89d8b"/>
+            <path d="M-3.4-18.6Q0-16.4 3.3-17.8L3.4-16.8Q0-15.2-3.3-17.4Z" fill="#d3cabb"/><path d="M-3.4-18.6Q0-16.4 3.3-17.8" fill="none" stroke="#fbf8f2" stroke-width=".25"/>
+            <path d="M-1.6-16.6Q-2.4-12-2.2-7.1L-1.7-7Q-1.8-12-1.2-16.4ZM.4-16.1Q.9-12 .6-6.9L1.1-6.9Q1.4-12 .9-16.2ZM2.2-16.6Q3.2-13.6 2.6-9.6L3-9.8Q3.6-13.6 2.7-16.8ZM-3-15.4Q-3.2-11-2.8-7.2L-2.5-7.2Q-2.8-11-2.6-15.6Z" fill="#a89d8b" opacity=".55"/>
+            <path d="M3-14Q3.6-12.6 3.3-11M-.4-15.8Q-.6-11.6-.8-7.2" fill="none" stroke="#fbf8f2" stroke-width=".3" stroke-linecap="round" opacity=".8"/>
+          </g>
+        </g>
         <g class="sill-cooper" opacity="0" transform="translate(236 158) scale(1.4)" fill="#120d10">
           <path d="M-4.4 0h4v-1.3h-4zM.4 0h4.2v-1.3H.4zM-3.6-1V-14.4H-.5V-1zM.5-1V-14.4H3.6V-1z"/>
           <path d="M-5.3-14 -5.7-25.6Q-5.5-27.7-3-28.3H3Q5.5-27.7 5.7-25.6L5.3-14Z"/>

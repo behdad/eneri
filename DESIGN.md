@@ -1019,7 +1019,9 @@ listed in `CONTENT-REVIEW.md`.
   at the tips, barred) and fanned tail only when it flies at you.  The window turns into the Red Room (red drapes
   in folds, swaying a little, and down the side walls, their folds
   narrowing toward the back; the black-and-white zigzag floor, a shallow
-  stage going back, small even zigzags in a little perspective); what's on the ledge outside the
+  stage going back, small even zigzags in a little perspective; at the
+  back on the left, on its pedestal, the white marble statue, a Venus
+  armless and draped from the hips, shaded as marble); what's on the ledge outside the
   view (the cat's paws, the pot, a feast's things) fades away meanwhile.
   The owl, on its branch, fades into a pale one
   and its wings unfold; then it flies straight at you, slowly and then
