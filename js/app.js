@@ -2222,7 +2222,7 @@ function onlyExercises(p, type, n = 6) {
     const pool = [...buildLesson(p, units[Math.floor(Math.random() * units.length)]), ...(p.unitsDone ? buildPractice(p) : []), ...digitsExercises(p)];
     for (const e of pool) {
       const key = JSON.stringify(e);
-      if (e.type === type && !seen.has(key) && out.length < n) { seen.add(key); out.push(e); }
+      if ((e.type === type || drillKind(e) === type) && !seen.has(key) && out.length < n) { seen.add(key); out.push(e); }
     }
   }
   return out;
@@ -2230,30 +2230,53 @@ function onlyExercises(p, type, n = 6) {
 
 // The kinds of exercise a drill can be (#/practice/<type>, six of one
 // kind), by name, for the Drill page.
+// (Writing is two: a letter alone, or a word; the digits' kinds are one,
+// Numbers.)
+const drillKind = e => (e.type === 'trace' ? (e.word ? 'trace-words' : 'trace-letters') : /^digit-/.test(e.type) ? 'numbers' : e.type);
 const drillKinds = () => ({
-  trace: ['✍️', tr('Writing')], find: ['🔎', tr('Finding letters')], build: ['🧩', tr('Spelling words')],
+  'trace-letters': ['✍️', tr('Writing letters')], 'trace-words': ['✍️', tr('Writing words')], find: ['🔎', tr('Finding letters')], build: ['🧩', tr('Spelling words')],
   spell: ['✔️', tr('Right spelling')], pic2word: ['🖼️', tr('Picture to word')], word2pic: ['📖', tr('Word to picture')],
   pg2word: ['🔤', tr('Pinglish to word')], pairs: ['🃏', tr('Pairs')], order: ['🔀', tr('Word order')],
-  read: ['📜', tr('Sentences')], blank: ['➖', tr('Fill in the blank')], odd: ['🙃', tr('Odd one out')],
+  read: ['📜', tr('Sentence to picture')], blank: ['➖', tr('Fill in the blank')], odd: ['🙃', tr('Odd one out')],
   form: ['🔠', tr('Letter shapes')], shape: ['🧬', tr('Shapes in words')], sound: ['👂', tr('Letter sounds')],
-  vowel: ['🗣️', tr('Short vowels')], font: ['🅰️', tr('Fonts')], say: ['🎙️', tr('Saying words')],
+  vowel: ['🗣️', tr('Short vowels')], font: ['🅰️', tr('Fonts')], say: ['🎙️', tr('Saying words')], numbers: ['🔢', tr('Numbers')],
 });
 
 // #/drill: every kind of exercise the lessons so far have, to drill one
 // (six of it, #/practice/<type>).
+// By skill, in fives (a row each, on a wide screen).  Saying words is
+// there wherever reading aloud can be on: elsewhere, the last is just
+// Writing.
+const drillGroups = have => [
+  [tr('Letters &amp; Numbers'), ['form', 'shape', 'find', 'sound', 'numbers']],
+  [tr('Words &amp; Pictures'), ['word2pic', 'pic2word', 'pg2word', 'odd', 'pairs']],
+  [tr('Reading &amp; Understanding'), ['vowel', 'read', 'blank', 'order', 'font']],
+  [have.has('say') ? tr('Writing &amp; Speaking') : tr('Writing'), ['trace-letters', 'trace-words', 'build', 'spell', 'say']],
+];
 function renderDrill(p) {
   app._keyHandler = null;
   const have = new Set(), kinds = drillKinds();
-  for (let u = 0; u < Math.min(p.unitsDone, UNITS.length); u++) for (let k = 0; k < 3; k++) buildLesson(p, u).forEach(e => have.add(e.type));
-  buildPractice(p).forEach(e => have.add(e.type));
+  for (let u = 0; u < Math.min(p.unitsDone, UNITS.length); u++) for (let k = 0; k < 3; k++) buildLesson(p, u).forEach(e => have.add(drillKind(e)));
+  buildPractice(p).forEach(e => have.add(drillKind(e)));
+  digitsExercises(p).forEach(e => have.add(drillKind(e)));
+  // Saying words, wherever reading aloud can be on (if it's off, a tap
+  // says where to turn it on).
+  if (listen.supported()) have.add('say');
   app.innerHTML = `
     ${header(p, { back: '#/' })}
     <main class="card drill">
       <h1 class="title">${tr('Drill')}</h1>
-      <p class="lead">${tr('Six of one kind of exercise, from the lessons you’ve done.')}</p>
-      <div class="drill-list">${Object.entries(kinds).filter(([t]) => have.has(t)).map(([t, [icon, name]]) =>
-        `<a class="tool" href="#/practice/${t}"><span class="tool-icon">${icon}</span><span class="tool-text"><b>${name}</b></span></a>`).join('')}</div>
+      <p class="lead">${tr('Practice more of an exercise.')}</p>
+      ${drillGroups(have).map(([head, ts]) => [head, ts.filter(t => have.has(t) && kinds[t])]).map(([head, ts]) => ts.length ? `<h2>${head}</h2>
+      <div class="drill-list">${ts.map(t => `<a class="tool" href="${t === 'say' && !listen.isOn() ? '#/settings' : `#/practice/${t}`}"><span class="tool-icon">${kinds[t][0]}</span><span class="tool-text"><b>${kinds[t][1]}</b></span></a>`).join('')}</div>` : '').join('')}
     </main>`;
+  const say = $('.drill a[href="#/settings"]', app);
+  if (say) say.onclick = e => {
+    e.preventDefault();
+    toast(tr('Turn on reading aloud in Settings first.'));
+    go('#/settings');
+    setTimeout(() => $('#listen', app)?.closest('label').scrollIntoView({ block: 'center', behavior: 'smooth' }), 150);
+  };
 }
 
 function renderLesson(p, unit) {

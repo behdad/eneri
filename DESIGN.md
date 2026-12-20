@@ -523,7 +523,12 @@ has its own address, like `#/fun/cheer` or `#/fun/write/خ`.
 
 **Drill** (🎯 in Practice & explore, `#/drill`; "Drill more" on Review's
 done screen leads there too): the kinds of exercise the lessons so far
-have, by name (Writing, Spelling words, Letter sounds…), and each opens
+have, by name (Writing letters, Writing words, Spelling words, Letter
+sounds…: writing is two, a letter alone or a word), grouped by skill in
+fives (Letters & Numbers, Words & Pictures, Reading & Understanding,
+Writing & Speaking: a row each on a wide screen; Saying words wherever
+reading aloud can be on, and while it's off a tap on it says to turn it
+on and opens Settings; elsewhere the last is just Writing), and each opens
 a drill of six of that kind from those lessons (**`#/practice/<type>`**,
 the `type`s in learn.js; `digit-count` and the other digit kinds work by
 address). Six is short enough to want another: the done screen offers
