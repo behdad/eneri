@@ -90,7 +90,7 @@ const DEFS = [
 // finishing brings it).
 export const ITEMS = DEFS.map(([id, slot, fa, pg, en]) => {
   const w = fa && WORD_BY_FA[fa];
-  return { id, slot, fa, pg: w?.pg ?? pg, en: w?.en ?? en, word: !!w, unit: fa ? unitOfText(fa) : UNITS.length - 1, svg: COSTUMES[id] ?? '', body: ON_BODY[id] ?? '', paw: ON_PAW[id] ?? '', over: slot === 'neck', front: id === 'umbrella' };
+  return { id, slot, fa, pg: w?.pg ?? pg, en: w?.en ?? en, word: !!w, unit: fa ? unitOfText(fa) : UNITS.length - 1, svg: COSTUMES[id] ?? '', body: ON_BODY[id] ?? '', paw: ON_PAW[id] ?? '', over: slot === 'neck', top: id === 'guitar', front: id === 'umbrella' };
 }).sort((a, b) => a.unit - b.unit);
 export const ITEM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 
@@ -118,8 +118,10 @@ const sorted = items => [...items].sort((a, b) => LAYER[a.slot] - LAYER[b.slot])
 const heads = items => sorted(items).map(i => i.svg).join('');
 // The body's things are under the raised arm (a sweater, a basket); but what
 // hangs from the shoulders (the neck's: a chain, the bag's strap) is over it, so
-// its strap doesn't vanish behind the arm.  All under the head.
-const onBody = (items, over) => items.filter(i => i.over === over).map(i => i.body).join('');
+// its strap doesn't vanish behind the arm; and what's held in front of the
+// chest (the guitar) over that, a pendant behind it.  All under the head.
+const onBody = (items, over) => items.filter(i => i.over === over && !i.top).map(i => i.body).join('');
+const onTop = items => items.filter(i => i.top).map(i => i.body).join('');
 // What the raised paw holds up over the head (an umbrella) is in front of
 // it, the rest of the paw's under it.
 const inPaw = (items, front) => items.filter(i => i.front === front).map(i => i.paw).join('');
@@ -147,7 +149,7 @@ const inFront = (svg, paw, cls, art) => {
   return g;
 };
 export const outfitSVG = (items, tilt = true) => tilt
-  ? `<g class="outfit">${onBody(items, false)}${inPaw(items, false)}${onBody(items, true)}<g transform="rotate(-10 96 76)">${heads(items)}</g>${inPaw(items, true)}</g>`
+  ? `<g class="outfit">${onBody(items, false)}${inPaw(items, false)}${onBody(items, true)}${onTop(items)}<g transform="rotate(-10 96 76)">${heads(items)}</g>${inPaw(items, true)}</g>`
   : `<g class="outfit">${heads(items)}</g>`;
 
 // The player's cat, dressed: the drawing (icons/cat.svg) with the costumes
@@ -164,7 +166,9 @@ export function dressLive(svg, items) {
   head.insertAdjacentHTML('beforeend', outfitSVG(items, false));
   const paw = svg.querySelector('#mc-paw');
   if (paw && items.some(i => i.body && !i.over)) paw.insertAdjacentHTML('beforebegin', `<g class="outfit">${onBody(items, false)}</g>`);
-  if (paw && items.some(i => i.body && i.over)) paw.insertAdjacentHTML('afterend', `<g class="outfit">${onBody(items, true)}</g>`);
+  // (After the arm: the front's, then the shoulders' put before it.)
+  if (paw && items.some(i => i.top)) paw.insertAdjacentHTML('afterend', `<g class="outfit" data-layer="top">${onTop(items)}</g>`);
+  if (paw && items.some(i => i.body && i.over)) paw.insertAdjacentHTML('afterend', `<g class="outfit" data-layer="over">${onBody(items, true)}</g>`);
   if (paw && items.some(i => i.paw && !i.front)) paw.insertAdjacentHTML('beforeend', `<g class="outfit">${inPaw(items, false)}</g>`);
   if (paw && items.some(i => i.paw && i.front)) inFront(svg, paw, 'outfit', inPaw(items, true));
 }
@@ -180,7 +184,14 @@ export function onCat(svg, item, before = null) {
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g.setAttribute('class', 'costume');
     g.innerHTML = art;
-    if (place === 'body') (item.over ? paw.after(g) : paw.before(g));
+    if (place === 'body' && item.top) {
+      // (Over what hangs from the shoulders, on already or put on after.)
+      let at = paw;
+      while (at.nextElementSibling?.dataset.layer === 'over') at = at.nextElementSibling;
+      g.dataset.layer = 'top';
+      at.after(g);
+    } else if (place === 'body' && item.over) { g.dataset.layer = 'over'; paw.after(g); }
+    else if (place === 'body') paw.before(g);
     else if (place === 'paw') paw.append(g);
     else if (before?.parentNode === head) before.before(g);
     else head.append(g);
