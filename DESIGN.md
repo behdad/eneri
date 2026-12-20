@@ -1006,7 +1006,11 @@ listed in `CONTENT-REVIEW.md`.
   pops back up instead.  #/fun/sizdah.
 - **An owl at night** (cat-svg.js OWL): every other night-time visit, an owl
   sits on a branch outside, under the moon, blinking now and then; a tap
-  says what it is, like the feast things: جغد joghd.  #/fun/night-owl.
+  says what it is, like the feast things: جغد joghd.  Picked up (a press
+  that moves), it hoots ("hoo, hoo-hoo", synthesized, soft and low) and
+  goes where the finger does, anywhere in the window's view and in
+  front of the cat (moved into the front layer, under the shutters), the cat
+  watching; let go, it flies back to its branch in an arc.  #/fun/night-owl.
 - The big cat doesn't keep the focus after a tap (or the next key, like
   Esc, would ring it); tabbing to it does.
 - The cat's eyes glow (and the pupil widens) in the dark theme too.

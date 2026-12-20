@@ -862,6 +862,61 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
 
   eyesFollow(cat);
 
+  // A tap on a thing outside or on the sill: it hops, the cat looks, and
+  // a bubble says what it is.
+  const tapThing = th => {
+    wake(); look(center(th), 1400);
+    $('.thing-art', th).animate([{ transform: 'none' }, { transform: 'translateY(-4px)' }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.3, 1.6, .5, 1)' });
+    thingTip(th);
+  };
+  // The owl (some nights): a tap, as the others; picked up (a press that
+  // moves), a "hoo, hoo-hoo", and it goes where the finger does, in the
+  // sky and in front of the cat (the window's front layer, the same
+  // coordinates, under the shutters), the cat watching; let go, it flies
+  // back to its branch, behind the cat again.
+  const owlPress = (e, owl) => {
+    const view = owl.ownerSVGElement, home = owl.getAttribute('transform');
+    const [hx, hy] = home.match(/translate\(([-\d.]+) ([-\d.]+)\)/).slice(1).map(Number);
+    const toView = (x, y) => { const q = new DOMPoint(x, y).matrixTransform(view.getScreenCTM().inverse()); return [q.x, q.y]; };
+    const [sx, sy] = toView(e.clientX, e.clientY);
+    let held = false, at = [hx, hy];
+    const back = [owl.parentNode, owl.nextSibling], front = $('.sill-front defs', sill);
+    const home2 = () => { owl.setAttribute('transform', home); if (owl.parentNode !== back[0]) back[0].insertBefore(owl, back[1]); };
+    const put = ([x, y]) => owl.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(1.35)`);
+    const move = ev => {
+      if (ev.pointerId !== e.pointerId) return;
+      if (!held && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 6) return;
+      if (!held) { held = true; wake(); sound.hoot({ at: owl }); front?.after(owl); }
+      ev.preventDefault();
+      const [x, y] = toView(ev.clientX, ev.clientY);
+      // (All of it in the window's view: 77..321 by 18..167; its feet at y.)
+      at = [Math.max(88, Math.min(310, hx + x - sx)), Math.max(51, Math.min(167, hy + y - sy))];
+      put(at);
+      look(center(owl), 600);
+    };
+    const up = ev => {
+      if (ev.pointerId !== e.pointerId) return;
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', up);
+      document.removeEventListener('pointercancel', up);
+      if (!held) return tapThing(owl);
+      // Home, in an arc up and over.
+      if (still()) return home2();
+      const from = at, t0 = performance.now(), dur = 700, lift = 14 + Math.hypot(from[0] - hx, from[1] - hy) * 0.15;
+      const step = now => {
+        if (!owl.isConnected) return;
+        const t = Math.min(1, (now - t0) / dur), k = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+        put([from[0] + (hx - from[0]) * k, from[1] + (hy - from[1]) * k - Math.sin(Math.PI * t) * lift]);
+        if (t < 1) requestAnimationFrame(step);
+        else { home2(); look(center(owl), 900); }
+      };
+      requestAnimationFrame(step);
+    };
+    document.addEventListener('pointermove', move, { passive: false });
+    document.addEventListener('pointerup', up);
+    document.addEventListener('pointercancel', up);
+  };
+
   let ate = false;
   sill.addEventListener('pointerdown', e => {
     if (e.button > 0 || e.target.closest?.('.sill-want, .dream')) return; // (the cat's wants and dreams are their own: wants.js, sleepyCat)
@@ -877,12 +932,9 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
     // reach of the finger.
     const near = [...win.querySelectorAll('.sill-thing')].map(el => [el, Math.hypot(...center(el).map((v, i) => v - [e.clientX, e.clientY][i]))]).sort((a, b) => a[1] - b[1])[0];
     const b = hit('.sill-basil'), sh = hit('.sill-shutter'), th = hit('.sill-thing') ?? (near && near[1] < 18 ? near[0] : null);
-    if (th) {
-      wake(); look(center(th), 1400);
-      $('.thing-art', th).animate([{ transform: 'none' }, { transform: 'translateY(-4px)' }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.3, 1.6, .5, 1)' });
-      thingTip(th);
-      done = true;
-    } else if (b) { knock(); done = true; }
+    if (th?.classList.contains('sill-owl')) { owlPress(e, th); done = true; }
+    else if (th) { tapThing(th); done = true; }
+    else if (b) { knock(); done = true; }
     else if (sh && !(sh._s === 1 && cat.contains(top))) { toggleShutter(sh); done = true; }
     else {
       // Small things: the nearest within reach of the finger.

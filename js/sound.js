@@ -132,6 +132,28 @@ export function meow({ delay = 0, pitch = 1, at = null } = {}) {
   o.stop(t + d + 0.05); vib.stop(t + d + 0.05);
 }
 
+// An owl's "hoo, hoo-hoo": soft and low, a sine with a little rise and fall
+// on each, the first one long (the owl outside the window, picked up).
+export function hoot({ at = null } = {}) {
+  const a = audio(); if (!a) return;
+  const p = panner(a, at);
+  for (const [start, d, f] of [[0, 0.42, 1], [0.58, 0.16, 1.04], [0.8, 0.36, 0.98]]) {
+    const t = a.currentTime + start, o = a.createOscillator(), g = a.createGain(), lp = a.createBiquadFilter();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(360 * f, t);
+    o.frequency.linearRampToValueAtTime(400 * f, t + d * 0.3);
+    o.frequency.linearRampToValueAtTime(330 * f, t + d);
+    lp.type = 'lowpass'; lp.frequency.value = 900;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.32, t + 0.05);
+    g.gain.setValueAtTime(0.32, t + d * 0.6);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(lp).connect(g).connect(p ?? a.destination);
+    o.start(t); o.stop(t + d + 0.03);
+  }
+  p?.connect(a.destination);
+}
+
 export function fanfare() {
   const a = audio(); if (!a) return;
   [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(a, { freq: f, type: 'triangle', start: i * 0.09, dur: 0.25, vol: 0.12 }));

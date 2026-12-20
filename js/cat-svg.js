@@ -348,7 +348,8 @@ function flakes() {
 
 // Some nights (every other visit), an owl sits on a branch reaching into
 // the view, under the moon: a dark shape with two pale eyes that blink now
-// and then.  It's a .sill-thing: a tap hops it and says what it is, جغد.
+// and then.  It's a .sill-thing: a tap hops it and says what it is, جغد;
+// it can be picked up and moved about the sky, hooting (sill.js).
 const OWL = `<g class="sill-branch" clip-path="url(#sill-view)" fill="none" stroke="#1d2338" stroke-linecap="round"><path d="M326 63.8q-26 1.2-50 5.2" stroke-width="2.6"/><path d="M288 67.4q-6-4-8-9M300 65.6q4 4 4 8" stroke-width="1.2"/></g>
   <g class="sill-thing sill-owl" data-fa="جغد" transform="translate(304 65.4) scale(1.35)"><g class="thing-art">
     <rect x="-8" y="-24" width="16" height="25" fill="transparent"/>
@@ -402,6 +403,7 @@ export function windowSVG({ phase, snow, feast, owl = phase === 'night' && Math.
     .sill-star { animation: sill-twinkle 3.2s ease-in-out infinite; }
     @keyframes sill-twinkle { 50% { opacity: .35; } }
     .sill-shutter, .sill-basil, .sill-thing { cursor: pointer; }
+    .sill-owl { cursor: grab; touch-action: none; }
     .sill-fish { animation: sill-swim 7s ease-in-out infinite; }
     @keyframes sill-swim { 0%, 100% { transform: translate(-3px, .5px) scaleX(-1); } 46% { transform: translate(3px, -.8px) scaleX(-1); } 50% { transform: translate(3px, -.8px) scaleX(1); } 96% { transform: translate(-3px, .5px) scaleX(1); } }
     .sill-shutter .sh-back { display: none; } .sill-shutter.flipped .sh-back { display: inline; } /* painted on the back: a rainbow (left), a butterfly (right) */
