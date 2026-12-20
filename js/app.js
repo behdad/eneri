@@ -68,6 +68,7 @@ function route() {
     case 'new': return renderNewProfile();
     case 'lesson': return renderLesson(p, Math.max(1, Number(arg)) - 1); // (#/lesson/1 is the first; numbered as everywhere else)
     case 'practice': return renderLesson(p, arg ? { only: arg } : 'practice'); // (#/practice/find: just that kind, to try it)
+    case 'drill': return p.unitsDone === 0 ? go('#/') : renderDrill(p);
     case 'numbers': return renderLesson(p, 'numbers');
     case 'letters': return renderLetters(p, arg);
     case 'dots': return mountGame(p, renderDots);
@@ -2132,6 +2133,7 @@ function toolboxHTML(p) {
   const started = p.unitsDone > 0;
   const tools = [
     ['#/cards', '🃏', tr('Flashcards'), tr('Flip words and letters'), !started],
+    ['#/drill', '🎯', tr('Drill'), tr('One kind of exercise'), !started],
     ['#/read', '📚', tr('Stories'), tr('Short stories to read'), !started],
     ['#/letters', '🔤', tr('Letters'), tr('The alphabet and the digits'), false],
     ['#/progress', '📊', tr('Progress'), tr('Streaks, stats and your words'), false],
@@ -2226,6 +2228,34 @@ function onlyExercises(p, type, n = 6) {
   return out;
 }
 
+// The kinds of exercise a drill can be (#/practice/<type>, six of one
+// kind), by name, for the Drill page.
+const drillKinds = () => ({
+  trace: ['✍️', tr('Writing')], find: ['🔎', tr('Finding letters')], build: ['🧩', tr('Spelling words')],
+  spell: ['✔️', tr('Right spelling')], pic2word: ['🖼️', tr('Picture to word')], word2pic: ['📖', tr('Word to picture')],
+  pg2word: ['🔤', tr('Pinglish to word')], pairs: ['🃏', tr('Pairs')], order: ['🔀', tr('Word order')],
+  read: ['📜', tr('Sentences')], blank: ['➖', tr('Fill in the blank')], odd: ['🙃', tr('Odd one out')],
+  form: ['🔠', tr('Letter shapes')], shape: ['🧬', tr('Shapes in words')], sound: ['👂', tr('Letter sounds')],
+  vowel: ['🗣️', tr('Short vowels')], font: ['🅰️', tr('Fonts')], say: ['🎙️', tr('Saying words')],
+});
+
+// #/drill: every kind of exercise the lessons so far have, to drill one
+// (six of it, #/practice/<type>).
+function renderDrill(p) {
+  app._keyHandler = null;
+  const have = new Set(), kinds = drillKinds();
+  for (let u = 0; u < Math.min(p.unitsDone, UNITS.length); u++) for (let k = 0; k < 3; k++) buildLesson(p, u).forEach(e => have.add(e.type));
+  buildPractice(p).forEach(e => have.add(e.type));
+  app.innerHTML = `
+    ${header(p, { back: '#/' })}
+    <main class="card drill">
+      <h1 class="title">${tr('Drill')}</h1>
+      <p class="lead">${tr('Six of one kind of exercise, from the lessons you’ve done.')}</p>
+      <div class="drill-list">${Object.entries(kinds).filter(([t]) => have.has(t)).map(([t, [icon, name]]) =>
+        `<a class="tool" href="#/practice/${t}"><span class="tool-icon">${icon}</span><span class="tool-text"><b>${name}</b></span></a>`).join('')}</div>
+    </main>`;
+}
+
 function renderLesson(p, unit) {
   const focus = unit && typeof unit === 'object' ? unit.focus : null;
   const only = unit && typeof unit === 'object' ? unit.only : null;
@@ -2241,7 +2271,8 @@ function renderLesson(p, unit) {
   app.innerHTML = `<main class="card lesson-card"></main>`;
   const root = $('main', app);
   runLesson(root, p, exercises, {
-    onQuit: () => { root._inProgress = null; go('#/'); },
+    drill: !!only,
+    onQuit: () => { root._inProgress = null; go(only ? '#/drill' : '#/'); }, // (a drill: back to the picker)
     onDone: ({ correct, mistakes, xp, words = [], missed = [], vowels }) => {
       let unlocked = null;
       let stars = 0;
@@ -2271,7 +2302,7 @@ function renderLesson(p, unit) {
             ${store.isBoring() ? '' : `${store.current().unitsDone ? `<a class="done-cat" href="#/wardrobe" aria-label="${tr('Wardrobe')}">` : ''}${catHTML(store.current(), 'mascot bounce', gifts.length ? wasWorn : worn(store.current()))}${store.current().unitsDone ? '</a>' : ''}`}
             ${p.avatar ? `<span class="done-avatar">${avatarHTML(p.avatar)}</span>` : ''}
           </div>
-          <h1 class="title">${unit === 'practice' ? tr('Review done!') : unit === 'numbers' ? tr('Numbers done!') : tr('Lesson complete!')}</h1>
+          <h1 class="title">${only ? tr('Drill done!') : unit === 'practice' ? tr('Review done!') : unit === 'numbers' ? tr('Numbers done!') : tr('Lesson complete!')}</h1>
           ${stars === 3 ? perfectHTML(store.isBoring()) : stars ? `<div class="lesson-stars">${'⭐'.repeat(stars)}<span class="dim">${'⭐'.repeat(3 - stars)}</span></div>
           <p class="hint">${tr('Get every answer right first time for 3 stars.')}</p>` : ''}
           ${unlocked ? `<p class="lead">${tr('You learned {letters}', { letters: unlocked.map(l => fa(l, 'big-inline')).join(' ') })}</p>` : ''}
@@ -2280,9 +2311,12 @@ function renderLesson(p, unit) {
           <p class="stats-line">${statHTML('💎', `+${xp}`, tr('XP'))}${statHTML('✅', correct, tr('correct'))}${statHTML('🔁', mistakes, tr('retried'))}${statHTML('🔥', streakNow, tr('day streak'), 'streak')}</p>
           ${freezeEarned ? `<p class="freeze-earned">🥶 ${tr('<b>{n} days in a row: you earned a streak freeze!</b> If you miss a day, it keeps your streak going.', { n: streakNow })}</p>` : ''}
           <div class="row center">
-            <a class="btn" href="#/">${tr('Home')}</a>
+            ${only ? `<a class="btn" href="#/drill">🎯 ${tr('Drill')}</a>` : `<a class="btn" href="#/">${tr('Home')}</a>`}
             ${typeof unit === 'number' && unit + 1 < UNITS.length ? `<a class="btn primary" href="#/lesson/${unit + 2}">${tr('Next lesson')}</a>` : ''}
+            ${only ? `<a class="btn primary drill-again" href="#/practice/${only}">${tr('Again')}</a>` : ''}
+            ${unit === 'practice' && !only && !focus ? `<a class="btn" href="#/drill">🎯 ${tr('Drill more')}</a>` : ''}
           </div>
+
           ${last(unlocked) ? finishedNoteHTML() : ''}
           ${typeof unit === 'number' && canShare() ? `<div class="row center"><button class="btn share-btn">${shareLabel()}</button></div>` : ''}
           ${words.length ? `<h2>${tr('Words in this lesson')}</h2>

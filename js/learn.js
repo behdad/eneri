@@ -606,7 +606,10 @@ export function writeIn(els, start = 300) {
   return t;
 }
 
-export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
+// drill: a drill (#/practice/<type>) has nothing to finish: leaving never
+// asks, and each right answer's XP is saved as it comes (finishing adds
+// the 10).
+export function runLesson(root, profile, exercises, { title, onDone, onQuit, drill = false }) {
   const st = profile.settings;
   const V = vowelsOn(profile);
   const faW = (f, cls) => fa(WORD_BY_FA[f] ? shown(WORD_BY_FA[f], V) : f, cls);
@@ -631,7 +634,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
   const fb = $('.feedback', root);
   let stopListening = null; // (a read-aloud's microphone, while it's on)
   $('.quit', root).onclick = async () => {
-    if (done > 0 && queue.length && !await leaveLesson()) return;
+    if (!drill && done > 0 && queue.length && !await leaveLesson()) return;
     stopListening?.();
     onQuit();
   };
@@ -639,14 +642,14 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
   // current exercise right or wrong without solving it.
   if (globalThis.__eneriTest) root._answer = ok => { if (fb.hidden && root._current) answer(root._current, ok, null); };
   // For the Android back button: is there unfinished work to lose?
-  root._inProgress = () => done > 0 && queue.length > 0 && !$('.done-screen', root);
+  root._inProgress = () => !drill && done > 0 && queue.length > 0 && !$('.done-screen', root);
 
   // Leaving: a back chevron while nothing would be lost (the intro, or no
   // answer yet); once there is, a × (and leaving asks first).
   const QUIT_X = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
   const QUIT_BACK = '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const quitIcon = () => {
-    const b = $('.quit', root), x = done > 0 && queue.length > 0;
+    const b = $('.quit', root), x = !drill && done > 0 && queue.length > 0;
     if (b && b.dataset.x !== String(x)) { b.innerHTML = x ? QUIT_X : QUIT_BACK; b.dataset.x = x; }
   };
   quitIcon();
@@ -680,6 +683,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
       done++; // (no sound, no score)
     } else if (ok) {
       done++; correct++; run++;
+      if (drill) store.update(p => { store.addXP(p, 1); store.markActive(p); });
       sound.ding();
     } else {
       if (!almost) sound.bonk();
@@ -753,7 +757,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit }) {
 
   function finish() {
     const xp = 10 + correct;
-    store.update(p => { store.addXP(p, xp); store.markActive(p); });
+    store.update(p => { store.addXP(p, drill ? 10 : xp); store.markActive(p); });
     const seen = [...new Set(exercises.flatMap(e => [e.word, ...(e.words ?? [])]).filter(f => f && WORD_BY_FA[f]))];
     onDone({ correct, mistakes, total, xp, words: seen.map(f => WORD_BY_FA[f]), missed: [...missed], vowels: V });
   }

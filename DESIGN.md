@@ -521,9 +521,17 @@ Small things to tap and drag; each one is on the **#/fun** page too (open
 it from the address, or with three quick taps on either title), and each
 has its own address, like `#/fun/cheer` or `#/fun/write/خ`.
 
-To try one kind of exercise, **`#/practice/<type>`** (`find`, `build`,
-`trace`, `pairs`, `digit-count`…, the `type`s in learn.js) runs a short
-practice of just that kind, from the lessons the player has reached.
+**Drill** (🎯 in Practice & explore, `#/drill`; "Drill more" on Review's
+done screen leads there too): the kinds of exercise the lessons so far
+have, by name (Writing, Spelling words, Letter sounds…), and each opens
+a drill of six of that kind from those lessons (**`#/practice/<type>`**,
+the `type`s in learn.js; `digit-count` and the other digit kinds work by
+address). Six is short enough to want another: the done screen offers
+Again, and its other button goes back to the picker. A drill has nothing
+to finish, so it can be left any time without being asked (the back
+chevron, never the ×, back to the picker): each right answer's XP is
+saved as it comes, and finishing adds the usual 10. Review stays one tap,
+mixed; a drill is for when one kind needs work (writing, say).
 
 - **Letters write themselves** (`writeIn`): the body wipes in right to
   left, then the dots; on the new-letter card, the Letters page and the

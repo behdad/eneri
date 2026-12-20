@@ -1523,6 +1523,8 @@ img.pic { height: 1em; width: auto; vertical-align: -.12em; display: inline-bloc
 .tool-text { display: flex; flex-direction: column; gap: .15rem; }
 .tool small.due { color: var(--accent-dark); font-weight: 700; }
 /* #/fun: the hidden page for trying the animations. */
+.drill-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .45rem; margin: 1rem 0; }
+.drill .tool { flex-direction: row; gap: .75rem; padding: .6rem .8rem; text-align: start; }
 .fun-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .45rem; margin: 1rem 0; }
 .fun .tool { flex-direction: row; gap: .75rem; padding: .55rem .8rem; text-align: start; font: inherit; cursor: pointer; }
 .fun .tool-text { gap: .1rem; }
