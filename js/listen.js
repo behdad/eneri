@@ -65,7 +65,13 @@ export async function turnOn(onProgress) {
     const s = await navigator.mediaDevices.getUserMedia({ audio: true });
     s.getTracks().forEach(t => t.stop());
   } catch {
-    return tr('The microphone isn’t allowed: allow it for Eneri in the browser’s settings, then try again.');
+    // Blocked for the site: only its settings can undo that.  Else it was
+    // a no, or a first ask that fell through (on Android, Chrome may first
+    // need the phone's permission, and then the site's request is lost):
+    // a second tap asks again.
+    const st = await navigator.permissions?.query({ name: 'microphone' }).then(p => p.state, () => null);
+    return st === 'prompt' || st === 'granted' ? tr('The microphone wasn’t allowed. Tap Yes to try again.')
+      : tr('The microphone isn’t allowed: allow it for Eneri in the browser’s settings, then try again.');
   }
   navigator.storage?.persist?.().catch(() => {}); // (so the browser keeps the model)
   try { await load(onProgress); } catch { return navigator.onLine ? tr('The download didn’t work. Try again?') : tr('You’re offline. Try again when you’re connected.'); }

@@ -378,6 +378,7 @@ export const UI = {
   'Ready! Lessons will now ask you to read a word aloud.': 'Klaar! In de lessen lees je nu ook af en toe een woord hardop voor.',
   'Reading aloud off': 'Hardop lezen uit',
   'This browser can’t listen.': 'Deze browser kan niet luisteren.',
+  'The microphone wasn’t allowed. Tap Yes to try again.': 'De microfoon werd niet toegestaan. Tik op Ja om het opnieuw te proberen.',
   'The microphone isn’t allowed: allow it for Eneri in the browser’s settings, then try again.': 'De microfoon is niet toegestaan: sta hem toe voor Eneri in de instellingen van de browser en probeer het dan opnieuw.',
   'The download didn’t work. Try again?': 'Het downloaden is niet gelukt. Opnieuw proberen?',
   'You’re offline. Try again when you’re connected.': 'Je bent offline. Probeer het opnieuw als je verbinding hebt.',
