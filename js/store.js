@@ -241,9 +241,20 @@ export function replaceState(next) {
 
 // ---- Dates & streaks -------------------------------------------------------
 
-export function today(d = new Date()) {
+// A day ends at 4am, not midnight: playing after midnight still counts
+// for the evening before (the streak, the goal, the daily puzzles).
+export const DAY_STARTS = 4; // (o'clock)
+export function dayDate(d = new Date()) {
+  const s = new Date(d);
+  s.setHours(s.getHours() - DAY_STARTS);
+  return s;
+}
+export function isoDate(d) {
   const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
+}
+export function today(d = new Date()) {
+  return isoDate(dayDate(d));
 }
 
 function dayNumber(iso) {
@@ -331,8 +342,8 @@ export function addXP(p, n) {
 export function xpWeek(p) {
   let sum = 0;
   for (let i = 0; i < 7; i++) {
-    const d = new Date(); d.setDate(d.getDate() - i);
-    sum += p.xpDays?.[today(d)] ?? 0;
+    const d = dayDate(); d.setDate(d.getDate() - i);
+    sum += p.xpDays?.[isoDate(d)] ?? 0;
   }
   return sum;
 }

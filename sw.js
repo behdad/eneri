@@ -92,7 +92,8 @@ const genuine = res => res.ok && res.type === 'basic' && !res.redirected;
 // Reminders (js/remind.js): Chrome on Android wakes an installed app about
 // once a day.  In the evening of a day nobody has played, one notification.
 const dayNum = iso => { const [y, m, d] = iso.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
-const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+// (A day ends at 4am, as in js/store.js.)
+const isoDay = d => (d = new Date(d), d.setHours(d.getHours() - 4), `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
 async function remind() {
   const c = await caches.open(NOTE), r = await c.match('note');
   const n = r && await r.json().catch(() => null);

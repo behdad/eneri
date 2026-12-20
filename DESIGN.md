@@ -498,6 +498,11 @@ and lessons done.  Each player's card shows today's goal, a thin bar in
 their color, green with a ✓ once reached (who has practiced today, at a
 glance, for a parent), and under it any streak, so the bars line up.
 
+A **day** ends at 4am, not midnight: a lesson after midnight still counts
+for the evening before, so a late night doesn't break a streak or start
+the day's goal and puzzles early.  (One day for everything: the streak,
+XP, the goal, the daily puzzles and the calendar.)
+
 Finishing a lesson or a daily game keeps the **streak** alive. Every 7
 days earns a **freeze** (up to 2), and one missed day is then forgiven
 automatically.  A new player starts with one, for encouragement: a day

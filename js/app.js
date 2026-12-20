@@ -2704,7 +2704,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/^(localho
       }
     } catch { /* offline, or no fonts: the page's own will do */ }
   };
-  navigator.serviceWorker.register('sw.js?v=ce0029ce9d').then(() => {
+  navigator.serviceWorker.register('sw.js?v=3892df3dc2').then(() => {
     if (navigator.serviceWorker.controller) setTimeout(ahead, 4000);
     else navigator.serviceWorker.addEventListener('controllerchange', () => setTimeout(ahead, 4000), { once: true });
   }).catch(() => {});

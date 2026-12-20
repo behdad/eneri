@@ -62,8 +62,8 @@ export function renderStats(root, p) {
   const read = (p.read ?? []).length;
   const days = [];
   for (let i = 13; i >= 0; i--) {
-    const d = new Date(); d.setDate(d.getDate() - i);
-    const iso = store.today(d);
+    const d = store.dayDate(); d.setDate(d.getDate() - i);
+    const iso = store.isoDate(d);
     const daily = p.daily[iso] ?? {};
     days.push({
       iso,
