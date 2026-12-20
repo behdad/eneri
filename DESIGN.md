@@ -906,6 +906,49 @@ tracing, which work on the bare letters.
   device (see above). Revisit if two people share a device with different
   accounts.
 
+### After the alphabet: a second book
+
+Not built: waiting till someone reaches the end of the 32 lessons, whose
+feedback should shape it. Surveyed 2026-12-19 from two second-grade
+readers: the 1360s فارسی دوم (same series as the first-grade book the
+letter order comes from; `Farsi-dovom-60` on istgahekoodak.ir) and the 1392
+one.
+
+What both add after the alphabet:
+
+- **Longer reading:** texts of 80–300 words (Eneri's stories are 5–7 lines),
+  each followed by questions on it (mostly fact recall).
+- **Building words:** opposites (شب↔روز), synonyms (پایان = آخر), and
+  prefixes and endings: با/بی (باادب ↔ بی‌ادب), ـی "from / made of"
+  (تهرانی، چوبی), ـک (زاغک), نا (ناراحت), هم (هم‌کلاس), ـگر، ـگاه، ـخانه
+  (سفالگر، دانشگاه، آشپزخانه), compounds (گلخانه = گل + خانه); word
+  families (عجب، تعجب، عجیب).
+- **Small picture-friendly sets:** animal sounds (قوقولی‌قوقو، بع‌بع،
+  قارقار), baby animals (بره، بزغاله، جوجه), who makes what
+  (نانوا → نان), family words (عمو → پسرعمو).
+- **A little grammar:** plurals ها / ان (درختان، پرندگان), doubled words
+  (آرام‌آرام، تندتند), one spelling with several meanings (شیر، بار، سیر).
+  Neither teaches spelling rules (the same-sound letters) as a topic.
+- **Skip:** much religious and political material in both (prayers,
+  shrines, the flag and martyrs, the war, Palestine); folk tales and fables
+  are clean.
+
+How it would fit: the path goes on past lesson 32 into a "book two" of
+short units, each a retold tale (10–15 lines, in the reader: tap a word,
+hear it) with three quick questions after (true/false or pick one), then a
+word-building practice from its words (match opposites and synonyms, pick
+the right prefix or ending, animal ↔ sound, animal ↔ baby). The tales
+also on Read as a "Tales" shelf, unlocking with their units; the daily
+puzzles draw on the new words too. Nothing changes for anyone before
+lesson 32.
+
+Candidate tales (well known to Iranians): حسنک کجایی، چوپان دروغگو، روباه
+و خروس، کی بود؟ کی بود؟، یک کلاغ، چهل کلاغ، مرغابی و لاک‌پشت، چغندر
+پربرکت، زاغ و روباه (Yaghmaei's «زاغکی قالب پنیری دید»).
+
+Costs: a native read of each retold tale and of the word lists; maybe
+100–150 new words, many without an emoji (their meaning carries them).
+
 ### From the brainstorm
 
 - ~~**Hive** (like Spelling Bee) built from the 7 most recently learned
