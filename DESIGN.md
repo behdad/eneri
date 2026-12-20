@@ -497,6 +497,11 @@ ones) and run `node scripts/audio.mjs`. The script's trimming and loudness
 and lessons done.  Each player's card shows today's goal, a thin bar in
 their color, green with a ✓ once reached (who has practiced today, at a
 glance, for a parent), and under it any streak, so the bars line up.
+With two or more players, the one who played last has their avatar's ring
+in their color (as a picked avatar's): the window's cat goes by that
+player (the words it wants are theirs), and it's likely them picking
+again.  Not the whole card outlined: that's what hovering does, and it'd
+look like a hover stuck on.
 
 A **day** ends at 4am, not midnight: a lesson after midnight still counts
 for the evening before, so a late night doesn't break a streak or start

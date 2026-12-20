@@ -328,6 +328,10 @@ html.dark .profile { background: color-mix(in srgb, var(--accent) 9%, var(--surf
 .profile:active { transform: scale(.97); }
 @media (prefers-reduced-motion: reduce) { .profile, .profile .avatar { transition: none; } .profile:hover, .profile:hover .avatar { transform: none; } }
 .profile.add .avatar { color: var(--accent); }
+/* The player who played last (store.current()): the one the window's cat
+   goes by (its words: wants.js), and likely the one picking again.
+   Its avatar's ring in their color, as a picked avatar's. */
+.profile.last .avatar { border-color: var(--accent); }
 /* Dragging a player to reorder (app.js sortable). */
 .profile[data-id] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .profile.dragging, .profile.dragging:hover, .profile.dragging:active { position: relative; z-index: 5; transition: none; transform: none; scale: 1.06; box-shadow: 0 12px 26px rgb(30 30 35 / 22%); cursor: grabbing; }

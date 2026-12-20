@@ -1349,7 +1349,7 @@ function renderProfiles() {
       <h1 class="title knock-title"><span class="knock">${tr('Knock knock!')} 🐾</span> <span class="who">${tr('Who’s there?')}</span></h1>
       ${installHTML()}
       <div class="profile-list">
-        ${ps.map(p => `<button class="profile" data-id="${p.id}"${p.settings?.color ? ` data-tint="${p.settings.color}"` : ''}><span class="avatar big">${avatarHTML(p.avatar)}${lockMark(p, 'pin-lock')}</span><span>${esc(p.name)}</span><small>${tr('{done} / {total} lessons', { done: p.unitsDone, total: UNITS.length })}</small>${pgoalHTML(p)}${store.liveStreak(p) ? `<small class="pstreak">🔥 ${trn('{n} day', '{n} days', store.liveStreak(p))}</small>` : ''}</button>`).join('')}
+        ${ps.map(p => `<button class="profile${ps.length > 1 && p.id === store.current()?.id ? ' last' : ''}" data-id="${p.id}"${p.settings?.color ? ` data-tint="${p.settings.color}"` : ''}><span class="avatar big">${avatarHTML(p.avatar)}${lockMark(p, 'pin-lock')}</span><span>${esc(p.name)}</span><small>${tr('{done} / {total} lessons', { done: p.unitsDone, total: UNITS.length })}</small>${pgoalHTML(p)}${store.liveStreak(p) ? `<small class="pstreak">🔥 ${trn('{n} day', '{n} days', store.liveStreak(p))}</small>` : ''}</button>`).join('')}
         <a class="profile add" href="#/new"><span class="avatar big">＋</span><span>${tr('New player')}</span></a>
       </div>
       ${ps.length > 1 ? boardHTML(ps) : ''}
