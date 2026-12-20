@@ -1023,7 +1023,9 @@ listed in `CONTENT-REVIEW.md`.
   The owl, on its branch, fades into a pale one
   and its wings unfold; then it flies straight at you, slowly and then
   faster (its size as one over its distance), wings past the window's
-  edges, and through, fading, the room going with it.  Eerie, not
+  edges, and through, fading; as it goes, there in the room stands Agent
+  Cooper, a faceless silhouette with a steaming cup of coffee: the last shot,
+  held a moment before the room goes.  Eerie, not
   frightening.
   The parrot drops off the branch and lies on its back in the grass, eye
   shut (but it peeks now and then, and its feet twitch: it's pretending), then

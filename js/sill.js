@@ -956,6 +956,16 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
         <rect x="70" y="18" width="258" height="150" fill="url(#sill-drape-shade)"/>
         <g clip-path="url(#sill-stage)"><rect x="77" y="124" width="244" height="44" fill="#efeae0"/><path d="${lodgeFloor()}" fill="#141214"/></g>
         <path d="M108.6 124H289.4" stroke="#2a0306" stroke-width="1.2"/>
+        <g class="sill-cooper" opacity="0" transform="translate(236 156) scale(1.4)" fill="#120d10">
+          <path d="M-4.4 0h4v-1.3h-4zM.4 0h4.2v-1.3H.4zM-3.6-1V-14.4H-.5V-1zM.5-1V-14.4H3.6V-1z"/>
+          <path d="M-5.3-14 -5.7-25.6Q-5.5-27.7-3-28.3H3Q5.5-27.7 5.7-25.6L5.3-14Z"/>
+          <path d="M-5.5-26-6.7-16.6-5.3-16.4-4.2-25Z"/>
+          <path d="M5.3-26.4 6.9-20.4 4.4-21.6 3.2-22.4 3.7-23.5 5.3-22.6 5.4-25.6Z"/>
+          <path d="M-1.4-28.3 0-24.4 1.4-28.3Z" fill="#e9e4da"/><path d="M-.45-27.6h.9l.4 4.4-.85 1-.85-1z"/>
+          <circle cy="-31.4" r="2.9"/><path d="M-3.1-31.6Q-3.3-35.5 0-35.3 3.3-35.5 3.1-31.6 1.6-33.8-3.1-31.6Z"/>
+          <path d="M1.9-25.4h2.6v2.7q-1.3.9-2.6 0Z" fill="#e9e4da"/><path d="M4.5-24.8q1 .4 0 1.4" fill="none" stroke="#e9e4da" stroke-width=".4"/>
+          <path class="sill-steam" d="M2.6-26.2q-.7-1 0-2.1M3.8-26.4q.7-1 0-2.1" fill="none" stroke="#e9e4da" stroke-width=".35" stroke-linecap="round" opacity=".7"/>
+        </g>
         <rect x="77" y="18" width="244" height="149" fill="url(#sill-lodge-dark)"/>
       </g>`;
     $('.sill-drapes', g).animate?.([{ transform: 'translateX(0)' }, { transform: 'translateX(3px)' }, { transform: 'translateX(0)' }], { duration: 5200, iterations: Infinity, easing: 'ease-in-out' });
@@ -965,7 +975,7 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
     const light = $('.sill-lodge', g), spread = $('.sill-owl-spread', owl), art = $('.thing-art', owl);
     // On its branch first, it turns: the room appearing, the owl fading into a
     // pale one, its wings unfolding out of it.  Then off, straight at you.
-    light.animate([{ opacity: 0 }, { opacity: .96 }], { duration: 2000, easing: 'ease-in-out', fill: 'forwards' });
+    light.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 2000, easing: 'ease-in-out', fill: 'forwards' });
     // What's on the ledge, outside the view (the cat's paws, the basil's pot,
     // a feast's things): gone too while the room's there.
     const ledge = [cat, ...sill.querySelectorAll('.sill-basil, .sill-thing:not(.sill-bird)')]
@@ -1000,13 +1010,21 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
       spread.setAttribute('display', 'none');
       owl.setAttribute('transform', owl._home);
       back[0].insertBefore(owl, back[1]);
-      light.animate([{ opacity: .96 }, { opacity: 0 }], { duration: 1300, fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove());
-      ledge.forEach(a => { a.reverse(); a.finished.then(() => a.cancel(), () => {}); });
       owl._busy = false;
+      // The last shot, the room with him in it, held a moment; then it goes.
+      setTimeout(() => {
+        light.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1300, fill: 'forwards' }).finished.then(() => g.remove(), () => g.remove());
+        ledge.forEach(a => { a.reverse(); a.finished.then(() => a.cancel(), () => {}); });
+      }, 2200);
     }), 2000);
-    // Through the window, fading.
+    // Through the window, fading; and there in the room, as it goes,
+    // Agent Cooper (a silhouette), with a cup of damn fine coffee.
     let fade = null;
-    setTimeout(() => { fade = art.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 1100, fill: 'forwards' }); }, 2000 + DUR - 1100);
+    setTimeout(() => {
+      fade = art.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: 1100, fill: 'forwards' });
+      $('.sill-cooper', g)?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 1000, fill: 'forwards' });
+      $('.sill-steam', g)?.animate?.([{ transform: 'translateY(0)', opacity: .7 }, { transform: 'translateY(-1.2px)', opacity: 0 }], { duration: 1400, iterations: Infinity });
+    }, 2000 + DUR - 1100);
   };
   // The parrot, tapped twice, drops off the branch "dead" and lies on
   // its back in the grass: Rumi's merchant's parrot (طوطی و بازرگان), which
