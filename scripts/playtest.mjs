@@ -514,19 +514,28 @@ console.log('Hive');
   checkErrors('Hive');
 }
 
-// This device (⚙️ on "Who's playing?"): its settings work there too.
+// Device settings (from the circle on "Who's playing?"): its settings work there too.
 // (It once stopped at the player's form, not on that page: nothing on it
 // did anything.)
-console.log('This device');
+console.log('Device settings');
 {
+  // The circle at the top of "Who's playing?": the last player, faded; a
+  // tap, a menu: in as them, and Device settings.
+  const m = await js(`location.hash = '#/profiles'; await new Promise(r => setTimeout(r, 700));
+    const b = document.querySelector('.top .front-menu-btn'); if (!b) return 'no circle';
+    b.click(); await new Promise(r => setTimeout(r, 200));
+    const items = [...document.querySelectorAll('.player-menu .pm-item')].map(i => i.className.includes('pm-play') ? 'play' : i.getAttribute('href'));
+    document.querySelector('.player-menu')?.remove();
+    return items.join(' ');`);
+  m === 'play #/device' ? ok('the circle on “Who’s playing?”: in as the last player, and Device settings') : fail(`Device settings: the circle's menu: ${m}`);
   const r = await js(`location.hash = '#/device'; await new Promise(r => setTimeout(r, 700));
     const dark = document.querySelector('input[name=theme][value=dark]'), light = document.querySelector('input[name=theme][value=light]');
     dark.click(); dark.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 200));
     const on = document.documentElement.classList.contains('dark');
     light.click(); light.dispatchEvent(new Event('change', { bubbles: true })); await new Promise(r => setTimeout(r, 200));
     return { on, off: !document.documentElement.classList.contains('dark') };`);
-  r.on && r.off ? ok('the theme switches from there') : fail(`This device: the theme didn’t switch: ${JSON.stringify(r)}`);
-  checkErrors('This device');
+  r.on && r.off ? ok('the theme switches from there') : fail(`Device settings: the theme didn’t switch: ${JSON.stringify(r)}`);
+  checkErrors('Device settings');
 }
 
 console.log('Untranslated text (pseudo-language):');

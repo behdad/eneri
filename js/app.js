@@ -646,7 +646,7 @@ function underButton(menu, btn) {
 // Player menu: tap your avatar to switch player, go to all players, or open
 // Settings.  (Adding one: from "Who's playing?".)
 document.addEventListener('click', e => {
-  const btn = e.target.closest('.player-menu-btn');
+  const btn = e.target.closest('.player-menu-btn, .front-menu-btn');
   const open = $('.player-menu');
   if (open && !e.target.closest('.player-menu')) {
     open.remove();
@@ -654,14 +654,32 @@ document.addEventListener('click', e => {
     return;
   }
   if (!btn) return;
-  // (Without a player, "Who's playing?" is the list: no menu, a ⚙️ for
-  // This device in its place.)  The player's own first (Settings, or Learn
+  // (Without a player, as on "Who's playing?": below.)  The player's own
+  // first (Settings, or Learn
   // on Settings), the front page ("Who's playing?") and Lock: always there,
   // in their places; then the players to switch to (not with only one:
   // just you).
   const cur = store.current();
   const menu = document.createElement('div');
   menu.className = 'player-menu';
+  // From "Who's playing?": the face up there is a way in (the player who
+  // played last: in as them, the PIN first if they have one), and Device
+  // settings.
+  if (btn.classList.contains('front-menu-btn')) {
+    menu.innerHTML = `${cur ? `<button class="pm-item pm-play"><span class="pm-avatar">${avatarHTML(cur.avatar)}</span><span>${tr('Play as {name}', { name: esc(cur.name) })}</span>${lockMark(cur, 'pm-lock-mark')}</button>` : ''}
+      <a class="pm-item" href="#/device"><span class="pm-avatar">⚙️</span><span>${tr('Device settings')}</span></a>`;
+    btn.after(menu);
+    underButton(menu, btn);
+    $('a', menu).addEventListener('click', () => menu.remove());
+    const play = $('.pm-play', menu);
+    if (play) play.onclick = async () => {
+      menu.remove();
+      if (app._picking || !await unlock(cur)) return;
+      store.select(cur.id);
+      flyAvatar(btn, { then: () => { go('#/'); matchLang(cur); } });
+    };
+    return;
+  }
   menu.innerHTML = `
     ${(location.hash.split('/')[1] ?? '') === 'settings' // (on Settings, the way back instead)
       ? `<a class="pm-item" href="#/"><span class="pm-avatar">📖</span><span>${tr('Learn')}</span></a>`
@@ -984,8 +1002,8 @@ async function cloudTap() {
   if (drive.refreshOnGesture({ force: true })) return; // it syncs once Google answers
   await drive.sync(); // (the page redraws itself if it changed: onMerged)
   const who = drive.account();
-  // (Without a player, no Settings: This device, the ⚙️.)
-  const off = $('.drive-off', app) ? '' : $('.top .gear-btn', app) ? tr('To disconnect: ⚙️ This device.') : tr('To disconnect: Settings.');
+  // (Without a player, no Settings: Device settings, from the circle.)
+  const off = $('.drive-off', app) ? '' : $('.top .front-menu-btn', app) ? tr('To disconnect: ⚙️ Device settings.') : tr('To disconnect: Settings.');
   popAt($('.top .cloud-btn'), [driveStatusText(drive.getStatus()), who, off].filter(Boolean).join('\n'), { ms: 4500 });
 }
 // The message in a bubble just under the ☁️, where the eye is.
@@ -1027,7 +1045,7 @@ function installSettingsHTML() {
 
 // ---- Reading aloud: turning it on (js/listen.js) ---------------------------
 // Asked when a player's made (New player, if this device hasn't got it),
-// and in Settings, This device: a microphone and a 32 MB download are a
+// and in Settings, Device settings: a microphone and a 32 MB download are a
 // grown-up's call, and that's when one's there.  On the front page it's
 // offered only to a grown-up (Boring) player, once, after their first
 // lesson (the install card, if there is one, first); any player's front
@@ -1196,6 +1214,7 @@ document.addEventListener('click', e => {
 // "Day streak".  (The freezes saved up show on Progress only.)
 const streakTitle = streak => trn('{n} day streak', '{n} day streak', streak);
 
+const NOBODY = '<svg viewBox="0 0 24 24" width="27" height="27"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0z" fill="currentColor"/></svg>';
 function header(p, { back } = {}) {
   const streak = p ? store.liveStreak(p) : 0;
   return `
@@ -1207,8 +1226,12 @@ function header(p, { back } = {}) {
         ${drive.connected() ? `<button class="icon-btn cloud cloud-btn ${cloudClass()}" title="${esc(driveStatusText(drive.getStatus()))}">☁️</button>` : ''}
         <button class="avatar player-menu-btn">${avatarHTML(p.avatar)}</button>
       </div>` : `<div class="stats">${langButtonHTML()}${themeButtonHTML()}${drive.connected() ? `<button class="icon-btn cloud cloud-btn ${cloudClass()}" title="${esc(driveStatusText(drive.getStatus()))}">☁️</button>` : ''}${(location.hash.split('/')[1] ?? '') === 'device' // (on This device, the way back to the players instead)
-        ? `<a class="avatar front-cat" href="#/profiles" title="${tr('Front page')}"><svg viewBox="0 0 24 24" width="27" height="27"><circle cx="12" cy="8.5" r="4" fill="currentColor"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0z" fill="currentColor"/></svg></a>`
-        : `<a class="icon-btn gear-btn" href="#/device" title="${tr('This device')}">⚙️</a>`}</div>`}
+        ? `<a class="avatar front-cat" href="#/profiles" title="${tr('Front page')}">${NOBODY}</a>`
+        // (Elsewhere without a player, as on "Who's playing?": the circle is
+        // still who's here, the player who played last (the window's cat
+        // goes by them), or nobody (a new device, or after Lock): the grey
+        // head.  A tap: a menu: in as the last player, and Device settings.)
+        : `<button class="avatar front-cat front-menu-btn${store.current() ? ' front-player' : ''}"${store.current()?.settings?.color ? ` data-tint="${store.current().settings.color}"` : ''}>${store.current() ? avatarHTML(store.current().avatar) : NOBODY}</button>`}</div>`}
       <a class="brand-fa home-link" href="./" lang="fa" dir="rtl" title="${tr('Front page')}"><img class="brand-cat flip" src="icons/cat.svg?v=799ddd03e9" alt=""><span class="fa-word">اِنِری</span></a>
     </header>`;
 }
@@ -2432,12 +2455,12 @@ function styleFieldHTML(boring) {
 }
 
 // The device's settings, for everyone who plays here: in a player's
-// Settings, and on their own page (#/device, the ⚙️ on "Who's playing?",
+// Settings, and on their own page (#/device, from the circle on "Who's playing?",
 // with the device's language too).  p: the player, if any (the report).
 function deviceSettingsHTML(p, { page = false } = {}) {
   return `
       <form class="form settings device-settings">
-        ${page ? '' : `<h2 class="form-head">${tr('This device')}</h2>
+        ${page ? '' : `<h2 class="form-head">${tr('Device settings')}</h2>
         <p class="hint form-sub">${tr('For everyone who plays here.')}</p>`}
         ${page ? `<fieldset><legend>${tr('Language')}</legend>
           <small class="hint">${tr('For the pages without a player, and new players. Each player has their own, in their Settings.')}</small>
@@ -2586,7 +2609,7 @@ function renderDevice(p) {
   app.innerHTML = `
     ${header(null, { back: '#/profiles' })}
     <main class="card narrow">
-      <h1 class="title">⚙️ ${tr('This device')}</h1>
+      <h1 class="title">⚙️ ${tr('Device settings')}</h1>
       <p class="hint center">${tr('For everyone who plays here.')}</p>
       ${deviceSettingsHTML(p, { page: true })}
     </main>

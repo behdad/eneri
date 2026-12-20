@@ -1073,6 +1073,8 @@ html.dark .profile { background: color-mix(in srgb, var(--accent) 9%, var(--surf
 .avatar-cat { width: 72%; pointer-events: none; }
 .front-cat { padding: 0; color: var(--muted); display: inline-grid; place-items: center; text-decoration: none; } /* (This device: back to "Who's playing?") */
 .front-cat svg { display: block; }
+.front-cat.front-player { color: inherit; font-size: 1.4rem; border-color: var(--accent); opacity: .55; transition: opacity .15s; } /* (the player who played last: their avatar, ringed as on their card, faded: last here, not in) */
+.front-cat.front-player:hover, .front-cat.front-player:focus-visible { opacity: 1; }
 .avatar-fly { position: fixed; z-index: 40; line-height: 1; pointer-events: none; transform: translate(-50%, -50%); }
 /* Three quick taps: the cat hops and spins all the way round. */
 .mascot-svg.spin { transform-origin: 50% 60%; animation: cat-spin 1.1s cubic-bezier(.45, 0, .3, 1); }
