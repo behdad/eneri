@@ -27,7 +27,7 @@ git diff --cached --binary > "$patch"
 start=$(git write-tree)
 
 # One at a time: a second waits for the first (each moves the branch).
-lock="$(git rev-parse --git-common-dir)/ship.lock"
+lock="$(git rev-parse --path-format=absolute --git-common-dir)/ship.lock" # (absolute: a ship that fails in its scratch folder still frees it)
 until mkdir "$lock" 2>/dev/null; do echo 'Waiting for another ship…'; sleep 10; done
 
 wt=$(mktemp -d "${TMPDIR:-/tmp}/eneri-ship.XXXXXX")
