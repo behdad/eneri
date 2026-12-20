@@ -127,6 +127,17 @@ export function sleepyCat(cat, after = 30000) {
     dreamT = setTimeout(dream, 8000 + Math.random() * 4000);
   };
   cat._doze = () => { clearTimeout(t); doze(); }; // (for tests)
+  // Awake, however it woke (a tap, the mouse, being picked up, a want):
+  // no more dreams, and the one floating up fades away at once.
+  new MutationObserver(() => {
+    if (svg.classList.contains('sleep')) return;
+    clearTimeout(dreamT);
+    cat.closest('.sill')?.querySelectorAll('.dream').forEach(d => {
+      d.getAnimations().forEach(a => a.pause());
+      d.style.pointerEvents = 'none';
+      d.animate([{ opacity: getComputedStyle(d).opacity }, { opacity: 0 }], { duration: 250, fill: 'forwards' }).finished.then(() => d.remove(), () => d.remove());
+    });
+  }).observe(svg, { attributes: true, attributeFilter: ['class'] });
   function poke() {
     if (!cat.isConnected) return stop();
     clearTimeout(t);

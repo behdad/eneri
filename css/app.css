@@ -1363,7 +1363,7 @@ body.boring .lesson-stars, body.boring .perfect-line { animation: none; }
 /* Family board */
 .board { max-width: 480px; margin: 1.6rem auto 1.8rem; }
 .board:last-child { margin-bottom: 0; }
-.board h2 { margin: 0 0 .5rem; }
+.board h2 { margin: 0 0 .5rem; font-family: 'Anton', 'Lalezar', sans-serif; font-weight: 400; font-size: 2rem; } /* (as the knock-knock line above it) */
 .board table { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .board th { color: var(--muted); font-weight: 700; font-size: .85rem; padding: .3rem .4rem; border-bottom: 1px solid var(--accent-border); }
 .board td { padding: .45rem .4rem; border-bottom: 1px solid var(--accent-surface); }
