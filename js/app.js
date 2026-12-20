@@ -476,7 +476,11 @@ function renderFun(p, what, extra) {
       <div class="fun-write"></div>
       <div class="feedback good fun-fb" hidden><img class="fb-cat" src="icons/cat.svg?v=799ddd03e9" alt="" width="56" height="56"><div class="fb-text"><strong>${en('5 in a row!')} <span lang="fa" dir="rtl">آفرین!</span></strong></div></div>
     </main>`;
-  $$('.fun-btn', app).forEach(b => b.onclick = () => run(b.dataset.fun));
+  // The address follows what's shown (#/fun/bird), to send to someone.
+  $$('.fun-btn', app).forEach(b => b.onclick = () => {
+    history.replaceState(null, '', `#/fun/${b.dataset.fun}`);
+    run(b.dataset.fun);
+  });
   if (what) setTimeout(() => run(what), 50);
 }
 
