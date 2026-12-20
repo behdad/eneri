@@ -217,6 +217,7 @@ h1.title {
   margin: 0 0 .5rem;
   color: var(--accent);
 }
+.knock-title .knock { display: inline-block; color: var(--muted); }
 h1.title .fa { font-family: 'Lalezar', var(--vazir); font-size: .9em; margin-inline-start: .3em; }
 
 h2 {

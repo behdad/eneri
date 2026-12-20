@@ -1346,7 +1346,7 @@ function renderProfiles() {
     <main class="card center">
       <p class="lead tagline">${tr('Learn to read and write Persian (Farsi), one letter at a time.')}<br><span class="fa" lang="fa" dir="rtl">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
       <div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div>
-      <h1 class="title">${tr('Knock knock! Who’s there?')}</h1>
+      <h1 class="title knock-title"><span class="knock">${tr('Knock knock!')}</span> <span class="who">${tr('Who’s there?')}</span></h1>
       ${installHTML()}
       <div class="profile-list">
         ${ps.map(p => `<button class="profile" data-id="${p.id}"${p.settings?.color ? ` data-tint="${p.settings.color}"` : ''}><span class="avatar big">${avatarHTML(p.avatar)}${lockMark(p, 'pin-lock')}</span><span>${esc(p.name)}</span><small>${tr('{done} / {total} lessons', { done: p.unitsDone, total: UNITS.length })}</small>${pgoalHTML(p)}${store.liveStreak(p) ? `<small class="pstreak">🔥 ${trn('{n} day', '{n} days', store.liveStreak(p))}</small>` : ''}</button>`).join('')}
@@ -1374,12 +1374,14 @@ function renderProfiles() {
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) topCats.animate([{ transform: 'none' }, { transform: 'translateY(-4px) scale(1.04)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
     };
   }
-  // Tap "Knock knock!": two knocks, and the line jolts with each.
-  const knockLine = $('h1.title', app);
+  // Two voices: "Knock knock!" (whoever's at the window) and "Who's
+  // there?" (the cat, in the accent color; the players below answer it).
+  // Tap the line: two knocks, and "Knock knock!" jolts with each.
+  const knockLine = $('h1.title', app), knockWords = $('.knock', knockLine);
   knockLine.classList.add('knocker');
   knockLine.onclick = () => {
     sound.knock();
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (const delay of [0, 340]) knockLine.animate([{ transform: 'none' }, { transform: 'translateX(3px) scale(1.03)' }, { transform: 'none' }], { duration: 150, delay, easing: 'ease-out' });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (const delay of [0, 340]) knockWords.animate([{ transform: 'none' }, { transform: 'translateX(3px) scale(1.03)' }, { transform: 'none' }], { duration: 150, delay, easing: 'ease-out' });
   };
   // Tap the cat: it swats the dot and meows.  Three quick taps and it
   // spins all the way round instead, chasing its tail.
