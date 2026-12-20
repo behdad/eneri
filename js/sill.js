@@ -1010,7 +1010,8 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
   };
   // The parrot, tapped twice, drops off the branch "dead" and lies on
   // its back in the grass: Rumi's merchant's parrot (طوطی و بازرگان), which
-  // played dead to be let out of its cage.  After a while, or a tap (the
+  // played dead to be let out of its cage.  (Its eye peeks now and then,
+  // its feet twitch: it's only pretending.)  After a while, or a tap (the
   // cage opened), it's up on its feet, a wink at the cat (fooled you), a
   // squawk, and away across the window and out, free, as in the story: the
   // branch empty for a while (comeBack).
@@ -1018,9 +1019,19 @@ export function sillToys(sill, { dress = null, peek: peekItem = null } = {}) {
     const [hx, hy] = birdHome(owl), [gx, gy] = [hx - 14, 156];
     flyBird(owl, 650, t => [hx + (gx - hx) * t, hy + (gy - hy) * t * t, 90 * Math.min(1, t * 1.3)], () => {
       look(center(owl), 3000);
+      // Lying there, its eye shut; but it's only pretending: now and then
+      // the eye peeks open (anyone looking?) and shuts, and its feet twitch.
+      const eye = $('.parrot-eye', owl), art = $('.thing-art', owl);
+      if (eye) { eye.style.transformBox = 'fill-box'; eye.style.transformOrigin = 'center'; }
+      const shut = eye?.animate?.([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.1)' }], { duration: 180, fill: 'forwards' });
+      const tells = [
+        setTimeout(() => eye?.animate?.([{ transform: 'scaleY(.1)' }, { transform: 'scaleY(1)', offset: .25 }, { transform: 'scaleY(1)', offset: .75 }, { transform: 'scaleY(.1)' }], { duration: 750 }), 2300),
+        setTimeout(() => art?.animate?.([{ transform: 'none' }, { transform: 'translateX(-1px)' }, { transform: 'none' }], { duration: 140, iterations: 2 }), 4200),
+      ];
       const timer = setTimeout(() => owl._lying?.(), 6000);
       owl._lying = () => {
-        clearTimeout(timer); owl._lying = null; owl._busy = true;
+        clearTimeout(timer); tells.forEach(clearTimeout); shut?.cancel();
+        owl._lying = null; owl._busy = true;
         // Fooled you: up on its feet with a hop, a wink at the cat, a squawk, and away.
         flyBird(owl, 300, t => [gx, gy - Math.sin(Math.PI * t) * 7, 90 * (1 - t)], () => {
           look(center(owl), 1400);

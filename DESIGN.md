@@ -1025,7 +1025,8 @@ listed in `CONTENT-REVIEW.md`.
   faster (its size as one over its distance), wings past the window's
   edges, and through, fading, the room going with it.  Eerie, not
   frightening.
-  The parrot drops off the branch and lies on its back in the grass, then
+  The parrot drops off the branch and lies on its back in the grass, eye
+  shut (but it peeks now and then, and its feet twitch: it's pretending), then
   (after a while, or a tap) hops up, winks at the cat (fooled you), and
   with a squawk flies off across the
   window, in front of the cat (which swats as it passes), bigger as it
