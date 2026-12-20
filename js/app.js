@@ -1346,7 +1346,7 @@ function renderProfiles() {
     <main class="card center">
       <p class="lead tagline">${tr('Learn to read and write Persian (Farsi), one letter at a time.')}<br><span class="fa" lang="fa" dir="rtl">خواندن و نوشتن فارسی، حرف به حرف.</span></p>
       <div class="sill">${windowSVG()}<button class="mascot-btn">${CAT_SVG}</button></div>
-      <h1 class="title knock-title"><span class="knock">${tr('Knock knock!')}</span> <span class="who">${tr('Who’s there?')}</span></h1>
+      <h1 class="title knock-title"><span class="knock">${tr('Knock knock!')} 🐾</span> <span class="who">${tr('Who’s there?')}</span></h1>
       ${installHTML()}
       <div class="profile-list">
         ${ps.map(p => `<button class="profile" data-id="${p.id}"${p.settings?.color ? ` data-tint="${p.settings.color}"` : ''}><span class="avatar big">${avatarHTML(p.avatar)}${lockMark(p, 'pin-lock')}</span><span>${esc(p.name)}</span><small>${tr('{done} / {total} lessons', { done: p.unitsDone, total: UNITS.length })}</small>${pgoalHTML(p)}${store.liveStreak(p) ? `<small class="pstreak">🔥 ${trn('{n} day', '{n} days', store.liveStreak(p))}</small>` : ''}</button>`).join('')}
@@ -1499,7 +1499,7 @@ function boardHTML(ps) {
     .sort((a, b) => b.week - a.week || b.streak - a.streak);
   const medal = ['🥇', '🥈', '🥉'];
   return `<section class="board">
-    <h2>${tr('🐾 Top <i>cats</i> this week')}</h2>
+    <h2>${tr('Top 🐈‍⬛🐈‍⬛ this week')}</h2>
     <table>
       <thead><tr><th></th><th>${tr('Player')}</th><th>💎 ${tr('XP')}</th><th>🔥 ${tr('Streak')}</th><th>${tr('Lessons')}</th></tr></thead>
       <tbody>${rows.map((r, i) => `<tr>

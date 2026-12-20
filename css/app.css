@@ -217,6 +217,7 @@ h1.title {
   margin: 0 0 .5rem;
   color: var(--accent);
 }
+h1.title.knock-title { font-size: clamp(1.7rem, 5.4vw, 2.35rem); } /* (a tad smaller than a title: a line of talk) */
 .knock-title .knock { display: inline-block; color: var(--muted); }
 h1.title .fa { font-family: 'Lalezar', var(--vazir); font-size: .9em; margin-inline-start: .3em; }
 
@@ -1363,7 +1364,6 @@ body.boring .lesson-stars, body.boring .perfect-line { animation: none; }
 .board { max-width: 480px; margin: 1.6rem auto 1.8rem; }
 .board:last-child { margin-bottom: 0; }
 .board h2 { margin: 0 0 .5rem; }
-.board h2 i { font-style: normal; color: var(--ink); } /* the cats: the players */
 .board table { width: 100%; border-collapse: collapse; font-size: .95rem; }
 .board th { color: var(--muted); font-weight: 700; font-size: .85rem; padding: .3rem .4rem; border-bottom: 1px solid var(--accent-border); }
 .board td { padding: .45rem .4rem; border-bottom: 1px solid var(--accent-surface); }
