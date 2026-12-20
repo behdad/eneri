@@ -971,7 +971,7 @@ listed in `CONTENT-REVIEW.md`.
 
 - **Nothing speaks up untouched.**  The front page says no word and makes
   no noise by itself: a word's said only after a tap (the cat's listening
-  game waits for a tap on its 🔊; a word that comes up by itself, the
+  game says its word when the word's tapped, no 🔊 on it; a word that comes up by itself, the
   quiz's when left alone, is shown, not said), and the mouse that runs by
   on its own does it in silence (with sound only from #/fun's Again
   button).  The one sound left: the shutters' faint creak when a hint
@@ -1222,8 +1222,8 @@ downloads it itself, as before.
   it to the cat.  The word is one the player can read (their lessons so
   far, shown as in a lesson), said only after the right pick: reading is
   the game.  Fewer than four readable: a listening game (any word with a
-  recording, a 🔊 in the bubble; tapping the bubble says it, and it's said
-  as it comes once the page has been touched).  Right: the thing flies
+  recording; tapping the word in the bubble says it: no 🔊 on it, and
+  never said by itself, as it used to be once the page had been touched).  Right: the thing flies
   into the cat, hearts, a happy meow and paw, and the word big over its
   head, said (a wardrobe thing: it puts it on).  Wrong: a sniff, the cat
   looks away, the thing greys.  Hidden while the cat's asleep or carried,

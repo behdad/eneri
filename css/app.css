@@ -1985,7 +1985,6 @@ html.dark .riddle-cat svg { filter: drop-shadow(0 0 3px rgb(255 255 255 / 55%)) 
    front of it, to give it. */
 .want-bubble { position: absolute; z-index: 3; margin: 0; padding: 0 .75rem .1rem; border-radius: 1.3rem; border: 2px solid var(--accent); background: var(--surface); color: var(--ink); cursor: pointer; box-shadow: 0 3px 10px rgb(0 0 0 / 18%); white-space: nowrap; }
 .want-bubble .fa { font-size: 2rem; line-height: 1.55; }
-.want-bubble .want-say { font-size: 1rem; margin-inline-start: .35rem; vertical-align: .35em; }
 .want-bubble::before, .want-bubble::after { content: ''; position: absolute; border-radius: 50%; border: 2px solid var(--accent); background: var(--surface); }
 .want-bubble::before { width: .7rem; height: .7rem; bottom: -.75rem; left: .3rem; }
 .want-bubble::after { width: .42rem; height: .42rem; bottom: -1.3rem; left: -.15rem; }

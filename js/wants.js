@@ -4,8 +4,9 @@
 // The word is one the player can read (their lessons so far, shown as in
 // a lesson, vowel marks and all), and it's said only once they've picked
 // right: reading is the game.  Before they can read a few, it's a
-// listening game: any word with a recording, a 🔊 in the bubble (a tap
-// says it; never by itself: the front page doesn't speak up untouched).
+// listening game: any word with a recording.  A tap on the word in the
+// bubble says it (no 🔊 on it; and never by itself: the front page
+// doesn't speak up untouched).
 //
 // Right: the thing flies into the cat, which purrs and paws (hearts), and
 // the word comes up big, said; a thing from the wardrobe, it puts on.
@@ -94,7 +95,7 @@ export function catWants(cat, { first = 15000, again = 30000 } = {}) {
     if (!sill.isConnected) return;
     want = choose();
     sill._wanting = true;
-    bubble.innerHTML = `<span class="fa" lang="fa" dir="rtl">${want.text}</span>${want.listen ? '<span class="want-say" aria-hidden="true">🔊</span>' : ''}`;
+    bubble.innerHTML = `<span class="fa" lang="fa" dir="rtl">${want.text}</span>`;
     tray.innerHTML = want.things.map((w, i) => `<button type="button" class="want-thing" data-i="${i}">${w.emoji}</button>`).join('');
     if (!busy()) reveal();
   };
