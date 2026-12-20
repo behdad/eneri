@@ -1099,13 +1099,18 @@ child's. "Can't speak now" drops the lesson's read-alouds and asks none for
 swells with the voice); it stops on its own after 0.8 s of quiet
 following speech (6 s at most), or at a second tap.
 
-**Opt-in, per device:** a card on a player's home page after their first
-lesson (only when there's no install card, and once: "Not now" hides it
-for good), and Settings → This device → Reading aloud, which says the size
-and that nothing is recorded or sent. Turning it on asks for the
-microphone, then downloads the model with a progress bar ("Teaching the
-cat to listen… 40%"), which goes on if you leave the page. Off deletes the
-model. Privacy page: the microphone paragraph (keep it true).
+**Opt-in, per device, asked of a grown-up:** a microphone and a 32 MB
+download aren't a child's call (it used to be a card on every player's
+front page after their first lesson: a child tapped Yes into the phone's
+permission prompts).  So: on New player, when this device hasn't got it
+(a checkbox; ticked, the microphone's asked as the player's made, and the
+download starts), and Settings → This device → Reading aloud, both saying
+the size and that nothing is recorded or sent.  The front-page card is
+offered only to a grown-up (Boring) player, after their first lesson (only
+when there's no install card, and once: "Not now" hides it for good); any
+player's front page shows a download under way ("Teaching the cat to
+listen… 40%"), and if it fails, why, with Try again.  It goes on if you
+leave the page, or Eneri (below).  Off deletes the model. Privacy page: the microphone paragraph (keep it true).
 
 **How it hears.** [Vosk](https://alphacephei.com/vosk/) in WebAssembly
 (vosk-browser), with its small Persian model, all on the device. It listens

@@ -400,17 +400,22 @@ console.log('Tracing');
 }
 
 // Reading aloud (js/listen.js), with a recording of بابا for the
-// microphone: offered on the home page, turned on (the model downloaded),
+// microphone: asked on New player, not on a child's front page, turned
+// on in Settings (the model downloaded),
 // بابا heard right, and a word it isn't (نان) after three tries moves on
 // without a verdict.  (Not in WebKit: no stand-in microphone there.)
 console.log('Reading aloud');
 if (process.env.BROWSER === 'webkit') console.log('  (skipped in WebKit: no stand-in microphone)');
 else {
+  await js(`location.hash = '#/new';`); await sleep(700);
+  (await js(`return !!document.querySelector('form input[name=listen]');`)) ? ok('asked on New player') : fail('reading aloud: not asked on New player');
   await js(`location.hash = '#/';`); await sleep(900);
-  if (!await js(`return !!document.querySelector('.listen-card .listen-yes');`)) fail('reading aloud: not offered on the home page');
+  if (await js(`return !!document.querySelector('.listen-card');`)) fail('reading aloud: offered on a child’s front page');
+  await js(`location.hash = '#/settings';`); await sleep(900);
+  if (!await js(`return !!document.querySelector('#listen');`)) fail('reading aloud: not in Settings');
   else {
-    ok('offered on the home page');
-    await js(`document.querySelector('.listen-yes').click();`);
+    ok('in Settings, not on a child’s front page');
+    await js(`document.querySelector('#listen').click();`);
     let st = '';
     for (let i = 0; i < 240 && !/✓|n’t|offline/.test(st); i++) { await sleep(250); st = await js(`return document.querySelector('.listen-status')?.textContent || '';`); }
     /✓/.test(st) ? ok('turned on: microphone allowed, the model downloaded') : fail(`reading aloud: turning on: ${st || 'no answer'}`);

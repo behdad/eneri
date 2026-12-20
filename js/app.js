@@ -1026,46 +1026,55 @@ function installSettingsHTML() {
 }
 
 // ---- Reading aloud: turning it on (js/listen.js) ---------------------------
-// Offered once, on a player's home page after their first lesson (the
-// install card, if there is one, first); and in Settings, This device.
-// The download goes on if the page changes; its progress shows wherever
-// there's a .listen-status.
-function listenCardHTML(p) {
-  if (!listen.supported() || listen.isOn() || listen.declined() || p.unitsDone < 1 || installHTML()) return '';
-  return `<div class="install listen-card"><span>🎙 ${store.isBoring(p) ? tr('Read words aloud? Eneri listens on this device: nothing is recorded or sent. A one-time download of {mb} MB (Wi-Fi is best).', { mb: listen.MB }) : tr('Read words aloud to the cat? It listens on this device: nothing is recorded or sent. A one-time download of {mb} MB (Wi-Fi is best).', { mb: listen.MB })}</span>
-    <span class="row"><button class="btn primary small listen-yes">${tr('Yes!')}</button><button class="btn small listen-no">${tr('Not now')}</button></span>
-    <span class="listen-status" aria-live="polite"></span></div>`;
-}
+// Asked when a player's made (New player, if this device hasn't got it),
+// and in Settings, This device: a microphone and a 32 MB download are a
+// grown-up's call, and that's when one's there.  On the front page it's
+// offered only to a grown-up (Boring) player, once, after their first
+// lesson (the install card, if there is one, first); any player's front
+// page shows a download under way, and how it went.  The download goes on
+// if the page changes, and away from Eneri (listen.js); its progress
+// shows wherever there's a .listen-status.
 let listenFrac = null; // (while turning on: the download's progress)
+let listenWhy = ''; // (what went wrong, the last try)
 let listenAgain = false; // (a download from before, carried on in this visit)
+function listenCardHTML(p) {
+  if (!listen.supported() || listen.isOn()) return '';
+  const going = listenFrac != null || listen.getting();
+  if (!going && (!store.isBoring(p) || listen.declined() || p.unitsDone < 1 || installHTML())) return '';
+  return `<div class="install listen-card">${going ? '' : `<span>🎙 ${tr('Read words aloud? Eneri listens on this device: nothing is recorded or sent. A one-time download of {mb} MB (Wi-Fi is best).', { mb: listen.MB })}</span>`}
+    <span class="row">${going ? `<button class="btn small listen-yes" ${listenWhy && listenFrac == null ? '' : 'hidden'}>${tr('Try again')}</button>` : `<button class="btn primary small listen-yes">${tr('Yes!')}</button><button class="btn small listen-no">${tr('Not now')}</button>`}</span>
+    <span class="listen-status" aria-live="polite">${listenWhy && listenFrac == null ? esc(listenWhy) : ''}</span></div>`;
+}
 const listenProgress = () => `<span class="listen-bar"><i style="width:${Math.round(100 * listenFrac)}%"></i></span> ${store.isBoring() ? tr('Downloading… {n}%', { n: Math.round(100 * listenFrac) }) : tr('Teaching the cat to listen… {n}%', { n: Math.round(100 * listenFrac) })}`;
+const listenStatus = html => $$('.listen-status', app).forEach(el => { el.innerHTML = html; });
+const listenLock = on => $$('.listen-yes, #listen', app).forEach(b => { b.disabled = on; });
+async function listenOn({ again = false } = {}) {
+  if (listenFrac != null) return;
+  // (First the microphone: the phone may ask, for the browser and then
+  // for the site; the download, after.)
+  listenFrac = 0; listenWhy = ''; listenLock(true);
+  listenStatus(again ? listenProgress() : `🎙️ ${tr('Allow the microphone when asked…')}`);
+  const why = listenWhy = await listen.turnOn(f => { listenFrac = f; listenStatus(listenProgress()); }, { again });
+  listenFrac = null; listenLock(false);
+  const cb = $('#listen', app);
+  if (cb) cb.checked = !why;
+  listenStatus(why ? esc(why) : `✓ ${tr('Ready! Lessons will now ask you to read a word aloud.')}`);
+  if (why) $$('.listen-card .listen-yes', app).forEach(b => { b.hidden = false; });
+  else setTimeout(() => { const c = $('.listen-card', app); if (c) c.hidden = true; }, 5000);
+}
 function wireListen() {
-  const status = html => $$('.listen-status', app).forEach(el => { el.innerHTML = html; });
-  const lock = on => $$('.listen-yes, #listen', app).forEach(b => { b.disabled = on; });
-  if (listenFrac != null) { status(listenProgress()); lock(true); }
-  const on = async ({ again = false } = {}) => {
-    if (listenFrac != null) return;
-    // (First the microphone: the phone may ask, for the browser and then
-    // for the site; the download, after.)
-    listenFrac = 0; lock(true); status(again ? listenProgress() : `🎙️ ${tr('Allow the microphone when asked…')}`);
-    const why = await listen.turnOn(f => { listenFrac = f; status(listenProgress()); }, { again });
-    listenFrac = null; lock(false);
-    const cb = $('#listen', app);
-    if (cb) cb.checked = !why;
-    status(why ? esc(why) : `✓ ${tr('Ready! Lessons will now ask you to read a word aloud.')}`);
-    if (!why) setTimeout(() => { const c = $('.listen-card', app); if (c) c.hidden = true; }, 5000);
-  };
-  $('.listen-yes', app)?.addEventListener('click', () => on());
+  if (listenFrac != null) { listenStatus(listenProgress()); listenLock(true); }
+  $('.listen-yes', app)?.addEventListener('click', () => listenOn());
   // A download started before (Yes, then Eneri left or closed): carried
   // on, once a visit, where it's shown (listen.js: the browser may have
   // gone on with it meanwhile).
-  if (listen.getting() && !listenAgain && $('.listen-status', app)) { listenAgain = true; on({ again: true }); }
+  if (listen.getting() && !listenAgain && $('.listen-status', app)) { listenAgain = true; listenOn({ again: true }); }
   $('.listen-no', app)?.addEventListener('click', () => { listen.decline(); const c = $('.listen-card', app); if (c) c.hidden = true; });
   const cb = $('#listen', app);
   if (cb) cb.onchange = () => {
-    if (cb.checked) return on();
+    if (cb.checked) return listenOn();
     listen.turnOff();
-    status('');
+    listenStatus('');
     popAt(cb.closest('label'), tr('Reading aloud off'));
   };
 }
@@ -1595,6 +1604,10 @@ function renderNewProfile() {
           <label class="radio"><input type="radio" name="speaks" value="0" checked><span>${tr('I’m learning the language too <small>(adds English and Pinglish)</small>')}</span></label>
         </fieldset>
         ${styleFieldHTML(false)}
+        ${listen.supported() && !listen.isOn() && !listen.getting() ? `<fieldset><legend>${tr('Reading aloud')}</legend>
+          <small class="hint">${tr('Eneri listens on this device: nothing is recorded or sent. A one-time download of {mb} MB.', { mb: listen.MB })}</small>
+          <label class="check"><input type="checkbox" name="listen"> <span>${tr('Read words aloud, in lessons')}</span></label>
+        </fieldset>` : ''}
         <fieldset><legend>${tr('Where to start?')}</legend>
           <small class="hint">${tr('Coming back, or already know some letters? Pick the first lesson you need. Everything before it will be unlocked.')}</small>
           <label>${tr('Start with lesson')}
@@ -1639,6 +1652,7 @@ function renderNewProfile() {
     const startAt = Number(f.get('start')) || 0;
     if (startAt > 0) store.update(q => { q.unitsDone = startAt; });
     store.requestPersistence();
+    if (f.get('listen')) listenOn(); // (the microphone asked now, while whoever made the player is here; the download, on the front page)
     go('#/');
   };
   $('input[name=name]', app).focus();

@@ -366,7 +366,7 @@ export const UI = {
   'Reminders': 'Erinnerungen',
   'Reminders need Chrome on Android.': 'Erinnerungen gehen nur mit Chrome auf Android.',
   'Reminders off': 'Erinnerungen aus',
-  'Read words aloud to the cat? It listens on this device: nothing is recorded or sent. A one-time download of {mb} MB (Wi-Fi is best).': 'Wörter der Katze vorlesen? Sie hört auf diesem Gerät zu: Nichts wird aufgenommen oder verschickt. Ein einmaliger Download von {mb} MB (am besten im WLAN).',
+  'Try again': 'Noch mal versuchen',
   'Yes!': 'Ja!',
   'Reading aloud': 'Vorlesen',
   'Read words aloud to the cat, in lessons': 'In Lektionen der Katze Wörter vorlesen',

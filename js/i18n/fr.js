@@ -369,7 +369,7 @@ export const UI = {
   'Reminders': 'Rappels',
   'Reminders need Chrome on Android.': 'Les rappels demandent Chrome sur Android.',
   'Reminders off': 'Rappels désactivés',
-  'Read words aloud to the cat? It listens on this device: nothing is recorded or sent. A one-time download of {mb} MB (Wi-Fi is best).': 'Lire des mots à voix haute au chat ? Il écoute sur cet appareil : rien n’est enregistré ni envoyé. Un seul téléchargement de {mb} Mo (le Wi-Fi, c’est mieux).',
+  'Try again': 'Réessayer',
   'Yes!': 'Oui !',
   'Reading aloud': 'Lecture à voix haute',
   'Read words aloud to the cat, in lessons': 'Lire des mots au chat à voix haute, dans les leçons',
