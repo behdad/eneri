@@ -25,6 +25,10 @@ export const RIDDLES = [
   ['What do you call a cat with eight legs that loves computers?', 'An Octocat! 🐙'],
   ['What did the cat say when it got a new ball of yarn?', '“That’s sew purr-fect!”'],
   ['What is a cat’s favorite musical?', 'Hamil-tuna! 🐟'],
+  ['How do cats keep law and order?', 'Claw enforcement!'],
+  ['What do cats like to eat for breakfast?', 'Mice Krispies!'],
+  ['Why did the kitten get sent to the principal’s office?', 'A bad cat-titude!'],
+  ['Why did the cat wear a fancy outfit?', 'It was feline fine!'],
 ];
 
 const KEY = 'eneri-riddle';
