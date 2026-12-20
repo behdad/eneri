@@ -259,7 +259,7 @@ export function renderWardrobe(root, p) {
   };
   root.innerHTML = `
     <h1 class="title">${tr('Wardrobe')}</h1>
-    <div class="ward-window"><div class="sill">${windowSVG({ ...skyNow(), owl: false })}<button class="mascot-btn">${CAT_SVG}</button></div></div>
+    <div class="ward-window"><div class="sill">${windowSVG({ ...skyNow(), bird: false })}<button class="mascot-btn">${CAT_SVG}</button></div></div>
     ${earned(p).length > 1 || canShare() ? `<div class="row center">${earned(p).length > 1 ? `<button class="btn surprise-btn"><span class="dice">🎲</span> ${tr('Surprise')}</button>` : ''}${canShare() ? `<button class="btn share-btn">${shareLabel()}</button>` : ''}</div>` : ''}
     ${earned(p).length ? '' : `<p class="hint center">${tr('Each word you can read brings something new for the cat: the first comes with lesson 1.')}</p>`}
     ${SLOTS.map(slot => `<h2>${SLOT_NAMES[slot]}</h2><div class="ward-items">${ITEMS.filter(i => i.slot === slot).map(itemHTML).join('')}</div>`).join('')}`;

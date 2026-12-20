@@ -133,11 +133,13 @@ export function meow({ delay = 0, pitch = 1, at = null } = {}) {
 }
 
 // An owl's "hoo, hoo-hoo": soft and low, a sine with a little rise and fall
-// on each, the first one long (the owl outside the window, picked up).
-export function hoot({ at = null } = {}) {
+// on each, the first one long (the owl outside the window, picked up; lower
+// and slower when it stares).
+export function hoot({ at = null, pitch = 1, slow = 1 } = {}) {
   const a = audio(); if (!a) return;
   const p = panner(a, at);
-  for (const [start, d, f] of [[0, 0.42, 1], [0.58, 0.16, 1.04], [0.8, 0.36, 0.98]]) {
+  for (let [start, d, f] of [[0, 0.42, 1], [0.58, 0.16, 1.04], [0.8, 0.36, 0.98]]) {
+    start *= slow; d *= slow; f *= pitch;
     const t = a.currentTime + start, o = a.createOscillator(), g = a.createGain(), lp = a.createBiquadFilter();
     o.type = 'sine';
     o.frequency.setValueAtTime(360 * f, t);
@@ -150,6 +152,31 @@ export function hoot({ at = null } = {}) {
     g.gain.exponentialRampToValueAtTime(0.0001, t + d);
     o.connect(lp).connect(g).connect(p ?? a.destination);
     o.start(t); o.stop(t + d + 0.03);
+  }
+  p?.connect(a.destination);
+}
+
+// A parrot's "rraa-ak": a harsh buzz (a sawtooth, roughened fast) through
+// a narrow band, up and down, and a short one after.
+export function squawk({ at = null } = {}) {
+  const a = audio(); if (!a) return;
+  const p = panner(a, at);
+  for (const [start, d, f] of [[0, 0.26, 1], [0.34, 0.12, 1.15]]) {
+    const t = a.currentTime + start, o = a.createOscillator(), rough = a.createOscillator(), rg = a.createGain();
+    const bp = a.createBiquadFilter(), g = a.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(700 * f, t);
+    o.frequency.linearRampToValueAtTime(1150 * f, t + d * 0.35);
+    o.frequency.linearRampToValueAtTime(760 * f, t + d);
+    rough.type = 'square'; rough.frequency.value = 72; rg.gain.value = 240 * f;
+    rough.connect(rg).connect(o.frequency);
+    bp.type = 'bandpass'; bp.frequency.value = 2100; bp.Q.value = 2.2;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.42, t + 0.03);
+    g.gain.setValueAtTime(0.42, t + d * 0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(bp).connect(g).connect(p ?? a.destination);
+    o.start(t); rough.start(t); o.stop(t + d + 0.03); rough.stop(t + d + 0.03);
   }
   p?.connect(a.destination);
 }

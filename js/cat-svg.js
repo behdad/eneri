@@ -2,7 +2,7 @@
 // It's icons/cat.svg plus a 2.4s intro (the dot drops in and bounces, the
 // cat swats it, then the idle loop), with ids and keyframes prefixed mc-
 // and every rule scoped to .mascot-svg so nothing leaks into the page.
-import { S, B, glow } from './costumes.js'; // (shading, as the costumes': pd-lit, pd-ball)
+import { S, B, glow, PARROT } from './costumes.js'; // (shading, as the costumes': pd-lit, pd-ball)
 
 export const CAT_SVG = `<svg class="mascot mascot-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="160" height="160">
   <style>
@@ -346,12 +346,20 @@ function flakes() {
   return out + '</g>';
 }
 
-// Every night, an owl sits on a branch reaching into
-// the view, under the moon: a dark shape with two pale eyes that blink now
-// and then.  It's a .sill-thing: a tap hops it and says what it is, جغد;
-// it can be picked up and moved about the sky, hooting (sill.js).
-const OWL = `<g class="sill-branch" clip-path="url(#sill-view)" fill="none" stroke="#1d2338" stroke-linecap="round"><path d="M326 63.8q-26 1.2-50 5.2" stroke-width="2.6"/><path d="M288 67.4q-6-4-8-9M300 65.6q4 4 4 8" stroke-width="1.2"/></g>
-  <g class="sill-thing sill-owl" data-fa="جغد" transform="translate(304 65.4) scale(1.35)"><g class="thing-art">
+// A bird on a branch reaching into the view: by night an owl, under the
+// moon, a dark shape with two pale eyes that blink now and then; by day a
+// parrot, the wardrobe's.  Each a .sill-thing: a tap hops it and says
+// what it is (جغد, طوطی); it can be picked up and moved about the sky,
+// hooting or squawking (sill.js).  At home, behind the window's frame (in
+// the view's clip); picked up, in front.
+const BRANCH = '<path d="M326 63.8Q309 64.6 292 66.8" stroke-width="2.6"/><path d="M294.6 66.4q-3.4-2.6-4.6-6.4M300 65.6q4 4 4 8" stroke-width="1.2"/>';
+const PARROT_OUT = `<g class="sill-branch" clip-path="url(#sill-view)" fill="none" stroke="#6b4a32" stroke-linecap="round">${BRANCH}</g>
+  <g clip-path="url(#sill-view)" fill="#5e9a4c"><path d="M290.4 60.4q-4.6-1.4-5.4-5.6 4.4.4 5.4 5.6Z"/><path d="M304 73.6q1.2 4.6 4.6 5.6.4-4-4.6-5.6Z"/></g>
+  <g clip-path="url(#sill-view)"><g class="sill-thing sill-bird sill-parrot" data-fa="طوطی" transform="translate(304 65.4) scale(1.35)"><g class="thing-art"><g transform="scale(.5) translate(0 -9)">
+    <rect x="-22" y="-33" width="50" height="60" fill="transparent"/>${PARROT}
+  </g></g></g></g>`;
+const OWL = `<g class="sill-branch" clip-path="url(#sill-view)" fill="none" stroke="#1d2338" stroke-linecap="round">${BRANCH}</g>
+  <g clip-path="url(#sill-view)"><g class="sill-thing sill-bird sill-owl" data-fa="جغد" transform="translate(304 65.4) scale(1.35)"><g class="thing-art">
     <rect x="-8" y="-24" width="16" height="25" fill="transparent"/>
     <path d="M-4.8-17.6-3.6-13.6H3.6L4.8-17.6 2.2-15.2Q0-15.8-2.2-15.2Z" fill="#3b3352"/>
     <ellipse cy="-6.4" rx="5.4" ry="6.6" fill="#3b3352"/><circle cy="-12.4" r="4.6" fill="#3b3352"/>
@@ -359,7 +367,7 @@ const OWL = `<g class="sill-branch" clip-path="url(#sill-view)" fill="none" stro
     <g class="sill-owl-eyes"><circle cx="-1.9" cy="-12.8" r="1.6" fill="#f3d77a"/><circle cx="1.9" cy="-12.8" r="1.6" fill="#f3d77a"/><circle cx="-1.8" cy="-12.7" r=".7" fill="#1b1b2a"/><circle cx="1.8" cy="-12.7" r=".7" fill="#1b1b2a"/></g>
     <path d="M-.7-11.2H.7L0-9.8Z" fill="#c9a25a"/>
     <path d="M-2.6-.2v1.2M-1.6-.2v1.2M1.6-.2v1.2M2.6-.2v1.2" stroke="#c9a25a" stroke-width=".6"/>
-  </g></g>`;
+  </g></g></g>`;
 
 // The basil pot's plant and pot (.sill-pot tips and falls: sill.js knock).
 export const BASIL = `<g class="sill-basil" transform="translate(105 158) scale(.8)">
@@ -382,7 +390,7 @@ export const BASIL = `<g class="sill-basil" transform="translate(105 158) scale(
 // it takes the year's bad luck with it.  Then the basil's back.
 const SABZEH = `<g class="sill-basil" transform="translate(105 169)"><rect x="-15" y="-38" width="30" height="40" fill="transparent"/><ellipse cy=".8" rx="11" ry="1.3" fill="#000" opacity=".16"/><g class="sill-leaves">${SPROUTS}</g>${DISH}</g>`;
 
-export function windowSVG({ phase, snow, feast, owl = phase === 'night' } = skyNow()) {
+export function windowSVG({ phase, snow, feast, bird = true } = skyNow()) {
   const sky = SKIES[phase] ?? SKIES.day;
   return `<svg class="sill-window ${phase}" xmlns="http://www.w3.org/2000/svg" viewBox="100 4 334 180">
   <defs>
@@ -403,7 +411,7 @@ export function windowSVG({ phase, snow, feast, owl = phase === 'night' } = skyN
     .sill-star { animation: sill-twinkle 3.2s ease-in-out infinite; }
     @keyframes sill-twinkle { 50% { opacity: .35; } }
     .sill-shutter, .sill-basil, .sill-thing { cursor: pointer; }
-    .sill-owl { cursor: grab; touch-action: none; }
+    .sill-bird { cursor: grab; touch-action: none; }
     .sill-fish { animation: sill-swim 7s ease-in-out infinite; }
     @keyframes sill-swim { 0%, 100% { transform: translate(-3px, .5px) scaleX(-1); } 46% { transform: translate(3px, -.8px) scaleX(-1); } 50% { transform: translate(3px, -.8px) scaleX(1); } 96% { transform: translate(-3px, .5px) scaleX(1); } }
     .sill-shutter .sh-back { display: none; } .sill-shutter.flipped .sh-back { display: inline; } /* painted on the back: a rainbow (left), a butterfly (right) */
@@ -436,7 +444,7 @@ export function windowSVG({ phase, snow, feast, owl = phase === 'night' } = skyN
       <path d="M321 102 306.7 111l5.3-1.5 4 2.5 5-2Z"/>
     </g>
     <path d="M77 145q65-26 106-10t138-3v35H77Z" fill="${sky.hill}"/>
-    ${owl && phase === 'night' ? OWL : ''}
+    ${bird && phase === 'night' ? OWL : bird && phase === 'day' && !feast ? PARROT_OUT : ''}
     ${snow ? flakes() : ''}
     <!-- the frame's shadow on the view, top and left -->
     <rect x="77" y="18" width="244" height="5" fill="url(#sill-shade-t)"/>

@@ -1004,14 +1004,25 @@ listed in `CONTENT-REVIEW.md`.
   seconds, but nothing on the front page acts up untouched), as it's
   thrown out that day, taking the year's bad luck with it; the basil
   pops back up instead.  #/fun/sizdah.
-- **An owl at night** (cat-svg.js OWL): every night-time visit (it was every
-  other; once it could be picked up and hoot, worth meeting each night), an owl
-  sits on a branch outside, under the moon, blinking now and then; a tap
-  says what it is, like the feast things: جغد joghd.  Picked up (a press
-  that moves), it hoots ("hoo, hoo-hoo", synthesized, soft and low) and
-  goes where the finger does, anywhere in the window's view and in
-  front of the cat (moved into the front layer, under the shutters), the cat
-  watching; let go, it flies back to its branch in an arc.  #/fun/night-owl.
+- **A bird outside** (cat-svg.js OWL, PARROT_OUT): a branch reaches into
+  the view; on it at night an owl, under the moon, blinking now and then;
+  by day (not on a feast day, which has its own things) the wardrobe's
+  parrot, red, yellow, green and blue.  A tap says what it is, like the
+  feast things: جغد joghd, طوطی tooti.  Picked up (a press that moves), it
+  hoots ("hoo, hoo-hoo") or squawks, synthesized, and goes where the finger
+  does, anywhere in the window's view and in front of the cat (moved into
+  the front layer, under the shutters), the cat watching; let go, it flies
+  back to its branch in an arc.  Two quick taps (as the cat's spin): the
+  owl comes slowly up close, the window darkening, its face filling it,
+  eyes aglow; a tilt of the head, a slow blink, a slow low hoot, and it
+  flies off into the night, toward the moon, the branch empty till the next
+  visit (the owls are not what they seem: Twin Peaks; eerie, not frightening).
+  The parrot drops off the branch and lies on its back in the grass, then
+  (after a while, or a tap) gets up with a squawk and flies off across the
+  window, in front of the cat (which swats as it passes), and out, the
+  branch empty till the next visit: Rumi's merchant's parrot (طوطی و بازرگان), which
+  played dead to be let out of its cage, and flew away.  #/fun/bird (either,
+  by a button).
 - The big cat doesn't keep the focus after a tap (or the next key, like
   Esc, would ring it); tabbing to it does.
 - The cat's eyes glow (and the pupil widens) in the dark theme too.
