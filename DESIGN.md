@@ -524,7 +524,10 @@ plays at the top, kept in view while the list scrolls under it (as the
 wardrobe's window), and every one stays on the page: the path's
 (a lesson unlocked, stars flying in, the path cat) play on a few lessons
 of the player's path drawn there, the goal bar fills there, and Switch
-player flies the emoji without switching anyone.  The page opens
+player flies the emoji without switching anyone.  Once a player has done
+every lesson, the page is offered to them (🎁 Every surprise, in one
+place: on the last lesson's done screen and on home), in any language;
+not to a Boring player.  The page opens
 Playful, whoever's playing (a Boring player once past the 👍); a
 Playful/Boring switch at the top shows it the Boring way too, as a
 Boring player has it (for that page only: not the player's setting; what a

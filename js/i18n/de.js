@@ -371,6 +371,7 @@ export const UI = {
   'Writing &amp; Speaking': 'Schreiben &amp; Sprechen',
   'Reading &amp; Understanding': 'Lesen &amp; Verstehen',
   'Turn on reading aloud in Settings first.': 'Schalte zuerst in den Einstellungen das Vorlesen ein.',
+  'Every surprise, in one place': 'Alle Überraschungen an einem Ort',
   'Writing letters': 'Buchstaben schreiben',
   'Writing words': 'Wörter schreiben',
   'Finding letters': 'Buchstaben finden',

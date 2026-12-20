@@ -775,9 +775,12 @@ function reportURL(kind, p) {
 }
 // All the lessons done: tell us how it went (the About page's feedback).
 const finishedHTML = (cls = 'btn') => `<a class="${cls}" href="about.html#feedback">${tr('✉️ Tell us how it went')}</a>`;
+// And, all lessons done, the Fun page: every surprise, any time (not for a
+// Boring player: it's a big 👍 there).
+const funLinkHTML = (cls = 'btn') => (store.isBoring() ? '' : `<a class="${cls}" href="#/fun">🎁 ${tr('Every surprise, in one place')}</a>`);
 // On the last lesson's done screen, the first time (and on #/fun/finished).
 const finishedNoteHTML = () => `<div class="finished-note"><p class="lead">🎉 ${tr('You’ve finished all {n} lessons!', { n: UNITS.length })}<br>${tr('We’d love to hear how it went: what helped, what was hard, and what you’d like next.')}</p>
-  <div class="row center">${finishedHTML('btn primary')}</div></div>`;
+  <div class="row center">${finishedHTML('btn primary')}${funLinkHTML()}</div></div>`;
 
 // Theme: Light (the default: white, like paper), Dark, or Automatic (follows
 // the device).  It belongs to the device, not the player, so it can be set
@@ -2074,7 +2077,7 @@ function renderHome(p) {
         <span class="cc-letter${UNITS[next].letters.length > 2 ? ' many' : ''}">${fa(UNITS[next].letters.join(UNITS[next].letters.length > 3 ? '\u2009' : ' '))}</span>
         <span class="cc-text"><small>${next === 0 ? tr('Start here') : tr('Continue')}</small><b>${trn('Lesson {num}: new letter {letters}', 'Lesson {num}: new letters {letters}', UNITS[next].letters.length, { num: next + 1, letters: UNITS[next].letters.map(l => fa(l)).join(' ') })}</b></span>
         <span class="cc-go"></span>
-      </a>` : `<p class="lead center">🎉 ${tr('You’ve learned every letter! Keep practicing with Review, the daily puzzles and flashcards.')}<br>${finishedHTML('')}</p>`}
+      </a>` : `<p class="lead center">🎉 ${tr('You’ve learned every letter! Keep practicing with Review, the daily puzzles and flashcards.')}<br>${finishedHTML('')}${store.isBoring(p) ? '' : ` · ${funLinkHTML('')}`}</p>`}
       </div>
       <section class="today">
         <h2>${tr('Today’s puzzles')}</h2>

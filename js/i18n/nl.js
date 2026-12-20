@@ -373,6 +373,7 @@ export const UI = {
   'Writing &amp; Speaking': 'Schrijven &amp; spreken',
   'Reading &amp; Understanding': 'Lezen &amp; begrijpen',
   'Turn on reading aloud in Settings first.': 'Zet eerst hardop lezen aan in Instellingen.',
+  'Every surprise, in one place': 'Alle verrassingen op één plek',
   'Writing letters': 'Letters schrijven',
   'Writing words': 'Woorden schrijven',
   'Finding letters': 'Letters zoeken',
