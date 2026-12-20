@@ -18,6 +18,23 @@ const copying = () => desktop() && canCopy();
 export const canShare = () => copying() || !!navigator.canShare;
 export const shareLabel = () => tr('📤 Share');
 
+// The player's color (app.js setColor: html[data-color]), in its light
+// theme's shades, always (a picture is sent on, to be seen anywhere):
+// [accent, the page's wash from, to, a tile].  Red, Eneri's own, by default.
+const PALETTES = {
+  '': ['#c84e4e', '#fff6f4', '#f6dede', '#fbeeee'],
+  pink: ['#c2477f', '#fff6fa', '#f6deea', '#fbeef5'],
+  purple: ['#8a55b0', '#fbf7fe', '#ebe0f4', '#f4eef9'],
+  blue: ['#4a5bb5', '#f7f8ff', '#e1e5f7', '#eff1fa'],
+  green: ['#3a7a52', '#f6fbf7', '#dcece2', '#eef5f0'],
+};
+const palette = () => PALETTES[document.documentElement.dataset.color ?? ''] ?? PALETTES[''];
+const wash = (g, w, h) => {
+  const [, from, to] = palette(), bg = g.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, from); bg.addColorStop(1, to);
+  return bg;
+};
+
 const load = src => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
 
 // Shrink a font until the text fits in w.
@@ -44,12 +61,10 @@ export async function card({ title, big = '', bigFa = false, stats = null, line 
     document.fonts.load('44px "PT Sans"', line),
     document.fonts.load('bold 44px "PT Sans"', line),
   ].map(p => p.catch(() => {})));
-  const accent = '#c84e4e', ink = '#333', muted = '#776b6d'; // the light theme's, always
+  const [accent, , , tile] = palette(), ink = '#333', muted = '#776b6d'; // the light theme's, always
 
   // Page and card.
-  const bg = g.createLinearGradient(0, 0, S, S);
-  bg.addColorStop(0, '#fff6f4'); bg.addColorStop(1, '#f6dede');
-  g.fillStyle = bg; g.fillRect(0, 0, S, S);
+  g.fillStyle = wash(g, S, S); g.fillRect(0, 0, S, S);
   g.save();
   g.shadowColor = 'rgb(0 0 0 / 10%)'; g.shadowBlur = 40; g.shadowOffsetY = 10;
   g.fillStyle = '#fff';
@@ -89,7 +104,7 @@ export async function card({ title, big = '', bigFa = false, stats = null, line 
     const tw = 400, th = 120, gap = 20, x0 = S / 2 - tw - gap / 2, y0 = line ? 548 : 578; // (lower, alone)
     stats.slice(0, 4).forEach(([n, of, label], i) => {
       const x = x0 + (i % 2) * (tw + gap), y = y0 + Math.floor(i / 2) * (th + gap), cx = x + tw / 2;
-      g.fillStyle = '#fbeeee';
+      g.fillStyle = tile;
       g.beginPath(); g.roundRect(x, y, tw, th, 26); g.fill();
       g.font = 'bold 62px "PT Sans", sans-serif';
       const nw = g.measureText(String(n)).width;
@@ -150,7 +165,7 @@ export async function card({ title, big = '', bigFa = false, stats = null, line 
 // baseline at y): "Eneri · learn to read Persian · behdad.org/eneri", as
 // big as fits, to be read in a chat's thumbnail.
 function foot(g, S, y) {
-  const accent = '#c84e4e', ink = '#333', muted = '#776b6d';
+  const [accent] = palette(), ink = '#333', muted = '#776b6d';
   const parts = [
     ['Eneri', accent, k => `${50 * k}px Lalezar, sans-serif`],
     [` · ${tr('learn to read Persian')} · `, muted, k => `${38 * k}px "PT Sans", sans-serif`],
@@ -178,9 +193,7 @@ export async function scene(svg, w, h, caption = '') {
   c.width = S; c.height = H;
   const g = c.getContext('2d');
   await Promise.all([document.fonts.load('50px Lalezar', 'Eneri'), document.fonts.load('bold 40px "PT Sans"', 'behdad'), document.fonts.load('38px "PT Sans"', 'learn'), document.fonts.load('bold 54px "PT Sans"', caption)].map(p => p.catch(() => {})));
-  const bg = g.createLinearGradient(0, 0, S, H);
-  bg.addColorStop(0, '#fff6f4'); bg.addColorStop(1, '#f6dede');
-  g.fillStyle = bg; g.fillRect(0, 0, S, H);
+  g.fillStyle = wash(g, S, H); g.fillRect(0, 0, S, H);
   g.save();
   g.shadowColor = 'rgb(0 0 0 / 10%)'; g.shadowBlur = 40; g.shadowOffsetY = 10;
   g.fillStyle = '#fff';

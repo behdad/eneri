@@ -2307,7 +2307,7 @@ function renderLesson(p, unit) {
   runLesson(root, p, exercises, {
     drill: !!only,
     onQuit: () => { root._inProgress = null; go(only ? '#/drill' : '#/'); }, // (a drill: back to the picker)
-    onDone: ({ correct, mistakes, xp, words = [], missed = [], vowels }) => {
+    onDone: ({ correct, mistakes, total, xp, words = [], missed = [], vowels }) => {
       let unlocked = null;
       let stars = 0;
       if (typeof unit === 'number') {
@@ -2352,7 +2352,7 @@ function renderLesson(p, unit) {
           </div>
 
           ${last(unlocked) ? finishedNoteHTML() : ''}
-          ${typeof unit === 'number' && canShare() ? `<div class="row center"><button class="btn share-btn">${shareLabel()}</button></div>` : ''}
+          ${(typeof unit === 'number' || only) && canShare() ? `<div class="row center"><button class="btn share-btn">${shareLabel()}</button></div>` : ''}
           ${words.length ? `<h2>${tr('Words in this lesson')}</h2>
           ${missed.length && buildFocused(p, missed).length ? `<p class="hint">${tr('Words you missed are marked in red.')}</p>
           <div class="row center"><button class="btn primary practice-missed">🔁 ${tr('Practice these {n}', { n: missed.length })}</button></div>` : ''}
@@ -2379,7 +2379,7 @@ function renderLesson(p, unit) {
       // Share a picture of it, to send to family (drawn now, so it's ready
       // when the button is tapped: the share sheet wants it right away).
       const sb = $('.share-btn', root);
-      if (sb) {
+      if (sb && typeof unit === 'number') {
         const q = store.current(), lastOne = unit === UNITS.length - 1;
         const ls = UNITS[unit].letters.map(alone).join('  ');
         const outfit = catOutfit(q); // (the cat in what it has on)
@@ -2392,7 +2392,16 @@ function renderLesson(p, unit) {
           : tr('{name} finished lesson {num} of Eneri and learned \u2067{letters}\u2069!', { name: q.name, num: unit + 1, letters: UNITS[unit].letters.join(' ') }), sb);
       }
       // Practice that reached today's goal: share that.
-      if (typeof unit !== 'number') goalShare($('.done-screen > .row.center', root), xpBefore);
+      // A drill: a picture of it (what kind, how it went), in place of the
+      // daily goal's.
+      if (sb && only) {
+        const q = store.current(), [icon, kind] = drillKinds()[only] ?? ['🎯', tr('Drill')];
+        const firstTime = total - mistakes;
+        const pic = shareCard({ title: tr('Drill done!'), big: icon, line: tr('{name} drilled {kind}', { name: q.name, kind }),
+          sub: tr('{n} of {total} right first time', { n: Math.max(0, firstTime), total }), avatar: q.avatar, outfit: catOutfit(q) });
+        pic.catch(() => {});
+        sb.onclick = () => share(pic, tr('{name} did a drill in Eneri: {kind}! 🎯', { name: q.name, kind }), sb);
+      } else if (typeof unit !== 'number') goalShare($('.done-screen > .row.center', root), xpBefore);
       // Tap your emoji: it spins, hops or wiggles (a different one each tap).
       const me = $('.done-avatar', root);
       if (me) {

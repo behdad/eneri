@@ -553,7 +553,9 @@ address). Six is short enough to want another: the done screen offers
 Again, and its other button goes back to the picker. A drill has nothing
 to finish, so it can be left any time without being asked (the back
 chevron, never the ×, back to the picker): each right answer's XP is
-saved as it comes, and finishing adds the usual 10. Review stays one tap,
+saved as it comes, and finishing adds the usual 10.  Its done screen
+shares a picture of it (the kind, and how many were right first time) in
+place of the daily goal's. Review stays one tap,
 mixed; a drill is for when one kind needs work (writing, say).
 
 - **Letters write themselves** (`writeIn`): the body wipes in right to
