@@ -138,7 +138,7 @@ const FUN = [
   ['dress-up', '🎩', en('Dress-up'), en('Shut both shutters: they rattle, and the cat bursts out in something new from the wardrobe, its word said and shown over its head.')],
   ['perfect', '🌟', en('A perfect lesson'), en('No mistakes: the three stars pop in one by one, each with a higher chime, the last in a burst of sparkles, and “Perfect!”.')],
   ['owl', '🦉', en('An owl drops by'), en('One done screen in 8 (lesson, review or numbers): an owl flies in, perches on the cat’s tail, looks round at it, and flies off again. A nod to a certain green bird.')],
-  ['night-owl', '🌙', en('An owl at night'), en('The front page at night, every other visit: an owl sits on a branch outside, under the moon, blinking now and then. Tap it: جغد joghd, “owl”.')],
+  ['night-owl', '🌙', en('An owl at night'), en('The front page at night: an owl sits on a branch outside, under the moon, blinking now and then. Tap it: جغد joghd, “owl”. Pick it up: it hoots, and flies back to its branch when let go.')],
   ['sizdah', '🍃', en('Sizdah Bedar'), en('The front page on April 1 and 2 (the thirteenth day of Nowruz is one of them): the sabzeh stands where the basil does, and the cat knocks it off the sill (by itself after a few seconds, or when you tap it). On that day the sabzeh is thrown out, taking the year’s bad luck with it. Then the basil’s back.')],
 ];
 

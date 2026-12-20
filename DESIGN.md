@@ -1004,7 +1004,8 @@ listed in `CONTENT-REVIEW.md`.
   seconds, but nothing on the front page acts up untouched), as it's
   thrown out that day, taking the year's bad luck with it; the basil
   pops back up instead.  #/fun/sizdah.
-- **An owl at night** (cat-svg.js OWL): every other night-time visit, an owl
+- **An owl at night** (cat-svg.js OWL): every night-time visit (it was every
+  other; once it could be picked up and hoot, worth meeting each night), an owl
   sits on a branch outside, under the moon, blinking now and then; a tap
   says what it is, like the feast things: جغد joghd.  Picked up (a press
   that moves), it hoots ("hoo, hoo-hoo", synthesized, soft and low) and

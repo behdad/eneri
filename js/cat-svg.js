@@ -346,7 +346,7 @@ function flakes() {
   return out + '</g>';
 }
 
-// Some nights (every other visit), an owl sits on a branch reaching into
+// Every night, an owl sits on a branch reaching into
 // the view, under the moon: a dark shape with two pale eyes that blink now
 // and then.  It's a .sill-thing: a tap hops it and says what it is, جغد;
 // it can be picked up and moved about the sky, hooting (sill.js).
@@ -382,7 +382,7 @@ export const BASIL = `<g class="sill-basil" transform="translate(105 158) scale(
 // it takes the year's bad luck with it.  Then the basil's back.
 const SABZEH = `<g class="sill-basil" transform="translate(105 169)"><rect x="-15" y="-38" width="30" height="40" fill="transparent"/><ellipse cy=".8" rx="11" ry="1.3" fill="#000" opacity=".16"/><g class="sill-leaves">${SPROUTS}</g>${DISH}</g>`;
 
-export function windowSVG({ phase, snow, feast, owl = phase === 'night' && Math.random() < .5 } = skyNow()) {
+export function windowSVG({ phase, snow, feast, owl = phase === 'night' } = skyNow()) {
   const sky = SKIES[phase] ?? SKIES.day;
   return `<svg class="sill-window ${phase}" xmlns="http://www.w3.org/2000/svg" viewBox="100 4 334 180">
   <defs>
