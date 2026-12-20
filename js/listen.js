@@ -8,13 +8,23 @@
 //
 // Opt-in, for this device: the model is a one-time 32 MB download.  Vosk
 // keeps it, unpacked, in IndexedDB (its "/vosk" database), so it works
-// offline after that; sw.js leaves the archive alone (not a second copy in
-// the cache).  The 5.8 MB script is loaded only once it's on.
+// offline after that.  The 5.8 MB script is loaded only once it's on.
+//
+// The download itself (getArchive) goes on away from Eneri: a phone stops
+// a page that isn't in front, and the first try on Markéta's broke off as
+// she switched apps.  Where the browser can (Background Fetch: Chrome,
+// Android's too), the browser downloads it, with its own notification,
+// app closed or not; else this page does, 2 MB at a time, each piece kept,
+// so a break carries on from where it stopped.  Either way into a cache
+// of its own ("eneri-speech"), which sw.js serves Vosk from; once Vosk has
+// it unpacked, that copy goes.  Tapped Yes and not done yet (KEY
+// 'getting'): it carries on when Eneri's opened again (app.js).  Without
+// a service worker (the first visit, a test), Vosk downloads it itself.
 
 import { tr } from './i18n.js';
 import { SPEAKABLE } from './data/speakable.js';
 
-const KEY = 'eneri-listen'; // 'on' (downloaded and allowed) | 'no' (Not now)
+const KEY = 'eneri-listen'; // 'on' (downloaded and allowed) | 'getting' (allowed, downloading) | 'no' (Not now)
 const VOSK = 'speech/vosk.js?v=dddb903eff', MODEL = 'speech/fa.tgz?v=b73caf6b8e';
 export const MB = 32;
 
@@ -29,6 +39,7 @@ export function supported() {
 }
 export const isOn = () => localStorage.getItem(KEY) === 'on' && supported();
 export const declined = () => localStorage.getItem(KEY) === 'no';
+export const getting = () => localStorage.getItem(KEY) === 'getting' && supported();
 export const decline = () => localStorage.setItem(KEY, 'no');
 
 // "Can't speak now": no reading aloud for a while (this tab).
@@ -57,11 +68,82 @@ export function load(onProgress) {
   return modelP;
 }
 
+// ---- The download ----
+const SPEECH = 'eneri-speech', PIECE = 2 << 20;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const visible = () => document.hidden ? new Promise(r => document.addEventListener('visibilitychange', function f() { if (!document.hidden) { document.removeEventListener('visibilitychange', f); r(); } })) : null;
+// The archive, into SPEECH (onProgress(fraction)).
+async function getArchive(onProgress) {
+  const url = new URL(MODEL, location.href).href, cache = await caches.open(SPEECH);
+  if (await cache.match(url)) return onProgress?.(1);
+  const total = await fetch(url, { method: 'HEAD' }).then(r => +r.headers.get('content-length') || 0, () => 0);
+  const reg = await navigator.serviceWorker.ready;
+  if (reg.backgroundFetch) {
+    try { return await inBackground(reg, url, total, cache, onProgress); } catch { /* here, then */ }
+  }
+  await inPieces(url, total, cache, onProgress);
+}
+async function inBackground(reg, url, total, cache, onProgress) {
+  const bg = await reg.backgroundFetch.get(SPEECH) ?? await reg.backgroundFetch.fetch(SPEECH, [url], {
+    title: `Eneri · ${tr('Reading aloud')}`,
+    icons: [{ src: new URL('icons/icon-192.png?v=0f5b8379db', location.href).href, sizes: '192x192', type: 'image/png' }],
+    ...(total ? { downloadTotal: total } : {}),
+  });
+  await new Promise((res, rej) => {
+    const tick = () => {
+      if (total) onProgress?.(bg.downloaded / total);
+      if (bg.result === 'success') res();
+      else if (bg.result === 'failure') rej(new Error(bg.failureReason || 'failed'));
+    };
+    bg.addEventListener('progress', tick);
+    tick();
+  });
+  // (sw.js puts it in the cache, as it finishes.)
+  for (let i = 0; i < 600; i++) { if (await cache.match(url)) return; await sleep(100); }
+  throw new Error('not cached');
+}
+async function inPieces(url, total, cache, onProgress) {
+  const key = i => `${url}&piece=${i}`;
+  const get = async (from, to) => {
+    for (let tries = 0; ; tries++) {
+      try {
+        const r = await fetch(url, { headers: { range: `bytes=${from}-${to}` }, cache: 'no-store' });
+        if (r.ok) return r;
+        throw new Error(r.status);
+      } catch (e) {
+        if (document.hidden) await visible(); // (stopped for being away: on when back)
+        else if (tries >= 2) throw e;
+        else await sleep(2000);
+      }
+    }
+  };
+  let n = total ? Math.ceil(total / PIECE) : Infinity, done = 0;
+  for (let i = 0; i < n; i++) {
+    let r = await cache.match(key(i));
+    if (!r) {
+      const got = await get(i * PIECE, (i + 1) * PIECE - 1);
+      if (got.status === 200) { await cache.put(url, got); return onProgress?.(1); } // (no pieces where it isn't served in pieces: the whole)
+      total ||= +got.headers.get('content-range')?.split('/')[1] || 0;
+      if (!total) throw new Error('size');
+      n = Math.ceil(total / PIECE);
+      await cache.put(key(i), new Response(await got.blob()));
+      r = await cache.match(key(i));
+    }
+    done += +(r.headers.get('content-length') || (await r.clone().blob()).size);
+    onProgress?.(total ? done / total : 0);
+  }
+  const parts = [];
+  for (let i = 0; i < n; i++) parts.push(await (await cache.match(key(i))).blob());
+  await cache.put(url, new Response(new Blob(parts), { headers: { 'content-type': 'application/gzip' } }));
+  for (let i = 0; i < n; i++) await cache.delete(key(i));
+}
+
 // Turn on: the microphone allowed, then the model downloaded.  Resolves
-// to '' or what went wrong.
-export async function turnOn(onProgress) {
+// to '' or what went wrong.  again: carrying on with a download that
+// was started (the microphone was allowed then).
+export async function turnOn(onProgress, { again = false } = {}) {
   if (!supported()) return tr('This browser can’t listen.');
-  try {
+  if (!again) try {
     const s = await navigator.mediaDevices.getUserMedia({ audio: true });
     s.getTracks().forEach(t => t.stop());
   } catch {
@@ -74,15 +156,29 @@ export async function turnOn(onProgress) {
       : tr('The microphone isn’t allowed: allow it for Eneri in the browser’s settings, then try again.');
   }
   navigator.storage?.persist?.().catch(() => {}); // (so the browser keeps the model)
-  try { await load(onProgress); } catch { return navigator.onLine ? tr('The download didn’t work. Try again?') : tr('You’re offline. Try again when you’re connected.'); }
+  localStorage.setItem(KEY, 'getting');
+  try {
+    const sw = !!(self.caches && navigator.serviceWorker?.controller);
+    if (sw) await getArchive(f => onProgress?.(f * 0.97));
+    await load(f => onProgress?.(sw ? 0.97 + f * 0.03 : f));
+  } catch {
+    modelP = null;
+    return navigator.onLine ? tr('The download didn’t work. Try again?') : tr('You’re offline. Try again when you’re connected.');
+  }
   localStorage.setItem(KEY, 'on');
+  self.caches?.delete(SPEECH); // (Vosk has it now)
   return '';
 }
 // Off: and the model's space given back.
-export function turnOff() {
+export async function turnOff() {
   localStorage.removeItem(KEY);
+  // (Its worker first: while it has the model's database open, the
+  // delete waits, and so would turning it on again.)
+  modelP?.then(m => m.terminate(), () => {});
   modelP = null;
   try { indexedDB.deleteDatabase('/vosk'); } catch { /* ignore */ }
+  self.caches?.delete(SPEECH);
+  try { await (await navigator.serviceWorker.getRegistration())?.backgroundFetch?.get(SPEECH).then(b => b?.abort()); } catch { /* ignore */ }
 }
 
 // ---- Listening ----

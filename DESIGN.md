@@ -1118,8 +1118,22 @@ the recordings, with all the words as the list: 246 of 248 heard right;
 توپ (heard as توت) and قلم (as سلام) are left out, since a child reading
 them right would be told otherwise. The 5.8 MB script loads only once it's
 on; the model is kept unpacked by Vosk in IndexedDB (its `/vosk` database)
-and works offline after the first time; `sw.js` leaves the archive alone
-(not a second copy). Works in Chrome and in WebKit (Safari's engine).
+and works offline after the first time. Works in Chrome and in WebKit
+(Safari's engine).
+
+**The download goes on away from Eneri.** A phone stops a page that isn't
+in front: Markéta's first try broke off as she switched apps, and started
+again from 0%.  So where the browser can (Background Fetch: Chrome,
+Android's too), the browser downloads it, with its own notification, Eneri
+open or not; elsewhere the page does, 2 MB at a time (a Range request
+each), each piece kept, so a break carries on from where it stopped (and
+by itself, once the page is in front again).  Either way into a cache of
+its own (`eneri-speech`), which `sw.js` serves Vosk from (Vosk's worker
+asks for the same URL, so its IndexedDB copy keeps its name); once
+unpacked, the archive's dropped (not a second copy).  Tapped Yes and not
+done (`eneri-listen` = `getting`): it carries on when the front page is
+next shown.  No service worker yet (the first visit, the playtest): Vosk
+downloads it itself, as before.
 
 **Updating:**
 - **Words or recordings changed** (a new word, `npm run tts`): `npm run

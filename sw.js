@@ -15,6 +15,7 @@
 const CACHE = 'eneri-v3';
 const CORE = ['./', 'index.html'];
 const NOTE = 'eneri-note'; // js/remind.js leaves the reminder's note here
+const SPEECH = 'eneri-speech'; // the speech model's archive, while it's on its way (js/listen.js)
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -24,7 +25,7 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
     // Only Eneri's own old caches: behdad.org's other apps (calendar, editor)
     // share this origin's cache store.
-    .then(keys => Promise.all(keys.filter(k => k.startsWith('eneri-') && k !== CACHE && k !== NOTE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('eneri-') && k !== CACHE && k !== NOTE && k !== SPEECH).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -41,9 +42,14 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   const isFont = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (url.origin !== location.origin && !isFont) return;
-  // The speech model (32 MB, js/listen.js): Vosk keeps it unpacked in
-  // IndexedDB, so not a second copy here.
-  if (url.pathname.endsWith('/speech/fa.tgz')) return;
+  // The speech model (32 MB, js/listen.js): downloaded (in the background,
+  // where the browser can) into its own cache, and from there to Vosk,
+  // which keeps it unpacked in IndexedDB; then listen.js drops it.  Never
+  // into the app's cache.
+  if (url.pathname.endsWith('/speech/fa.tgz')) {
+    e.respondWith(caches.open(SPEECH).then(c => c.match(e.request, { ignoreSearch: false })).then(r => r || fetch(e.request)));
+    return;
+  }
 
   e.respondWith(caches.open(CACHE).then(async cache => {
     if (isFont) {
@@ -115,6 +121,17 @@ async function remind() {
   await self.registration.showNotification('Eneri · اِنِری', { body, icon: 'icons/icon-192.png?v=0f5b8379db', tag: 'eneri-remind', data: { url: './' } });
   await c.put('note', new Response(JSON.stringify({ ...n, notified: t }), { headers: { 'content-type': 'application/json' } }));
 }
+// The speech model, downloaded in the background (js/listen.js): into
+// its cache, for when Eneri's next open (now, or later: it carries on).
+self.addEventListener('backgroundfetchsuccess', e => {
+  e.waitUntil(caches.open(SPEECH).then(async c => {
+    for (const r of await e.registration.matchAll()) await c.put(r.request, await r.responseReady);
+  }));
+});
+self.addEventListener('backgroundfetchclick', e => {
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => ws.length ? ws[0].focus() : self.clients.openWindow('./')));
+});
+
 self.addEventListener('periodicsync', e => { if (e.tag === 'eneri-remind') e.waitUntil(remind()); });
 self.addEventListener('notificationclick', e => {
   e.notification.close();

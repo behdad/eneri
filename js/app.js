@@ -1037,24 +1037,29 @@ function listenCardHTML(p) {
     <span class="listen-status" aria-live="polite"></span></div>`;
 }
 let listenFrac = null; // (while turning on: the download's progress)
+let listenAgain = false; // (a download from before, carried on in this visit)
 const listenProgress = () => `<span class="listen-bar"><i style="width:${Math.round(100 * listenFrac)}%"></i></span> ${store.isBoring() ? tr('Downloading… {n}%', { n: Math.round(100 * listenFrac) }) : tr('Teaching the cat to listen… {n}%', { n: Math.round(100 * listenFrac) })}`;
 function wireListen() {
   const status = html => $$('.listen-status', app).forEach(el => { el.innerHTML = html; });
   const lock = on => $$('.listen-yes, #listen', app).forEach(b => { b.disabled = on; });
   if (listenFrac != null) { status(listenProgress()); lock(true); }
-  const on = async () => {
+  const on = async ({ again = false } = {}) => {
     if (listenFrac != null) return;
     // (First the microphone: the phone may ask, for the browser and then
     // for the site; the download, after.)
-    listenFrac = 0; lock(true); status(`🎙️ ${tr('Allow the microphone when asked…')}`);
-    const why = await listen.turnOn(f => { listenFrac = f; status(listenProgress()); });
+    listenFrac = 0; lock(true); status(again ? listenProgress() : `🎙️ ${tr('Allow the microphone when asked…')}`);
+    const why = await listen.turnOn(f => { listenFrac = f; status(listenProgress()); }, { again });
     listenFrac = null; lock(false);
     const cb = $('#listen', app);
     if (cb) cb.checked = !why;
     status(why ? esc(why) : `✓ ${tr('Ready! Lessons will now ask you to read a word aloud.')}`);
     if (!why) setTimeout(() => { const c = $('.listen-card', app); if (c) c.hidden = true; }, 5000);
   };
-  $('.listen-yes', app)?.addEventListener('click', on);
+  $('.listen-yes', app)?.addEventListener('click', () => on());
+  // A download started before (Yes, then Eneri left or closed): carried
+  // on, once a visit, where it's shown (listen.js: the browser may have
+  // gone on with it meanwhile).
+  if (listen.getting() && !listenAgain && $('.listen-status', app)) { listenAgain = true; on({ again: true }); }
   $('.listen-no', app)?.addEventListener('click', () => { listen.decline(); const c = $('.listen-card', app); if (c) c.hidden = true; });
   const cb = $('#listen', app);
   if (cb) cb.onchange = () => {
@@ -2706,7 +2711,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/^(localho
       }
     } catch { /* offline, or no fonts: the page's own will do */ }
   };
-  navigator.serviceWorker.register('sw.js?v=3892df3dc2').then(() => {
+  navigator.serviceWorker.register('sw.js?v=2b3dc7596a').then(() => {
     if (navigator.serviceWorker.controller) setTimeout(ahead, 4000);
     else navigator.serviceWorker.addEventListener('controllerchange', () => setTimeout(ahead, 4000), { once: true });
   }).catch(() => {});
