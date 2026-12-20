@@ -529,13 +529,15 @@ every lesson, the page is offered to them (🎁 Every surprise, in one
 place: on the last lesson's done screen and on home), in any language;
 not to a Boring player.  The page opens
 Playful, whoever's playing (a Boring player once past the 👍); a
-Playful/Boring switch at the top shows it the Boring way too, as a
+Playful/Boring switch at the top (kept in the address: `#/fun/boring/…`)
+shows it the Boring way too, as a
 Boring player has it (for that page only: not the player's setting; what a
 Boring player never sees, the celebrations, the path cat and the owl,
 faded, and a tap on one says so).  A Boring player
 gets a big 👍 there instead, the Persian one (بیلاخ!, jabbed twice; only
 grown-ups are Boring), "No fun for you!", every time, with a small
-"Fine, show me anyway" (grown-ups try things there).
+"Fine, show me anyway" (grown-ups try things there); not on a link to
+one demo (`#/fun/dress-up`), which goes straight to it.
 
 **Drill** (🎯 in Practice & explore, `#/drill`; "Drill more" on Review's
 done screen leads there too): the kinds of exercise the lessons so far

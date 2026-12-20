@@ -72,7 +72,6 @@ export function current() {
 // page only (not the player's setting; route() drops it elsewhere).
 let styleShown = null;
 export const showStyle = s => { styleShown = s; };
-export const shownStyle = () => styleShown;
 export const isBoring = (p = current()) => (styleShown ?? p?.settings?.style) === 'boring';
 
 export function select(id) {

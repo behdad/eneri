@@ -45,9 +45,10 @@ function go(hash) {
 
 function route() {
   if (cleanup) { cleanup(); cleanup = null; }
-  // The /fun page opens Playful, whoever's playing; its switch is for it alone.
-  if ((location.hash || '#/').split('/')[1] !== 'fun') store.showStyle(null);
-  else if (!store.shownStyle()) store.showStyle('playful');
+  // The /fun page is Playful, whoever's playing, or Boring by its switch,
+  // which the address keeps (#/fun/boring/dress-up); for that page alone.
+  const hp = (location.hash || '#/').split('/');
+  store.showStyle(hp[1] !== 'fun' ? null : hp[2] === 'boring' ? 'boring' : 'playful');
   window.scrollTo(0, 0);
   const p = store.current();
   document.body.classList.toggle('style-vazir', p?.settings.letterStyle === 'vazir');
@@ -58,7 +59,7 @@ function route() {
   // Each page in its language: the device's without a player, else the
   // player's (i18n.js picks the same at load); if not, again, in it.
   if (deviceLang !== 'xx' && lang !== (playerless() ? deviceLang : langOf(p))) return location.reload();
-  if (view === 'fun') { return renderFun(p, arg, (location.hash.split('/')[3] ?? '')); }
+  if (view === 'fun') { const f = hp.slice(2).filter((s, i) => i || !/^(boring|playful)$/.test(s)); return renderFun(p, f[0], f[1] ?? ''); }
   if (view === 'device') return renderDevice(p); // (with or without a player)
   if (!p && view !== 'new') return renderProfiles();
   // A player with a PIN, not unlocked in this tab (just opened, say):
@@ -156,10 +157,12 @@ const FORM_NAME = { final: tr('final'), medial: tr('medial'), initial: tr('initi
 // Persian one, بیلاخ, jabbed twice (only grown-ups are Boring).  Every time,
 // with a way in anyway (just that once): grown-ups try things here.
 let funAnyway = false;
+// A /fun address: Boring's (as the switch is) with boring/ in it.
+const funHash = (...parts) => ['#', 'fun', store.isBoring() ? 'boring' : '', ...parts].filter(Boolean).join('/');
 function renderFun(p, what, extra) {
   const anyway = funAnyway;
   funAnyway = false;
-  if (p?.settings?.style === 'boring' && !anyway) { // (the player's own style: the page is shown Playful)
+  if (p?.settings?.style === 'boring' && !anyway && !what) { // (the player's own style: the page is shown Playful; a link to a demo, #/fun/dress-up, goes straight to it)
     app.innerHTML = `
       ${header(p, { back: '#/' })}
       <main class="card fun no-fun">
@@ -190,7 +193,7 @@ function renderFun(p, what, extra) {
     const strip = $('.fun-letters', app), lettered = name === 'write' || name === 'card';
     if (strip) {
       strip.hidden = !lettered;
-      if (lettered) $$('.fun-letter', strip).forEach(a => a.href = `#/fun/${name}/${encodeURIComponent(a.dataset.l)}`);
+      if (lettered) $$('.fun-letter', strip).forEach(a => a.href = funHash(name, encodeURIComponent(a.dataset.l)));
     }
     if (name === 'unlock') {
       if (!p || p.unitsDone < 1 || p.unitsDone >= UNITS.length) return toast(en('Needs a player who has done a lesson'));
@@ -457,7 +460,7 @@ function renderFun(p, what, extra) {
         `<button class="btn small" data-style="${v}" aria-pressed="${store.isBoring(p) === (v === 'boring')}">${l}</button>`).join('')}</div>
       <div class="fun-cols">
       <div class="fun-stage">
-      <div class="fun-letters" dir="rtl" hidden>${UNITS.flatMap(u => u.letters).map(l => `<a class="fun-letter${l === letter ? ' on' : ''}" data-l="${esc(l)}" href="#/fun/write/${encodeURIComponent(l)}">${fa(l)}</a>`).join(' ')}</div>
+      <div class="fun-letters" dir="rtl" hidden>${UNITS.flatMap(u => u.letters).map(l => `<a class="fun-letter${l === letter ? ' on' : ''}" data-l="${esc(l)}" href="${funHash('write', encodeURIComponent(l))}">${fa(l)}</a>`).join(' ')}</div>
       <div class="fun-write"></div>
       <div class="feedback good fun-fb" hidden><span class="fb-mark" aria-hidden="true">✓</span><img class="fb-cat" src="icons/cat.svg?v=799ddd03e9" alt="" width="56" height="56"><div class="fb-text"><strong>${en('5 in a row!')} <span lang="fa" dir="rtl">آفرین!</span></strong></div></div>
       </div>
@@ -467,11 +470,16 @@ function renderFun(p, what, extra) {
       </div>
     </main>`;
   // Playful or Boring, to see either here (for this page only).
-  $$('.fun-style .btn', app).forEach(b => b.onclick = () => { store.showStyle(b.dataset.style); funAnyway = true; route(); });
+  $$('.fun-style .btn', app).forEach(b => b.onclick = () => {
+    const shown = location.hash.split('/').slice(2).filter(x => !/^(boring|playful)$/.test(x)); // (the demo on now, if any)
+    history.replaceState(null, '', ['#', 'fun', b.dataset.style === 'boring' ? 'boring' : '', ...shown].filter(Boolean).join('/'));
+    funAnyway = true;
+    route();
+  });
   // The address follows what's shown (#/fun/bird), to send to someone.
   $$('.fun-btn', app).forEach(b => b.onclick = () => {
     if (b.classList.contains('not-boring')) return popAt(b, en('Not in Boring: switch to Playful to see it.'));
-    history.replaceState(null, '', `#/fun/${b.dataset.fun}`);
+    history.replaceState(null, '', funHash(b.dataset.fun));
     run(b.dataset.fun);
   });
   if (what && !(store.isBoring(p) && NOT_BORING.has(what))) setTimeout(() => run(what), 50);
