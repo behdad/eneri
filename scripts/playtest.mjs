@@ -175,11 +175,23 @@ for (let i = 0; i < units; i++) {
     }
   }
   checkErrors(`lesson ${i + 1}`);
+  const reviewed = `const s = await import(performance.getEntriesByType('resource').map(e => e.name).find(n => /\\/js\\/store\\.js\\?v=/.test(n))); s.update(p => { if (p.reviews) p.reviews.n = s.REVIEWS_PER_LESSON; });`; // (the reviews before the next lesson: done)
+  if (i > 0) await js(reviewed);
   if (i === 0) {
     // Home: the next lesson should pop open once it's on screen.
     await js(`location.hash = '#/';`); await sleep(300);
     const u = await js(`const n = document.querySelector('.path .node[data-unlock="unlocking"]'); if (!n) return 'none'; n.scrollIntoView({ block: 'center' }); await new Promise(r => setTimeout(r, 400)); return n.classList.contains('unlocking') ? 'played' : 'not played';`);
     u === 'played' ? ok('next lesson pops open on the path') : fail(`unlock on the path: ${u}`);
+    // Reviews before the next lesson (store.reviewsOwed): home says how
+    // many, lesson 2 waits, and a Review counts.
+    const g = await js(`return { due: !!document.querySelector('.practice-card .reviews-left'), waiting: !!document.querySelector('.continue-card.waiting'), path: !!document.querySelector('.path .node.next.waiting') };`);
+    g.due && g.waiting && g.path ? ok('after a lesson, reviews first: home and the path say so') : fail(`reviews first: ${JSON.stringify(g)}`);
+    await js(`location.hash = '#/lesson/2';`); await sleep(300);
+    (await js(`return location.hash;`)) === '#/' ? ok('…and lesson 2 waits for them') : fail('lesson 2 opened before its reviews');
+    const rv = await play('#/practice');
+    const n = await js(`return (await import(performance.getEntriesByType('resource').map(e => e.name).find(n => /\\/js\\/store\\.js\\?v=/.test(n)))).current().reviews?.n;`);
+    rv.done && n === 1 ? ok('a Review counts towards the next lesson') : fail(`a Review: ${rv.done ? `counted ${n}` : 'not played through'}`);
+    await js(reviewed);
     // Lesson 2's strip: tap a letter for its card.
     await js(`location.hash = '#/lesson/2';`); await sleep(300);
     const tip = await js(`document.querySelector('.strip [data-l]')?.click(); await new Promise(r => setTimeout(r, 100)); return !!document.querySelector('.strip-tip');`);

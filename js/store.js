@@ -180,6 +180,20 @@ function mergeUnits(a, b) {
   return Math.max(a.unitsDone ?? 0, b.unitsDone ?? 0);
 }
 
+// Reviews before the next lesson: a new lesson starts a count
+// (p.reviews = { t: when, n: reviews done since }), and the lesson after it
+// opens at REVIEWS_PER_LESSON.  No count (a player from before, or one a
+// grown-up moved in Settings) owes none.
+export const REVIEWS_PER_LESSON = 5;
+export function reviewsOwed(p) {
+  return p?.reviews ? Math.max(0, REVIEWS_PER_LESSON - p.reviews.n) : 0;
+}
+// (The later lesson's count wins; for the same one, the most reviews.)
+function mergeReviews(a, b) {
+  if (!a || !b) return a ?? b;
+  return a.t !== b.t ? (a.t > b.t ? a : b) : (a.n >= b.n ? a : b);
+}
+
 export function mergeProfile(a, b) {
   if (!a) return b;
   if (!b) return a;
@@ -198,6 +212,7 @@ export function mergeProfile(a, b) {
     unitsSet: Math.max(a.unitsSet ?? 0, b.unitsSet ?? 0) || undefined,
     updated: Math.max(a.updated ?? 0, b.updated ?? 0),
     unitsDone: mergeUnits(a, b),
+    reviews: mergeReviews(a.reviews, b.reviews),
     xpBy: mergeXP(a, b),                        // (xp and xpDays: their sums)
     words,
     streak,

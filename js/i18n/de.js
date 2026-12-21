@@ -1,6 +1,10 @@
 // German.  See js/i18n.js.
 
 export const UI = {
+  '{n} more review, then lesson {num}': { one: 'Noch {n} Wiederholung, dann Lektion {num}', other: 'Noch {n} Wiederholungen, dann Lektion {num}' },
+  'Review first': 'Erst wiederholen',
+  'Lesson {num} is open!': 'Lektion {num} ist offen!',
+  'Review time, {n}!': 'Zeit zum Wiederholen, {n}!',
   '“{sentence}”': '„{sentence}“',
   '“One away” means 3 of your 4 were right. You can make 4 mistakes.': '„Knapp daneben!“ heißt: 3 von deinen 4 waren richtig. Du darfst 4 Fehler machen.',
   '(Naskh, like handwriting)': '(Naskh, wie Handschrift)',

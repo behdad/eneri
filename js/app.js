@@ -1827,14 +1827,14 @@ function pathHTML(p, lo = 0, hi = UNITS.length) {
   return `<div class="path-wrap"><svg class="path-line"></svg><ol class="path">
           ${UNITS.map((u, i) => {
             if (i < lo || i >= hi) return '';
-            const state = i < next ? 'done' : i === next ? 'next' : 'locked';
+            const state = i < next ? 'done' : i === next ? 'next' : 'locked', wait = i === next && store.reviewsOwed(p);
             const label = u.letters.join(u.letters.length > 3 ? '\u2009' : ' '); // (four, the hamzas: thin spaces)
             const unlock = pendingUnlock == null ? '' : i === pendingUnlock && state === 'next' ? 'unlocking' : i === pendingUnlock - 1 && state === 'done' ? 'just-done' : '';
-            return `<li class="node ${state}" style="--i:${i}"${unlock ? ` data-unlock="${unlock}"` : ''}>
-              ${state === 'locked'
+            return `<li class="node ${state}${wait ? ' waiting' : ''}" style="--i:${i}"${unlock ? ` data-unlock="${unlock}"` : ''}>
+              ${state === 'locked' || wait
                 ? `<button class="bubble">${fa(label)}<span class="num">${i + 1}</span></button>`
                 : `<a class="bubble" href="#/lesson/${i + 1}">${fa(label)}<span class="num">${i + 1}</span></a>`}
-              ${state === 'next' ? `<a class="start-tag" href="#/lesson/${i + 1}">${i === 0 ? tr('Start') : tr('Next')}</a>` : ''}
+              ${wait ? `<a class="start-tag" href="#/practice">${tr('Review first')}</a>` : state === 'next' ? `<a class="start-tag" href="#/lesson/${i + 1}">${i === 0 ? tr('Start') : tr('Next')}</a>` : ''}
               ${starsHTML(p, i)}
             </li>`;
           }).toSpliced(Math.min(next, UNITS.length), 0, next >= lo && next <= hi ? pathCatHTML(p) : '').join('')}
@@ -2034,7 +2034,7 @@ function helloText(p, d = new Date()) {
   if (!p.unitsDone) how.push(tr("Welcome, {n}! Let's start."), tr('Hi {n}! Ready for your first letters?'));
   else if (p.unitsDone >= UNITS.length) how.push(tr('You can read every letter, {n}! 🎉'));
   else {
-    how.push(tr('Ready for {l}, {n}?'));
+    how.push(store.reviewsOwed(p) ? tr('Review time, {n}!') : tr('Ready for {l}, {n}?'));
     if (p.unitsDone >= UNITS.length - 4) how.push(tr('Almost there, {n}! {count} letters to go.', { count: UNITS.length - p.unitsDone }));
   }
   const away = p.streak?.last ? (Date.parse(store.today()) - Date.parse(p.streak.last)) / 86400000 : 0;
@@ -2069,7 +2069,7 @@ function footLinks() {
 
 function renderHome(p) {
   app._keyHandler = null;
-  const next = p.unitsDone;
+  const next = p.unitsDone, owed = next < UNITS.length && store.reviewsOwed(p);
   const dots = dotsStatus(p), vazhe = wordleStatus(p), groups = groupsStatus(p), hive = hiveStatus(p);
   app.innerHTML = `
     ${header(p)}
@@ -2081,9 +2081,9 @@ function renderHome(p) {
       <div class="start-row">
       ${practiceCardHTML(p)}
       ${store.isBoring(p) ? '' : `<button class="mascot-btn start-cat">${CAT_SVG}</button>`}
-      ${next < UNITS.length ? `<a class="continue-card" href="#/lesson/${next + 1}">
+      ${next < UNITS.length ? `<a class="continue-card${owed ? ' waiting' : ''}"${owed ? '' : ` href="#/lesson/${next + 1}"`}>
         <span class="cc-letter${UNITS[next].letters.length > 2 ? ' many' : ''}">${fa(UNITS[next].letters.join(UNITS[next].letters.length > 3 ? '\u2009' : ' '))}</span>
-        <span class="cc-text"><small>${next === 0 ? tr('Start here') : tr('Continue')}</small><b>${trn('Lesson {num}: new letter {letters}', 'Lesson {num}: new letters {letters}', UNITS[next].letters.length, { num: next + 1, letters: UNITS[next].letters.map(l => fa(l)).join(' ') })}</b></span>
+        <span class="cc-text"><small>${owed ? tr('Review first') : next === 0 ? tr('Start here') : tr('Continue')}</small><b>${trn('Lesson {num}: new letter {letters}', 'Lesson {num}: new letters {letters}', UNITS[next].letters.length, { num: next + 1, letters: UNITS[next].letters.map(l => fa(l)).join(' ') })}</b></span>
         <span class="cc-go"></span>
       </a>` : `<p class="lead center">🎉 ${tr('You’ve learned every letter! Keep practicing with Review, the daily puzzles and flashcards.')}<br>${finishedHTML('')}${store.isBoring(p) ? '' : ` · ${funLinkHTML('')}`}</p>`}
       </div>
@@ -2108,6 +2108,8 @@ function renderHome(p) {
     </main>
     <footer class="page-foot"><p class="hint foot">${footLinks()}</p></footer>`;
   wireLocked(p);
+  const wc = $('.continue-card.waiting', app);
+  if (wc) wc.onclick = () => popAt(wc, reviewsLeftText(p));
   layPath();
   animateUnlock();
   // The player's cat by Continue, dressed, to play with (sill.js playCat).
@@ -2127,15 +2129,28 @@ function renderHome(p) {
 // Progress, or "Where to start?" for a new player).
 function wireLocked(p) {
   $$('.node.locked .bubble', app).forEach(b => b.onclick = () => popAt(b, tr('Finish lesson {num} first!', { num: p.unitsDone + 1 })));
+  $$('.node.waiting .bubble', app).forEach(b => b.onclick = () => popAt(b, reviewsLeftText(p)));
+}
+
+// Reviews owed before the next lesson (store.reviewsOwed): "3 more
+// reviews, then lesson 4", and as dots, one filled for each done.
+function reviewsLeftText(p) {
+  const n = store.reviewsOwed(p);
+  return trn('{n} more review, then lesson {num}', '{n} more reviews, then lesson {num}', n, { num: p.unitsDone + 1 });
+}
+function reviewsLeftHTML(p) {
+  const done = store.REVIEWS_PER_LESSON - store.reviewsOwed(p);
+  return `<span class="review-dots" aria-hidden="true">${Array.from({ length: store.REVIEWS_PER_LESSON }, (_, i) => `<i${i < done ? ' class="on"' : ''}></i>`).join('')}</span> ${reviewsLeftText(p)}`;
 }
 
 // Review (#/practice), before Continue: the everyday thing (a new lesson is for when
 // you're ready; nobody's expected to do one a day).
 function practiceCardHTML(p) {
   if (!p.unitsDone) return '';
-  return `<a class="practice-card" href="#/practice">
+  const owed = p.unitsDone < UNITS.length && store.reviewsOwed(p);
+  return `<a class="practice-card${owed ? ' due' : ''}" href="#/practice">
     <span class="pc-icon"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18.5 2.8v4h-4M5.5 21.2v-4h4"/></svg></span>
-    <span class="cc-text"><small>${tr('Review')}</small><b>${tr('Your words')}</b></span>
+    <span class="cc-text"><small>${tr('Review')}</small><b>${tr('Your words')}</b>${owed ? `<span class="reviews-left">${reviewsLeftHTML(p)}</span>` : ''}</span>
     <span class="cc-go"></span>
   </a>`;
 }
@@ -2296,6 +2311,7 @@ function renderLesson(p, unit) {
   if (focus || only) unit = 'practice';
   if (unit !== 'practice' && unit !== 'numbers' && (!(unit >= 0) || unit > p.unitsDone || unit >= UNITS.length)) return go('#/');
   if (unit === 'practice' && p.unitsDone === 0 && !only) return go('#/');
+  if (unit === p.unitsDone && store.reviewsOwed(p)) return go('#/'); // (reviews first: home says so)
   const picked = only ? onlyExercises(p, only) : null;
   if (only && !picked.length) return go('#/');
   const streakBefore = store.liveStreak(p);
@@ -2319,11 +2335,20 @@ function renderLesson(p, unit) {
       const streakNow = store.liveStreak(store.current());
       const freezeEarned = (store.current().streak.freezes ?? 0) > freezesBefore;
       const last = unlocked => unlocked && store.current().unitsDone >= UNITS.length;
+      // A Review counts towards the next lesson (a drill or "Practice
+      // these" doesn't: Review mixes in the old words).
+      const review = unit === 'practice' && !only && !focus, owedBefore = store.reviewsOwed(store.current());
+      if (review && owedBefore) store.update(q => { q.reviews = { ...q.reviews, n: q.reviews.n + 1 }; });
+      const opened = review && owedBefore && !store.reviewsOwed(store.current()) && store.current().unitsDone < UNITS.length;
       if (typeof unit === 'number' && unit === p.unitsDone) {
-        store.update(q => { q.unitsDone = Math.max(q.unitsDone, unit + 1); });
+        store.update(q => { q.unitsDone = Math.max(q.unitsDone, unit + 1); q.reviews = { t: Date.now(), n: 0 }; });
         unlocked = UNITS[unit].letters;
         pendingUnlock = unit + 1;
       }
+      // Reviews owed before the lesson after this one (or after this
+      // Review): the done screen offers another, and says how many.
+      const cur = store.current();
+      const waitFor = (typeof unit === 'number' ? unit + 1 === cur.unitsDone : review) && cur.unitsDone < UNITS.length && store.reviewsOwed(cur);
       // What the lesson brought the cat (the first time through): it goes
       // on, a moment into the done screen (giftCat).
       // (One per spot: the first; two for the same spot, the other waits in the wardrobe.)
@@ -2344,9 +2369,13 @@ function renderLesson(p, unit) {
           ${typeof unit === 'number' ? canReadHTML(unit, vowels) : ''}
           <p class="stats-line">${statHTML('💎', `+${xp}`, tr('XP'))}${statHTML('✅', correct, tr('correct'))}${statHTML('🔁', mistakes, tr('retried'))}${statHTML('🔥', streakNow, tr('day streak'), 'streak')}</p>
           ${freezeEarned ? `<p class="freeze-earned">🥶 ${tr('<b>{n} days in a row: you earned a streak freeze!</b> If you miss a day, it keeps your streak going.', { n: streakNow })}</p>` : ''}
+          ${waitFor ? `<p class="lead reviews-left">${reviewsLeftHTML(store.current())}</p>` : ''}
+          ${opened ? `<p class="lead reviews-left">${tr('Lesson {num} is open!', { num: store.current().unitsDone + 1 })}</p>` : ''}
           <div class="row center">
             ${only ? `<a class="btn" href="#/drill">🎯 ${tr('Drill')}</a>` : `<a class="btn" href="#/">${tr('Home')}</a>`}
-            ${typeof unit === 'number' && unit + 1 < UNITS.length ? `<a class="btn primary" href="#/lesson/${unit + 2}">${tr('Next lesson')}</a>` : ''}
+            ${waitFor ? `<button class="btn primary review-again">🔁 ${tr('Review')}</button>`
+              : opened ? `<a class="btn primary" href="#/lesson/${store.current().unitsDone + 1}">${tr('Next lesson')}</a>`
+              : typeof unit === 'number' && unit + 1 < UNITS.length ? `<a class="btn primary" href="#/lesson/${unit + 2}">${tr('Next lesson')}</a>` : ''}
             ${only ? `<a class="btn primary drill-again" href="#/practice/${only}">${tr('Again')}</a>` : ''}
             ${unit === 'practice' && !only && !focus ? `<a class="btn" href="#/drill">🎯 ${tr('Drill more')}</a>` : ''}
           </div>
@@ -2420,6 +2449,8 @@ function renderLesson(p, unit) {
       }
       if (streakNow > streakBefore) streakTick($('.stats-line .streak', root), streakBefore, streakNow, $('.done-pair', root));
       setTimeout(flushBadges, 2400);
+      const ra = $('.review-again', root);
+      if (ra) ra.onclick = () => go('#/practice');
       const pm = $('.practice-missed', root);
       if (pm) pm.onclick = () => renderLesson(store.current(), { focus: missed });
     },
@@ -2785,7 +2816,7 @@ function renderSettings(p) {
       if (f.get('style') === 'boring') q.settings.style = 'boring'; else delete q.settings.style;
       if (f.get('lang')) q.settings.lang = f.get('lang');
       const units = Number(f.get('unitsDone'));
-      if (units !== q.unitsDone) { q.unitsDone = units; q.unitsSet = Date.now(); } // (wins in a sync: store.js mergeUnits)
+      if (units !== q.unitsDone) { q.unitsDone = units; q.unitsSet = Date.now(); q.reviews = { t: Date.now(), n: store.REVIEWS_PER_LESSON }; } // (wins in a sync: store.js mergeUnits; and a grown-up's jump owes no reviews)
     });
     document.body.classList.toggle('style-vazir', store.current()?.settings.letterStyle === 'vazir');
     document.body.classList.toggle('boring', store.isBoring());

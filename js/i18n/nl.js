@@ -1,6 +1,10 @@
 // Dutch.  See js/i18n.js.
 
 export const UI = {
+  '{n} more review, then lesson {num}': { one: 'Nog {n} herhaling, dan les {num}', other: 'Nog {n} herhalingen, dan les {num}' },
+  'Review first': 'Eerst herhalen',
+  'Lesson {num} is open!': 'Les {num} is open!',
+  'Review time, {n}!': 'Tijd om te herhalen, {n}!',
   '“{sentence}”': '“{sentence}”',
   '“One away” means 3 of your 4 were right. You can make 4 mistakes.': '“Bijna goed” betekent dat 3 van je 4 antwoorden goed waren. Je mag 4 fouten maken.',
   '(Naskh, like handwriting)': '(Naskh, zoals handschrift)',

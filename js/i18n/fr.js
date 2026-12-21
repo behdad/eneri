@@ -4,6 +4,10 @@
 // a narrow one before ! ? ;.
 
 export const UI = {
+  '{n} more review, then lesson {num}': { one: 'Encore {n} révision, puis la leçon {num}', many: 'Encore {n} révisions, puis la leçon {num}', other: 'Encore {n} révisions, puis la leçon {num}' },
+  'Review first': 'D’abord réviser',
+  'Lesson {num} is open!': 'La leçon {num} est ouverte !',
+  'Review time, {n}!': 'C’est l’heure de réviser, {n} !',
   '“{sentence}”': '« {sentence} »',
   '“One away” means 3 of your 4 were right. You can make 4 mistakes.': '« Presque ! » veut dire que 3 de tes 4 mots étaient justes. Tu as droit à 4 erreurs.',
   '(Naskh, like handwriting)': '(Naskh, comme l’écriture à la main)',

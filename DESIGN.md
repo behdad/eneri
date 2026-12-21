@@ -210,12 +210,14 @@ each type that applies (`capVariety`).
 - the daily-goal bar;
 - a big **Continue** card for the next lesson;
 - the four daily puzzles;
-- 🔁 **Review** (#/practice; "Your words": no count, which read as unclear), then the Continue
+- 🔁 **Review** (#/practice; "Your words": no count of words, which read as unclear), then the Continue
   card (side by side from 800px): practice is the everyday thing, a new
-  lesson is for when you're ready;
+  lesson is for when you're ready.  Review is the red card, the wider,
+  and Continue beside it pale (alone, before lesson 1 is done, it's red):
+  the red one is what a child taps, and Review is what to do most days;
 - the player's **cat**, dressed (see "The wardrobe"), live like the one on
   "Who's playing?": between Review and Continue from 800px (Review a bit
-  narrower than Continue), on Review's right below that (Continue on a row of its own),
+  wider than Continue), on Review's right below that (Continue on a row of its own),
   and above Continue before there's a Review;
 - a **toolbox** of 5 tiles, in one row (a list on phones): 🃏 Flashcards, 📚 Stories, 🔤 Letters (the alphabet, then the
   digits and a button to the Numbers drill), 📊 Progress (ending with the
@@ -352,6 +354,26 @@ first!", so a child can't skip letters by tapping yes.
 A wrong answer is queued again once, at the end of the lesson. Each answer
 updates a per-word **strength** (0–5, which decays over days).
 **Practice** builds a mixed lesson from the weakest known words.
+
+**Reviews before the next lesson:** a new lesson opens after **5
+Reviews** since the last one (`REVIEWS_PER_LESSON`, store.js), from
+Irene's and her mom's feedback: she rushed on to new letters and forgot
+the old ones.  Five is Bahareh's number.  Only Review counts (a drill or
+"Practice these" doesn't: Review mixes in the old words), and all five
+can be done in one sitting.  Till then the Review card says so before
+the tap ("3 more reviews, then lesson 4", with a dot for each, filled as
+they're done), Continue says "Review first" (a tap on it says how many),
+the path's next lesson has "Review first" for its tag (to Review) and
+its bubble says how many, and the lesson's address goes home.  The
+lesson's done screen offers Review in place of Next lesson; a Review's,
+another while some are left, and Next lesson ("Lesson 4 is open!") after
+the fifth.  The count (`p.reviews`: when the lesson was finished, and
+how many Reviews since) starts with a lesson finished for the first
+time: a player from before owes none till their next.  A grown-up moving
+the lessons in Settings → Progress owes none either; nor does a new
+player starting further on.  Synced, the later lesson's count wins, and
+for the same lesson the bigger count.  Boring players too: it's about
+learning, not fun.
 
 **Flashcards** (`js/cards.js`) are a self-graded deck of 20 cards, the
 weakest first:

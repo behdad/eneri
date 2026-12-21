@@ -43,6 +43,13 @@ u = mergeProfile({ ...P('u', 100, 1), unitsDone: 7, unitsSet: 100 }, { ...P('u',
 check(u.unitsDone === 11, 'progress made after the setting still counts');
 u = mergeProfile(u, { ...P('u', 100, 1), unitsDone: 7, unitsSet: 100 });
 check(u.unitsDone === 11 && u.unitsSet === 100, 'merging again changes nothing');
+// Reviews before the next lesson: a review on an older copy still counts;
+// a later lesson's count starts over.
+u = mergeProfile({ ...P('u', 100, 1), reviews: { t: 50, n: 1 } }, { ...P('u', 90, 1), reviews: { t: 50, n: 3 } });
+check(u.reviews.n === 3, 'reviews done on the other device count');
+u = mergeProfile({ ...P('u', 100, 1), reviews: { t: 50, n: 4 } }, { ...P('u', 90, 1), reviews: { t: 80, n: 0 } });
+check(u.reviews.t === 80 && u.reviews.n === 0, 'a later lesson starts the count over');
+check(mergeProfile(P('u', 100, 1), { ...P('u', 90, 1), reviews: { t: 50, n: 2 } }).reviews.n === 2, 'a count on one copy only stays');
 // The players' order: the one set last.
 m = mergeStates({ profiles: { a: P('a', 1, 1) }, order: { ids: ['a', 'b'], t: 5 } }, { profiles: { b: P('b', 1, 1) }, order: { ids: ['b', 'a'], t: 9 } });
 check(m.order.ids[0] === 'b', 'the later order wins');
