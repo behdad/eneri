@@ -989,7 +989,7 @@ export const SENTENCES = {
   'این توپ من است.': 'Das ist mein Ball.',
   'پدر نامه نوشت.': 'Vater schrieb einen Brief.',
   'من سه سیب دارم.': 'Ich habe drei Äpfel.',
-  'ماه در شب است.': 'Der Mond scheint in der Nacht.',
+  'شب‌ها ماه درمی‌آید.': 'Der Mond scheint in der Nacht.',
   'خورشید در آسمان است.': 'Die Sonne ist am Himmel.',
   'کفش من کجاست؟': 'Wo ist mein Schuh?',
   'فیل خرطوم دارد.': 'Der Elefant hat einen Rüssel.',

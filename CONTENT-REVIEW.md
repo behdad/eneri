@@ -15,7 +15,6 @@ Fix anything wrong directly in `js/data/*.js` and run `npm test`.
   - `chaay` (چای): is `aay` right, or would you prefer `aai`?
   - `zorrat`, `hammaam`, `bachche`, `mosallas`: tashdid written as a doubled consonant.
   - `naanvaa` (نانوا): the written form; people say *naanvaa* anyway.
-  - `noh` (نه, nine): written form; could be confused with *na* ("no").
   - `paapiyon` (پاپیون, bow tie, added for the cat's wardrobe): the *y* written between the vowels, as in `piyaano`.
 - **Emoji choices that are only approximate:**
   - 🌰 for بادام (it's a chestnut);
@@ -38,8 +37,8 @@ Fix anything wrong directly in `js/data/*.js` and run `npm test`.
   - شیر is under food, though it also means lion;
   - ماهی, مرغ and جوجه are under animals, though they're also food;
   - چتر and عینک are under clothes (accessories), and کیف under school things.
-- **Sentences** in `js/data/sentences.js`: most are lightly adapted from the book. Check
-  the naturalness of عینک بابا کجاست؟ and مرغ تخم گذاشت.
+- **Sentences** in `js/data/sentences.js`: most are lightly adapted from the book. Do
+  they all sound natural?
 
 ## Vowel marks (derived from the Pinglish by `js/vowels.js`)
 
@@ -152,7 +151,7 @@ correcting the word's Pinglish.
 | غذا | ghazaa | غَذا |
 | عسل | asal | عَسَل |
 | زنبور | zanboor | زَنبور |
-| موز | mooz | موز |
+| موز | mowz | مُوز |
 | هندوانه | hendevaane | هِندِوانه |
 | انگور | angoor | اَنگور |
 | کلید | kelid | کِلید |
@@ -405,7 +404,7 @@ correcting the word's Pinglish.
 | 30 | غذا | ghazaa | food | 🍛 | food |
 | 27 | عسل | asal | honey | 🍯 | food |
 | 10 | زنبور | zanboor | bee | 🐝 | animals |
-| 10 | موز | mooz | banana | 🍌 | food |
+| 10 | موز | mowz | banana | 🍌 | food |
 | 13 | هندوانه | hendevaane | watermelon | 🍉 | food |
 | 19 | انگور | angoor | grapes | 🍇 | food |
 | 21 | کلید | kelid | key | 🔑 | things |
@@ -606,7 +605,7 @@ correcting the word's Pinglish.
 | 12 | این توپ من است. | This is my ball. | توپ |
 | 14 | پدر نامه نوشت. | Father wrote a letter. | نامه |
 | 13 | من سه سیب دارم. | I have three apples. | سه |
-| 14 | ماه در شب است. | The moon comes out at night. | ماه |
+| 14 | شب‌ها ماه درمی‌آید. | The moon comes out at night. | ماه |
 | 16 | خورشید در آسمان است. | The sun is in the sky. | خورشید |
 | 20 | کفش من کجاست؟ | Where is my shoe? | کفش |
 | 25 | فیل خرطوم دارد. | The elephant has a trunk. | فیل |
@@ -694,6 +693,15 @@ correcting the word's Pinglish.
 - مادر چتر ندارد. (Mother doesn’t have an umbrella.)
 - من و مادر زیر چتر رفتیم. (Mother and I went under the umbrella.)
 - ما خیس نشدیم. (We didn’t get wet.)
+
+### دایی بهداد (Uncle Behdad), after lesson 19
+
+- آیرین دو دایی دارد. (Irene has two uncles.)
+- اسم یکی از آنها بهداد است. (One of them is called Behdad.)
+- دایی بهداد برای آیرین یک بازی ساخت. (Uncle Behdad made a game for Irene.)
+- اسم بازی، اِنِری است. (The game is called Eneri.)
+- در بازی یک گربه هست. (There is a cat in the game.)
+- آیرین گربه را دوست دارد. (Irene loves the cat.)
 
 ### گربه و موش (The cat and the mouse), after lesson 21
 

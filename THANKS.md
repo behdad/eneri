@@ -10,6 +10,10 @@ Would you like Eneri in your language?  Each language is one file,
 `js/i18n/<code>.js` (see `js/i18n/de.js` and DESIGN.md, "Languages");
 `npm test` lists anything missing.  Or just ask: eneri@behdad.org.
 
+## Persian
+
+- Reviewing the words and sentences: [@younespuri](https://github.com/younespuri)
+
 ## Testing
 
 To the families and grown-up learners who tried Eneri early and said

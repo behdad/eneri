@@ -55,7 +55,7 @@ export const SENTENCES = [
   ['این توپ من است.', 'This is my ball.', 'توپ'],
   ['پدر نامه نوشت.', 'Father wrote a letter.', 'نامه'],
   ['من سه سیب دارم.', 'I have three apples.', 'سه'],
-  ['ماه در شب است.', 'The moon comes out at night.', 'ماه'],
+  ['شب‌ها ماه درمی‌آید.', 'The moon comes out at night.', 'ماه'],
   ['خورشید در آسمان است.', 'The sun is in the sky.', 'خورشید'],
   ['کفش من کجاست؟', 'Where is my shoe?', 'کفش'],
   ['فیل خرطوم دارد.', 'The elephant has a trunk.', 'فیل'],
