@@ -1,5 +1,6 @@
 // Short sentences in the style of the book, for “fill in the blank”.
 // [Persian, English, the blank word]  The blank word must be in WORDS.
+// In the written form, not the spoken: درمی‌آید, not درمیاد.
 
 export const SENTENCES = [
   ['بابا آب داد.', 'Dad gave water.', 'آب'],
