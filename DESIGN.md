@@ -591,8 +591,9 @@ mixed; a drill is for when one kind needs work (writing, say).
   English and Pinglish, even when those are turned off.
 - **"Knock knock! 🐾 Who's there?"** (the line under the window): two
   voices, the visitor's in gray (a cat's paw knocking: the players are
-  the cats) and the cat's in red; tap it and it knocks twice, "Knock
-  knock! 🐾" jolting with each knock.
+  the cats) and the cat's in red. Tap "Knock knock! 🐾" and it knocks
+  twice, jolting with each knock; tap "Who's there?" and the card of the
+  player who's in flashes in their color (no knock): that's who's there.
 - **"Top 🐈‍⬛🐈‍⬛ this week"** (the family board's title; the players are
   the cats): just a title (it used to meow when tapped: one sounding
   heading, "Knock knock!", is enough).

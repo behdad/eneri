@@ -218,7 +218,7 @@ h1.title {
   color: var(--accent);
 }
 h1.title.knock-title { font-size: clamp(1.7rem, 5.4vw, 2.35rem); } /* (a tad smaller than a title: a line of talk) */
-.knock-title .knock { display: inline-block; color: var(--muted); }
+.knock-title .knock { display: inline-block; color: var(--muted); transform-origin: right center; } /* (a knock grows it to the left, away from "Who's there?") */
 h1.title .fa { font-family: 'Lalezar', var(--vazir); font-size: .9em; margin-inline-start: .3em; }
 
 h2 {

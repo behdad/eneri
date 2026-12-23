@@ -1407,13 +1407,19 @@ function renderProfiles() {
   });
   // Two voices: "Knock knock!" (whoever's at the window) and "Who's
   // there?" (the cat, in the accent color; the players below answer it).
-  // Tap the line: two knocks, and "Knock knock!" jolts with each.
-  const knockLine = $('h1.title', app), knockWords = $('.knock', knockLine);
-  knockLine.classList.add('knocker');
-  knockLine.onclick = () => {
+  // Tap "Knock knock!": two knocks, and it jolts with each.  Tap "Who's
+  // there?": the player who's in answers, their card flashing twice.
+  const knockWords = $('.knock-title .knock', app), who = $('.knock-title .who', app);
+  knockWords.classList.add('knocker');
+  knockWords.onclick = () => {
     sound.knock();
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (const delay of [0, 340]) knockWords.animate([{ transform: 'none' }, { transform: 'translateX(3px) scale(1.03)' }, { transform: 'none' }], { duration: 150, delay, easing: 'ease-out' });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (const delay of [0, 340]) knockWords.animate([{ transform: 'none' }, { transform: 'scale(1.05)' }, { transform: 'none' }], { duration: 150, delay, easing: 'ease-out' });
   };
+  const mine = $(`.profile[data-id="${store.current()?.id}"]`, app);
+  if (mine) {
+    who.classList.add('knocker');
+    who.onclick = () => flashCard(mine);
+  }
   // Tap the cat: it swats the dot and meows.  Three quick taps and it
   // spins all the way round instead, chasing its tail.
   const cat = $('.mascot-btn', app);
@@ -1454,6 +1460,14 @@ function renderProfiles() {
   wireInstall();
   wireListen();
   wireDrive();
+}
+
+// A player's card flashes, in their color (a glow only, with less motion).
+function flashCard(card) {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  card.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); // (below the fold on a phone)
+  const off = { boxShadow: '0 0 0 0 transparent', scale: 1 };
+  card.animate([off, { boxShadow: '0 0 0 5px var(--accent)', borderColor: 'var(--accent)', scale: calm ? 1 : 1.06 }, off], { duration: 450, iterations: 2, easing: 'ease-in-out' });
 }
 
 // Drag a player's card to move it (store.setOrder): with a mouse as soon as
