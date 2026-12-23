@@ -69,7 +69,8 @@ English and Pinglish by default.
   keys dimmed.
 
 - **Mascot:** a mischievous black cat batting a red dot (a نقطه), in
-  `icons/cat.svg`. It's also the app icon, and it appears in the header, on
+  `icons/cat.svg`. It's also the app icon (`icons/icon.svg` and its PNGs), on
+  light pink, so it stands out on a home screen; and it appears in the header, on
   the welcome screen and on the lesson-complete screen. On "Who's playing?"
   it's the live, inline `CAT_SVG` (`js/cat-svg.js`), sitting on the
   windowsill from behdad.org/games (`WINDOW_SVG`: the turquoise window,
@@ -259,7 +260,7 @@ buttons, the Eneri / اِنِری title and the page behind the card
 (`html[data-color]`), so it's clear at a glance whose they are.  Green is a
 deep forest green, apart from a right answer's brighter one; blue leans
 indigo, apart from the sounds'.  "Who's playing?" and a new player's page
-stay red, as do the app icon, the confetti and the share card; there, each
+stay red, as do the confetti and the share card; there, each
 player's card is in their color (`[data-tint]`; in dark mode a hint of it),
 as is the PIN pad asking for theirs, on any page.
 The phone's status bar follows the color (`meta theme-color`); Android's

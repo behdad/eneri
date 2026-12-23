@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-  <rect width="200" height="200" rx="44" fill="#fef7f7"/>
+  <rect width="200" height="200" rx="44" fill="#fbd3e2"/>
   <g transform="translate(14 10) scale(.86)">
   <!-- Shading: fur lit from the upper left; the ball of yarn, round (as in js/cat-svg.js). -->
   <defs>

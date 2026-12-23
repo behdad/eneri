@@ -86,7 +86,7 @@ async function getArchive(onProgress) {
 async function inBackground(reg, url, total, cache, onProgress) {
   const bg = await reg.backgroundFetch.get(SPEECH) ?? await reg.backgroundFetch.fetch(SPEECH, [url], {
     title: `Eneri · ${tr('Reading aloud')}`,
-    icons: [{ src: new URL('icons/icon-192.png?v=0f5b8379db', location.href).href, sizes: '192x192', type: 'image/png' }],
+    icons: [{ src: new URL('icons/icon-192.png?v=1b1b7bdfbc', location.href).href, sizes: '192x192', type: 'image/png' }],
     ...(total ? { downloadTotal: total } : {}),
   });
   await new Promise((res, rej) => {
