@@ -100,13 +100,13 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
   // The pointer comes first: for a couple of seconds after it moves, the eye is its (sill.js eyesFollow).
   let pointerAt = -1e9;
   const pointed = () => { pointerAt = performance.now(); };
-  addEventListener('pointermove', pointed, { passive: true });
-  addEventListener('pointerdown', pointed, { passive: true });
+  // (Listened for only while it's here: left on, they'd keep a page that's gone in memory.)
+  const watchPointer = on => { for (const t of ['pointermove', 'pointerdown']) on ? addEventListener(t, pointed, { passive: true }) : removeEventListener(t, pointed); };
   const busy = () => !csvg || ['sleep', 'purr', 'dragging', 'swat', 'spin', 'wanting'].some(c => csvg.classList.contains(c)) || cat._dragging
     || performance.now() - pointerAt < 2500;
 
   const frame = now => {
-    if (!el.isConnected) return;
+    if (!el.isConnected) { watchPointer(false); return; }
     const dt = Math.min(0.05, (now - (last || now)) / 1000);
     last = now;
     if (restUntil) {
@@ -124,7 +124,7 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
       pos[1] += Math.sin(head) * v * dt;
       // Time's up: off the nearer side edge.
       if (!leaving && now > leaveAt) { leaving = true; target = [pos[0] < W() / 2 ? -70 : W() + 70, Math.max(20, pos[1] - 60)]; }
-      if (leaving && (pos[0] < -50 || pos[0] > W() + 50)) { el.remove(); release(); setTimeout(enter, span(away)); return; }
+      if (leaving && (pos[0] < -50 || pos[0] > W() + 50)) { el.remove(); release(); watchPointer(false); setTimeout(enter, span(away)); return; }
       if (d < 22 && !leaving) {
         if (Math.random() < 0.35) { restUntil = now + 2000 + Math.random() * 2500; el.classList.add('resting'); }
         else target = pick();
@@ -196,7 +196,7 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
   // In from a side edge, high up; only while the page it was for is still
   // showing (it may have re-rendered), and only one.
   const enter = () => {
-    if (!host.isConnected || (cat && !cat.isConnected)) { removeEventListener('pointermove', pointed); removeEventListener('pointerdown', pointed); return; }
+    if (!host.isConnected || (cat && !cat.isConnected)) return;
     if (document.hidden) { setTimeout(enter, 5000); return; }
     const fromLeft = Math.random() < 0.5;
     pos[0] = fromLeft ? -30 : W() + 30; pos[1] = H() * (0.1 + Math.random() * 0.2);
@@ -206,6 +206,7 @@ export function flutter(host, { cat = null, delay = 3000, stay = [20000, 30000],
     el.classList.remove('resting', 'startled');
     host.querySelectorAll('.page-butterfly').forEach(b => b.remove());
     host.append(el);
+    watchPointer(true);
     requestAnimationFrame(frame);
   };
   el.addEventListener('click', e => { e.stopPropagation(); if (fish) squeeze(); startle(); });
