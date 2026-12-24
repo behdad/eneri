@@ -12,10 +12,10 @@
 // buttons (Start, Continue, Home) are pressed for real.
 
 import { createServer } from 'node:http';
-import { readFile, mkdtemp } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { join, extname, normalize } from 'node:path';
-import { tmpdir } from 'node:os';
+import { throwaway, using } from './throwaway.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
@@ -55,7 +55,7 @@ let send, js, quit;
 if (process.env.BROWSER === 'webkit') {
   const { webkit, devices } = await import(process.env.PLAYWRIGHT ? join(process.env.PLAYWRIGHT, 'index.mjs') : 'playwright');
   // Muted: with no way to the sound server (no --mute-audio here).
-  const browser = await webkit.launch({ env: { ...process.env, XDG_RUNTIME_DIR: await mkdtemp(join(tmpdir(), 'eneri-run-')), PULSE_SERVER: 'unix:/nonexistent', PIPEWIRE_REMOTE: 'nonexistent' } });
+  const browser = await webkit.launch({ env: { ...process.env, XDG_RUNTIME_DIR: throwaway('eneri-run-'), PULSE_SERVER: 'unix:/nonexistent', PIPEWIRE_REMOTE: 'nonexistent' } });
   const page = await (await browser.newContext({ ...devices['iPhone 15'], viewport: { width: 393, height: 852 } })).newPage();
   page.on('pageerror', e => pageErrors.push(e.stack || e.message));
   page.on('console', m => { if (m.type() === 'error' && !ignored(m.text() + ' ' + (m.location()?.url || ''))) pageErrors.push('console.error: ' + m.text()); });
@@ -72,9 +72,10 @@ if (process.env.BROWSER === 'webkit') {
 } else {
   const port = 9300 + Math.floor(Math.random() * 500);
   // (The microphone: a recording of بابا, for reading aloud.)
-  const chrome = spawn(CHROME, ['--headless=new', '--mute-audio', `--remote-debugging-port=${port}`, `--user-data-dir=${await mkdtemp(join(tmpdir(), 'eneri-'))}`, '--no-first-run',
-    '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${join(ROOT, 'test/speech-baabaa.wav')}`, 'about:blank'], { stdio: 'ignore' });
-  quit = code => { chrome.kill(); server.close(); process.exit(code); };
+  const profile = throwaway('eneri-');
+  using(profile, spawn(CHROME, ['--headless=new', '--mute-audio', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run',
+    '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${join(ROOT, 'test/speech-baabaa.wav')}`, 'about:blank'], { stdio: 'ignore', detached: true, env: { ...process.env, TMPDIR: profile } }));
+  quit = code => { server.close(); process.exit(code); }; // (its browser and profile go as Node exits: throwaway.mjs)
   let targets;
   for (let i = 0; i < 100 && !targets; i++) { try { targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); } catch { await sleep(100); } }
   const ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);

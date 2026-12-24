@@ -10,10 +10,10 @@
 //   npm run speakcheck        (CHROME=/path/to/chrome to use another browser)
 
 import { createServer } from 'node:http';
-import { readFile, writeFile, mkdtemp } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { join, extname, normalize } from 'node:path';
-import { tmpdir } from 'node:os';
+import { throwaway, using, tidy } from './throwaway.mjs';
 import { WORD_LIST } from '../js/content.js';
 import { AUDIO } from '../js/data/audio.js';
 
@@ -33,7 +33,8 @@ await new Promise(r => server.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${server.address().port}/`;
 
 const port = 9300 + Math.floor(Math.random() * 500);
-const chrome = spawn(CHROME, ['--headless=new', '--mute-audio', `--remote-debugging-port=${port}`, `--user-data-dir=${await mkdtemp(join(tmpdir(), 'eneri-'))}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+const profile = throwaway('eneri-');
+using(profile, spawn(CHROME, ['--headless=new', '--mute-audio', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: 'ignore', detached: true, env: { ...process.env, TMPDIR: profile } }));
 let targets;
 for (let i = 0; i < 100 && !targets; i++) { try { targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); } catch { await sleep(100); } }
 const ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);
@@ -65,7 +66,7 @@ const missed = await js(`
     if (t !== w.fa) missed.push([w.fa, t]);
   }
   return missed;`);
-chrome.kill(); server.close();
+tidy(profile); server.close();
 
 const out = new Set(missed.map(m => m[0]));
 const ok = [...new Set(words.map(w => w.fa))].filter(f => !out.has(f));

@@ -16,10 +16,10 @@
 // animation.  The ink is the text's canvas metrics placed on its line box.)
 
 import { createServer } from 'node:http';
-import { readFile, mkdtemp, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { join, extname, normalize } from 'node:path';
-import { tmpdir } from 'node:os';
+import { throwaway, using } from './throwaway.mjs';
 
 const STYLES = process.argv[2] && process.argv[2] !== 'both' ? [process.argv[2]] : ['naskh', 'vazir'], OUT = process.argv[3];
 if (OUT) await mkdir(OUT, { recursive: true });
@@ -36,8 +36,9 @@ const server = createServer(async (req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${server.address().port}/`;
 const port = 9800 + Math.floor(Math.random() * 400);
-const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${await mkdtemp(join(tmpdir(), 'eneri-fs-'))}`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
-const quit = code => { chrome.kill(); server.close(); process.exit(code); };
+const profile = throwaway('eneri-fs-');
+using(profile, spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore', detached: true, env: { ...process.env, TMPDIR: profile } }));
+const quit = code => { server.close(); process.exit(code); };
 let targets;
 for (let i = 0; i < 100 && !targets; i++) { try { targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); } catch { await sleep(100); } }
 const ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);
