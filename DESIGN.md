@@ -47,7 +47,7 @@ English and Pinglish by default.
 - **Fonts:**
   - Noto Naskh Arabic for everything being learned, set large;
   - Vazirmatn for Persian text in the interface;
-  - PT Sans, Anton/Lalezar and Playfair to match behdad.org.
+  - PT Sans, Anton/Lalezar and Aleo to match behdad.org.
 
   Both Persian fonts cover the dotless code points the Dots game uses
   (U+066E ٮ, U+066F ٯ, U+06A1 ڡ, U+06BA ں).
