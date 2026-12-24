@@ -551,6 +551,31 @@ console.log('Device settings');
   checkErrors('Device settings');
 }
 
+// Updating itself: a newer build found is loaded on a calm page, not in a
+// lesson, nor under a badge or just after a tap; "Updated", the first
+// time a build is seen.
+console.log('Updating itself');
+{
+  const load = async before => { await js(before); await send('Page.reload'); await sleep(900); };
+  const said = () => js(`const t = document.getElementById('toast'); return !!t?.classList.contains('show') && t.textContent === 'Updated';`);
+  const newer = `window.__old = true; const real = window.fetch; window.fetch = (u, o) => u === 'index.html' ? Promise.resolve(new Response('<meta name="eneri-built" content="2099-01-01 00:00Z">')) : real(u, o);`;
+  const old = () => js('return !!window.__old;');
+  const got = {};
+  await load(`location.hash = '#/';`); got.same = !await said();
+  await load(`localStorage.setItem('eneri-built', '2026-01-01 00:00Z');`); got.said = await said();
+  await load(`localStorage.removeItem('eneri-built');`); got.before = await said(); // (a player, from before this was here)
+  await load(''); await js(newer + `scrollTo(0, 300);`); await sleep(3500);
+  got.loaded = !await old(); got.place = await js('return Math.abs(scrollY - 300) < 5;');
+  // In a lesson: not till home again, and a few seconds after the last tap.
+  await load(`location.hash = '#/lesson/1';`); await js(newer); await sleep(4500); got.lesson = await old();
+  await js(`dispatchEvent(new PointerEvent('pointerdown')); history.replaceState(null, '', '#/');`); await sleep(1500); got.tapped = await old();
+  await sleep(3500); got.after = !await old();
+  await load(''); await js(newer + `document.body.insertAdjacentHTML('beforeend', '<div class="badge-pop"></div>');`); await sleep(4500); got.badge = await old();
+  await load('');
+  Object.values(got).every(Boolean) ? ok('a newer build is loaded at a quiet moment, and it says so') : fail(`updating itself: ${JSON.stringify(got)}`);
+  checkErrors('Updating itself');
+}
+
 console.log('Untranslated text (pseudo-language):');
 await js(`localStorage.setItem('eneri-lang', 'xx');`);
 await send('Page.reload'); await sleep(1500);

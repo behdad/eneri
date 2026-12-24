@@ -63,8 +63,17 @@ function loadGIS() {
   return gisPromise;
 }
 
+// Google's window open, or a sync under way: not the moment to load the
+// page again (app.js, Updating itself).
+let connecting = false;
+export const busy = () => connecting || refreshing || status.state === 'syncing';
+
 // Must be called from a click (it may open Google's popup).
 export async function connect() {
+  connecting = true;
+  try { return await signIn(); } finally { connecting = false; }
+}
+async function signIn() {
   await loadGIS();
   const saved = loadSaved();
   await new Promise((resolve, reject) => {

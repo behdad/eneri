@@ -2901,6 +2901,53 @@ addEventListener('online', () => {
   drive.preload();
   drive.sync();
 });
+// Updating itself.  Installed, or in a tab left open, Eneri is rarely
+// opened afresh: so, opened, come back to, and going to another page, it
+// asks whether there's a newer build (index.html's eneri-built), and, if
+// there is, loads it at a quiet moment: on "Who's playing?", home or
+// progress only, nothing open, typed or celebrated, and no tap in the last
+// few seconds.  The page comes back at the same place.
+{
+  const BUILT = $('meta[name=eneri-built]')?.content, KEY = 'eneri-built', Y = 'eneri-update-y';
+  const y = sessionStorage.getItem(Y);
+  if (y != null) { sessionStorage.removeItem(Y); scrollTo(0, +y); }
+  let newer = false, asked = 0, touched = 0;
+  for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'keydown', 'wheel', 'touchmove']) addEventListener(t, () => { touched = Date.now(); }, { capture: true, passive: true });
+  const quiet = () => ['', 'profiles', 'progress'].includes((location.hash || '#/').split('/')[1] ?? '')
+    && Date.now() - touched > 3000 && !app._picking && !dialogOpen() && !pendingBadges.length
+    && !$('.player-menu, .finale, .flair, .flair-anchored, .badge-pop')
+    && !document.activeElement?.closest?.('input, textarea, select')
+    && !listen.getting() && !drive.busy();
+  const update = () => {
+    if (!newer || document.hidden || !navigator.onLine || !quiet()) return;
+    sessionStorage.setItem(Y, scrollY);
+    location.reload();
+  };
+  const look = async () => {
+    if (newer) return update();
+    if (document.hidden || !navigator.onLine || Date.now() - asked < 5000) return;
+    asked = Date.now(); // (coming back fires more than one of the events below)
+    try {
+      const page = await (await fetch('index.html', { cache: 'no-store' })).text();
+      const built = /<meta name="eneri-built" content="([^"]*)">/.exec(page)?.[1];
+      if (newer || !built || !BUILT || built === BUILT) return;
+      newer = true;
+      setInterval(update, 1000); // (till it's quiet)
+      update();
+    } catch { /* offline: next time */ }
+  };
+  document.addEventListener('visibilitychange', look);
+  for (const t of ['focus', 'online', 'hashchange']) addEventListener(t, look);
+  setTimeout(look, 2000); // (opened: the page may be the device's copy, on a slow connection)
+  // "Updated", the first time a newer build is seen here, however it came;
+  // not on a first visit.
+  if (BUILT) {
+    const last = localStorage.getItem(KEY) ?? (store.getState().profiles && Object.keys(store.getState().profiles).length ? '' : BUILT);
+    if (BUILT > last) setTimeout(() => toast(tr('Updated')), 600);
+    localStorage.setItem(KEY, BUILT);
+  }
+}
+
 // Badges: check after every change and celebrate new ones.
 let awarding = false;
 store.onChange(() => {

@@ -231,6 +231,7 @@ export const UI = {
   'Install Eneri on this device: it opens like an app and keeps your progress safe.': 'Installeer Eneri op dit apparaat: het opent als een app en bewaart je voortgang veilig.',
   'Install Eneri so it opens like an app and keeps your progress safe.': 'Installeer Eneri zodat het als een app opent en je voortgang veilig blijft.',
   'Installed!': 'Geïnstalleerd!',
+  'Updated': 'Bijgewerkt',
   'Inverted': 'Omgekeerd',
   'isolated': 'los',
   'It’s also removed from Google Drive and your other synced devices.': 'Het wordt ook verwijderd uit Google Drive en van je andere gesynchroniseerde apparaten.',

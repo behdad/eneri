@@ -161,6 +161,16 @@ site's page (a Wi-Fi login page answers every request with its own).
 Bust also stamps the build's time (UTC) in `index.html`
 (`<meta name="eneri-built">`), which bug reports quote with app.js's hash.
 
+**Updating itself:** installed, or in a tab left open, Eneri is rarely
+opened afresh, so a child could stay on an old version for days. When it's
+opened, come back to, or goes to another page, it reads `index.html` and
+compares `eneri-built`; a newer build is loaded by itself, but only on
+"Who's playing?", home or progress, with nothing open, being typed or
+celebrated, no Google window or sync under way, the speech model not
+downloading, and no tap for 3 seconds: never in a lesson, a puzzle or a
+story. The player and the scroll place stay. The first time a newer build is
+seen on a device, it says *Updated*.
+
 **Deploy:** run `npm run bust`, commit, push to `main`, then pull on the web
 host.
 
