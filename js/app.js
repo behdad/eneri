@@ -153,9 +153,8 @@ const FUN = [
 
 const FORM_NAME = { final: tr('final'), medial: tr('medial'), initial: tr('initial'), isolated: tr('isolated') };
 
-// A Boring player gets a big thumbs-up instead: no fun for you!  The
-// Persian one, بیلاخ, jabbed twice (only grown-ups are Boring).  Every time,
-// with a way in anyway (just that once): grown-ups try things here.
+// A Boring player gets a big thumbs-up instead: no fun for you!
+// Jabbed twice.  Every time, with a way in anyway (just that once): grown-ups try things here.
 let funAnyway = false;
 // A /fun address: Boring's (as the switch is) with boring/ in it.
 const funHash = (...parts) => ['#', 'fun', store.isBoring() ? 'boring' : '', ...parts].filter(Boolean).join('/');
@@ -167,7 +166,6 @@ function renderFun(p, what, extra) {
       ${header(p, { back: '#/' })}
       <main class="card fun no-fun">
         <div class="no-fun-thumb" aria-hidden="true">👍</div>
-        <p class="no-fun-fa" lang="fa" dir="rtl">بیلاخ!</p>
         <h1 class="title">${en('No fun for you!')}</h1>
         <p class="lead">${en('You chose Boring. Good choice.')}</p>
         <p><a href="" class="no-fun-anyway">${en('Fine, show me anyway')}</a></p>

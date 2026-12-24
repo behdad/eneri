@@ -568,8 +568,7 @@ shows it the Boring way too, as a
 Boring player has it (for that page only: not the player's setting; what a
 Boring player never sees, the celebrations, the path cat and the owl,
 faded, and a tap on one says so).  A Boring player
-gets a big 👍 there instead, the Persian one (بیلاخ!, jabbed twice; only
-grown-ups are Boring), "No fun for you!", every time, with a small
+gets a big 👍 there instead, jabbed twice, "No fun for you!", every time, with a small
 "Fine, show me anyway" (grown-ups try things there); not on a link to
 one demo (`#/fun/dress-up`), which goes straight to it.
 
