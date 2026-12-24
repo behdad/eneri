@@ -46,7 +46,8 @@ English and Pinglish by default.
   *khaane*, not *khooneh*.
 - **Fonts:**
   - Noto Naskh Arabic for everything being learned, set large;
-  - Vazirmatn for Persian text in the interface;
+  - Vazirmatn for Persian text in the interface, headings too (even and
+    bold, as Aleo beside it is; Naskh looked thin and small there);
   - PT Sans, Anton/Lalezar and Aleo to match behdad.org.
 
   Both Persian fonts cover the dotless code points the Dots game uses
