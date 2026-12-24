@@ -1392,6 +1392,7 @@ body.boring .lesson-stars, body.boring .perfect-line { animation: none; }
 .board th { color: var(--muted); font-weight: 700; font-size: .85rem; padding: .3rem .4rem; border-bottom: 1px solid var(--accent-border); }
 .board td { padding: .45rem .4rem; border-bottom: 1px solid var(--accent-surface); }
 .board td.who { text-align: start; font-weight: 700; }
+@media (max-width: 380px) { .board th, .board td { padding-inline: .25rem; } } /* (names stay beside their avatars at 360px) */
 
 /* Badges */
 .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .6rem; }

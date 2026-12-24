@@ -1555,7 +1555,7 @@ function boardHTML(ps) {
   return `<section class="board">
     <h2>${tr('Top 🐈‍⬛🐈‍⬛ this week')}</h2>
     <table>
-      <thead><tr><th></th><th>${tr('Player')}</th><th>💎 ${tr('XP')}</th><th>🔥 ${tr('Streak')}</th><th>${tr('Lessons')}</th></tr></thead>
+      <thead><tr><th></th><th>${tr('Player')}</th><th>💎 ${tr('XP')}</th><th>🔥 ${tr('Streak')}</th><th>📖 ${tr('Lessons')}</th></tr></thead>
       <tbody>${rows.map((r, i) => `<tr>
         <td>${r.week ? medal[i] ?? '' : ''}</td>
         <td class="who">${avatarHTML(r.p.avatar)} ${esc(r.p.name)}</td>
