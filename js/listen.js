@@ -181,13 +181,60 @@ export async function turnOff() {
   try { await (await navigator.serviceWorker.getRegistration())?.backgroundFetch?.get(SPEECH).then(b => b?.abort()); } catch { /* ignore */ }
 }
 
+// ---- When someone's reading, and when they're done ----
+const rms = x => { let s = 0; for (const v of x) s += v * v; return Math.sqrt(s / x.length); };
+// Told how loud each block of sound is (its rms; block: its seconds),
+// says when the reader's done.  What's speech is decided afresh over the
+// whole recording at every block: the room's noise is its quieter moments,
+// so a child who starts at once (their own voice all there is to measure)
+// is counted from their first sound, as soon as they pause.
+export function ear(block) {
+  const levels = [];
+  // Which blocks are speech: well above the room.  (The room's noise
+  // capped, so a voice from the first moment to the last isn't taken for it.)
+  const speech = () => {
+    const room = Math.min(0.02, [...levels].sort((a, b) => a - b)[Math.floor(levels.length / 10)] ?? 0);
+    return levels.map(l => l > Math.max(0.005, room * 2.5));
+  };
+  return {
+    levels, speech,
+    hear(level) {
+      levels.push(level);
+      let spoke = 0, quiet = 0;
+      for (const loud of speech()) if (loud) { spoke += block; quiet = 0; } else quiet += block;
+      const t = levels.length * block;
+      // Quiet for a second after speech; longer after only a blip (a
+      // knock, a first letter sounded out).  Silence: 6 s; 8 s at most.
+      if (spoke < 0.1) return t > 6;
+      return quiet > (spoke < 0.3 ? 1.6 : 1) || t > 8;
+    },
+  };
+}
+
+// The recording (blocks of sound, and the ear that heard them) as the
+// model likes it: 16 kHz, a soft voice made louder (by how loud the speech
+// is, not the peak: a tap on the screen would be that), a little quiet
+// before and after.  null: silence.
+export async function prepare(chunks, rate, { levels, speech }) {
+  if (Math.max(...levels) < 0.005) return null;
+  const loud = speech(), said = levels.filter((_, i) => loud[i]);
+  const gain = Math.min(20, Math.max(1, 0.1 / rms(said.length ? said : levels)));
+  const n = chunks.reduce((s, c) => s + c.length, 0);
+  const all = new Float32Array(n); let o = 0;
+  for (const c of chunks) for (const v of c) all[o++] = Math.max(-1, Math.min(1, v * gain));
+  const off = new OfflineAudioContext(1, Math.ceil((n / rate + 0.6) * 16000), 16000);
+  const buf = off.createBuffer(1, n, rate); buf.copyToChannel(all, 0);
+  const s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start(0.3);
+  return off.startRendering();
+}
+
 // ---- Listening ----
 // Listens till the reader stops (or stop() is called, or a few seconds
 // pass), and resolves to the word heard ('' for none of Eneri's words,
 // null for silence); rejects if the microphone gives nothing.  Call it
 // from the tap itself: iOS lets sound start only inside one (the
 // AudioContext is made and resumed before anything is awaited).
-// onStart() when the microphone is on; onLevel(0..1) while listening.
+// onStart() when the microphone is on (what's said before is lost); onLevel(0..1) while listening.
 export function listen({ onStart, onLevel } = {}) {
   const AC = self.AudioContext || self.webkitAudioContext;
   const ctx = new AC();
@@ -205,42 +252,25 @@ export function listen({ onStart, onLevel } = {}) {
       // starts.)
       ctx.resume().catch(() => {});
       const src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(2048, 1, 1);
-      const block = 2048 / ctx.sampleRate;
-      let t = 0, floor = null, spoke = 0, quiet = 0;
-      proc.onaudioprocess = e => {
-        const x = new Float32Array(e.inputBuffer.getChannelData(0));
+      const e = ear(2048 / ctx.sampleRate);
+      proc.onaudioprocess = ev => {
+        const x = new Float32Array(ev.inputBuffer.getChannelData(0));
         if (!chunks.length) onStart?.();
         chunks.push(x);
-        let s = 0; for (const v of x) s += v * v;
-        const rms = Math.sqrt(s / x.length);
-        t += block;
-        onLevel?.(Math.min(1, rms * 8));
-        // The room's own noise: the quietest of the first moments (a
-        // child may start reading at once); then speech is well above
-        // it.  Done after 0.8 s of quiet following speech, or 6 s in all
-        // (silence: 5 s).
-        if (t < 0.25) { floor = Math.min(floor ?? 1, rms); return; }
-        const loud = rms > Math.max(0.015, (floor ?? 0) * 2.5);
-        if (loud) { spoke += block; quiet = 0; } else if (spoke) quiet += block;
-        if ((spoke > 0.15 && quiet > 0.8) || t > 6 || (!spoke && t > 5)) stopNow();
+        const level = rms(x);
+        onLevel?.(Math.min(1, level * 8));
+        if (e.hear(level)) stopNow();
       };
       src.connect(proc); proc.connect(ctx.destination);
       // (And by the clock, should the sound never come: a context that
       // didn't start, a microphone that gives nothing.)
-      setTimeout(stopNow, 7000);
+      setTimeout(stopNow, 9000);
       await stopped;
       proc.onaudioprocess = null;
       if (!chunks.length) throw new Error('no sound from the microphone');
-      const n = chunks.reduce((s, c) => s + c.length, 0);
-      const all = new Float32Array(n); let o = 0;
-      for (const c of chunks) { all.set(c, o); o += c.length; }
-      let peak = 0; for (const v of all) peak = Math.max(peak, Math.abs(v));
-      if (peak < 0.02) return null;
-      // To 16 kHz (the model's), with a little quiet after.
-      const off = new OfflineAudioContext(1, Math.ceil((n / ctx.sampleRate + 0.3) * 16000), 16000);
-      const buf = off.createBuffer(1, n, ctx.sampleRate); buf.copyToChannel(all, 0);
-      const s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start();
-      return recognize(model, await off.startRendering());
+      const pcm = await prepare(chunks, ctx.sampleRate, e);
+      // (Nothing heard, and no speech in it, only the room: silence.)
+      return pcm && (await recognize(model, pcm) || (e.speech().some(Boolean) ? '' : null));
     } finally {
       stream?.getTracks().forEach(tr => tr.stop());
       ctx.close().catch(() => {});
@@ -249,11 +279,18 @@ export function listen({ onStart, onLevel } = {}) {
   return { done, stop: () => stopNow() };
 }
 
+// What was heard, the unknown left out; a word read twice ("نان… نان")
+// is that word.
+const once = text => {
+  const words = text.replace(/\[unk\]/g, '').split(/\s+/).filter(Boolean);
+  return new Set(words).size === 1 ? words[0] : words.join(' ');
+};
+
 // The word in this sound (an AudioBuffer at 16 kHz), of Eneri's.
 export function recognize(model, pcm) {
   const rec = new model.KaldiRecognizer(16000, JSON.stringify([...SPEAKABLE, '[unk]']));
   return new Promise(res => {
-    rec.on('result', m => { rec.remove?.(); res(m.result.text.replace(/\[unk\]/g, '').trim()); });
+    rec.on('result', m => { rec.remove?.(); res(once(m.result.text)); });
     rec.acceptWaveform(pcm);
     rec.retrieveFinalResult();
   });

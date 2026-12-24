@@ -844,13 +844,14 @@ html.dark .profile { background: color-mix(in srgb, var(--accent) 9%, var(--surf
 .say-word { margin: 1.2rem 0 1.4rem; }
 .say-btn { display: flex; align-items: center; gap: .5rem; margin: 0 auto; font-size: 1.15rem; padding: .85rem 1.6rem; transition: box-shadow .08s linear; }
 .say-btn .mic { font-size: 1.4rem; line-height: 1; }
-.say-btn.on { box-shadow: 0 0 0 calc(4px + var(--level, 0) * 16px) color-mix(in srgb, var(--accent) 22%, transparent); }
-.say-btn.on .mic { animation: say-pulse 1.1s ease-in-out infinite; }
+.say-btn.on:not(.live) { opacity: .6; }
+.say-btn.live { box-shadow: 0 0 0 calc(4px + var(--level, 0) * 16px) color-mix(in srgb, var(--accent) 22%, transparent); }
+.say-btn.live .mic { animation: say-pulse 1.1s ease-in-out infinite; }
 @keyframes say-pulse { 50% { transform: scale(1.18); } }
 .say-note { text-align: center; min-height: 1.6em; margin: .9rem 0 .4rem; color: var(--muted); }
 .say-note .fa { font-size: 1.3em; color: var(--ink); }
 .say-skip { display: block; margin: .6rem auto 0; }
-@media (prefers-reduced-motion: reduce) { .say-btn.on .mic { animation: none; } .say-btn { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .say-btn.live .mic { animation: none; } .say-btn { transition: none; } }
 
 /* Done screen */
 .done-screen { text-align: center; padding: 2rem 0; }

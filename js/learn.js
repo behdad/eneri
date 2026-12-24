@@ -1155,7 +1155,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit, dri
       <p class="say-note" aria-live="polite"></p>
       <button class="btn small say-skip">${tr('Can’t speak now')}</button>`;
     const btn = $('.say-btn', stage), note = $('.say-note', stage), label = $('.say-label', stage);
-    const idle = () => { btn.classList.remove('on'); label.textContent = tr('Tap, then read'); btn.style.removeProperty('--level'); };
+    const idle = () => { btn.classList.remove('on', 'live'); label.textContent = tr('Tap, then read'); btn.style.removeProperty('--level'); };
     // It can't listen after all: on, without a verdict (and no more
     // read-alouds for a while).
     const cant = why => {
@@ -1166,15 +1166,16 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit, dri
       setTimeout(() => { if (stage.contains(btn) && fb.hidden) answer(e, true, null, null, { pass: true }); }, 1400);
     };
     // The model first (from this device's storage: a moment), so the
-    // microphone is on as soon as it's tapped.
+    // microphone is on soon after it's tapped.  Only then does the button
+    // look it (live): what's read before that is lost.
     const B = store.isBoring(profile);
     listen.load().then(() => { btn.disabled = false; idle(); }, () => cant(B ? tr('Can’t listen right now.') : tr('The cat can’t listen right now.')));
     stopListening = () => cur?.stop();
     btn.onclick = async () => {
-      if (cur) return cur.stop(); // (done reading)
+      if (cur) return btn.classList.contains('live') ? cur.stop() : null; // (done reading; or the microphone isn't on yet)
       if (!fb.hidden) return;
       btn.classList.add('on'); label.textContent = tr('Getting ready…'); note.textContent = '';
-      cur = listen.listen({ onStart: () => { label.textContent = tr('Listening…'); }, onLevel: v => btn.style.setProperty('--level', v.toFixed(2)) });
+      cur = listen.listen({ onStart: () => { btn.classList.add('live'); label.textContent = tr('Listening…'); }, onLevel: v => btn.style.setProperty('--level', v.toFixed(2)) });
       let heard;
       try { heard = await cur.done; } catch { return cant(tr('The microphone isn’t working.')); }
       cur = null;

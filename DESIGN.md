@@ -1204,9 +1204,22 @@ little louder. After three tries it moves on **without a verdict**
 no bonk, no mistake, no score), because the listening may be what's wrong:
 it was tested on clean recordings and one adult's voice, not yet on a
 child's. "Can't speak now" drops the lesson's read-alouds and asks none for
-15 minutes. The microphone is on only while it listens (the button's ring
-swells with the voice); it stops on its own after 0.8 s of quiet
-following speech (6 s at most), or at a second tap.
+15 minutes. The microphone is on only while it listens, and the button
+looks it (the pulse, the ring that swells with the voice) only once sound
+is coming in: what's read before that is lost, so it mustn't invite it.
+
+**When the reader's done** (`ear`): after 1 s of quiet following speech,
+1.6 s if there was only a blip (a knock, a first letter sounded out), 8 s
+at most (6 s of silence), or at a second tap. What's speech is decided
+afresh over the whole recording as it grows, the room's noise being its
+quieter moments (and capped): measured only at the start, a child who
+read at once was taken for the noise.
+
+**Made easy for a child's voice:** a soft voice is made louder before the
+model hears it (by how loud the speech is, up to 20 times), with a little
+quiet before and after. A word read twice ("نان… نان") is that word:
+told to try again, children say it twice. Two *different* words aren't
+taken for either, or a misreading would pass.
 
 **Opt-in, per device, asked of a grown-up:** a microphone and a 32 MB
 download aren't a child's call (it used to be a card on every player's

@@ -451,6 +451,24 @@ else {
     /good/.test(a.fb) ? ok('بابا read aloud: heard right') : fail(`reading aloud: بابا: ${JSON.stringify(a)}`);
     const b = await sayIt('نان', 3);
     /pass/.test(b.fb) && b.notes.slice(0, 2).every(n => /بابا/.test(n)) ? ok('بابا for نان: “the cat heard بابا”, then on without a verdict') : fail(`reading aloud: بابا for نان: ${JSON.stringify(b)}`);
+    // Harder: read at the first moment, softly, and twice (at its own pace
+    // of sound, not through the microphone).
+    const wav = (await readFile(new URL('../test/speech-baabaa.wav', import.meta.url))).toString('base64');
+    const c = await js(`
+      const L = await import('./js/listen.js'), R = 16000, B = 683;
+      const whole = (await new OfflineAudioContext(1, R, R).decodeAudioData(Uint8Array.from(atob('${wav}'), c => c.charCodeAt(0)).buffer)).getChannelData(0);
+      const word = whole.slice(1.25 * R, 2.1 * R), gap = new Float32Array(0.4 * R), end = new Float32Array(8 * R);
+      const hear = async (gain, ...parts) => {
+        const e = L.ear(B / R), chunks = [], x = new Float32Array(parts.flatMap(p => [...p])).map(v => v * gain);
+        for (let i = 0; i + B <= x.length; i += B) {
+          const b = x.slice(i, i + B); chunks.push(b);
+          if (e.hear(Math.sqrt(b.reduce((s, v) => s + v * v, 0) / B))) break;
+        }
+        const pcm = await L.prepare(chunks, R, e);
+        return [pcm && await L.recognize(await L.load(), pcm), chunks.length * B / R];
+      };
+      return [await hear(1, word, end), await hear(0.15, word, end), await hear(1, word, gap, word, end)];`);
+    c.every(([w, t]) => w === 'بابا' && t < 4) ? ok('بابا read at once, softly, or twice: heard right') : fail(`reading aloud: at once, softly, twice: ${JSON.stringify(c)}`);
     (await js(`const l = await import('./js/learn.js'), s = await import('./js/store.js'); return l.buildLesson(s.current(), 5).some(e => e.type === 'say') && l.buildPractice(s.current()).some(e => e.type === 'say');`))
       ? ok('lessons and practice ask for one') : fail('reading aloud: on, but a lesson or practice has none');
   }
