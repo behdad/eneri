@@ -27,11 +27,13 @@ English and Pinglish by default.
   are none (removed 2026-12-11), so don't add them.  Keyboard play stays
   (tabbable letters and buttons, Enter), and so do `title` tooltips and
   `alt` on pictures, which sighted people see.
-- **Words are said aloud, on a tap only** (see "Words said aloud"): never
-  in an exercise, which all work with only pictures, Persian text, English
-  and Pinglish. An AI voice, each recording checked by ear, until a native
-  speaker's replace them (issue #6, Mahdi). No letter sounds: on its own a
-  letter's sound is where an AI voice is least reliable.
+- **Words are said aloud** (see "Words said aloud"): on a tap, and in an
+  exercise once it's answered. Not before, except in spelling, where a tap
+  on the picture says the word. All the exercises work without sound, with
+  only pictures, Persian text, English and Pinglish. An AI voice, each
+  recording checked by ear, until a native speaker's replace them (issue #6,
+  Mahdi). No letter sounds: on its own a letter's sound is where an AI voice
+  is least reliable.
 - **Pinglish** is the casual Latin spelling Iranians type, made consistent
   (Markéta's choice):
   - long vowels: `aa` (آ / ا), `oo` (و), `i` (ی);
@@ -447,17 +449,16 @@ get different puzzles.
   games' "Share results" texts were removed as not useful; sharing is now
   a picture, see "Share pictures".)
 
-**Words said aloud** (`js/speak.js`, `audio/`): only on a tap, never by
-themselves: tapping a word (its bubble shows 🔊), turning a flashcard
-over, tapping a thing on the sill, tapping the picture of a word to spell.
-In an exercise the word is otherwise said only once it's answered; in
-spelling (`build`, `spell`) hearing it first is fine, since the sound isn't
-the answer: which letters write it is. Without it, someone with English and
-Pinglish off (who speaks Persian, or a close language) had to guess the
-word from its picture. The 🔊 beside the picture shows only when a tap would
-say something (sounds on). One MP3 per word (about 4 KB, 1 MB in
-all), off with the device's sound effects. The voice is AI (OpenAI's
-gpt-audio, voice coral), prompted as a Tehrani teacher with the word's
+**Words said aloud** (`js/speak.js`, `audio/`): on a tap on a word (its bubble
+shows 🔊), turning a flashcard over, tapping a thing on the sill, tapping the
+picture of a word to spell. In an exercise the word is otherwise said only once
+it's answered (by itself, after the ding); in spelling (`build`, `spell`)
+hearing it first is fine, since the sound isn't the answer: which letters write
+it is. Without it, someone with English and Pinglish off (who speaks Persian, or
+a close language) had to guess the word from its picture. The 🔊 beside the
+picture shows only when a tap would say something (sounds on). One MP3 per word
+(about 4 KB, 1 MB in all), off with the device's sound effects. The voice is AI
+(OpenAI's gpt-audio, voice coral), prompted as a Tehrani teacher with the word's
 IPA; Behdad listened to every one, and picked from three to eight takes
 where the first was wrong (Persian ق/غ as an uvular *gh*, never Arabic
 *q*; a final د voiced). Silent takes (the model sometimes returns

@@ -27,13 +27,13 @@ function canPrompt(w, st, { allowPg = true } = {}) {
 // caller's), for exercises where the sound isn't the answer.
 export function promptHTML(w, st, { hidePg = false, hideEmoji = false, hear = false } = {}) {
   hear &&= canSay(w.fa);
-  let h = hear ? `<button type="button" class="prompt hear" aria-label="${esc(tr('Hear the word'))}">` : '<div class="prompt">';
+  let h = hear ? `<button type="button" class="prompt hear">` : '<div class="prompt">';
   if (w.emoji && !hideEmoji) h += `<div class="emoji">${w.emoji}</div>`;
   const lines = [];
   if (st.english && w.en && (!w.emoji || st.english)) lines.push(`<div class="en">${esc(w.en)}</div>`);
   if (st.pinglish && w.pg && !hidePg) lines.push(`<div class="pg">${esc(w.pg)}</div>`);
   if (!w.emoji && !lines.length) lines.push(`<div class="en">${esc(w.en)}</div>`);
-  h += lines.join('') + (hear ? '<span class="hear-mark" aria-hidden="true">🔊</span></button>' : '</div>');
+  h += lines.join('') + (hear ? '<span class="hear-mark">🔊</span></button>' : '</div>');
   return h;
 }
 
@@ -737,8 +737,9 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit, dri
     btn.focus();
     btn.onclick = next;
     // The word, said aloud once it's been answered (after the ding: not
-    // before, it would give the answer away, but in spelling: wireHear); a tap on it (in the panel, or
-    // the exercise's own big word) says it again.
+    // before, it would give the answer away; but in spelling it wouldn't:
+    // wireHear); a tap on it (in the panel, or the exercise's own big word)
+    // says it again.
     // (Not the tap that answered, though: in "Tap every ب", the last letter
     // found is a tap on the word, whose click comes just after this; and
     // once a tap has said it, the timer doesn't start it again over itself.)

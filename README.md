@@ -37,7 +37,10 @@ after changes to how things are drawn or handled.  Playwright is not a
 dependency: install it anywhere (`npm i playwright && npx playwright install
 webkit`) and point `PLAYWRIGHT` at its `node_modules/playwright`.  (On
 Fedora, its Ubuntu build of WebKit also needs Ubuntu's `libjpeg.so.8`
-copied into its `sys/lib` folders.)
+copied into its `sys/lib` folders.  And on Linux, a WebKit from before
+December 25, 2026 draws Noto Naskh's letters too low under their dots
+([bug 337452](https://bugs.webkit.org/show_bug.cgi?id=337452)): not
+Eneri's doing, and not so on iPhones.)
 
 To deploy: `npm run bust`, commit, push to `main`, then pull on the web host.
 
