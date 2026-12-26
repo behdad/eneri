@@ -203,7 +203,7 @@ in shuffled order:
 | `pic2word` | sees a picture (+ English/Pinglish if enabled) and picks the Persian word |
 | `word2pic` | reads a Persian word and picks the picture |
 | `pg2word` | sees Pinglish and picks the Persian word (Pinglish profiles only) |
-| `build` | spells the word from letter tiles, with the joined word shown live (physical keys work too). Each letter is checked as it's put: a wrong tile shakes (the bonk) and stays out, so it's clear where it went wrong; the word is always finished right, but a wrong try on the way makes it a mistake ("Almost!", and it comes back), so tapping tiles at random doesn't pay. The tiles show the letters alone, not as joined in the word: joined forms would give away where each goes (بـ first, ـا last), and the line above shows them joining as they're put |
+| `build` | spells the word from letter tiles, with the joined word shown live (physical keys work too). A tap on the picture (🔊) says the word. Each letter is checked as it's put: a wrong tile shakes (the bonk) and stays out, so it's clear where it went wrong; the word is always finished right, but a wrong try on the way makes it a mistake ("Almost!", and it comes back), so tapping tiles at random doesn't pay. The tiles show the letters alone, not as joined in the word: joined forms would give away where each goes (بـ first, ـا last), and the line above shows them joining as they're put |
 | `pairs` | matches 3–4 words to their pictures |
 | `blank` | fills the gap in a short book-style sentence |
 | `read` | reads a whole sentence and picks the picture that matches it |
@@ -211,7 +211,7 @@ in shuffled order:
 | `sound` | picks how a highlighted و (*v / oo / o*), final ه (*e / h*) or final ی (*i / y*) sounds in this word; the answer comes from the Pinglish |
 | `vowel` | a word written with its vowel marks (whatever the setting), one letter colored with its mark: picks the short vowel after it (*a / e / o*, the marks known so far; from lesson 5, when there are two). Core in a lesson bringing a mark in. (The letter is colored, not just the mark: Chrome paints a mark in its letter's color.) |
 | `odd` | picks the odd one out of three words, two of which share a category (a mini Groups; from the textbook's "two of three" game) |
-| `spell` | picks the right spelling among same-sounding ones (صابون vs سابون), built by swapping letters within a sound group |
+| `spell` | picks the right spelling among same-sounding ones (صابون vs سابون), built by swapping letters within a sound group. A tap on the picture (🔊) says the word |
 | `order` | rebuilds a 3–6 word sentence from shuffled word tiles, given its English |
 | `trace` | traces the new letter, or a short word, over a faint pink guide (finger or mouse); the writing turns green when it passes, red when not. Pixel-based checks: coverage ≥ 60%, precision ≥ 65%, **every piece and dot traced**, and **the first stroke on the first (rightmost) piece**. The first piece is the rightmost letter with whatever's above or below it: آ's madda reaches further right than its stem, and writing the stem first (as one does) used to fail as not starting on the right. A drawing that doesn't fit in place is scored where it fits the guide best, slid up to 2.5 stroke widths any way (a finger hides what it's on), but then it must fit closely (coverage and precision ≥ 80%; slid, a rough V passed for ب). Failing that, its letters' box is fitted to the guide's (up to 1.6 times bigger or smaller each way) and slid again, to the same 80%; or, should a mark have been drawn as big as a letter (a long madda), the whole drawing's box to the whole guide's: the right shape anywhere passes. **The marks** (dots, hamze, madda: pieces at most 4 strokes wide and 3 high, never the biggest) are left out of all that: each needs a mark of the drawing within 4 stroke widths, on the same side of the line (ب's below, ن's above; on the line, as ج's, either), or traced over (a dot joined to its letter). Fitted whole (marks and all), only a madda may be traced over: otherwise ب's bowl, squashed onto the whole box, passed for its dot. Failures say why ("Don't forget the dots!"). Never repeated if failed |
 
@@ -449,7 +449,13 @@ get different puzzles.
 
 **Words said aloud** (`js/speak.js`, `audio/`): only on a tap, never by
 themselves: tapping a word (its bubble shows 🔊), turning a flashcard
-over, tapping a thing on the sill. One MP3 per word (about 4 KB, 1 MB in
+over, tapping a thing on the sill, tapping the picture of a word to spell.
+In an exercise the word is otherwise said only once it's answered; in
+spelling (`build`, `spell`) hearing it first is fine, since the sound isn't
+the answer: which letters write it is. Without it, someone with English and
+Pinglish off (who speaks Persian, or a close language) had to guess the
+word from its picture. The 🔊 beside the picture shows only when a tap would
+say something (sounds on). One MP3 per word (about 4 KB, 1 MB in
 all), off with the device's sound effects. The voice is AI (OpenAI's
 gpt-audio, voice coral), prompted as a Tehrani teacher with the word's
 IPA; Behdad listened to every one, and picked from three to eight takes

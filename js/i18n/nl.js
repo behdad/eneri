@@ -440,6 +440,7 @@ export const UI = {
   'Boring <small>(I am a busy person)</small>': 'Saai <small>(ik heb het druk)</small>',
   'Just the learning: no cat, no meows, celebrations kept short.': 'Alleen het leren: geen kat, geen gemiauw, korte feestjes.',
   'Can’t listen right now.': 'Luisteren lukt nu niet.',
+  'Hear the word': 'Hoor het woord',
   'Heard {word}. Try again!': '{word} gehoord. Probeer het nog eens!',
   'Didn’t catch that. Try again!': 'Niet verstaan. Probeer het nog eens!',
   'Didn’t hear anything. Try again, a little louder!': 'Niets gehoord. Probeer het nog eens, iets harder!',

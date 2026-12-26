@@ -29,6 +29,7 @@ const PICS = {
   'داس': 'pics/daas.svg?v=9f03e0d947', 'سینی': 'pics/sini.svg?v=c2d998bcc6', 'میخ': 'pics/mikh.svg?v=57ba7f41d1',
   'لیوان': 'pics/livaan.svg?v=7093f991b9', 'حوله': 'pics/hoole.svg?v=1161e451c4', 'کلاغ': 'pics/kalaagh.svg?v=3df2f4f367',
   'آرد': 'pics/aard.svg?v=a3e726d350', 'تخته': 'pics/takhte.svg?v=ce46e47ed9',
+  'بادام': 'pics/baadaam.svg?v=ce6f20faf1', 'مربا': 'pics/morabbaa.svg?v=8b6f22db86',
   'پاپیون': 'pics/paapiyon.svg?v=d130081f19', 'سبیل': 'pics/sebil.svg?v=694850ce82',
 };
 export const PIC_URLS = Object.values(PICS); // (fetched ahead for offline: app.js)

@@ -500,10 +500,20 @@ console.log('Boring style');
 
 // Spell the word: a wrong tile stays out (where it went wrong, then and
 // there); the word is finished right, but that's a mistake: "Almost!".
+// And a tap on its picture says it: not before, and that very word.
 console.log('Spelling');
 {
   const r = await js(`location.hash = '#/practice/build'; await new Promise(r => setTimeout(r, 900));
     const sl = ms => new Promise(r => setTimeout(r, ms)), tiles = [...document.querySelectorAll('.tile')], n = document.querySelectorAll('.slot').length;
+    const { AUDIO } = await import('./js/data/audio.js'), word = document.querySelector('.lesson-card')._current?.word;
+    const played = [], play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () { played.push(this.src); return Promise.resolve(); };
+    const hear = document.querySelector('.prompt.hear');
+    await sl(100);
+    const early = played.length;
+    hear?.click();
+    const heard = { word, button: !!hear, early, right: played.length === 1 && !!AUDIO[word] && played[0].endsWith(AUDIO[word]), filled: document.querySelectorAll('.slot.filled').length };
+    HTMLMediaElement.prototype.play = play;
     let refused = 0;
     for (let k = 0; k < n; k++) for (const t of tiles) {
       if (t.disabled) continue;
@@ -514,11 +524,12 @@ console.log('Spelling');
     }
     await sl(200);
     const fb = document.querySelector('.feedback:not([hidden])');
-    const out = { refused, title: fb?.querySelector('strong')?.textContent, right: document.querySelector('.build-out').classList.contains('right') };
+    const out = { heard, refused, title: fb?.querySelector('strong')?.textContent, right: document.querySelector('.build-out').classList.contains('right') };
     document.querySelector('.lesson-card')._inProgress = null;
     location.hash = '#/'; await sl(500);
     return out;`);
   r.right && (r.refused ? r.title === 'Almost!' : r.title !== 'Almost!') ? ok(`a wrong tile stays out; the word finished right${r.refused ? ', “Almost!”' : ''}`) : fail(`spelling: ${JSON.stringify(r)}`);
+  r.heard.button && !r.heard.early && r.heard.right && !r.heard.filled ? ok('a tap on the picture says the word to spell (only then)') : fail(`hearing the word to spell: ${JSON.stringify(r.heard)}`);
   checkErrors('spelling');
 }
 

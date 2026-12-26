@@ -1,8 +1,9 @@
 // Words said aloud, on a tap only: the word bubble (lesson intros, the
-// Letters page, the recap, the things on the sill) and a flashcard turned
-// over.  Recordings, one small file per word (js/data/audio.js; about
-// 4 KB each); a word without one is just quiet.  Off with the device's
-// sound effects (sound.js), and never while the page is in the background.
+// Letters page, the recap, the things on the sill), a flashcard turned
+// over, and the picture of a word to spell.  Recordings, one small file
+// per word (js/data/audio.js; about 4 KB each); a word without one is just
+// quiet.  Off with the device's sound effects (sound.js), and never while
+// the page is in the background.
 //
 // Offline: like every file, a recording is cached once it's been fetched
 // (sw.js), and a lesson's words are fetched as it starts (prefetch), so
@@ -13,6 +14,8 @@ import * as sound from './sound.js';
 
 let player = null;
 export const hasVoice = fa => !!AUDIO[fa];
+// Would a tap say it?  (Else don't offer to.)
+export const canSay = fa => hasVoice(fa) && sound.isOn();
 
 // Say the word (bare, without vowel marks): true if it's on its way.
 export function say(fa) {

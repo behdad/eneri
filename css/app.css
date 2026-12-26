@@ -578,6 +578,12 @@ html.dark .profile { background: color-mix(in srgb, var(--accent) 9%, var(--surf
 .pg { color: var(--accent-dark); font-style: italic; font-family: 'PT Sans', sans-serif; }
 .prompt .pg.big { font-size: 2rem; font-style: normal; }
 .prompt .pg { font-size: 1.05rem; }
+/* In spelling, a tap on the prompt says the word (learn.js wireHear): a 🔊
+   beside it, out of the flow (no taller, and the picture stays centred). */
+.prompt.hear { position: relative; padding: 0 .4rem; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; border-radius: 12px; transition: transform .1s; }
+.prompt.hear:active { transform: scale(.95); }
+.hear-mark { position: absolute; left: 100%; top: 50%; translate: 0 -50%; width: 2.3rem; height: 2.3rem; display: grid; place-items: center; border-radius: 50%; background: var(--accent-surface); border: 1.5px solid var(--accent-border); font-size: 1.1rem; line-height: 1; }
+.prompt.hear:hover .hear-mark { border-color: var(--accent); }
 
 .big-letter .fa { font-size: 5.5rem; line-height: 1.6; color: var(--ink); }
 .big-word { margin: .3rem 0; }

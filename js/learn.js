@@ -13,7 +13,7 @@ import { cheer } from './flair.js';
 import { DIGITS, toFa } from './digits.js';
 import { tr, fmtList } from './i18n.js';
 import { leaveLesson } from './dialog.js';
-import { prefetch, say } from './speak.js';
+import { canSay, prefetch, say } from './speak.js';
 import * as listen from './listen.js';
 import { ITEMS, has, itemSVG, catHTML, fitItems } from './wardrobe.js';
 
@@ -23,14 +23,17 @@ function canPrompt(w, st, { allowPg = true } = {}) {
   return !!(w.clue || (st.english && w.en) || (allowPg && st.pinglish && w.pg));
 }
 
-export function promptHTML(w, st, { hidePg = false, hideEmoji = false } = {}) {
-  let h = '<div class="prompt">';
+// hear: a tap on it says the word (a button, with a 🔊; its click is the
+// caller's), for exercises where the sound isn't the answer.
+export function promptHTML(w, st, { hidePg = false, hideEmoji = false, hear = false } = {}) {
+  hear &&= canSay(w.fa);
+  let h = hear ? `<button type="button" class="prompt hear" aria-label="${esc(tr('Hear the word'))}">` : '<div class="prompt">';
   if (w.emoji && !hideEmoji) h += `<div class="emoji">${w.emoji}</div>`;
   const lines = [];
   if (st.english && w.en && (!w.emoji || st.english)) lines.push(`<div class="en">${esc(w.en)}</div>`);
   if (st.pinglish && w.pg && !hidePg) lines.push(`<div class="pg">${esc(w.pg)}</div>`);
   if (!w.emoji && !lines.length) lines.push(`<div class="en">${esc(w.en)}</div>`);
-  h += lines.join('') + '</div>';
+  h += lines.join('') + (hear ? '<span class="hear-mark" aria-hidden="true">🔊</span></button>' : '</div>');
   return h;
 }
 
@@ -620,6 +623,8 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit, dri
   let run = 0; // right answers in a row
   const missed = new Set();
   const retried = new Set();
+  // (Fetched ahead, so a tap on the picture says it at once: wireHear.)
+  prefetch(exercises.filter(e => e.type === 'build' || e.type === 'spell').map(e => e.word).filter(canSay));
 
   root.innerHTML = `
     <div class="lesson">
@@ -731,8 +736,8 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit, dri
     const btn = $('.continue', fb);
     btn.focus();
     btn.onclick = next;
-    // The word, said aloud once it's been answered (after the ding: never
-    // before, it would give the answer away); a tap on it (in the panel, or
+    // The word, said aloud once it's been answered (after the ding: not
+    // before, it would give the answer away, but in spelling: wireHear); a tap on it (in the panel, or
     // the exercise's own big word) says it again.
     // (Not the tap that answered, though: in "Tap every ب", the last letter
     // found is a tap on the word, whose click comes just after this; and
@@ -777,6 +782,14 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit, dri
         answer(e, ok, answerHTML, c);
       };
     });
+  }
+
+  // Spelling: a tap on the picture says the word.  Which word it is isn't
+  // the question there (a picture can be unclear, or its Persian word not
+  // known), and the sound doesn't say which letters write it.
+  function wireHear(w) {
+    const b = $('.prompt.hear', stage);
+    if (b) b.onclick = () => say(w.fa);
   }
 
   function render(e) {
@@ -860,10 +873,11 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit, dri
       case 'spell': {
         stage.innerHTML = `
           <h2 class="q">${tr('Which spelling is right?')}</h2>
-          ${promptHTML(w, { ...st, pinglish: false })}
+          ${promptHTML(w, { ...st, pinglish: false }, { hear: true })}
           <p class="hint">${tr('They all sound the same. Only one is spelled correctly.')}</p>
           <div class="choices words ${e.choices.length === 3 ? 'odd3' : ''}">${choiceButtons(e.choices, c => fa(c))}</div>`;
         wireChoices(e, e.choices, c => c === e.word, fa(e.word));
+        wireHear(w);
         return;
       }
       case 'odd': {
@@ -1066,11 +1080,12 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit, dri
     let fresh = false;
     stage.innerHTML = `
       <h2 class="q">${tr('Spell the word')}</h2>
-      ${promptHTML(w, st)}
+      ${promptHTML(w, st, { hear: true })}
       <div class="build-out big-word"><span class="fa" lang="fa" dir="rtl"></span><span class="caret"></span></div>
       <div class="slots" dir="rtl">${w.letters.map(() => '<span class="slot"></span>').join('')}</div>
       <div class="tiles" dir="rtl">${e.tiles.map((t, i) => `<button class="tile" data-i="${i}">${fa(t)}</button>`).join('')}</div>
       <div class="row"><button class="btn back">${tr('Undo ⌦')}</button></div>`;
+    wireHear(w);
     const out = $('.build-out .fa', stage);
     const slots = $$('.slot', stage);
     const tiles = $$('.tile', stage);

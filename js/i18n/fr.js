@@ -441,6 +441,7 @@ export const UI = {
   'Boring <small>(I am a busy person)</small>': 'Ennuyeux <small>(je suis une personne occupée)</small>',
   'Just the learning: no cat, no meows, celebrations kept short.': 'Juste l’apprentissage : pas de chat, pas de miaous, des célébrations brèves.',
   'Can’t listen right now.': 'Impossible d’écouter pour l’instant.',
+  'Hear the word': 'Écouter le mot',
   'Heard {word}. Try again!': 'Entendu : {word}. Réessaie !',
   'Didn’t catch that. Try again!': 'Pas compris. Réessaie !',
   'Didn’t hear anything. Try again, a little louder!': 'Rien entendu. Réessaie, un peu plus fort !',
