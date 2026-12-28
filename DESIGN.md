@@ -105,6 +105,7 @@ js/learn.js           lesson builder and exercise renderers; letterTip,
 js/games/dots.js      daily Dots game
 js/games/wordle.js    daily word game ("Word"; the route #/vazhe still works)
 js/games/groups.js    daily Groups game
+js/order.js           the order of exercises: never the same thing twice in a row
 js/cards.js, read.js, words.js, digits.js, stats.js
                       flashcards, stories and sentences, the word list,
                       numbers, Progress
@@ -196,7 +197,7 @@ letter is this?" and Spell the word; trace has its own, dashed);
 a card too narrow for that (lesson 32's four in a row) stacks them, by the
 card's own width (a container query). Then a note from the book and example
 words with the new letter in red. After it come about 10 silent exercises
-in shuffled order:
+in shuffled order, never the same thing twice in a row (below):
 
 | type | what the player does |
 |---|---|
@@ -219,6 +220,15 @@ in shuffled order:
 
 A lesson has at most 12 exercises after the intro, keeping at least one of
 each type that applies (`capVariety`).
+
+**Never the same thing twice in a row** (`js/order.js`): no exercise is
+about the same word, sentence, number or letter as the one before it, in
+lessons, Review, drills, Numbers and Practice these (a plain shuffle does
+that in nearly every early lesson, with few words known).  Nor of the same
+kind, where that can be helped (in a drill, all are).  `arrange` orders them so, and leaves one
+out where there's too much of one thing to keep apart; Practice these mixes
+in other words instead.  The lesson's queue (`lessonQueue`) keeps to it
+as missed ones come back.  `npm test` plays thousands (`test/order.mjs`).
 
 **Home** has, from top to bottom:
 - the daily-goal bar;
@@ -365,7 +375,9 @@ who already knows some letters:
 Not from the lesson path: a locked lesson there only says "Finish lesson N
 first!", so a child can't skip letters by tapping yes.
 
-A wrong answer is queued again once, at the end of the lesson. Each answer
+A wrong answer is queued again once, near the end of the lesson, never
+right after itself: if it was the last one, another from earlier comes in
+between, which isn't scored (no XP, no star lost). Each answer
 updates a per-word **strength** (0–5, which decays over days).
 **Practice** builds a mixed lesson from the weakest known words.
 
@@ -394,7 +406,9 @@ weakest first:
 - decks: words or letters;
 - directions: Persian first or picture first (for words), letter first or
   sound first (for letters);
-- "Again" puts the card back a few places, and "Got it" retires it;
+- "Again" puts the card back a few places, and "Got it" retires it; the
+  last card left, graded "Again", has a retired one come before it, so no
+  card comes twice in a row;
 - both update the word's strength;
 - keys: Space flips, 1 is Again, 2 is Got it.
 
@@ -587,7 +601,8 @@ fives (Letters & Numbers, Words & Pictures, Reading & Understanding,
 Writing & Speaking: a row each on a wide screen; Saying words wherever
 reading aloud can be on, and while it's off a tap on it says to turn it
 on and opens Settings; elsewhere the last is just Writing), and each opens
-a drill of six of that kind from those lessons (**`#/practice/<type>`**,
+a drill of six of that kind from those lessons, about different words or
+letters as far as there are (**`#/practice/<type>`**,
 the `type`s in learn.js; `digit-count` and the other digit kinds work by
 address). Six is short enough to want another: the done screen offers
 Again, and its other button goes back to the picker. A drill has nothing

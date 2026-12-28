@@ -1,6 +1,8 @@
 // Flashcards: flip through known words (or letters), weakest first.
 // Self-graded: "Again" puts the card back a few places, "Got it" retires it
-// for this session.  Both update the word's strength.
+// for this session.  Both update the word's strength.  Never the same card
+// twice in a row: the last one left, graded "Again", has one already got
+// come before it.
 
 import { UNITS, LETTERS, SOUND_GROUPS } from './data/letters.js';
 import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js';
@@ -32,12 +34,14 @@ export function renderCards(root, p) {
   const st = p.settings;
   let kind = 'words', reverse = false;
   let queue = [], flipped = false, seen = 0, got = 0;
+  let gone = [], last = null; // the cards retired; the last one graded
 
   function start() {
     const deck = deckFor(p, kind);
     queue = (kind === 'letters' ? shuffle(deck) : deck).slice(0, SESSION);
     if (reverse && kind === 'words') queue = queue.filter(c => c.w.clue || st.english);
-    seen = 0; got = 0; flipped = false;
+    if (queue.length > 1 && queue[0].id === last) queue.push(queue.shift()); // (Another round)
+    seen = 0; got = 0; flipped = false; gone = [];
     if (kind === 'words') prefetch(queue.map(c => c.w.fa));
     render();
   }
@@ -164,8 +168,13 @@ export function renderCards(root, p) {
     const c = queue.shift();
     if (!c.tried) seen++;
     if (c.kind === 'word') store.update(q => store.recordAnswer(q, c.w.fa, ok));
-    if (ok) { if (!c.tried) got++; }
-    else { c.tried = true; queue.splice(Math.min(3, queue.length), 0, c); }
+    last = c.id;
+    if (ok) { if (!c.tried) got++; gone.push(c); }
+    else {
+      c.tried = true;
+      if (!queue.length && gone.length) queue.push({ ...gone.shift(), tried: true });
+      queue.splice(Math.min(3, queue.length), 0, c);
+    }
     flipped = false;
     if (!queue.length) store.update(q => { store.addXP(q, 5); store.markActive(q); });
     render();

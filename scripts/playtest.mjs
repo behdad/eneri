@@ -131,6 +131,7 @@ async function play(hash, { wrongAt = [] } = {}) {
   await js(`location.hash = ${JSON.stringify(hash)};`);
   await sleep(150);
   const seen = { answers: 0, hot: false, cheer: false, types: new Set() };
+  let about = null; // (never the same thing twice in a row: js/order.js)
   for (let step = 0; step < 400; step++) {
     const s = await js(`
       const root = document.querySelector('main.lesson-card');
@@ -144,7 +145,8 @@ async function play(hash, { wrongAt = [] } = {}) {
       }
       const start = root.querySelector('.stage .start');
       if (start) { start.click(); return { started: true }; }
-      return { type: root._current?.type ?? null };
+      const e = root._current;
+      return { type: e?.type ?? null, about: e?.word ?? e?.sentence ?? e?.n ?? e?.letter ?? e?.text ?? null };
     `);
     if (s.where !== undefined) return { ...seen, lost: s.where };
     if (s.done) return { ...seen, ...s };
@@ -152,6 +154,8 @@ async function play(hash, { wrongAt = [] } = {}) {
     else if (!s.started) {
       if (!s.type) return { ...seen, stuck: true };
       seen.types.add(s.type);
+      if (s.about !== null && s.about === about) fail(`${hash}: ${about} twice in a row`);
+      about = s.about;
       const right = !wrongAt.includes(seen.answers++);
       await js(`document.querySelector('main.lesson-card')._answer(${right});`);
     }
@@ -231,6 +235,22 @@ for (const [name, hash] of [['practice', '#/practice'], ['numbers', '#/numbers']
   const r = await play(hash, { wrongAt: [1] });
   r.done ? ok(`${name} played through (${r.answers} answers)`) : fail(`${name}: ${r.stuck ? 'stuck' : `left (${r.lost})`}`);
   checkErrors(name);
+}
+
+{
+  // The last one missed: another in between, then it again.
+  const r = await play('#/practice/build', { wrongAt: [5] });
+  r.done && r.answers === 8 ? ok('a drill’s last one missed: it comes back, not right after itself') : fail(`a drill’s last one missed: ${r.done ? `${r.answers} answers` : 'not played through'}`);
+  checkErrors('the last one missed');
+  // The last flashcard, "Again": another card before it.
+  await js(`location.hash = '#/cards';`); await sleep(300);
+  const c = await js(`const front = () => document.querySelector('.flash-front')?.textContent.trim(), grade = b => document.querySelector(b).click();
+    const left = () => +document.querySelector('.count').textContent.match(/\\d+/g).at(-1);
+    for (let k = 0; k < 40 && left() > 1; k++) grade('.good');
+    const last = front(); grade('.again'); const then = front(); grade('.good'); const back = front(); grade('.good');
+    return { other: !!then && then !== last, back: back === last, done: !!document.querySelector('.done-screen') };`);
+  c.other && c.back && c.done ? ok('the last flashcard, “Again”: another before it') : fail(`the last flashcard, “Again”: ${JSON.stringify(c)}`);
+  checkErrors('flashcards');
 }
 
 console.log('Pages');

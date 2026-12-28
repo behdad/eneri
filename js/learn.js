@@ -10,7 +10,8 @@ import { CATEGORIES } from './data/categories.js';
 import { mountTrace } from './trace.js';
 import * as sound from './sound.js';
 import { cheer } from './flair.js';
-import { DIGITS, toFa } from './digits.js';
+import { DIGITS, toFa, digitsExercises } from './digits.js';
+import { arrange, sameThing, lessonQueue } from './order.js';
 import { tr, fmtList } from './i18n.js';
 import { leaveLesson } from './dialog.js';
 import { canSay, prefetch, say } from './speak.js';
@@ -198,7 +199,7 @@ export function buildLesson(profile, unit) {
   const shortW = pick(focusOrPool.filter(w => w.letters.length >= 2 && w.letters.length <= 4));
   if (shortW) ex.push({ type: 'trace', text: shortW.fa, word: shortW.fa, guide: true });
 
-  return [ex[0], ...capVariety(shuffle(ex.slice(1)), LESSON_LENGTH)];
+  return [ex[0], ...arrange(capVariety(shuffle(ex.slice(1)), LESSON_LENGTH))];
 }
 
 const LESSON_LENGTH = 12;
@@ -218,15 +219,16 @@ function capVariety(list, n) {
   return list.filter(e => keep.has(e));
 }
 
-// Practice just these words (e.g. the ones missed in a lesson).
+// Practice just these words (e.g. the ones missed in a lesson), with a few
+// others in between when they're too few to keep a word from coming twice
+// in a row.
 export function buildFocused(profile, fas) {
   const st = profile.settings;
   const pool = wordsUpTo(Math.max(0, profile.unitsDone - 1));
   const known = knownLetters(Math.max(1, profile.unitsDone));
-  const ex = [];
-  for (const f of fas) {
-    const w = WORD_BY_FA[f];
-    if (!w) continue;
+  const about = f => {
+    const w = WORD_BY_FA[f], ex = [];
+    if (!w) return ex;
     if (canPrompt(w, st)) {
       const d = distractors(w, pool, 3);
       if (d.length) ex.push({ type: 'pic2word', word: w.fa, choices: shuffle([w, ...d].map(x => x.fa)) });
@@ -236,8 +238,40 @@ export function buildFocused(profile, fas) {
       const d = distractors(w, pool.filter(x => x.emoji), 3);
       if (d.length) ex.push({ type: 'word2pic', word: w.fa, choices: shuffle([w, ...d].map(x => x.fa)) });
     }
+    return ex;
+  };
+  const ex = shuffle(fas.flatMap(about)).slice(0, LESSON_LENGTH);
+  const others = shuffle(pool.filter(w => !fas.includes(w.fa)));
+  let list = arrange(ex);
+  while (list.length < ex.length && others.length) {
+    const more = pick(about(others.pop().fa));
+    if (more) { ex.push(more); list = arrange(ex); }
   }
-  return shuffle(ex).slice(0, LESSON_LENGTH);
+  return list;
+}
+
+// A drill: a few exercises of just one kind (#/practice/<type>: find,
+// build, trace…), from the lessons this player has reached.  Each about
+// something else, as far as there is: then what's left comes again, but
+// never twice in a row (rather a shorter drill).
+// (Writing is two kinds: a letter alone, or a word; the digits' are one,
+// Numbers.)
+export const drillKind = e => (e.type === 'trace' ? (e.word ? 'trace-words' : 'trace-letters') : /^digit-/.test(e.type) ? 'numbers' : e.type);
+export function buildDrill(profile, type, n = 6) {
+  const out = [], again = [];
+  for (let tries = 0; tries < 30 && out.length < n; tries++) {
+    const unit = Math.floor(Math.random() * Math.max(1, profile.unitsDone));
+    for (const e of [...buildLesson(profile, unit), ...(profile.unitsDone ? buildPractice(profile) : []), ...digitsExercises(profile)]) {
+      if (e.type !== type && drillKind(e) !== type || out.length >= n) continue;
+      if (!out.some(x => sameThing(x, e))) out.push(e);
+      else again.push(e);
+    }
+  }
+  for (const e of sample(again, 40)) {
+    if (out.length >= n) break;
+    if (arrange([...out, e]).length > out.length) out.push(e);
+  }
+  return arrange(out);
 }
 
 export function buildPractice(profile) {
@@ -287,7 +321,7 @@ export function buildPractice(profile) {
   if (tw) ex.push({ type: 'trace', text: tw.fa, word: tw.fa, guide: true });
   const sw = listen.ready() && weak.find(w => listen.speakable(w.fa));
   if (sw) ex.push({ type: 'say', word: sw.fa, core: true });
-  return capVariety(shuffle(ex), LESSON_LENGTH);
+  return arrange(capVariety(shuffle(ex), LESSON_LENGTH));
 }
 
 // "Which shape?": a word with the target letter highlighted; pick the form
@@ -617,8 +651,8 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit, dri
   const V = vowelsOn(profile);
   const faW = (f, cls) => fa(WORD_BY_FA[f] ? shown(WORD_BY_FA[f], V) : f, cls);
   const L = w => shownLetters(w, V);
-  const queue = exercises.slice();
-  const total = queue.filter(e => e.type !== 'intro').length;
+  const queue = lessonQueue(exercises);
+  const total = exercises.filter(e => e.type !== 'intro').length;
   let done = 0, correct = 0, mistakes = 0;
   let run = 0; // right answers in a row
   const missed = new Set();
@@ -669,7 +703,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit, dri
     fb.hidden = true;
     fb.className = 'feedback';
     progress();
-    const e = queue.shift();
+    const e = queue.next();
     root.dataset.remaining = queue.length;
     if (!e) return finish();
     render(e);
@@ -687,14 +721,19 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit, dri
     if (pass) {
       done++; // (no sound, no score)
     } else if (ok) {
-      done++; correct++; run++;
-      if (drill) store.update(p => { store.addXP(p, 1); store.markActive(p); });
+      run++;
+      if (!e.extra) { done++; correct++; }
+      if (drill && !e.extra) store.update(p => { store.addXP(p, 1); store.markActive(p); });
       sound.ding();
     } else {
       if (!almost) sound.bonk();
       if (e.word && WORD_BY_FA[e.word]) missed.add(e.word);
-      mistakes++; run = 0;
-      if (!retried.has(e)) { retried.add(e); queue.push(e); } else done++;
+      run = 0;
+      // (An extra, only there to keep two others apart, costs nothing.)
+      if (!e.extra) {
+        mistakes++;
+        if (!retried.has(e)) { retried.add(e); queue.again(e); } else done++;
+      }
     }
     progress();
     fb.hidden = false;
@@ -1208,8 +1247,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit, dri
     $('.say-skip', stage).onclick = () => {
       if (!fb.hidden) return;
       listen.pause();
-      for (let i = queue.length - 1; i >= 0; i--) if (queue[i].type === 'say') { queue.splice(i, 1); done++; }
-      done++;
+      done += queue.without('say') + 1;
       next();
     };
   }

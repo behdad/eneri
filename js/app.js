@@ -5,7 +5,7 @@ import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js';
 import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js';
 import { wordHTML, forms, alone } from './persian.js';
 import { mountTrace } from './trace.js';
-import { buildLesson, buildPractice, buildFocused, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js';
+import { buildLesson, buildPractice, buildFocused, buildDrill, drillKind, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js';
 import { card as shareCard, canShare, share, shareLabel } from './share.js';
 import { photobooth } from './photobooth.js';
 import { esc, $, $$, toast, popAt, avatarHTML, isPhoto } from './util.js';
@@ -2251,26 +2251,8 @@ function gameCard(href, en, faName, desc, status) {
 
 // ---- Lessons ------------------------------------------------------------------------
 
-// #/practice/<type> (find, build, trace…): a few exercises of just that
-// kind, from the lessons this player has reached, to try one out.
-function onlyExercises(p, type, n = 6) {
-  const out = [], seen = new Set();
-  const units = [...Array(Math.max(1, p.unitsDone)).keys()];
-  for (let tries = 0; tries < 30 && out.length < n; tries++) {
-    const pool = [...buildLesson(p, units[Math.floor(Math.random() * units.length)]), ...(p.unitsDone ? buildPractice(p) : []), ...digitsExercises(p)];
-    for (const e of pool) {
-      const key = JSON.stringify(e);
-      if ((e.type === type || drillKind(e) === type) && !seen.has(key) && out.length < n) { seen.add(key); out.push(e); }
-    }
-  }
-  return out;
-}
-
 // The kinds of exercise a drill can be (#/practice/<type>, six of one
 // kind), by name, for the Drill page.
-// (Writing is two: a letter alone, or a word; the digits' kinds are one,
-// Numbers.)
-const drillKind = e => (e.type === 'trace' ? (e.word ? 'trace-words' : 'trace-letters') : /^digit-/.test(e.type) ? 'numbers' : e.type);
 const drillKinds = () => ({
   'trace-letters': ['✍️', tr('Writing letters')], 'trace-words': ['✍️', tr('Writing words')], find: ['🔎', tr('Finding letters')], build: ['🧩', tr('Spelling words')],
   spell: ['✔️', tr('Right spelling')], pic2word: ['🖼️', tr('Picture to word')], word2pic: ['📖', tr('Word to picture')],
@@ -2324,7 +2306,7 @@ function renderLesson(p, unit) {
   if (unit !== 'practice' && unit !== 'numbers' && (!(unit >= 0) || unit > p.unitsDone || unit >= UNITS.length)) return go('#/');
   if (unit === 'practice' && p.unitsDone === 0 && !only) return go('#/');
   if (unit === p.unitsDone && store.reviewsOwed(p)) return go('#/'); // (reviews first: home says so)
-  const picked = only ? onlyExercises(p, only) : null;
+  const picked = only ? buildDrill(p, only) : null;
   if (only && !picked.length) return go('#/');
   const streakBefore = store.liveStreak(p);
   const xpBefore = store.xpToday(store.current());
