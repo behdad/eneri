@@ -10,11 +10,12 @@
 // line (ب's below, ن's above): a dot a little off is still a dot.
 
 import { tr } from './i18n.js';
+import { roundHe } from './persian.js';
 
 const FONT = '"Noto Naskh Arabic"';
 
 export async function mountTrace(root, text, { guide = true, onResult, fitScreen = false } = {}) {
-  if (text === 'ه') text = '\uFEE9'; // the round ه (see alone() in persian.js)
+  text = roundHe(text);
   root.innerHTML = `
     <div class="trace">
       <canvas class="trace-canvas"></canvas>

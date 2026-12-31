@@ -1,7 +1,7 @@
 // Dots (نقطه): put the dots back on dotless words.  Daily, 5 words.
 
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js';
-import { dotSlots, wordHTML, connects, TATWEEL } from '../persian.js';
+import { dotSlots, wordHTML, connects, TATWEEL, roundHe } from '../persian.js';
 import { fitPickBox, pickLetters, promptHTML } from '../learn.js';
 import { esc, rng, shuffle, $, $$, toast, howtoAttrs } from '../util.js';
 import * as store from '../store.js';
@@ -218,7 +218,7 @@ export function renderDots(root, p) {
       <div class="review">
         ${state.words.map(f => {
           const w = WORD_BY_FA[f];
-          return `<div class="example"><span class="fa" lang="fa">${esc(w.fa)}</span>${w.pic ? `<span class="emoji">${w.pic}</span>` : ''}<span class="en">${esc(w.en)}</span>${p.settings.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>`;
+          return `<div class="example"><span class="fa" lang="fa">${esc(roundHe(w.fa))}</span>${w.pic ? `<span class="emoji">${w.pic}</span>` : ''}<span class="en">${esc(w.en)}</span>${p.settings.pinglish ? `<span class="pg">${esc(w.pg)}</span>` : ''}</div>`;
         }).join('')}
       </div>
       <div class="row center"><a class="btn primary" href="#/">${tr('Home')}</a></div>`;

@@ -5,6 +5,7 @@ import { avatarHTML } from './util.js';
 import * as sound from './sound.js';
 import { tr } from './i18n.js';
 import { isBoring } from './store.js';
+import { roundHe } from './persian.js';
 
 export function celebrate({ text = 'میو!', sub = tr('Meow!'), meow = true, anchor = null } = {}) {
   if (isBoring()) return; // (the Boring style: none of these three)
@@ -108,7 +109,7 @@ export function finale(avatar, letters, { fresh = [], long = false } = {}) {
     const s = document.createElement('span');
     s.className = 'finale-l fa';
     s.lang = 'fa';
-    s.textContent = l === 'ه' ? '\uFEE9' : l; // the round ه (see alone() in persian.js)
+    s.textContent = roundHe(l);
     s.style.color = ['var(--accent)', '#e0a800', 'var(--good)', 'var(--sound)'][i % 4];
     const big = fresh.includes(l) ? 1.6 : 1;
     o.append(s);

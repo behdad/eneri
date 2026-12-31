@@ -2,6 +2,7 @@
 // sentence to reveal its picture and meaning; mark it as read.
 
 import { SENTENCE_LIST, STORY_LIST, WORD_BY_FA, vowelsOn, shownSentence } from './content.js';
+import { roundHe } from './persian.js';
 import { esc, $$ } from './util.js';
 import * as store from './store.js';
 import { tr } from './i18n.js';
@@ -23,7 +24,7 @@ export function renderRead(root, p, tab = 'stories', openStory = null) {
         ${list.map((s, i) => {
           const w = WORD_BY_FA[s.blank];
           return `<div class="read-item ${read.has(s.fa) ? 'done' : ''}" data-i="${i}">
-            <button class="read-sent"><span class="fa" lang="fa" dir="rtl">${esc(shownSentence(s.fa, V))}</span></button>
+            <button class="read-sent"><span class="fa" lang="fa" dir="rtl">${esc(roundHe(shownSentence(s.fa, V)))}</span></button>
             <div class="read-reveal" hidden>
               ${w?.pic ? `<span class="emoji">${w.pic}</span>` : ''}
               <span class="en">${esc(s.en)}</span>
@@ -79,11 +80,11 @@ function renderStories(root, p, openStory = null) {
           return `<section class="story ${locked ? 'locked' : ''} ${read.has(st.title) ? 'done' : ''}">
             <button class="story-head" data-i="${i}" ${locked ? 'disabled' : ''}>
               <span class="story-emoji">${locked ? '🔒' : st.emoji}</span>
-              <span class="fa" lang="fa">${esc(st.title)}</span>
+              <span class="fa" lang="fa">${esc(roundHe(st.title))}</span>
               <small>${esc(st.en)}${locked ? ` · ${tr('after lesson {n}', { n: st.unit + 1 })}` : read.has(st.title) ? ` · ${tr('✓ read')}` : ''}</small>
             </button>
             ${open.has(i) ? `<div class="story-body">
-              ${st.lines.map(l => `<button class="story-line"><span class="fa" lang="fa" dir="rtl">${esc(shownSentence(l.fa, V))}</span><span class="story-en" hidden>${esc(l.en)}</span></button>`).join('')}
+              ${st.lines.map(l => `<button class="story-line"><span class="fa" lang="fa" dir="rtl">${esc(roundHe(shownSentence(l.fa, V)))}</span><span class="story-en" hidden>${esc(l.en)}</span></button>`).join('')}
               <button class="btn small primary story-done" data-i="${i}">${read.has(st.title) ? tr('✓ Read') : tr('I read it ✓')}</button>
             </div>` : ''}
           </section>`;

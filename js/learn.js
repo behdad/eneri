@@ -2,7 +2,7 @@
 
 import { UNITS, LETTERS, SOUND_GROUPS, MARKS, marksKnown } from './data/letters.js';
 import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, wordsUpTo, knownLetters, vowelsOn, shown, shownLetters, shownSentence, VOWEL_FADE_UNIT } from './content.js';
-import { wordHTML, forms, position, splitLetters, ZWJ, lettersOf, alone } from './persian.js';
+import { wordHTML, forms, position, splitLetters, normalize, ZWJ, lettersOf, roundHe } from './persian.js';
 import { esc, shuffle, sample, pick, $, $$, toast } from './util.js';
 import * as store from './store.js';
 import { PERSIAN_KEYS } from './keyboard.js';
@@ -88,18 +88,18 @@ function markCardHTML(m) {
     <div class="intro-big">${fa('ـ' + m)}</div>
     <div class="intro-name">${M.name ? `${fa(M.name)} <span class="pg">${esc(M.pg)}</span>` : tr('short vowel')}</div>
     ${M.sound ? `<div class="intro-sound">${tr('says <b>{sound}</b>', { sound: esc(M.sound) })}</div>` : ''}
-    <div class="intro-forms" ${M.on.length ? '' : 'hidden'}>${M.on.map(([f, pg]) => `<div><span class="fa form">${esc(f)}</span><small class="pg">${esc(pg)}</small></div>`).join('')}</div>
+    <div class="intro-forms" ${M.on.length ? '' : 'hidden'}>${M.on.map(([f, pg]) => `<div><span class="fa form">${esc(roundHe(f))}</span><small class="pg">${esc(pg)}</small></div>`).join('')}</div>
     <div class="intro-about" dir="ltr">${faRuns(M.about)}</div>
   </div></div>`;
 }
 
 // Escape English text, wrapping any Persian runs so bidi stays sane.
 export function faRuns(text) {
-  return esc(text).replace(/[\u0600-\u06FF\u200C\u200D]+/g, m => `<span class="fa" lang="fa" dir="rtl">${m}</span>`);
+  return esc(text).replace(/[\u0600-\u06FF\u200C\u200D]+/g, m => `<span class="fa" lang="fa" dir="rtl">${roundHe(m)}</span>`);
 }
 
 function fa(text, cls = '') {
-  return `<span class="fa ${cls}" lang="fa" dir="rtl">${esc(alone(text))}</span>`;
+  return `<span class="fa ${cls}" lang="fa" dir="rtl">${esc(cls === 'ff-lalezar' ? text : roundHe(text))}</span>`; // (Lalezar: see roundHe)
 }
 
 // ---- Building lessons ----------------------------------------------------------
@@ -541,13 +541,13 @@ export function confusionHTML(right, picked) {
 
 export function letterTip(el) {
   document.querySelector('.strip-tip')?.remove();
-  const l = el.dataset.l || el.textContent.trim(), info = LETTERS[l];
+  const l = el.dataset.l || normalize(el.textContent.trim()), info = LETTERS[l];
   if (!info) return;
   const tip = document.createElement('div');
   tip.className = 'strip-tip';
   const f = forms(l), shapes = ['final', 'medial', 'initial', 'isolated'].filter(k => f[k]);
   tip.innerHTML = `<span class="tip-letter">${fa(l)}</span>
-    ${shapes.length > 1 ? `<span class="tip-forms">${shapes.map(k => `<span><span class="fa form">${esc(alone(f[k]))}</span><small>${FORM_NAME[k]}</small></span>`).join('')}</span>` : ''}
+    ${shapes.length > 1 ? `<span class="tip-forms">${shapes.map(k => `<span><span class="fa form">${esc(roundHe(f[k]))}</span><small>${FORM_NAME[k]}</small></span>`).join('')}</span>` : ''}
     <span class="tip-name">${fa(info.name)} <i>${esc(info.pg)}</i></span>
     <span class="tip-sound">${tr('says <b>{sound}</b>', { sound: esc(info.sound) })}</span>
     ${el.classList.contains('upnext') ? `<small>${tr('coming next')}</small>` : ''}`;
@@ -1012,7 +1012,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit, dri
     stage.innerHTML = `
       <div class="strip" dir="rtl">
         ${UNITS.slice(0, Math.min(UNITS.length, e.unit + 2)).map((uu, k) => uu.letters.map(l =>
-          `<span class="fa ${k < e.unit ? 'learned' : k === e.unit ? 'current' : 'upnext'}" lang="fa" tabindex="0" data-l="${esc(l)}">${esc(alone(l))}</span>`).join(' ')).join(' ')}
+          `<span class="fa ${k < e.unit ? 'learned' : k === e.unit ? 'current' : 'upnext'}" lang="fa" tabindex="0" data-l="${esc(l)}">${esc(roundHe(l))}</span>`).join(' ')).join(' ')}
       </div>
       ${e.unit === 0 ? `<p class="note first-note">${tr('Persian is read from right to left, and most letters change shape when they join other letters. Each card shows a letter’s shapes. The short vowels a, e and o are usually not written; beginners’ books show them as small marks (from lesson 3).')}</p>` : ''}
       <div class="intro-letters">
@@ -1024,7 +1024,7 @@ export function runLesson(root, profile, exercises, { title, onDone, onQuit, dri
             <div class="intro-name">${fa(info.name)} <span class="pg">${esc(info.pg)}</span></div>
             <div class="intro-sound">${tr('says <b>{sound}</b>', { sound: esc(info.sound) })}</div>
             <div class="intro-forms" ${Object.keys(f).length < 1 ? 'hidden' : ''}>
-              ${['final', 'medial', 'initial', 'isolated'].filter(p => f[p]).map(p => `<div><span class="fa form">${esc(alone(f[p]))}</span><small>${FORM_NAME[p]}</small></div>`).join('')}
+              ${['final', 'medial', 'initial', 'isolated'].filter(p => f[p]).map(p => `<div><span class="fa form">${esc(roundHe(f[p]))}</span><small>${FORM_NAME[p]}</small></div>`).join('')}
             </div>
             ${info.about ? `<div class="intro-about" dir="ltr">${faRuns(info.about)}</div>` : ''}
             ${whereHTML(info, knownLetters(e.unit + 1))}

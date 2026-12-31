@@ -29,6 +29,7 @@ import * as sound from './sound.js';
 import { tr } from './i18n.js';
 import * as store from './store.js';
 import { WORD_LIST, WORD_BY_FA, wordsUpTo, shown, vowelsOn } from './content.js';
+import { roundHe } from './persian.js';
 import { hasVoice, say } from './speak.js';
 import { ITEMS, onCat, offCat } from './wardrobe.js';
 import { wordTip } from './sill.js';
@@ -95,7 +96,7 @@ export function catWants(cat, { first = 15000, again = 30000 } = {}) {
     if (!sill.isConnected) return;
     want = choose();
     sill._wanting = true;
-    bubble.innerHTML = `<span class="fa" lang="fa" dir="rtl">${want.text}</span>`;
+    bubble.innerHTML = `<span class="fa" lang="fa" dir="rtl">${roundHe(want.text)}</span>`;
     tray.innerHTML = want.things.map((w, i) => `<button type="button" class="want-thing" data-i="${i}">${w.emoji}</button>`).join('');
     if (!busy()) reveal();
   };
@@ -262,7 +263,7 @@ export function catWants(cat, { first = 15000, again = 30000 } = {}) {
     want = { w, quiz: true, things: shuffle([w, ...others]), text: '؟' };
     sill._wanting = true;
     bubble.innerHTML = `<span class="fa" lang="fa" dir="rtl">؟</span>`;
-    tray.innerHTML = want.things.map((o, i) => `<button type="button" class="want-thing want-word" data-i="${i}"><span class="fa" lang="fa" dir="rtl">${shown(o, on)}</span></button>`).join('');
+    tray.innerHTML = want.things.map((o, i) => `<button type="button" class="want-thing want-word" data-i="${i}"><span class="fa" lang="fa" dir="rtl">${roundHe(shown(o, on))}</span></button>`).join('');
     setTimeout(() => { if (want?.quiz && !busy()) reveal(); }, 600);
     // Left alone: the word, as the dress-up would have shown it.
     clearTimeout(quizT);

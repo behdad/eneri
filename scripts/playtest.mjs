@@ -103,6 +103,21 @@ const checkErrors = where => { while (pageErrors.length) fail(`${where}: ${pageE
 
 await send('Emulation.setDeviceMetricsOverride', { width: 393, height: 852, deviceScaleFactor: 2, mobile: true });
 await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__eneriTest = true;' });
+// Every text put on the page, all through: a ه that joins to nothing is the
+// round one in Naskh, and never that character in Lalezar, which hasn't got
+// it (roundHe in js/persian.js).
+await send('Page.addScriptToEvaluateOnNewDocument', { source: `addEventListener('DOMContentLoaded', async () => {
+  const { roundHe } = await import(new URL('js/persian.js', document.baseURI).href), told = new Set();
+  const look = n => {
+    if (n.nodeType !== 3) { if (n.nodeType === 1) { const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); while (w.nextNode()) look(w.currentNode); } return; }
+    if (!/[\\u0647\\uFEE9]/.test(n.data) || !n.isConnected || n.parentElement.closest('script, style')) return;
+    const font = getComputedStyle(n.parentElement).fontFamily;
+    const bad = /^\\W*Noto Naskh/.test(font) ? roundHe(n.data) !== n.data && 'not the round ه' : /Lalezar/.test(font) && n.data.includes('\\uFEE9') && 'a ه Lalezar has not got';
+    if (bad && !told.has(bad + n.data)) { told.add(bad + n.data); console.error(bad + ': ' + n.data + ' in ' + location.hash + ' ' + n.parentElement.outerHTML.slice(0, 120)); }
+  };
+  new MutationObserver(ms => ms.forEach(m => m.type === 'characterData' ? look(m.target) : m.addedNodes.forEach(look))).observe(document.documentElement, { childList: true, characterData: true, subtree: true });
+  look(document.body);
+});` });
 // Till the page has drawn itself (a cold Chrome takes a while: a fixed
 // wait made the first run after a while fail every lesson).
 const ready = async () => {
@@ -360,13 +375,13 @@ await sill('the cat asks a riddle', `document.querySelector('.sill')._riddle?.()
   return (ok && !document.querySelector('.riddle')) || 'no answer';`);
 await sill('the cat wants something: a wrong one leaves it wanting, the right one makes it happy', `const s = document.querySelector('.sill'); s._want?.(); await sleep(700);
   const b = s.querySelector('.want-bubble'); if (!b || b.hidden) return 'no bubble';
-  const { WORD_BY_FA } = await import(location.origin + '/js/content.js'), w = WORD_BY_FA[b.querySelector('.fa').textContent.replace(/[\u064b-\u0652\u0670]/g, '')];
+  const { WORD_BY_FA } = await import(location.origin + '/js/content.js'), w = WORD_BY_FA[b.querySelector('.fa').textContent.replace(/[\u064b-\u0652\u0670]/g, '').replace(/\uFEE9/g, 'ه')];
   if (!w) return 'not a word: ' + b.textContent;
   const things = [...s.querySelectorAll('.want-thing')], right = things.find(t => t.innerHTML === w.emoji), wrong = things.find(t => t !== right);
   if (!right || things.length !== 3) return 'things: ' + things.map(t => t.textContent).join(' ');
   tap(...mid(wrong)); await sleep(500); if (!wrong.disabled || b.hidden) return 'wrong one: not greyed, or the bubble went';
   tap(...mid(right)); await sleep(1100);
-  const tip = document.querySelector('.word-tip.big'); return (b.hidden && tip?.textContent.includes(w.fa)) || 'right one: ' + (tip?.textContent ?? 'no word');`);
+  const tip = document.querySelector('.word-tip.big'); return (b.hidden && tip?.textContent.replace(/\uFEE9/g, 'ه').includes(w.fa)) || 'right one: ' + (tip?.textContent ?? 'no word');`);
 await sill('after a dress-up, which word is it wearing: read right, one more thing goes on', `const s = document.querySelector('.sill'); await sleep(4500);
   const url = performance.getEntriesByType('resource').map(e => e.name).find(n => /\\/js\\/wardrobe\\.js\\?v=/.test(n)); const { ITEM } = await import(url);
   const head = s.querySelector('#mc-head').firstElementChild; head.querySelectorAll('.costume').forEach(c => c.remove()); head.insertAdjacentHTML('beforeend', '<g class="costume">' + ITEM.bread.svg + '</g>');

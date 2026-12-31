@@ -7,6 +7,7 @@ import { $ } from './util.js';
 import * as sound from './sound.js';
 import { tr } from './i18n.js';
 import { WORD_BY_FA } from './content.js';
+import { roundHe } from './persian.js';
 import * as store from './store.js';
 import { say } from './speak.js';
 import { BASIL } from './cat-svg.js';
@@ -110,7 +111,7 @@ export function sleepyCat(cat, after = 30000) {
     const w = dreamWord(), d = document.createElement('button');
     d.type = 'button';
     d.className = 'dream';
-    d.innerHTML = `<span class="fa" lang="fa" dir="rtl">${w.fa}</span> <span class="emoji">${w.emoji}</span>`;
+    d.innerHTML = `<span class="fa" lang="fa" dir="rtl">${roundHe(w.fa)}</span> <span class="emoji">${w.emoji}</span>`;
     d.onclick = e => { e.stopPropagation(); say(w.fa); };
     sill.append(d);
     // (Where its z's go, up and to the left from the head's upper left, and
@@ -419,7 +420,7 @@ export function wordTip(el, fa, pg, en, { big = false, life = 2600, quiet = fals
   if (!quiet) say(fa); // (the ones in the word list)
   const tip = document.createElement('div');
   tip.className = 'word-tip' + (big ? ' big' : '');
-  tip.innerHTML = `<span class="fa" lang="fa" dir="rtl">${fa}</span> <b>${en}</b> <i>${pg ?? ''}</i>`;
+  tip.innerHTML = `<span class="fa" lang="fa" dir="rtl">${roundHe(fa)}</span> <b>${en}</b> <i>${pg ?? ''}</i>`;
   document.body.append(tip);
   const r = el.getBoundingClientRect();
   const left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left + r.width / 2 - tip.offsetWidth / 2));

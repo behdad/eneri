@@ -1,7 +1,7 @@
 // Content checks: run with `npm test`.
 import { WORD_LIST, SENTENCE_LIST, WORD_BY_FA, STORY_LIST } from '../js/content.js';
 import { LETTERS, UNITS } from '../js/data/letters.js';
-import { lettersOf } from '../js/persian.js';
+import { lettersOf, normalize, roundHe, splitLetters, wordHTML } from '../js/persian.js';
 import { CATEGORIES } from '../js/data/categories.js';
 import { SHOWN_PICS, VAGUE_PICS } from '../js/data/words.js';
 import { AUDIO } from '../js/data/audio.js';
@@ -109,6 +109,19 @@ console.log(`vowel marks derived for ${vocCount} of ${WORD_LIST.length} words`);
 for (const st of STORY_LIST) {
   if (!Number.isFinite(st.unit)) fail(`story “${st.title}” uses a character outside the alphabet`);
   for (const l of st.lines) if (!l.en) fail(`story “${st.title}”: line without English`);
+}
+
+// The round ه (roundHe): wherever it joins to nothing, and only there, in a
+// word as in its letters' spans; and normalize() gives the word back.
+for (const [s, want] of [['ه', 'O'], ['هِ', 'Oِ'], ['روباه', 'روباO'], ['ده‌ها', 'دO‌ها'], ['ماه و ماهی.', 'ماO و ماهی.'], ['رَه', 'رَO'], ['اهه', 'اهه'],
+  ['بَه', 'بَه'], ['خانه', 'خانه'], ['هـ', 'هـ'], ['ـهـ', 'ـهـ'], ['ـه', 'ـه']]) {
+  const got = roundHe(s).replaceAll('\uFEE9', 'O');
+  if (got !== want) fail(`roundHe(${s}): ${got}, not ${want}`);
+}
+for (const t of [...WORD_LIST.flatMap(w => [w.fa, w.voc ?? w.fa]), ...SENTENCE_LIST.map(s => s.fa)]) {
+  if (normalize(roundHe(t)) !== normalize(t)) fail(`${t}: not the same after roundHe and back`);
+  const spans = wordHTML(splitLetters(t)).replace(/<[^>]*>|\u200D/g, '');
+  if (spans !== roundHe(normalize(t))) fail(`${t}: its ه differ between the word and its letters' spans`);
 }
 
 // Report.

@@ -8,12 +8,18 @@ export const ZWNJ = '‌';
 
 const HARAKAT = /[ً-ْٰ]/;
 
-// A lone ه: Noto Naskh draws an isolated ه standing by itself with the
-// knotted shape (like its initial form); the round one, which Persian
-// uses, is what it draws for U+FEE9 (ARABIC LETTER HEH ISOLATED FORM),
-// and for ه at the end of a word after a non-joining letter (راه).  So a
-// ه shown on its own is shown as U+FEE9.  Display only.
-export const alone = s => s.replace(/^ه(?=[\u064B-\u0652]*$)/, '\uFEE9'); // with any vowel marks
+// Every ه that joins to nothing is shown as U+FEE9 (ARABIC LETTER HEH
+// ISOLATED FORM), which is always drawn round, as Persian writes it.  For
+// a plain ه, Noto Naskh does that only right after a non-joining letter in
+// the same run of text (راه); one by itself gets the knotted shape (like
+// its initial form), and so does the one in راه once it's coloured, in a
+// span of its own.  Display only: normalize() turns it back.  Not for text
+// in Lalezar, which has no U+FEE9 (and draws its plain ه round).
+const MARKS = '\\u064B-\\u065F\\u0670';
+const DUAL = Object.keys(LETTERS).filter(l => LETTERS[l].join === 'D').join('') + 'ٮٯڡں' + '\u0640' + ZWJ;
+const RIGHT = Object.keys(LETTERS).filter(l => LETTERS[l].join === 'R').join('');
+const LONE_HE = new RegExp(`(^|[^${DUAL}${MARKS}])([${MARKS}]*)ه(?![${MARKS}]*[${DUAL}${RIGHT}])`, 'g');
+export const roundHe = s => s.replace(LONE_HE, '$1$2\uFEE9');
 
 export function normalize(s) {
   return s
@@ -89,7 +95,7 @@ export function wordHTML(letters, opts = {}) {
     const after = next !== undefined && connects(letters[i], next) ? ZWJ : '';
     const cls = opts.cls ? opts.cls(i) : '';
     const attrs = opts.attrs ? opts.attrs(i) : '';
-    html += `<span class="l ${cls}" ${attrs}>${before}${esc(letters[i])}${after}</span>`;
+    html += `<span class="l ${cls}" ${attrs}>${roundHe(before + esc(letters[i]) + after)}</span>`;
   }
   return html;
 }

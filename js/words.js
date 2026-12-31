@@ -3,7 +3,7 @@
 
 import { CATEGORIES } from './data/categories.js';
 import { wordsUpTo, vowelsOn, shown, shownLetters } from './content.js';
-import { normalize, wordHTML } from './persian.js';
+import { normalize, wordHTML, roundHe } from './persian.js';
 import { LETTERS } from './data/letters.js';
 import { nearestLetter, fitPickBox } from './learn.js';
 import { mountTrace } from './trace.js';
@@ -36,9 +36,9 @@ export function renderWords(root, p, { embedded = false } = {}) {
     box.innerHTML = order.filter(k => groups.has(k)).map(k => {
       const { c, words } = groups.get(k);
       return `<section class="wgroup">
-        <h3>${c ? `${c.emoji} ${esc(c.en)} <span class="fa" lang="fa">${esc(c.fa)}</span>` : `${tr('📚 Other words')} <span class="fa" lang="fa">باقی کلمات</span>`}</h3>
+        <h3>${c ? `${c.emoji} ${esc(c.en)} <span class="fa" lang="fa">${esc(roundHe(c.fa))}</span>` : `${tr('📚 Other words')} <span class="fa" lang="fa">باقی کلمات</span>`}</h3>
         <div class="examples">${words.map(w => `<div class="example" tabindex="0" data-fa="${esc(w.fa)}">
-          <span class="fa" lang="fa">${esc(shown(w, V))}</span>
+          <span class="fa" lang="fa">${esc(roundHe(shown(w, V)))}</span>
           ${w.pic ? `<span class="emoji">${w.pic}</span>` : ''}
           <span class="en">${esc(w.en)}</span>
           <span class="pg">${esc(w.pg)}</span>
@@ -68,7 +68,7 @@ export function renderWords(root, p, { embedded = false } = {}) {
     panel.innerHTML = `
       <div class="wd-word"><span class="fa" lang="fa" dir="rtl">${wordHTML(shownLetters(w, V), { attrs: i => `data-i="${i}"` })}</span>${w.pic ? `<span class="emoji">${w.pic}</span>` : ''}</div>
       <div class="wd-meaning"><b>${esc(w.en)}</b> · <i class="pg">${esc(w.pg)}</i></div>
-      <div class="wd-letters" dir="rtl">${letters.map((l, i) => `<a class="wd-letter" data-i="${i}" href="#/letters/${encodeURIComponent(l)}"><span class="fa" lang="fa">${esc(l)}</span><small>${esc(LETTERS[l]?.pg ?? '')}</small></a>`).join('')}</div>
+      <div class="wd-letters" dir="rtl">${letters.map((l, i) => `<a class="wd-letter" data-i="${i}" href="#/letters/${encodeURIComponent(l)}"><span class="fa" lang="fa">${esc(roundHe(l))}</span><small>${esc(LETTERS[l]?.pg ?? '')}</small></a>`).join('')}</div>
       <p class="hint">${trn('{n} letter, read right to left. Tap a letter to see all its shapes.', '{n} letters, read right to left. Tap a letter to see all its shapes.', letters.length)}</p>
       <div class="row center"><button class="btn write">${tr('✍️ Write it')}</button><button class="btn close">${tr('Close')}</button></div>
       <div class="trace-host"></div>`;

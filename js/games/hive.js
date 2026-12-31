@@ -13,7 +13,7 @@
 // change it.
 
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js';
-import { wordHTML } from '../persian.js';
+import { wordHTML, roundHe } from '../persian.js';
 import { PERSIAN_KEYS } from '../keyboard.js';
 import { esc, rng, shuffle, $, $$, toast, howtoAttrs } from '../util.js';
 import * as store from '../store.js';
@@ -110,7 +110,7 @@ export function renderHive(root, p) {
 
   function wordChip(f, fresh = false) {
     const w = WORD_BY_FA[f];
-    return `<button class="hive-word${fresh ? ' new' : ''}" data-fa="${esc(f)}"><span class="fa" lang="fa">${esc(f)}</span>${w.pic ? ` ${w.pic}` : ''}<small>${esc(w.en)}</small></button>`;
+    return `<button class="hive-word${fresh ? ' new' : ''}" data-fa="${esc(f)}"><span class="fa" lang="fa">${esc(roundHe(f))}</span>${w.pic ? ` ${w.pic}` : ''}<small>${esc(w.en)}</small></button>`;
   }
 
   // A word still to find: its picture (or meaning), a dash a letter; each
@@ -139,7 +139,7 @@ export function renderHive(root, p) {
       <div class="hive-typed big-word"><span class="fa" lang="fa" dir="rtl">${typed.length ? wordHTML(typed) : ''}</span><span class="caret"></span></div>
       <div class="hive-board" dir="ltr">
         ${[outer.slice(0, 2), [outer[2], state.center, outer[3]], outer.slice(4, 6)].map(row => `<div class="hive-row">${row.map(l =>
-          `<button class="hex${l === state.center ? ' center' : ''}" data-l="${esc(l)}" ${allFound() ? 'disabled' : ''}><span class="fa" lang="fa">${esc(l)}</span></button>`).join('')}</div>`).join('')}
+          `<button class="hex${l === state.center ? ' center' : ''}" data-l="${esc(l)}" ${allFound() ? 'disabled' : ''}><span class="fa" lang="fa">${esc(roundHe(l))}</span></button>`).join('')}</div>`).join('')}
       </div>
       ${allFound() ? '' : `<div class="row center hive-actions">
         <button class="btn del">${tr('Undo ⌦')}</button>

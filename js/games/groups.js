@@ -4,6 +4,7 @@
 import { CATEGORIES } from '../data/categories.js';
 import { LETTERS } from '../data/letters.js';
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js';
+import { roundHe } from '../persian.js';
 import { esc, rng, shuffle, $, $$, toast, howtoAttrs } from '../util.js';
 import * as store from '../store.js';
 import { celebrate as flair } from '../flair.js';
@@ -133,7 +134,7 @@ export function renderGroups(root, p) {
         <div class="groups-grid" dir="rtl">
           ${remaining.map(f => {
             const w = WORD_BY_FA[f];
-            return `<button class="gtile ${sel.has(f) ? 'on' : ''}" data-f="${esc(f)}"><span class="fa" lang="fa">${esc(f)}</span>${pics && w?.pic ? `<span class="gpic">${w.pic}</span>` : ''}${pics && !w?.pic && st.english ? `<small class="gen">${esc(w.en)}</small>` : ''}</button>`;
+            return `<button class="gtile ${sel.has(f) ? 'on' : ''}" data-f="${esc(f)}"><span class="fa" lang="fa">${esc(roundHe(f))}</span>${pics && w?.pic ? `<span class="gpic">${w.pic}</span>` : ''}${pics && !w?.pic && st.english ? `<small class="gen">${esc(w.en)}</small>` : ''}</button>`;
           }).join('')}
         </div>
       </div>
@@ -169,10 +170,10 @@ export function renderGroups(root, p) {
     // ran out: grey, the answer, not a win.
     const found = state.guesses.some(gs => gs.length === 4 && gs.every(x => x === gi));
     return `<div class="solved ${found ? 'found' : 'shown'}${isNew ? ' new' : ''}">
-      <div class="solved-name">${info.emoji} <span class="fa" lang="fa">${esc(info.fa)}</span> · ${esc(info.en)}</div>
+      <div class="solved-name">${info.emoji} <span class="fa" lang="fa">${esc(roundHe(info.fa))}</span> · ${esc(info.en)}</div>
       <div class="solved-words">${g.words.map(f => {
         const w = WORD_BY_FA[f];
-        return `<span class="sw-word"><span class="fa" lang="fa">${esc(f)}</span>${w?.pic ? ` ${w.pic}` : ''}${w ? ` <small>${esc(w.en)}</small>` : ''}</span>`;
+        return `<span class="sw-word"><span class="fa" lang="fa">${esc(roundHe(f))}</span>${w?.pic ? ` ${w.pic}` : ''}${w ? ` <small>${esc(w.en)}</small>` : ''}</span>`;
       }).join('')}</div>
     </div>`;
   }

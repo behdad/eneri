@@ -4,7 +4,7 @@
 // same table as behdad.org/editor.
 
 import { ALPHABET_ORDER } from './data/letters.js';
-import { alone } from './persian.js';
+import { roundHe } from './persian.js';
 import { tr } from './i18n.js';
 
 // event.code -> [normal, shift]
@@ -79,7 +79,7 @@ export function mountKeyboard(root, { known, layout = 'alpha', onKey, onBackspac
     if (ri === rows.length - 1 && onEnter && enterKey) div.append(button('enter', enterLabel, onEnter, 'wide'));
     for (const l of row) {
       const locked = !known.has(l);
-      const b = button('key', alone(l), () => onKey(l), locked ? 'locked' : '');
+      const b = button('key', roundHe(l), () => onKey(l), locked ? 'locked' : '');
       b.dataset.key = l;
       b.disabled = locked;
       div.append(b);

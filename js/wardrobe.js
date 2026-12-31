@@ -19,6 +19,7 @@ if (typeof document !== 'undefined' && document.body && !document.getElementById
   document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${PROP_DEFS}</svg>`);
 }
 import { unitOfText, WORD_BY_FA } from './content.js';
+import { roundHe } from './persian.js';
 import { UNITS } from './data/letters.js';
 import { tr } from './i18n.js';
 import * as store from './store.js';
@@ -255,7 +256,7 @@ export function renderWardrobe(root, p) {
   const itemHTML = i => {
     const on = worn(p).includes(i);
     if (!has(p, i)) return `<button class="ward-item locked" data-id="${i.id}">${itemSVG(i)}<small>${tr('Lesson {num}', { num: i.unit + 1 })}</small></button>`;
-    return `<button class="ward-item${on ? ' on' : ''}" data-id="${i.id}">${itemSVG(i)}${i.fa ? `<span class="fa" lang="fa" dir="rtl">${i.fa}</span>` : '🎓'}${s.english || !i.fa ? `<small class="en">${esc(i.en)}</small>` : ''}${s.pinglish && i.pg ? `<small class="pg">${esc(i.pg)}</small>` : ''}</button>`;
+    return `<button class="ward-item${on ? ' on' : ''}" data-id="${i.id}">${itemSVG(i)}${i.fa ? `<span class="fa" lang="fa" dir="rtl">${roundHe(i.fa)}</span>` : '🎓'}${s.english || !i.fa ? `<small class="en">${esc(i.en)}</small>` : ''}${s.pinglish && i.pg ? `<small class="pg">${esc(i.pg)}</small>` : ''}</button>`;
   };
   root.innerHTML = `
     <h1 class="title">${tr('Wardrobe')}</h1>

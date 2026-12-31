@@ -3,7 +3,7 @@
 
 import { knownLetters, wordsUpTo, WORD_BY_FA } from '../content.js';
 import { SOUND_GROUPS } from '../data/letters.js';
-import { wordHTML, alone } from '../persian.js';
+import { wordHTML, roundHe } from '../persian.js';
 import { promptHTML, letterTip } from '../learn.js';
 import { mountKeyboard } from '../keyboard.js';
 import { esc, rng, pick, $, toast, howtoAttrs } from '../util.js';
@@ -120,7 +120,7 @@ export function renderWordle(root, p) {
       html += `<div class="brow ${g ? 'scored' : ''}${r === flipRow ? ' flip' : ''}" dir="rtl">`;
       for (let i = 0; i < len; i++) {
         const isNew = !g && r === state.guesses.length && i === popAt;
-        html += `<span class="cell ${sc ? sc[i] : letters[i] ? 'filled' : ''}${isNew ? ' new' : ''}"${sc ? ` data-l="${esc(letters[i])}"` : ''} style="--d:${i}">${letters[i] ? `<span class="fa" lang="fa">${esc(alone(letters[i]))}</span>` : ''}</span>`;
+        html += `<span class="cell ${sc ? sc[i] : letters[i] ? 'filled' : ''}${isNew ? ' new' : ''}"${sc ? ` data-l="${esc(letters[i])}"` : ''} style="--d:${i}">${letters[i] ? `<span class="fa" lang="fa">${esc(roundHe(letters[i]))}</span>` : ''}</span>`;
       }
       html += `<span class="joined fa" lang="fa">${letters.length ? wordHTML(letters) : ''}</span></div>`;
     }
@@ -202,7 +202,7 @@ export function renderWordle(root, p) {
     paintHint();
     const end = $('.end', root);
     end.innerHTML = `
-      <p class="result">${state.won ? pick(['<span lang="fa" dir="rtl">آفرین!</span>', tr('Brilliant!'), '<span lang="fa" dir="rtl">عالی!</span>', tr('Well done!')]) : tr('The word was')} <span class="fa big-inline" lang="fa">${esc(w.fa)}</span></p>
+      <p class="result">${state.won ? pick(['<span lang="fa" dir="rtl">آفرین!</span>', tr('Brilliant!'), '<span lang="fa" dir="rtl">عالی!</span>', tr('Well done!')]) : tr('The word was')} <span class="fa big-inline" lang="fa">${esc(roundHe(w.fa))}</span></p>
       <div class="row center"><a class="btn primary" href="#/">${tr('Home')}</a></div>`;
     $('.kb', root).innerHTML = '';
     goalShare(end.lastElementChild, xpBefore);

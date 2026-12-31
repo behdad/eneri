@@ -112,7 +112,7 @@ js/cards.js, read.js, words.js, digits.js, stats.js
 js/keyboard.js        on-screen and physical Persian keyboard
 js/trace.js           the tracing pad and its scoring
 js/persian.js         normalize, splitLetters, joining-aware wordHTML,
-                      contextual forms, dot families, alone() (round ه)
+                      contextual forms, dot families, roundHe() (round ه)
 js/content.js         derived word and sentence data (unit per word)
 js/vowels.js          short-vowel marks derived from the Pinglish
 js/store.js           profiles, streaks, word strength, export and import
@@ -963,6 +963,16 @@ Optional, and it runs entirely in the browser:
   boundary, so the contextual forms survive engines that break shaping at
   element boundaries. Where they don't join (after ا د ذ ر ز ژ و), it adds
   no ZWJ.
+- **The round ه:** all Persian text shown goes through `roundHe()`
+  (`wordHTML()` and `fa()` do it), which writes every ه that joins to
+  nothing as U+FEE9, its isolated form. Noto Naskh draws a plain ه round
+  only right after a non-joining letter in the same run of text (راه): one
+  by itself is knotted, like its initial form, and so is راه's once it's
+  coloured, which puts it in a run of its own. It's for display only, so
+  text read back from the page goes through `normalize()`. Text in Lalezar
+  (titles, cheers, one choice in the `font` exercise) is left as it is:
+  Lalezar has no U+FEE9, and draws its plain ه round. The playtest watches
+  every text put on the page for both.
 - Contextual forms are shown as `letter+ZWJ`, `ZWJ+letter+ZWJ` and
   `ZWJ+letter`.
 

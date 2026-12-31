@@ -3,7 +3,7 @@
 import * as store from './store.js';
 import { UNITS, LETTERS, ALPHABET_ORDER } from './data/letters.js';
 import { PIC_URLS, WORD_LIST, knownLetters, wordsUpTo, vowelsOn, shown, shownLetters, STORY_LIST, SENTENCE_LIST, shownSentence, WORD_BY_FA } from './content.js';
-import { wordHTML, forms, alone } from './persian.js';
+import { wordHTML, forms, normalize, roundHe } from './persian.js';
 import { mountTrace } from './trace.js';
 import { buildLesson, buildPractice, buildFocused, buildDrill, drillKind, runLesson, whereHTML, writeIn, letterTip, letterAttr, nearestLetter, fitPickBox } from './learn.js';
 import { card as shareCard, canShare, share, shareLabel } from './share.js';
@@ -357,7 +357,7 @@ function renderFun(p, what, extra) {
     if (name === 'word-tile') {
       const box = $('.fun-write', app);
       const word = ['ب', 'ا', 'ر', 'ا', 'ن'], sc = ['correct', 'absent', 'present', 'correct', 'absent'];
-      box.innerHTML = `<div class="fun-demo"><div class="game"><div class="board" style="--len:5"><div class="brow scored" dir="rtl">${word.map((l, i) => `<span class="cell ${sc[i]}" data-l="${esc(l)}" style="--d:${i}"><span class="fa" lang="fa">${esc(alone(l))}</span></span>`).join('')}<span class="joined fa" lang="fa">${wordHTML(word)}</span></div></div></div><p class="hint">${en('Tap a letter.')}</p></div>`;
+      box.innerHTML = `<div class="fun-demo"><div class="game"><div class="board" style="--len:5"><div class="brow scored" dir="rtl">${word.map((l, i) => `<span class="cell ${sc[i]}" data-l="${esc(l)}" style="--d:${i}"><span class="fa" lang="fa">${esc(roundHe(l))}</span></span>`).join('')}<span class="joined fa" lang="fa">${wordHTML(word)}</span></div></div></div><p class="hint">${en('Tap a letter.')}</p></div>`;
       box.onclick = e => { const c = e.target.closest('.cell[data-l]'); if (c) letterTip(c); };
       return;
     }
@@ -383,7 +383,7 @@ function renderFun(p, what, extra) {
       const box = $('.fun-write', app);
       const word = ['ز', 'ن', 'ب', 'و', 'ر'];
       const play = () => {
-        box.innerHTML = `<div class="fun-demo"><div class="game"><div class="board" style="--len:5"><div class="brow scored flip" dir="rtl">${word.map((l, i) => `<span class="cell correct" style="--d:${i}"><span class="fa" lang="fa">${esc(alone(l))}</span></span>`).join('')}<span class="joined fa" lang="fa">${wordHTML(word)}</span></div></div></div><p class="hint">${en('Tap to play it again.')}</p></div>`;
+        box.innerHTML = `<div class="fun-demo"><div class="game"><div class="board" style="--len:5"><div class="brow scored flip" dir="rtl">${word.map((l, i) => `<span class="cell correct" style="--d:${i}"><span class="fa" lang="fa">${esc(roundHe(l))}</span></span>`).join('')}<span class="joined fa" lang="fa">${wordHTML(word)}</span></div></div></div><p class="hint">${en('Tap to play it again.')}</p></div>`;
         const row = $('.brow', box);
         winWave(row, 5);
         box.onclick = play;
@@ -443,7 +443,7 @@ function renderFun(p, what, extra) {
       box.innerHTML = `<div class="intro-card"><div class="intro-in">
         <div class="intro-big">${fa(letter)}</div>
         <div class="intro-forms" ${Object.keys(f).length < 1 ? 'hidden' : ''}>
-          ${['final', 'medial', 'initial', 'isolated'].filter(k => f[k]).map(k => `<div><span class="fa form">${esc(alone(f[k]))}</span><small>${FORM_NAME[k]}</small></div>`).join('')}
+          ${['final', 'medial', 'initial', 'isolated'].filter(k => f[k]).map(k => `<div><span class="fa form">${esc(roundHe(f[k]))}</span><small>${FORM_NAME[k]}</small></div>`).join('')}
         </div></div></div>`;
       const c = $('.intro-card', box);
       writeIn([$('.intro-big .fa', c), ...[...$$('.intro-forms:not([hidden]) .form', c)].reverse()]);
@@ -543,11 +543,11 @@ document.addEventListener('click', e => {
   const tip = document.createElement('div');
   tip.className = 'word-tip';
   // With the vowel marks, when the word is shown without them.
-  const shownFa = ($('.fa', ex)?.textContent ?? '').replace(/[\u200c\u200d]/g, (c) => (c === '\u200c' ? c : ''));
+  const shownFa = normalize($('.fa', ex)?.textContent ?? '').replace(/[\u200c\u200d]/g, (c) => (c === '\u200c' ? c : ''));
   const bare = shownFa.replace(/[\u064b-\u0652\u0670]/g, '');
   const w = WORD_BY_FA[bare];
   const spoke = say(bare); // (and said aloud, when it has a recording)
-  const voc = w?.voc && w.voc !== shownFa ? `<span class="fa tip-voc" lang="fa" dir="rtl">${esc(w.voc)}</span> ` : '';
+  const voc = w?.voc && normalize(w.voc) !== shownFa ? `<span class="fa tip-voc" lang="fa" dir="rtl">${esc(roundHe(w.voc))}</span> ` : '';
   tip.innerHTML = `${spoke ? '<span class="tip-say">🔊</span>' : ''}${voc}<b>${esc(ex.dataset.en)}</b> <i>${esc(ex.dataset.pg)}</i>`;
   document.body.append(tip);
   const r = ex.getBoundingClientRect();
@@ -1131,7 +1131,7 @@ function wireInstall() {
 document.addEventListener('keydown', e => app._keyHandler?.(e));
 
 function fa(text, cls = '') {
-  return `<span class="fa ${cls}" lang="fa" dir="rtl">${esc(alone(text))}</span>`;
+  return `<span class="fa ${cls}" lang="fa" dir="rtl">${esc(roundHe(text))}</span>`;
 }
 
 // A few seconds after each load (after the front-page cat's intro), the
@@ -1733,7 +1733,7 @@ function giftHTML(p, unit, gifts, on = gifts.length) {
   return `<section class="gift">
     <h2>${unit === 0 ? `🎩 ${tr('The cat has a wardrobe now!')}` : `🎁 ${trn('Something new for the cat!', 'Some new things for the cat!', gifts.length)}`}</h2>
     <div class="gift-items${gifts.length > 2 ? ' many' : ''}">${gifts.map(i => `<button class="gift-item" data-fa="${esc(i.fa ?? '')}">${itemSVG(i)}
-      ${i.fa ? `<span class="fa" lang="fa" dir="rtl">${esc(i.fa)}</span>` : ''}
+      ${i.fa ? `<span class="fa" lang="fa" dir="rtl">${esc(roundHe(i.fa))}</span>` : ''}
       ${s.english || !i.fa ? `<small class="en">${esc(i.en)}</small>` : ''}${s.pinglish && i.pg ? `<small class="pg">${esc(i.pg)}</small>` : ''}</button>`).join('')}</div>
     <p class="hint">${gifts.length === 1 ? tr('It’s wearing it now. Change it in the wardrobe.') : on === gifts.length ? tr('It’s wearing them now. Change them in the wardrobe.') : tr('It’s wearing some of them now. The rest are in the wardrobe.')}</p>
     <div class="row center"><a class="btn" href="#/wardrobe">🎩 ${tr('Wardrobe')}</a></div>
@@ -1773,9 +1773,9 @@ function canReadHTML(unit, vowels) {
   const s = sents.length ? sents[Math.floor(Math.random() * sents.length)] : null;
   return `<section class="can-read">
     <h2>📖 ${tr('Now you can read')}</h2>
-    ${s ? `<button class="can-read-sent"><span class="fa" lang="fa" dir="rtl">${esc(shownSentence(s.fa, vowels))}</span><span class="en" hidden>${esc(s.en)}</span></button>
+    ${s ? `<button class="can-read-sent"><span class="fa" lang="fa" dir="rtl">${esc(roundHe(shownSentence(s.fa, vowels)))}</span><span class="en" hidden>${esc(s.en)}</span></button>
     <p class="hint">${tr('Read it out loud, then tap it to check.')}${sents.length > 1 ? ` <a href="#/read/sentences">${trn('{n} more new sentence', '{n} more new sentences', sents.length - 1)}</a>` : ''}</p>` : ''}
-    ${stories.length ? `<div class="row center">${stories.map(([st, i]) => `<a class="btn primary" href="#/read/stories/${i}">${st.emoji} ${tr('A new story: {title}', { title: `<span class="fa" lang="fa" dir="rtl">${esc(st.title)}</span>` })}</a>`).join('')}</div>` : ''}
+    ${stories.length ? `<div class="row center">${stories.map(([st, i]) => `<a class="btn primary" href="#/read/stories/${i}">${st.emoji} ${tr('A new story: {title}', { title: `<span class="fa" lang="fa" dir="rtl">${esc(roundHe(st.title))}</span>` })}</a>`).join('')}</div>` : ''}
   </section>`;
 }
 
@@ -2067,7 +2067,7 @@ function helloText(p, d = new Date()) {
   helloPick[p.id] ??= special ?? all[Math.floor(Math.random() * all.length)];
   const next = UNITS[Math.min(p.unitsDone, UNITS.length - 1)].letters[0];
   return esc(helloPick[p.id]).replace('{n}', `<span class="hello-name">${esc(p.name)}</span>`)
-    .replace('{l}', `<span class="fa hello-letter" lang="fa" dir="rtl">${esc(next)}</span>`);
+    .replace('{l}', `<span class="fa hello-letter" lang="fa" dir="rtl">${esc(roundHe(next))}</span>`);
 }
 
 // About · Privacy · Terms · Feedback · GitHub: below the card on "Who's
@@ -2243,7 +2243,7 @@ function goalHTML(p) {
 
 function gameCard(href, en, faName, desc, status) {
   return `<a class="game ${status.state}" href="${href}">
-    <span class="game-name"><b>${en}</b> ${fa(faName)}</span>
+    <span class="game-name"><b>${en}</b> <span class="fa" lang="fa" dir="rtl">${esc(faName)}</span></span>
     <span class="game-desc">${desc}</span>
     <span class="game-status">${esc(status.label)}</span>
   </a>`;
@@ -2404,7 +2404,7 @@ function renderLesson(p, unit) {
       const sb = $('.share-btn', root);
       if (sb && typeof unit === 'number') {
         const q = store.current(), lastOne = unit === UNITS.length - 1;
-        const ls = UNITS[unit].letters.map(alone).join('  ');
+        const ls = UNITS[unit].letters.map(roundHe).join('  ');
         const outfit = catOutfit(q); // (the cat in what it has on)
         const pic = shareCard(lastOne
           ? { title: tr('Every letter learned!'), stats: statTiles(q), line: tr('{name} learned the whole Persian alphabet!', { name: q.name }), avatar: q.avatar, outfit } // (the numbers, as on Progress's)
@@ -2509,7 +2509,7 @@ function renderLetters(p, sel) {
         $('.write-again', host).onclick = () => step(0);
         return;
       }
-      host.innerHTML = `<p class="write-step">${steps.length > 1 ? `<span class="n">${i + 1} / ${steps.length}</span> ` : ''}${esc(steps[i][0])} ${fa(alone(steps[i][1]))}</p><div class="trace-mount"></div>`;
+      host.innerHTML = `<p class="write-step">${steps.length > 1 ? `<span class="n">${i + 1} / ${steps.length}</span> ` : ''}${esc(steps[i][0])} ${fa(steps[i][1])}</p><div class="trace-mount"></div>`;
       mountTrace($('.trace-mount', host), steps[i][1], {
         onResult: (ok, sc) => {
           if (!ok) return toast(sc?.message || tr('Try to follow the shape'));
@@ -2541,7 +2541,7 @@ function letterDetail(p, l, known) {
       </div>
       ${whereHTML(info, known)}
       <div class="intro-forms" ${Object.keys(f).length < 1 ? 'hidden' : ''}>
-        ${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(alone(f[x]))}</span><small>${FORM_NAME[x]}</small></div>`).join('')}
+        ${['final', 'medial', 'initial', 'isolated'].filter(x => f[x]).map(x => `<div><span class="fa form">${esc(roundHe(f[x]))}</span><small>${FORM_NAME[x]}</small></div>`).join('')}
       </div>
       ${known.has(l) ? `<div class="examples">${ex.map(w => `<div class="example" data-en="${esc(w.en)}" data-pg="${esc(w.pg)}">
           <span class="fa" lang="fa" dir="rtl">${wordHTML(shownLetters(w, vowelsOn(p)), { cls: i => [...w.letters[i]][0] === l ? 'hl' : '', attrs: letterAttr(w) })}</span>
