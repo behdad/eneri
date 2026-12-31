@@ -10,8 +10,7 @@
 # folder can be edited while this runs.  The local branch then points at
 # the new commit; the unstaged changes are kept.
 #
-# Deploy: the command in `git config eneri.deploy`, if any (local to this
-# checkout, not in the repo); run after the push.
+# Deploy: `git deploy`, after the push, if this checkout has it.
 set -eu
 msg=${1:?usage: scripts/ship.sh "commit message"}
 root=$(git rev-parse --show-toplevel)
@@ -87,5 +86,4 @@ for f in $(git diff --name-only); do
 done
 git log --oneline -1 | cut -c1-80
 
-deploy=$(git config --get eneri.deploy || true)
-if [ -n "$deploy" ]; then sh -c "$deploy"; else echo '(No eneri.deploy set: not deployed.)'; fi
+if git config --get alias.deploy >/dev/null; then git deploy; else echo '(No git deploy here: not deployed.)'; fi

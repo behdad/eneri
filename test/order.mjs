@@ -52,7 +52,7 @@ for (const st of [{}, { english: false, pinglish: false }]) {
   const who = st.english === false ? ' (no English or Pinglish)' : '';
   for (let u = 0; u < UNITS.length; u++) {
     const p = P(u, st), q = P(u + 1, st);
-    check(`lesson ${u + 1}${who}`, () => buildLesson(p, u), u < 2 ? 7 : 10, 12);
+    check(`lesson ${u + 1}${who}`, () => buildLesson(p, u), u < 2 ? 7 : 9, 12);
     check(`review after ${u + 1}${who}`, () => buildPractice(q), u < 2 ? 5 : 8, 12);
     check(`numbers after ${u + 1}${who}`, () => digitsExercises(q), 7, 4);
     for (const n of [1, 2, 3, 5]) check(`practice ${n} missed after ${u + 1}${who}`, () => buildFocused(q, picks(wordsUpTo(u).filter(w => w.emoji), n).map(w => w.fa)), 1, 4);

@@ -174,8 +174,7 @@ downloading, and no tap for 3 seconds: never in a lesson, a puzzle or a
 story. The player and the scroll place stay. The first time a newer build is
 seen on a device, it says *Updated*.
 
-**Deploy:** run `npm run bust`, commit, push to `main`, then pull on the web
-host.
+**Deploy:** run `npm run bust`, commit, push to `main`, then `git deploy`.
 
 **Testing:** `npm test` checks the content, the sync merge and the
 puzzles. `npm run playtest` (about 35 s) serves the app, drives headless

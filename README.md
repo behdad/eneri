@@ -42,7 +42,7 @@ December 25, 2026 draws Noto Naskh's letters too low under their dots
 ([bug 337452](https://bugs.webkit.org/show_bug.cgi?id=337452)): not
 Eneri's doing, and not so on iPhones.)
 
-To deploy: `npm run bust`, commit, push to `main`, then pull on the web host.
+To deploy: `npm run bust`, commit, push to `main`, then `git deploy`.
 
 - [DESIGN.md](DESIGN.md): the design, its decisions, and how to continue.
 - [CONTENT-REVIEW.md](CONTENT-REVIEW.md): words and spellings that need a
